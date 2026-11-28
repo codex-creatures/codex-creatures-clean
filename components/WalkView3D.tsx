@@ -46,10 +46,11 @@ import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carved
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, Campfire, HealingGem, Glow, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
+import { flame, torchFlame, breath, moteAt, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
 import { tileVariants, TILE_ART } from "@/lib/render3d/tiles";
 import { seeded } from "@/lib/world/walkWorld";
-import { texelsPerU, pixelScale, lightField, shadeAt, seenField, SUB, WINDOW, type LightField, type Light3D, type PixelMode, type TexelMode } from "@/lib/render3d/stone";
+import { texelsPerU, pixelScale, lightField, lightAt, shadeAt, seenField, SUB, WINDOW, type LightField, type Light3D, type PixelMode, type TexelMode } from "@/lib/render3d/stone";
 
 // What the lab can change, to compare. `grey` is the geometry experiment (world/rendering.md §4.8):
 // solid rock in flat grey under one plain light, no art; `lean` (orthographic's side-wall candidate)
@@ -73,6 +74,8 @@ const LIGHT_POOL = 8;                  // 🧪 real lights besides your torch, g
 const AMBIENT = 0.5;                   // 🧪 how much of a remembered, unlit place you still see (a cool, dim light)
 const TORCH = { colour: "#ffc68a", power: 34, height: 1.8, decay: 1.6 }; // 🧪 your torch: a bright core, then falling off
 const FIRE = { colour: "#ffa255", power: 22, height: 1.3, decay: 1.6 }; // 🧪 wall torches, candles, campfires
+// A light's own flicker (ambience.ts flame), from where it is: the same light flickers its own way all visit.
+const flameSeed = (l: { x: number; y: number }) => l.x * 31.7 + l.y * 17.3;
 
 // Textures, loaded once and drawn sharp: one art pixel stays one block of colour.
 const TEXTURES = new Map<string, THREE.Texture>();
@@ -286,12 +289,13 @@ function World({ sim, live, layout, progress, closed, view, step, things, room, 
     PROP_LEAN.uLean.value = view.grey ? view.lean : 0; PROP_LEAN.uCx.value = centre.current.x;
     // Your torch, held up.
     torch.current?.position.set(sim.me.x + 0.25, TORCH.height, sim.me.y - 0.1); // (held up beside you, not in front of your face)
+    if (torch.current) torch.current.intensity = TORCH.power * torchFlame(now / 1000);
     // The nearest lit lights you've seen get the pool's real lights.
     const lit = litLights(sim, live, layout, frame.current, closed);
     pool.current.forEach((pl, i) => {
       if (!pl) return;
       const l = lit[i];
-      pl.intensity = l ? FIRE.power * (0.93 + 0.07 * Math.sin(now / 90 + i)) : 0;
+      pl.intensity = l ? FIRE.power * flame(now / 1000, flameSeed(l)) : 0; // (each its own flicker: ambience.ts)
       if (l) { pl.position.set(l.x, FIRE.height, l.y); pl.distance = l.r * 1.4; }
     });
     // What you've seen: black where you never have.
@@ -336,6 +340,7 @@ function World({ sim, live, layout, progress, closed, view, step, things, room, 
       {/* You: tinted by the light where you stand (the world's useFrame). */}
       <mesh ref={hero} raycast={() => null}><planeGeometry /><meshBasicMaterial alphaTest={0.5} side={THREE.DoubleSide} /></mesh>
       <FloorLife life={life} sim={sim} live={live} closed={closed} stretch={stretch} pitch={view.pitch} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} tiled={view.kit === "f"} />
+      <Motes sim={sim} field={field} />
       <Sprites {...others} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} />
     </>
   );
@@ -465,8 +470,15 @@ function Sprites({ sim, live, layout, progress, frame, things, room, stretch, cl
     const tall = (r?.boss ? FOE_U * BOSS_SCALE : FOE_SIZE5_U * sizeHeight(e!.creatureId) * (f.waits ? CHIEF_SCALE : 1)) * stretch, wd = (tall / stretch) * (a.w / a.h);
     // (The sim swaps a foe for a moved copy each step: find it again by its room and place in it.)
     const now = () => sim.foes.find((g) => g.room === f.room && g.index === f.index) ?? f;
+    // Busy (foes.ts moods) till it's seen you: asleep, slumped and breathing slowly, its "z"s rising; or
+    // rummaging, stooping to the floor now and then.
+    const mood = alarmed ? undefined : f.mood, phase = f.index * 1.37 + f.x;
+    const pose = mood === "sleep" ? () => ({ sy: SLEEP_POSE.sy + SLEEP_POSE.breathe * Math.sin((performance.now() / 1000) * SLEEP_POSE.rate + phase) })
+      : mood === "rummage" ? () => { const g = now(), d = stoop(performance.now() / 1000 + phase); return { sy: 1 - RUMMAGE_POSE.dip * d, dx: RUMMAGE_POSE.lean * d * (Math.cos(g.facing) > 0.1 ? 1 : -1) }; }
+      : undefined;
     out.push(<Upright key={`foe:${f.room}:${f.index}`} src={a.src} x={f.x} y={f.y} w={wd} h={tall} below={0} colour={shade && (() => { const g = now(); return shade(g.x, g.y); })}
-      follow={() => { const g = now(); return { x: g.x, y: g.y, flip: (Math.cos(g.facing) > 0.1) !== (a.faces === "right") }; }} />);
+      follow={() => { const g = now(); return { x: g.x, y: g.y, flip: (Math.cos(g.facing) > 0.1) !== (a.faces === "right") }; }} pose={pose} />);
+    if (mood === "sleep") out.push(<Snore key={`z:${f.room}:${f.index}`} at={now} up={tall * SLEEP_POSE.sy} phase={phase} />);
     if (alarmed) out.push(<Mark key={`!foe:${f.room}:${f.index}`} at={now} up={tall + 0.25} pop={A!.at} />);
   }
   for (const f of sim.fires) {
@@ -566,6 +578,9 @@ function Puddle({ at, sim, pitch, shine, colour }: { at: Pt; sim: WalkSim; pitch
   useEffect(() => () => mat.dispose(), [mat]);
   // (Its uniforms change each frame through a ref: React's rules keep the memo itself unchanged.)
   const live = useRef(mat), last = useRef({ drip: 0, step: -RIPPLE.step });
+  // Where the next drip lands (picked ahead, so its drop can be seen falling there first: ambience.ts dripAt).
+  const spot = () => ({ x: at.x + (Math.random() - 0.5) * w * 0.5, z: at.y + (Math.random() - 0.5) * d * 0.4 });
+  const next = useRef<{ x: number; z: number } | null>(null), drop = useRef<THREE.Mesh>(null);
   useEffect(() => { live.current = mat; }, [mat]);
   useFrame((state) => {
     if (base.current && colour) base.current.color.copy(colour());
@@ -573,8 +588,12 @@ function Puddle({ at, sim, pitch, shine, colour }: { at: Pt; sim: WalkSim; pitch
     u.uLight.value.set(me.x + 0.25, TORCH.height, me.y - 0.1); // (your torch, held up beside you)
     u.uTime.value = now;
     const inIt = Math.abs(me.x - at.x) < w * 0.4 && Math.abs(me.y - at.y) < d * 0.4;
+    const n = (next.current ??= spot());
     if (inIt && me.path.length > 0 && now - last.current.step > RIPPLE.step) { step.set(me.x, me.y, now); last.current.step = last.current.drip = now; }
-    else if (now - last.current.drip > RIPPLE.every) { step.set(at.x + (Math.random() - 0.5) * w * 0.5, at.y + (Math.random() - 0.5) * d * 0.4, now); last.current.drip = now; }
+    else if (now - last.current.drip > RIPPLE.every) { step.set(n.x, n.z, now); last.current.drip = now; next.current = spot(); }
+    // The drop on its way down to the next drip (falling faster as it goes).
+    const fall = dripAt(RIPPLE.every - (now - last.current.drip)), m = drop.current, to = next.current;
+    if (m) { m.visible = shine && fall !== null; if (fall !== null) m.position.set(to.x - at.x, DRIP.from * (1 - fall * fall), to.z - at.y); }
   });
   return (
     <group position={[at.x, 0.01, at.y]}>
@@ -585,8 +604,36 @@ function Puddle({ at, sim, pitch, shine, colour }: { at: Pt; sim: WalkSim; pitch
           : <meshLambertMaterial map={texture(FLOOR_LIFE.puddle)} transparent alphaTest={0.1} depthWrite={false} />}
       </mesh>
       {shine && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]} material={mat} raycast={() => null}><planeGeometry args={[w, d]} /></mesh>}
+      <mesh ref={drop} visible={false} raycast={() => null} scale={[1 / ART_PER_U, 3 / ART_PER_U, 1]}><planeGeometry /><meshBasicMaterial color={DROP_COLOUR} transparent opacity={0.85} depthWrite={false} /></mesh>
     </group>
   );
+}
+
+// A drop falling into a puddle: a speck of water, pale against the dark (ambience.ts dripAt).
+const DROP_COLOUR = "#cfe3ff";
+
+// Dust hanging in the air round you (ambience.ts moteAt), one art pixel each, seen only where it's lit:
+// each as bright as the light where it floats (Stone's light grid), warm, added over the picture.
+const DUST_COLOUR = new THREE.Color("#ffdcae");
+function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField | null> }) {
+  const geo = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(DUST.count * 3), 3));
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(DUST.count * 3), 3));
+    return g;
+  }, []);
+  useEffect(() => () => geo.dispose(), [geo]);
+  useFrame(() => {
+    const f = field.current, t = performance.now() / 1000;
+    const pos = geo.getAttribute("position") as THREE.BufferAttribute, col = geo.getAttribute("color") as THREE.BufferAttribute;
+    for (let i = 0; i < DUST.count; i++) {
+      const m = moteAt(i, t, sim.me.x, sim.me.y), b = f ? Math.min(1, lightAt(f, m.x, m.z)) * DUST.glow : 0;
+      pos.setXYZ(i, m.x, m.y, m.z);
+      col.setXYZ(i, DUST_COLOUR.r * b, DUST_COLOUR.g * b, DUST_COLOUR.b * b);
+    }
+    pos.needsUpdate = true; col.needsUpdate = true;
+  });
+  return <points geometry={geo} raycast={() => null} frustumCulled={false}><pointsMaterial size={1} sizeAttenuation={false} vertexColors transparent depthWrite={false} blending={THREE.AdditiveBlending} /></points>;
 }
 
 // A mouse hole on the wall's foot, and its rat: from `from` along the wall to the hole, in, out of sight a while, and again.
@@ -650,15 +697,17 @@ export function Mounted({ x, y, up, rotation = 0, children }: { x: number; y: nu
 // A picture standing upright at (x, y) on the floor, facing the camera's way (south), lit by the
 // lights, or (`colour`, Stone) tinted by the light where it stands.
 // `follow`: where it stands now (and whether it's turned round), read every frame, for one that walks.
-export function Upright({ src, x, y, w, h, below, colour, follow }: { src: string; x: number; y: number; w: number; h: number; below: number; colour?: Tint;
-  follow?: () => { x: number; y: number; flip?: boolean } }) {
+// `pose`: how far it's squashed down (sy, a share of its height) and nudged across (dx, u) this frame: a foe asleep or rummaging.
+export function Upright({ src, x, y, w, h, below, colour, follow, pose }: { src: string; x: number; y: number; w: number; h: number; below: number; colour?: Tint;
+  follow?: () => { x: number; y: number; flip?: boolean }; pose?: () => { sy: number; dx?: number } }) {
   const mesh = useRef<THREE.Mesh>(null);
   useFrame(() => {
     const m = mesh.current, at = follow?.();
     if (m && typeof colour === "function") (m.material as THREE.MeshBasicMaterial).color.copy(colour());
     if (!m || !at) return;
-    m.position.set(at.x, h / 2 - below, at.y + 0.05);
-    m.scale.x = at.flip ? -w : w;
+    const p = pose?.(), hh = h * (p?.sy ?? 1);
+    m.position.set(at.x + (p?.dx ?? 0), hh / 2 - below, at.y + 0.05);
+    m.scale.set(at.flip ? -w : w, hh, 1);
   });
   return (
     <mesh ref={mesh} raycast={() => null} position={[x, h / 2 - below, y + 0.05]} scale={[w, h, 1]}>
@@ -755,6 +804,44 @@ export function Mark({ at, up, pop }: { at: () => { x: number; y: number }; up: 
     m.scale.set(0.35 * k, 0.52 * k, 1);
   });
   return <mesh ref={mesh} raycast={() => null} renderOrder={2}><planeGeometry /><meshBasicMaterial map={MARK()} transparent depthTest={false} /></mesh>;
+}
+
+// A foe asleep (foes.ts moods): slumped to sy of its height, breathing by `breathe` at `rate`; its "z"s
+// rising from its head (SNORE: how many at once, seconds each takes to rise `up` u, drifting `drift` u
+// across). Rummaging: a stoop every `every` seconds lasting `time`, down by `dip`, leaning `lean` u. 🧪
+const SLEEP_POSE = { sy: 0.86, breathe: 0.025, rate: 1.7 };
+const SNORE = { count: 3, rise: 2.4, up: 0.7, drift: 0.25, size: 0.22 };
+const RUMMAGE_POSE = { every: 2.6, time: 0.8, dip: 0.12, lean: 0.06 };
+const stoop = (t: number) => { const p = ((t % RUMMAGE_POSE.every) + RUMMAGE_POSE.every) % RUMMAGE_POSE.every; return p < RUMMAGE_POSE.time ? Math.sin((p / RUMMAGE_POSE.time) * Math.PI) : 0; };
+const ZED = (() => {
+  let t: THREE.CanvasTexture | null = null;
+  return () => {
+    if (t || typeof document === "undefined") return t;
+    const c = document.createElement("canvas");
+    c.width = 32; c.height = 32;
+    const g = c.getContext("2d");
+    if (!g) return null;
+    g.font = "bold 28px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = 4; g.strokeStyle = "#10131c"; g.fillStyle = "#cfd8ff";
+    g.strokeText("z", 16, 17); g.fillText("z", 16, 17);
+    t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+})();
+function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: number; phase: number }) {
+  const zs = useRef<(THREE.Mesh | null)[]>([]);
+  useFrame(() => {
+    const p = at(), t = performance.now() / 1000;
+    zs.current.forEach((m, i) => {
+      if (!m) return;
+      const k = ((((t + phase) / SNORE.rise + i / SNORE.count) % 1) + 1) % 1, size = SNORE.size * (0.6 + 0.6 * k);
+      m.position.set(p.x + SNORE.drift * k, up + SNORE.up * k, p.y + 0.1);
+      m.scale.set(size, size, 1);
+      (m.material as THREE.MeshBasicMaterial).opacity = Math.sin(k * Math.PI);
+    });
+  });
+  return <>{Array.from({ length: SNORE.count }, (_, i) => <mesh key={i} ref={(m) => { zs.current[i] = m; }} raycast={() => null} renderOrder={2}><planeGeometry /><meshBasicMaterial map={ZED()} transparent depthTest={false} /></mesh>)}</>;
 }
 
 // Rubble where a tunnel fell in (the 2D view's: five stones a tile, a little into the room), falling in
@@ -1048,6 +1135,7 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     u.uUp.value.set(...texelsPerU("up", view.density, view.pitch, view.texels));
     u.uSide.value.set(...texelsPerU("face", view.density, view.pitch, view.texels));
     u.uMode.value = view.light === "smooth" ? 0 : view.light === "stepped" ? 1 : 2;
+    u.uRemember.value = STONE.remember * breath(now / 1000); // (the remembered dark breathes: ambience.ts)
     u.uLight.value = tex.light; u.uSeen.value = tex.seen; u.uPlan.value.set(live.w, live.h);
     // The light: your torch (as far as the sim's reaches now) and the lit lights you've seen. Every frame
     // while you move, so your light keeps up with you (the user, 2026-11-14: it trailed a little); 30
@@ -1055,8 +1143,8 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     const moved = sim.me.x !== last.current.x || sim.me.y !== last.current.y;
     if (moved || now - last.current.light > 33) {
       last.current.light = now; last.current.x = sim.me.x; last.current.y = sim.me.y;
-      const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft), power: 1 };
-      const lights = litLights(sim, live, layout, frame.current, closed).map((l, i) => ({ ...l, power: STONE.fire * (0.93 + 0.07 * Math.sin(now / 90 + i)) }));
+      const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft), power: torchFlame(now / 1000) };
+      const lights = litLights(sim, live, layout, frame.current, closed).map((l) => ({ ...l, power: STONE.fire * flame(now / 1000, flameSeed(l)) }));
       const f = fieldRef.current = lightField(live, sim.lightNow, torch, lights, sim.me.x, sim.me.y, WINDOW, fieldRef.current ?? undefined, remembered(sim, closed, rememberRef));
       fillGrid(tex.light, f.torch, f.other);
       u.uWin.value.set(f.x0 - 0.5, f.y0 - 0.5, f.size);

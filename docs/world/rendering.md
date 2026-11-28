@@ -437,6 +437,14 @@ The art standard itself is still to write, from samples drawn to these picks.
   user, 2026-11-14: unlit, you looked pasted on); your own torch keeps you lit.
   Lit flames, candles and fires stay full bright. The tuning numbers are `STONE` in
   components/WalkView3D.tsx.
+- **Ambience** 🧪 (the user, 2026-11-28, "make it feel more alive"; lib/render3d/ambience.ts, numbers
+  Claude's to judge): each flame flickers its own way (`flame`, seeded by where it is: a few waves at
+  odd rates and a quick gutter about every 9 s), your torch more gently (`TORCH_FLICKER`); the
+  remembered dark breathes (`breath`: `uRemember` swells and fades by 12% over 7 s); dust drifts in
+  the air round you, one art pixel a speck, as bright as the light it floats in (`moteAt`, Stone
+  only); and a drop falls into a puddle before each of its drips (`dripAt`). Busy foes (sleeping,
+  rummaging: [design/walkable-play.md](../design/walkable-play.md)) are posed by squashing their
+  picture, with "z"s rising over a sleeper. Nothing of it is saved or touches the walk.
 
 **Limits:** stand-in art (above); you and the objects are 32 a unit, so at 48 they're blown up
 unevenly (you'd stand 1 u tall drawn at 48, smaller than a foe: new art, or the draft 3D you in

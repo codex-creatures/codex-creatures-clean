@@ -29,6 +29,10 @@
 //   stays with them, and it isn't cleared. Mostly it's then behind you (up
 //   tunnels are one way); a room you can still reach sideways can still see
 //   you, if you go back.
+// - 🧪 Some that stand still are busy (moods: the user, 2026-11-28, to make the dungeon feel alive):
+//   asleep (SLEEP_SHARE), noticing you only right beside them (SLEEP_HEAR) and never turning; or
+//   rummaging (RUMMAGE_SHARE), which is only how they look. Given each visit from the run's seed
+//   (foeMoods), not saved; never a boss, a chest's guard or one that walks about.
 // The numbers are 🧪 (Claude's, for the user to judge in the lab).
 
 import { ROCK, type Floorplan, type Pt, type Rect } from "./floorplan";
@@ -47,6 +51,9 @@ export const FOE_GAP = 3;            // tiles apart, at least, where they start
 export const DOOR_CLEAR = 4;         // tiles from any of the room's doors, where they start
 export const WAIT_REACH = 3.5;       // tiles: walk this close to a waiting boss (in sight of it) and it fights you 🧪
 export const WAIT_FROM_TOP = 4;      // tiles below its room's top wall a waiting boss stands
+export const SLEEP_SHARE = 0.3;     // 🧪 of the foes that stand still, asleep
+export const RUMMAGE_SHARE = 0.3;   // 🧪 …and rummaging (after the sleepers)
+export const SLEEP_HEAR = 1.5;      // 🧪 tiles: a sleeper notices you only this close (in sight of it)
 export const GUARD_REACH = 2;        // tiles: a chest's guards patrol this close round it (the user, 2026-11-09) 🧪
 
 // facing: radians, 0 = east, π/2 = south (screen y runs down).
@@ -54,7 +61,9 @@ export const GUARD_REACH = 2;        // tiles: a chest's guards patrol this clos
 // waits: a boss waiting for you (see the top). end: the end of a big room it
 // keeps to, when the room holds two dens (0 or 1: endOf). guard: the chest it
 // patrols round, close (GUARD_REACH), instead of wandering its room.
-export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true };
+// mood: what a still one is busy with (foeMoods), if anything.
+export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true; mood?: Mood };
+export type Mood = "sleep" | "rummage";
 
 // A big room's second den (the user, 2026-11-06: big and long rooms can hold
 // two, one down each end): a room of its own in the run ("<room>~2"),
@@ -76,6 +85,19 @@ const between = (rng: Rng, [lo, hi]: [number, number]) => lo + rng() * (hi - lo)
 const WAYS = [0, Math.PI / 2, Math.PI, -Math.PI / 2];
 const inRects = (rs: Rect[], x: number, y: number) => rs.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
 
+// What each still foe is busy with this visit: a share asleep, a share rummaging, from the run's seed
+// and the foe's room and place in it (so the same each time you open the screen, and nothing else
+// the run rolls moves). Bosses, guards, see-all-round foes and walkers are never busy.
+export function foeMoods(foes: Foe[], seed: number): Foe[] {
+  return foes.map((f) => {
+    if (f.walks || f.waits || f.guard || f.allRound) return f;
+    let h = seed >>> 0;
+    for (const c of `${f.room}#${f.index}`) h = Math.imul(h ^ c.charCodeAt(0), 2654435761) >>> 0;
+    const roll = (h % 10000) / 10000;
+    return roll < SLEEP_SHARE ? { ...f, mood: "sleep" as const } : roll < SLEEP_SHARE + RUMMAGE_SHARE ? { ...f, mood: "rummage" as const } : f;
+  });
+}
+
 // Where foes start: lib/world/place.ts (new runs) and lib/world/compat/v0Placers.ts
 // (runs from before phase 2b). The numbers above are the new placer's.
 
@@ -94,10 +116,11 @@ export function lineOfSight(fp: Floorplan, a: Pt, b: Pt): boolean {
 // The gap between two angles, 0 to π.
 const turn = (a: number, b: number) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 
-// Does this foe see you?
+// Does this foe see you? (A sleeper only hears you, right beside it.)
 export function sees(fp: Floorplan, foe: Foe, you: Pt): boolean {
   const d = Math.hypot(you.x - foe.x, you.y - foe.y);
   if (foe.waits) return d <= WAIT_REACH && lineOfSight(fp, foe, you);
+  if (foe.mood === "sleep") return d <= SLEEP_HEAR && lineOfSight(fp, foe, you);
   if (d > SIGHT_RANGE) return false;
   if (d > SIGHT_NEAR && !foe.allRound && turn(Math.atan2(you.y - foe.y, you.x - foe.x), foe.facing) > (SIGHT_CONE * Math.PI) / 360) return false;
   return lineOfSight(fp, foe, you);
@@ -182,7 +205,9 @@ export function stepFoe(fp: Floorplan, foe: Foe, seconds: number, rng: Rng = Mat
     if (wait > 0) return { ...foe, wait };
     if (!foe.walks) {
       const others = WAYS.filter((w) => turn(w, foe.facing) > 0.1);
-      return { ...foe, facing: others[Math.floor(rng() * others.length)], wait: between(rng, LOOK_TIME) };
+      // (A sleeper rolls the same as a lookout, so the rest of the room's dice don't shift, but doesn't turn.)
+      const facing = others[Math.floor(rng() * others.length)];
+      return { ...foe, facing: foe.mood === "sleep" ? foe.facing : facing, wait: between(rng, LOOK_TIME) };
     }
     // Somewhere else in its room (its end of it; a guard, round its chest) to walk to.
     const floors = fp.rooms[parentOf(foe.room)];

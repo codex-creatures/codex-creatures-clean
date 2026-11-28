@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ROCK, FLOOR, type Floorplan } from "../lib/dungeon/floorplan";
 import { rollLayout, layoutFloorplan, campMap, WALK_SPEC } from "../lib/dungeon/layout";
-import { lineOfSight, sees, spottedBy, stepFoe, chargePath, chargeFoe, fightReady, arrivalOrder, GUARD_REACH, DOOR_CLEAR, SIGHT_RANGE, SIGHT_NEAR, ALARM_MAX, LATE_GRACE, CHARGE_SPEED, type Foe } from "../lib/dungeon/foes";
+import { lineOfSight, sees, spottedBy, stepFoe, chargePath, chargeFoe, fightReady, arrivalOrder, GUARD_REACH, DOOR_CLEAR, SIGHT_RANGE, SIGHT_NEAR, foeMoods, SLEEP_HEAR, SLEEP_SHARE, RUMMAGE_SHARE, ALARM_MAX, LATE_GRACE, CHARGE_SPEED, type Foe } from "../lib/dungeon/foes";
 import { rollWalkRooms, roomDepth } from "../lib/dungeon/walkRooms";
 import { routeLength } from "../lib/dungeon/map";
 import { fightEnemies, type Room } from "../lib/dungeon/run";
@@ -214,5 +214,37 @@ describe("no ambushes in walked runs, for now (the user, 2026-11-09)", () => {
     expect(camps.some((r) => r.variant === "ambush")).toBe(false);
     expect(camps.filter((r) => r.variant === "plain").length).toBeGreaterThan(20); // (plain and the old ambushes: about two in three)
     expect(camps.every((r) => (r.enemies?.length ?? 0) > 0 && (r.cages?.length ?? 0) > 0)).toBe(true);
+  });
+});
+
+describe("busy foes (moods)", () => {
+  const open = plan(["############", "#..........#", "#..........#", "#..........#", "############"]);
+  const still = (i: number, extra: Partial<Foe> = {}) => foe(2, 2, 0, { room: `room${i % 7}`, index: i, ...extra });
+
+  it("a sleeper notices you only right beside it, whichever way it faces", () => {
+    const f = foe(2, 2, 0, { mood: "sleep" });
+    expect(sees(open, foe(2, 2, 0), { x: 6, y: 2 })).toBe(true);   // awake: in its cone
+    expect(sees(open, f, { x: 6, y: 2 })).toBe(false);              // asleep: too far to hear
+    expect(sees(open, f, { x: 2 - SLEEP_HEAR, y: 2 })).toBe(true);  // right behind it: heard
+  });
+
+  it("a sleeper never turns, but rolls the same dice as a lookout, so nothing else in the room shifts", () => {
+    const a = seeded(5), b = seeded(5);
+    const awake = stepFoe(open, foe(2, 2, 0, { wait: 0 }), 0.1, a), asleep = stepFoe(open, foe(2, 2, 0, { wait: 0, mood: "sleep" }), 0.1, b);
+    expect(asleep.facing).toBe(0);
+    expect(awake.facing).not.toBe(0);
+    expect(a()).toBe(b());
+  });
+
+  it("about the set shares are busy, the same each time; walkers, guards and bosses never", () => {
+    const foes = Array.from({ length: 2000 }, (_, i) => still(i));
+    const moods = foeMoods(foes, 1234), again = foeMoods(foes, 1234);
+    expect(again).toEqual(moods);
+    const share = (m: string) => moods.filter((f) => f.mood === m).length / foes.length;
+    expect(Math.abs(share("sleep") - SLEEP_SHARE)).toBeLessThan(0.05);
+    expect(Math.abs(share("rummage") - RUMMAGE_SHARE)).toBeLessThan(0.05);
+    const special = [still(1, { walks: true }), still(2, { waits: true }), still(3, { guard: { x: 1, y: 1 } }), still(4, { allRound: true })];
+    expect(foeMoods(Array.from({ length: 50 }, () => special).flat(), 99).some((f) => f.mood)).toBe(false);
+    expect(foeMoods(foes, 1235)).not.toEqual(moods); // another run, other sleepers
   });
 });

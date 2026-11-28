@@ -183,6 +183,14 @@ so far, with an in-memory test team; nothing touches a save.)
     don't, so a foe can see you coming down a tunnel. A chest's guards (a mini boss's, a
     guarded storehouse's) see the 7 tiles all round, not in a cone (`allRound`, walkWorld.ts
     `guarding`; the user, 2026-11-21), so a guarded chest can't be crept up on.
+  - **Busy foes** 🧪 (the user, 2026-11-28, to make the dungeon feel alive; foes.ts `foeMoods`):
+    of the foes that stand still, about 30% are asleep (`SLEEP_SHARE`) and 30% rummaging
+    (`RUMMAGE_SHARE`), picked each visit from the run's seed and each foe's room and place (not
+    saved; never a boss, a chest's guard or a walker). A sleeper is drawn slumped, breathing, its
+    "z"s rising, never turns, and notices you only within 1.5 tiles (`SLEEP_HEAR`, in sight), so
+    you can creep past; seen, it wakes with the rest of its room. Rummaging is only a look: it
+    stoops to the floor now and then and sees as a lookout does. (A sleeper still rolls its turn,
+    so no other foe's wandering shifts.)
   - **The chief** 🧪 is waiting (the lab: his fight starts as you step into the camp,
     `ALERT_KINDS`; in the game, see "Bosses wait" under step 7). Won, his cages are listed
     (the live chief's cages, `campCages`).

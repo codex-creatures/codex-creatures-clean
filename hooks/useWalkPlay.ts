@@ -15,6 +15,7 @@ import { walkToward, walkStick, keysPush, isWalkKey, STICK_DEAD, type CanStep } 
 import { shutPlan, FLARE_WALK } from "@/lib/dungeon/torch";
 import type { DungeonId, Room } from "@/lib/dungeon/run";
 import type { WalkRun } from "@/lib/dungeon/walkRun";
+import { foeMoods } from "@/lib/dungeon/foes";
 import type { DungeonMap } from "@/lib/dungeon/map";
 import { foeStarts, guarding, roomIds, thingsOf, solidCells, walkRule, tappedThing, tappedOnRay, usableNear, fromRuns, type Thing } from "@/lib/world/walkWorld";
 import { placementsOfWalk } from "@/lib/world/migrate";
@@ -71,7 +72,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
   const [placed] = useState(() => placementsOfWalk(walk, map, dungeon, room));
   // The walk going on (lib/world/walkSim.ts): you, what you've seen, the lights, foes, the alarm. Kept between frames.
   const [sim] = useState(() => {
-    const s = startWalk(walk, plan, live, { sconces: placed.sconces, candles: placed.candles, foes: guarding(foeStarts(placed, ids, room), layout, room, dungeon, placed), npcs: placed.witches }, fromRuns(walk.known, plan.w * plan.h));
+    const s = startWalk(walk, plan, live, { sconces: placed.sconces, candles: placed.candles, foes: foeMoods(guarding(foeStarts(placed, ids, room), layout, room, dungeon, placed), walk.seed), npcs: placed.witches }, fromRuns(walk.known, plan.w * plan.h));
     if (seeAll) s.known.fill(1);
     const r = startIn ? plan.rooms[startIn]?.[0] : undefined;
     if (r) s.me = { ...s.me, x: Math.floor(r.x + r.w / 2), y: Math.floor(r.y + r.h / 2), path: [] };
