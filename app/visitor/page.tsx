@@ -70,7 +70,7 @@ export default function VisitorPage() {
             </div>
             {trade === "buy" ? (
               <>
-                <p style={{ fontSize: 13, color: "#d8d4c8", margin: "0 0 6px" }}>&ldquo;One of each, friend. It all goes in your Inventory.&rdquo;</p>
+                <p style={{ fontSize: 13, color: "#d8d4c8", margin: "0 0 6px" }}>&ldquo;One of each, friend. It all goes home with you.&rdquo;</p>
                 <MerchantCart wares={waresFor(guest.wares ?? [], loadDungeon().meta, game.wantedPlans(), game.klutz.packs ?? 0, guest.bought)} bought={guest.bought} gold={game.gold} stacks={[]} onBuy={(ws) => ws.forEach(game.buyTavernWare)} />
               </>
             ) : (
@@ -252,7 +252,7 @@ function CollectorDesk({ game }: { game: ReturnType<typeof useGameState> }) {
       <button className="pixel-btn" disabled={!ready} onClick={go}
         style={{ display: "block", width: "100%", minHeight: 44, marginTop: 8, background: armed ? "#6e1f18" : undefined }}>{line}</button>
       <p style={{ fontSize: 12, color: MUTED, margin: "6px 0 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {got ? <>He hands you a card: <span style={{ color: RARITY_COLORS[got.rarity].text }}>{got.name}</span> (in your Inventory)</> : <>You have {game.gold} gold.</>}
+        {got ? <>He hands you a card: <span style={{ color: RARITY_COLORS[got.rarity].text }}>{got.name}</span> (in the Pit, under Cards)</> : <>You have {game.gold} gold.</>}
       </p>
     </div>
   );

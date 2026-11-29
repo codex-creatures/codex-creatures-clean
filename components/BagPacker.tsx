@@ -131,7 +131,7 @@ export default function BagPacker({ game, lab, onSave }: {
           a thing to see it, then Pack it. (Gear on a creature isn't here.) */}
       {!away && (
         <>
-          <div className="pixel-font" style={{ fontSize: 15, color: GOLD, margin: "18px 0 8px" }}>Pack from your Inventory</div>
+          <div className="pixel-font" style={{ fontSize: 15, color: GOLD, margin: "18px 0 8px" }}>Pack from your Storehouse</div>
           <ItemPicker emptyText="Nothing of this kind to pack (gear on a creature isn't here)." start="consumables" small cols={BAG_COLS}
             hint={bag.length >= slots ? "Your bag is full." : "Drag something into your bag, or double-tap it."}
             grab={(x) => ({ onPointerDown: dnd.press(x, { sprite: itemSprite(x) }), ...dnd.handlers })}

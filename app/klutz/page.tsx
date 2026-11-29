@@ -521,7 +521,7 @@ function QuestTalk({ game, first, onKit, onHunt }: { game: ReturnType<typeof use
         {opening && (
           <CodeCache title="Klutz's armoury box" items={q.box ?? []}
             intro="Ten bundles of rusty weapons and dented armour. Tap one to unwrap it."
-            doneLabel="Put it all in your Inventory"
+            doneLabel="Put it all in your Storehouse"
             onDone={() => { setOpening(false); game.handOverBox(); }} />
         )}
       </>,
@@ -529,7 +529,7 @@ function QuestTalk({ game, first, onKit, onHunt }: { game: ReturnType<typeof use
   }
   if (q.stage === "stash") {
     return say(
-      <>&ldquo;There — it&apos;s all in your Inventory. Want me to show you round? The basics, how fights work, how gear works, or the lot?&rdquo;</>,
+      <>&ldquo;There — it&apos;s all in your Storehouse. Want me to show you round? The basics, how fights work, how gear works, or the lot?&rdquo;</>,
       <div style={{ display: "grid", gap: 8 }}>
         <TourChoices />
         <button className="pixel-btn" onClick={game.questSkipTutorial}>Skip the tutorial</button>

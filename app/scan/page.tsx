@@ -254,7 +254,7 @@ export default function ScanPage() {
               <ul>
                 <li><b>Looting:</b> it opens straight away. What&apos;s inside goes to your things, and the window shows your latest {WINDOW_COLS * WINDOW_ROWS} finds until you leave the scanner.</li>
                 <li><b>Storage:</b> the cache waits in the window to open later.</li>
-                <li>A find with no room in your Inventory (a box of weapons, armour or consumables at {BOX_CAP}, or up to {BOX_CAPS[BOX_CAPS.length - 1]} for weapons and armour once built bigger) waits as a cache too, until you make room.</li>
+                <li>A find with no room in your Storehouse (a box of weapons, armour or consumables at {BOX_CAP}, or up to {BOX_CAPS[BOX_CAPS.length - 1]} for weapons and armour once built bigger) waits as a cache too, until you make room.</li>
                 <li>The scanner holds <b>{CACHE_LIMIT}</b> caches. With {CACHE_LIMIT} waiting, scans fail: open some first.</li>
                 {onlineConfig.ok && <li>No connection? A barcode new to you waits <b>sealed</b> 🔒 (it takes a space), and opens once you&apos;re back online: what every barcode holds is kept online, the same for every player.</li>}
                 <li>Tap a cache to open it, or open them all.</li>

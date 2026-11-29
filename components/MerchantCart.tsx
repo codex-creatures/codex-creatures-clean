@@ -23,7 +23,7 @@ const lines = (n: number, lineHeight: number): React.CSSProperties => ({
 
 const detailOf = (w: Ware) => ("backpack" in w ? `Room for ${BACKPACK} things in your bag, from now on (your bindle holds ${BINDLE}).`
   : "bagUp" in w ? "One more slot in your backpack, from now on."
-  : "schematic" in w ? `${SCHEMATICS[w.schematic].desc} Build it at your Inventory.`
+  : "schematic" in w ? `${SCHEMATICS[w.schematic].desc} Build it at home, at the place it's for.`
   : "potion" in w ? `Restores ${POTIONS[w.potion].heal} HP to one creature. In a fight it uses your turn.`
   : "scroll" in w ? `${SCROLL_XP} XP for one creature, or Klutz.`
   : "tool" in w ? TOOLS[w.tool].desc : `${MATERIALS[w.material].desc} Takes a slot (it stacks); it's yours once you're home.`);

@@ -2,7 +2,7 @@
 // components/klutz/KlutzCrate.tsx
 // Klutz's crate (his chest), beside the cage: what he brings home from his
 // trips that isn't a creature or a material: codexes, potions, weapons and
-// armour. Keep a thing (it goes into your Inventory) or sell it for gold. It
+// armour. Keep a thing (it goes into your Storehouse) or sell it for gold. It
 // holds chestSize (lib/klutz.ts): full, he won't set off (a trip can overfill it).
 // Shown in Klutz's Den (app/klutz, its Crate tab).
 

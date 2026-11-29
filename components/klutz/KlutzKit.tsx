@@ -70,7 +70,7 @@ export default function KlutzKit({ game, onEquip, nudge }: { game: ReturnType<ty
         ⚔️ {away ? "Look at his gear" : "Equip"}{free > 0 && <> · <b>{free}</b> points to spend</>}
       </button>
       <div style={{ fontSize: 12, color: MUTED, textAlign: "center", minHeight: 16 }}>
-        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Inventory. Each level gives him % points to spend.</>}
+        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Storehouse. Each level gives him % points to spend.</>}
       </div>
     </div>
   );

@@ -135,8 +135,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ **Klutz's tour** (lib/tour.ts, components/TourOverlay.tsx; the user, 2026-11-01): "Show me round"
   walks you through the Den. Each step dims the screen but one thing (a place's label in the Den, or a
   `data-tour` mark on a screen) with a line from Klutz; a tap anywhere goes on, into a place after
-  it's been lit up in the Den. Altar, Pit, bag and Klutz are entered; cage, crate, pool, bookcase,
-  board, Bestiary and the Labyrinth are explained from the Den. It ends in the Inventory with the
+  it's been lit up in the Den. Altar, Pit and Klutz are entered; cage, cabin, pool, bookcase,
+  board, Bestiary and the Labyrinth are explained from the Den, and the bag at the Labyrinth's door
+  (it's packed there each run, not in the Den; a test checks every place lit up is in the Den). It ends in the Storehouse with the
   box's gear and how to equip it, then the quest carries on (armour on, then "Deal"). The aim: a new
   player understands ~70% of the game. Skip tour any time; it resumes where you left it (its own
   save field, `tour`, with which tour it is: none means the full one); a "Tutorial" button beside Equip on
