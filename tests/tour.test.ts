@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { TOURS, TOUR_CHOICES, TOUR_FIELD, tourAt, startTour, nextTourStep, endTour, tourDenTarget, type TourId } from "../lib/tour";
 import { OBJ } from "../lib/den3d/objects";
+import { stations } from "../lib/den3d/layout";
 import { OWN_FIELDS, writeMainSave, readSave } from "../lib/save";
 
 // Minimal in-memory stand-in for the browser's localStorage.
@@ -26,7 +27,7 @@ function marks(dir: string, found = new Set<string>()): Set<string> {
 }
 
 // The Den place you're shown before going into each screen.
-const PLACE_OF: Record<string, number> = { "/altar": OBJ.altar, "/pit": OBJ.pit, "/bag": OBJ.bag, "/klutz": OBJ.klutz, "/chest": OBJ.chest, "/guide": OBJ.scroll };
+const PLACE_OF: Record<string, number> = { "/altar": OBJ.altar, "/pit": OBJ.pit, "/klutz": OBJ.klutz, "/chest": OBJ.chest, "/guide": OBJ.scroll };
 // …or its button in the Den's dock (the scanner, since 2026-11-18).
 const DOCK_OF: Record<string, string> = { "/scan": "scan-button" };
 const IDS = Object.keys(TOURS) as TourId[];
@@ -58,7 +59,8 @@ describe("Klutz's tours", () => {
 
   it("only lights up things the screens mark, and Den places that exist", () => {
     const have = new Set([...marks(join(__dirname, "../app")), ...marks(join(__dirname, "../components"))]);
-    const places = new Set<number>(Object.values(OBJ));
+    // The Den's places, all of them built (not every OBJ id: the bag left the Den in 2026-11), and Klutz, who walks it.
+    const places = new Set<number>([...stations({ opened: true, pit: true, trainingPit: true, repaired: true }).flatMap((p) => (p.obj === undefined ? [] : [p.obj])), OBJ.klutz]);
     const bad = IDS.flatMap((id) => TOURS[id].flatMap((s, i) => {
       if (!s.target) return [];
       if (s.target.startsWith("den-")) return places.has(Number(s.target.slice(4))) && s.path === "/" ? [] : [`${id} ${i}: ${s.target}`];

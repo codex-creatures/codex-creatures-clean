@@ -42,7 +42,7 @@ const BASICS: TourStep[] = [
   { path: "/", target: "scan-button", say: "The scanner. Scan a real barcode (a cereal box, a book, anything) and it cracks open a Code Cache: creatures, gear or potions." },
   { path: "/scan", target: "altar-progress", say: "How much of the world you've discovered, and your explorer level. Scanning raises it, and higher levels turn up rarer creatures." },
   { path: "/scan", target: "scan", say: "Tap here to scan with your camera. Every barcode holds something different, and it's the same thing for every player." },
-  { path: "/scan", target: "scan-mode", say: "Looting opens caches straight away. Storage keeps them sealed here to open later." },
+  { path: "/scan", target: "scan-mode", say: "Looting opens caches straight away. Storage keeps them here, unopened, for later." },
   { path: "/scan", target: "altar-window", say: "Your finds land here. The brighter the colour, the rarer: common, uncommon, rare, epic, legendary." },
 
   // The Soul Altar
@@ -50,18 +50,19 @@ const BASICS: TourStep[] = [
 
   // The Pit
   { path: "/", target: den(OBJ.pit), say: "The Pit. Your creatures live here." },
-  { path: "/pit", target: "tabs", say: "Creatures: everyone you own. Roster: the ones you've starred ★, picked first for the Labyrinth. Cards: collect 3 of a creature to summon it at the Soul Altar." },
+  { path: "/pit", target: "tabs", say: "Creatures: everyone you own. ★ Teams: line-ups saved for the Labyrinth (add one from its window). Cards: collect 3 of a creature to summon it at the Soul Altar." },
   { path: "/pit", target: "grid", say: "Tap a creature to see its level, stats and moves, and to put weapons and armour on it." },
   { path: "/pit", target: "parts", say: "Items flips to your gear, so you can kit them out without leaving." },
 
-  // The Battle Bag
-  { path: "/", target: den(OBJ.bag), say: "Your bag. Whatever you pack comes into the Labyrinth with you." },
-  { path: "/bag", say: "Pack potions to heal between rooms, and spare gear to swap in. Room's tight, and anything you find down there needs a free slot to come home." },
+  // The bag: not in the Den (the new Den, 2026-11-18), packed at the Labyrinth's entrance each run.
+  // (Still two steps, so a tour saved halfway carries on at the same place.)
+  { path: "/", target: den(OBJ.arch), say: "Your bag's packed at the Labyrinth's door, on its Bag tab, every run: whatever you pack comes in with you." },
+  { path: "/", target: den(OBJ.arch), say: "Pack potions to heal between rooms, and spare gear to swap in. Room's tight, and anything you find down there needs a free slot to come home." },
 
   // Around the Den
   { path: "/", target: den(OBJ.chest), say: "Your Storehouse: every weapon, piece of armour and potion you own. The gear from my box is in there." },
   { path: "/", target: den(OBJ.cage), say: "The cage. Creatures I catch wait in here for you: keep them, or let them go." },
-  { path: "/", target: den(OBJ.crate), say: "My den, behind my crate. What I bring back from hunting waits in it, with my kit and the tales of my trips." },
+  { path: "/", target: den(OBJ.crate), say: "My cabin. What I bring back from hunting waits in my crate in there, with my kit and the tales of my trips." },
 
   // Klutz
   { path: "/", target: den(OBJ.klutz), say: "And that's me! Lend me some gear and I'll hunt in the Labyrinth for you." },
