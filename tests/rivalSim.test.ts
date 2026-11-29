@@ -1,13 +1,13 @@
 // tests/rivalSim.test.ts: the ranked ladder's simulated rivals (lib/pvp/rivalSim.ts, lib/pvp/rivals.ts).
 // - Quick: one seeded rival plays a little, and what it ends with hangs together.
 // - The rosters in lib/pvp/rivals.json still load and each rival fields a team in both ranked formats.
-// - With WRITE_RIVALS=1 (`npm run pvp:rivals`), the seven rivals are played through and the file is written.
+// - With `npm run pvp:rivals`, the fifteen rivals are played through, placed, and their files written.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isCreatureDrop, isItemDrop } from "../lib/types";
 import { findCreatureTemplate } from "../lib/creatures/creatureData";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, TAUGHT_NAMES, TARGET, goHome, newSim, simRun, simScan, placeRivals, placementPairs, simulateGold, simulateRivals } from "../lib/pvp/rivalSim";
+import { GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, goHome, newSim, simRun, simScan, placeRivals, placementPairs, simulateNamed } from "../lib/pvp/rivalSim";
 
 
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
@@ -81,38 +81,33 @@ describe("the rivals in the repo", () => {
   });
 });
 
-// The writers: `npm run pvp:rivals` (the Silver band) and `npm run pvp:rivals -- gold` (the Gold band:
-// scripts/pvp-rivals.mjs plays each Gold rival in its own process, WRITE_RIVALS=gold-part, into
-// GOLD_PARTS, then WRITE_RIVALS=gold places all fifteen, placeRivals, and writes both files).
-const GOLD_PARTS = "lib/pvp/.gold-parts";
+// The writer: `npm run pvp:rivals` (scripts/pvp-rivals.mjs) plays each of the fifteen in its own process,
+// side by side (WRITE_RIVALS=part, RIVAL_ONLY=<name>, into PARTS), then WRITE_RIVALS=all places them all
+// afresh (placeRivals) and writes both bands' files.
+const PARTS = "lib/pvp/.rival-parts";
 const mode = process.env.WRITE_RIVALS;
-it.skipIf(mode !== "gold-part")("plays one Gold rival", () => {
-  const only = (process.env.RIVAL_ONLY ?? "").split(",").filter(Boolean);
-  mkdirSync(GOLD_PARTS, { recursive: true });
-  for (const r of simulateGold((line) => console.log(line), only)) writeFileSync(`${GOLD_PARTS}/${r.id}.json`, JSON.stringify(r));
+it.skipIf(mode !== "part")("plays one rival", () => {
+  mkdirSync(PARTS, { recursive: true });
+  for (const name of (process.env.RIVAL_ONLY ?? "").split(",").filter(Boolean)) {
+    const r = simulateNamed(name, (line) => console.log(line));
+    writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
+  }
 }, 4 * 60 * 60 * 1000);
-const band = mode === "gold" ? "gold" : "silver";
-it.skipIf(!mode || mode === "gold-part")(`writes the ${band} band's rivals`, () => {
-  const names = band === "gold" ? GOLD_NAMES : RIVAL_NAMES;
-  // (The Gold band: the parts, then everyone placed afresh; the Silver band's file gets its new ratings.)
-  const silverFile = JSON.parse(readFileSync("lib/pvp/rivals.json", "utf8")) as Rival[];
-  const goldFile = GOLD_NAMES.map((n) => JSON.parse(readFileSync(`${GOLD_PARTS}/${n.toLowerCase()}.json`, "utf8")) as Rival);
-  const placed = band === "gold" ? placeRivals([...silverFile, ...goldFile].map(loadRival), undefined, undefined, (line) => console.log(line)) : [];
+it.skipIf(mode !== "all")("writes the rivals", () => {
+  const part = (n: string) => JSON.parse(readFileSync(`${PARTS}/${n.toLowerCase()}.json`, "utf8")) as Rival;
+  const silver = RIVAL_NAMES.map(part), gold = GOLD_NAMES.map(part);
+  const placed = placeRivals([...silver, ...gold].map(loadRival), undefined, undefined, (line) => console.log(line));
   const rated = (rs: Rival[]) => rs.map((r) => ({ ...r, rating: placed.find((p) => p.id === r.id)!.rating }));
-  if (band === "gold") writeFileSync("lib/pvp/rivals.json", JSON.stringify(rated(silverFile), null, 1) + "\n");
-  const rivals = band === "gold" ? rated(goldFile) : simulateRivals((line) => console.log(line), RIVAL_NAMES);
-  if (band === "gold") console.log(`placed: ${[...placed].sort((a, b) => b.rating - a.rating).map((r) => `${r.name}${r.band ? (r.taught ? " (G, taught)" : " (G)") : " (S)"} ${r.rating}`).join(", ")}`);
+  const rivals = [...rated(silver), ...rated(gold)];
   for (const r of rivals) {
     const cs = r.inventory.filter(isCreatureDrop);
     const top = [...cs].sort((a, b) => (b.level ?? 1) - (a.level ?? 1)).slice(0, 5);
-    console.log(`${r.name}: explorer ${r.player.level}, ${r.stats.scans} scans, runs ${JSON.stringify(r.stats.runs)}, clears ${JSON.stringify(r.stats.clears)}, ${Math.round(r.stats.playTime / 60)} min, ${r.stats.gold}g; Klutz Lv${r.stats.klutz?.level} after ${r.stats.klutz?.trips} trips; ${cs.length} creatures: ${top.map((c) => `${c.name} Lv${c.level} ${c.rarity[0]}`).join(", ")}`);
+    console.log(`${r.name} (${r.band ?? "silver"}, ${r.skill}): explorer ${r.player.level}, ${r.stats.scans} scans, runs ${JSON.stringify(r.stats.runs)}, clears ${JSON.stringify(r.stats.clears)}, ${cs.length} creatures: ${top.map((c) => `${c.name} Lv${c.level} ${c.rarity[0]}`).join(", ")}`);
   }
-  console.log(`ratings after the warm-up: ${rivals.map((r) => `${r.name} ${r.rating}`).join(", ")}`);
-  const problems = rivals.flatMap(checkRival);
-  expect(problems).toEqual([]);
-  writeFileSync(band === "gold" ? "lib/pvp/rivals-gold.json" : "lib/pvp/rivals.json", JSON.stringify(rivals, null, 1) + "\n");
-  expect(rivals.length).toBe(names.length);
-  expect(TARGET.totalRuns).toBeGreaterThan(0);
+  console.log(`placed: ${[...rivals].sort((a, b) => b.rating - a.rating).map((r) => `${r.name} (${r.band ?? "silver"}, ${r.skill}) ${r.rating}`).join(", ")}`);
+  expect(rivals.flatMap(checkRival)).toEqual([]);
+  writeFileSync("lib/pvp/rivals.json", JSON.stringify(rated(silver), null, 1) + "\n");
+  writeFileSync("lib/pvp/rivals-gold.json", JSON.stringify(rated(gold), null, 1) + "\n");
 }, 60 * 60 * 1000);
 
 describe("the bands", () => {
@@ -127,14 +122,19 @@ describe("the bands", () => {
     }
     expect(placementPairs(ids, 10)).toEqual(pairs);
   });
-  it("the Gold band is eight, three of them taught, each taught one carrying its ranked picks", () => {
-    const gold = RIVALS.filter((r) => r.band === "gold");
-    expect(gold.map((r) => r.name)).toEqual(GOLD_NAMES);
-    expect(gold.filter((r) => r.taught).map((r) => r.name)).toEqual(TAUGHT_NAMES);
-    for (const r of gold.filter((x) => x.taught)) for (const f of Object.values(RANKED_FORMATS)) expect(r.teams?.[f.id]?.length).toBeGreaterThanOrEqual(f.size);
+  it("the Gold band is eight; skills are dealt apart from the bands, five of each, the clever carrying their ranked picks", () => {
+    expect(RIVALS.filter((r) => r.band === "gold").map((r) => r.name)).toEqual(GOLD_NAMES);
     expect(RIVALS.filter((r) => !r.band).map((r) => r.name)).toEqual(RIVAL_NAMES);
+    for (const r of RIVALS) expect(r.skill).toBe(SKILLS[r.name]);
+    for (const k of ["clever", "average", "poor"] as const) expect(RIVALS.filter((r) => r.skill === k)).toHaveLength(5);
+    // (Not by band: each band has more than one skill in it.)
+    for (const band of [undefined, "gold"]) expect(new Set(RIVALS.filter((r) => r.band === band).map((r) => r.skill)).size).toBeGreaterThan(1);
+    for (const r of RIVALS) {
+      expect(r.ai).toBe(r.skill === "poor" ? "normal" : undefined);
+      for (const f of Object.values(RANKED_FORMATS)) expect(r.skill === "clever" ? r.teams?.[f.id]?.length ?? 0 : f.size).toBeGreaterThanOrEqual(f.size);
+    }
   });
-  it("a taught rival's own order for a queue decides who it brings and who leads", () => {
+  it("a clever rival's own order for a queue decides who it brings and who leads", () => {
     const r = RIVALS[0], f = RANKED_FORMATS["3v3"];
     const usual = rivalCandidates(r, f).map((c) => c.drop.id);
     const flipped = [...usual].reverse();
@@ -144,11 +144,9 @@ describe("the bands", () => {
   });
 });
 
-// The bands compared (BANDS_SIM=1, minutes): every Gold rival against every Silver rival in both queues,
-// two games each, and the taught three against the other five. A report, not a rule.
-it.skipIf(!process.env.BANDS_SIM)("the Gold band against the Silver band, taught and not", () => {
-  const silver = RIVALS.filter((r) => !r.band), gold = RIVALS.filter((r) => r.band === "gold");
-  const lines: string[] = [];
+// The skills compared (BANDS_SIM=1, many minutes): every rival against every other in both queues, two
+// games each way; each skill's share of its games against the other skills. A report, not a rule.
+it.skipIf(!process.env.BANDS_SIM)("the skills against each other", () => {
   const score = (a: Rival, b: Rival) => {
     let w = 0, n = 0;
     for (const f of Object.values(RANKED_FORMATS)) for (let g = 0; g < 2; g++) {
@@ -158,14 +156,15 @@ it.skipIf(!process.env.BANDS_SIM)("the Gold band against the Silver band, taught
     }
     return { w, n };
   };
-  const tally = (who: Rival[], vs: Rival[]) => who.map((a) => { const t = vs.filter((b) => b.id !== a.id).map((b) => score(a, b)).reduce((x, y) => ({ w: x.w + y.w, n: x.n + y.n }), { w: 0, n: 0 }); lines.push(`${a.name}${a.taught ? " (taught)" : ""}: ${t.w}/${t.n} v ${vs === silver ? "Silver" : "Gold"}`); return t; })
-    .reduce((x, y) => ({ w: x.w + y.w, n: x.n + y.n }), { w: 0, n: 0 });
-  const pct = (t: { w: number; n: number }) => `${Math.round((100 * t.w) / Math.max(1, t.n))}%`;
-  const taught = gold.filter((r) => r.taught), plain = gold.filter((r) => !r.taught);
-  const tv = tally(taught, silver), pv = tally(plain, silver);
-  let tp = { w: 0, n: 0 };
-  for (const a of taught) for (const b of plain) { const s = score(a, b); tp = { w: tp.w + s.w, n: tp.n + s.n }; }
-  lines.push(`taught v Silver ${pct(tv)}, untaught Gold v Silver ${pct(pv)}, taught v untaught Gold ${pct(tp)} (${tp.n} games)`);
+  const lines: string[] = [];
+  const by: Record<string, { w: number; n: number }> = {};
+  for (let i = 0; i < RIVALS.length; i++) for (let j = i + 1; j < RIVALS.length; j++) {
+    const a = RIVALS[i], b = RIVALS[j], t = score(a, b);
+    const key = (x: Rival, y: Rival) => `${x.skill} v ${y.skill}`;
+    by[key(a, b)] = { w: (by[key(a, b)]?.w ?? 0) + t.w, n: (by[key(a, b)]?.n ?? 0) + t.n };
+    by[key(b, a)] = { w: (by[key(b, a)]?.w ?? 0) + t.n - t.w, n: (by[key(b, a)]?.n ?? 0) + t.n };
+  }
+  for (const [k, t] of Object.entries(by).sort()) lines.push(`${k}: ${Math.round((100 * t.w) / t.n)}% of ${t.n}`);
   console.log(lines.join("\n"));
-  expect(tv.n + pv.n).toBeGreaterThan(0);
-}, 2 * 60 * 60 * 1000);
+  expect(lines.length).toBeGreaterThan(0);
+}, 3 * 60 * 60 * 1000);

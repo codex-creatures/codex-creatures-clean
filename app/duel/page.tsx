@@ -143,7 +143,7 @@ export default function DuelPage() {
         });
         duel.current = d;
         setView(d.view);
-        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m) });
+        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m), level: r.ai });
         d.peer(true);
         rival.current.start();
       })();

@@ -112,8 +112,8 @@ export const RIVAL_AI: AiLevel = "normal";
 // The first seven are the Silver band, played as above. The Gold band is
 // played further: the Hard AI in the dungeons too, 150 scans, and at the
 // Hydra till it's beaten (HYDRA_TRIES at most; one that still hasn't joins as
-// it is: the user, "just let him join as he is"). Three of the Gold band are
-// "taught" what the ranked matches so far showed (TAUGHT, below).
+// it is: the user, "just let him join as he is"). The band is how far a rival
+// has got; how well it plays is a dial of its own (SKILLS, below).
 export type BandId = "silver" | "gold";
 export type Band = { id: BandId; ai: AiLevel; target: typeof TARGET; hydraTries: number; rating: number };
 export const HYDRA_TRIES = 80;
@@ -123,9 +123,26 @@ export const BANDS: Record<BandId, Band> = {
   gold: { id: "gold", ai: "hard", target: GOLD_TARGET, hydraTries: HYDRA_TRIES, rating: ELO_START },
 };
 export const GOLD_NAMES = ["Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
-// The three Gold rivals taught from the ranked data (the other five build as the Silver band does).
-export const TAUGHT_NAMES = ["Crag", "Flint", "Onyx"];
 export const RIVAL_COUNT = RIVAL_NAMES.length + GOLD_NAMES.length;
+
+// ── How well each plays (the user, 2026-11-30: "someone who plays very well with a poor team and
+// another who has great items that plays poor") ─────────────────────
+// A dial apart from the band, dealt by a seeded shuffle so it doesn't follow the band: five of each.
+// - clever: taught from the ranked data (TAUGHT: its moves, and its ranked teams tried out), the Hard AI;
+// - average: builds as the first seven always did, the Hard AI;
+// - poor: no taste for utility moves, and plays its ranked matches with the Normal AI.
+export type RivalSkill = "clever" | "average" | "poor";
+export const RIVAL_SKILLS: RivalSkill[] = ["clever", "average", "poor"];
+export const SKILL_AI: Record<RivalSkill, AiLevel> = { clever: "hard", average: "hard", poor: "normal" };
+export const SKILLS: Record<string, RivalSkill> = (() => {
+  const names = [...RIVAL_NAMES, ...GOLD_NAMES];
+  const rng = dice(20261130);
+  for (let i = names.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [names[i], names[j]] = [names[j], names[i]]; }
+  return Object.fromEntries(names.map((n, i) => [n, RIVAL_SKILLS[i % RIVAL_SKILLS.length]]));
+})();
+const BAND_OF = (name: string): Band => (GOLD_NAMES.includes(name) ? BANDS.gold : BANDS.silver);
+// Each rival's seed: the Silver band's as they always were, the Gold band's from its own base.
+const SEED_OF = (name: string) => (GOLD_NAMES.includes(name) ? 20261129 + GOLD_NAMES.indexOf(name) * 7919 : 20261124 + RIVAL_NAMES.indexOf(name) * 7919);
 // Potions it carries at most, and when it drinks one (share of HP).
 const POTIONS_MAX = 6, DRINK_AT = 0.45;
 // Seconds of real play each thing stands for, to give a rival a play time (and to run Klutz's clock).
@@ -139,7 +156,7 @@ const NIGHT_MS = 12 * 60 * 60 * 1000;
 const KLUTZ_ID = "klutz-companion";
 
 type Rng = () => number;
-const dice = (seed: number): Rng => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function dice(seed: number): Rng { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const pick = <T,>(rng: Rng, xs: readonly T[]): T => xs[Math.floor(rng() * xs.length)];
 const order = (r?: Rarity) => RARITIES.indexOf(r ?? "common");
 const sum = (o: Record<string, number> | undefined) => Object.values(o ?? {}).reduce((a, b) => a + b, 0);
@@ -155,7 +172,7 @@ export const tasteFor = (rng: Rng): Taste => ({ utility: rng() * 0.6, offStyle: 
 
 type Sim = {
   name: string; seed: number; rng: Rng; taste: Taste;
-  band: Band; taught: boolean;
+  band: Band; skill: RivalSkill; taught: boolean;
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
   gold: number; player: Progress;
@@ -192,7 +209,7 @@ function teamFor(s: Sim, n: number): string[] {
 }
 
 // ── A new player ──────────────────────────────────────────────────────
-export function newSim(seed: number, name: string, band: Band = BANDS.silver, taught = false): Sim {
+export function newSim(seed: number, name: string, band: Band = BANDS.silver, skill: RivalSkill = "average"): Sim {
   const rng = dice(seed);
   // (The starter rolls with the game's dice: this seed's, for the moment.)
   const real = Math.random;
@@ -200,7 +217,8 @@ export function newSim(seed: number, name: string, band: Band = BANDS.silver, ta
   let starter: CreatureOrItemDrop;
   try { starter = starterCreature() as CreatureOrItemDrop; } finally { Math.random = real; }
   return {
-    name, seed, rng, taste: tasteFor(rng), band, taught,
+    name, seed, rng, band, skill, taught: skill === "clever",
+    taste: ((t: Taste) => (skill === "poor" ? { ...t, utility: 0 } : t))(tasteFor(rng)),
     inventory: [starter], equipment: {}, gold: 0, player: { level: 1, xp: 0 },
     firstScans: { ...NEW_FIRST_SCANS }, scans: 0, scanCodes: 0,
     meta: { runs: 0, clears: 0, injuries: {}, bag: [], bagSize: BINDLE },
@@ -620,9 +638,9 @@ function nextDungeon(s: Sim, lastDied: boolean): DungeonId | null {
   return open;
 }
 
-export function simulateRival(seed: number, name: string, onLog?: (line: string) => void, band: Band = BANDS.silver, taught = false): Rival {
+export function simulateRival(seed: number, name: string, onLog?: (line: string) => void, band: Band = BANDS.silver, skill: RivalSkill = "average"): Rival {
   const real = Math.random;
-  const s = newSim(seed, name, band, taught);
+  const s = newSim(seed, name, band, skill);
   const TARGET = band.target;
   Math.random = s.rng;
   try {
@@ -700,7 +718,7 @@ function toRival(s: Sim): Rival {
   const inventory = [...keep, ...items(s).filter((g) => wornIds.has(g.id)), ...spares];
   return {
     id: s.name.toLowerCase(), name: s.name, seed: s.seed, player: { level: s.player.level, xp: s.player.xp }, rating: s.band.rating,
-    ...(s.band.id !== "silver" ? { band: s.band.id } : {}), ...(s.taught ? { taught: true } : {}),
+    ...(s.band.id !== "silver" ? { band: s.band.id } : {}), skill: s.skill, ...(SKILL_AI[s.skill] !== RIVAL_PVP_AI ? { ai: SKILL_AI[s.skill] } : {}),
     stats: {
       ...s.stats, scans: s.scans, gold: s.gold, species: new Set(creatures(s).map((c) => c.creatureId)).size, path: [...s.path],
       klutz: { level: s.klutz.level ?? 1, trips: s.klutzTrips, learned: [...(s.klutz.learned ?? [])] },
@@ -728,17 +746,8 @@ export function warmUp(rivals: Rival[], seed = 1, onLog?: (line: string) => void
   return out;
 }
 
-// All seven, seeded apart, then warmed up.
-export function simulateRivals(onLog?: (line: string) => void, names = RIVAL_NAMES, baseSeed = 20261124): Rival[] {
-  return warmUp(names.map((name, i) => simulateRival(baseSeed + i * 7919, name, onLog)), baseSeed, onLog);
-}
-
-// The Gold band (the user, 2026-11-29): eight more, seeded apart from the Silver band, played with the
-// Hard AI to a Hydra clear; three of them taught (TAUGHT_NAMES). `only` plays some of them (the writer
-// runs them side by side); the warm-up is then warmUpBand.
-export function simulateGold(onLog?: (line: string) => void, only: readonly string[] = GOLD_NAMES, baseSeed = 20261129): Rival[] {
-  return GOLD_NAMES.flatMap((name, i) => (only.includes(name) ? [simulateRival(baseSeed + i * 7919, name, onLog, BANDS.gold, TAUGHT_NAMES.includes(name))] : []));
-}
+// One rival by name, from either band, with its own seed and skill.
+export const simulateNamed = (name: string, onLog?: (line: string) => void) => simulateRival(SEED_OF(name), name, onLog, BAND_OF(name), SKILLS[name]);
 
 // The placement (the user, 2026-11-29: "make everyone the same rank then have them battle each other
 // 10 times each to decide who falls into what rank"): every rival back to ELO_START, then each plays

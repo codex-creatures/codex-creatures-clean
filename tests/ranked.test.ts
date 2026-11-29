@@ -6,7 +6,7 @@ import { RANKED_FORMATS, RANKED_QUEUES, rankedQueueOf } from "../lib/pvp/ranked"
 import { parseFormat } from "../lib/pvp/formats";
 import { ELO_K, eloUpdate } from "../lib/pvp/elo";
 import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked } from "../lib/online/ranked";
-import { playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
+import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
 import { RIVALS } from "../lib/pvp/rivals";
 import type { BattleEvent } from "../lib/combat/battle";
@@ -111,11 +111,13 @@ describe("the rivals' daily round", () => {
     const seen: number[] = [];
     const s = await startDailyRound(posting.client, new Date("2026-11-25T10:00:00Z"), async (d, ids, onBattle) =>
       roundPairs(d, ids).map((p, i) => { onBattle(i + 1); seen.push(i + 1); return { a: p.a, b: p.b, format: p.format.id, winner: "a" as const, log: [] }; }));
-    expect(s).toMatchObject({ day: "2026-11-25", status: "posted", of: RIVALS.length, played: RIVALS.length });
-    expect(seen).toHaveLength(RIVALS.length);
+    const n = roundPairs("2026-11-25", RIVALS.map((r) => r.id)).length;
+    expect(s).toMatchObject({ day: "2026-11-25", status: "posted", of: n, played: n });
+    expect(seen).toHaveLength(n);
     const post = posting.calls.find((c) => c.fn === "rival_round")!;
     expect(post.args.day).toBe("2026-11-25");
-    expect((post.args.results as unknown[]).length).toBe(RIVALS.length);
+    expect((post.args.results as unknown[]).length).toBe(n);
+    expect(n).toBeLessThanOrEqual(ROUND_MAX); // (the server takes no more in a day: supabase/migrations rival_round)
   });
 });
 

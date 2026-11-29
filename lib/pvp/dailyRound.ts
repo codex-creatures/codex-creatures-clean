@@ -19,6 +19,10 @@ import { RIVAL_PVP_AI, playRivalMatch } from "./rivalMatch";
 import { RIVALS, rivalById } from "./rivals";
 import { fetchLadder, postRivalRound, type RoundResult } from "../online/ranked";
 
+// The most battles the server takes in a day's round (rival_round: raised from 20 to 40 on 2026-11-30, when
+// the round grew to DAILY_GAMES each for fifteen rivals).
+export const ROUND_MAX = 40;
+
 export type RoundState = { day: string; played: number; of: number; status: "playing" | "posted" | "taken" | "failed" };
 // Who plays the battles: here, or (the portal) a worker, so the game doesn't stall. onBattle: one more done.
 export type RoundPlayer = (day: string, ids: string[], onBattle: (done: number) => void) => Promise<RoundResult[]>;

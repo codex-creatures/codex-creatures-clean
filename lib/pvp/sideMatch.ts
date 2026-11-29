@@ -39,12 +39,30 @@ const playHere: SidePlayer = async (pair) => {
   return playRoundBattle(pair);
 };
 
-// Plays one side match and posts it. true if it counted on the ladder.
+// After each ranked match, this many side matches, one after another (the user, 2026-11-30: three, so the
+// ranks settle sooner; each a fresh pair).
+export const SIDE_MATCHES = 3;
+
+// Plays the side matches (or just the pair given) and posts them. true if any counted on the ladder.
 // (Without a pair given, the ladder's ratings are fetched to keep the two in one rank.)
 export async function startSideMatch(client: SupabaseClient, format: PvpFormat, play: SidePlayer = playHere, given?: SidePair | null): Promise<boolean> {
   try {
-    const pair = given !== undefined ? given : pickSidePair(format, undefined, undefined, await ratingsNow(client));
-    if (!pair) return false;
+    if (given !== undefined) return given ? await playOne(client, play, given) : false;
+    let ratings = await ratingsNow(client), any = false;
+    for (let n = 0; n < SIDE_MATCHES; n++) {
+      const pair = pickSidePair(format, undefined, undefined, ratings);
+      if (!pair) break;
+      const ok = await playOne(client, play, pair);
+      any ||= ok;
+      if (ok && n + 1 < SIDE_MATCHES) ratings = (await ratingsNow(client)) ?? ratings;
+    }
+    return any;
+  } catch {
+    return false;
+  }
+}
+async function playOne(client: SupabaseClient, play: SidePlayer, pair: SidePair): Promise<boolean> {
+  try {
     const r = await play(pair);
     return r ? await postRivalMatch(client, r) : false;
   } catch {

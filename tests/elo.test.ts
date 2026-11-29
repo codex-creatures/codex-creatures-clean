@@ -1,6 +1,6 @@
 // tests/elo.test.ts: the ranked ladder's rating (lib/pvp/elo.ts).
 import { describe, expect, it } from "vitest";
-import { ELO_K, ELO_START, MATCH_SPREAD, RANKS, inRange, matchWeight, rankOf, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
+import { DAILY_GAMES, ELO_K, ELO_START, MATCH_SPREAD, RANKS, inRange, matchWeight, rankOf, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
 import { pickSidePair } from "../lib/pvp/sideMatch";
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
 
@@ -58,12 +58,14 @@ describe("matchmaking", () => {
 describe("the daily round", () => {
   const ids = ["blaze", "cinder", "dusk", "ember", "frost", "gale", "hollow"];
 
-  it("puts every rival in exactly two battles, and the same ones for the same day", () => {
+  it(`puts every rival in exactly ${DAILY_GAMES} battles against different rivals, and the same ones for the same day`, () => {
     const pairs = dailyPairs(ids, "2026-11-24");
-    expect(pairs).toHaveLength(ids.length);
+    expect(pairs).toHaveLength((ids.length * DAILY_GAMES) / 2);
     const count: Record<string, number> = {};
     for (const [a, b] of pairs) { expect(a).not.toBe(b); count[a] = (count[a] ?? 0) + 1; count[b] = (count[b] ?? 0) + 1; }
-    for (const id of ids) expect(count[id]).toBe(2);
+    for (const id of ids) expect(count[id]).toBe(DAILY_GAMES);
+    expect(new Set(pairs.map((p) => [...p].sort().join())).size).toBe(pairs.length);
+    expect(dailyPairs(ids, "2026-11-24", 2)).toHaveLength(ids.length); // (two each: the ring alone)
     expect(dailyPairs([...ids].reverse(), "2026-11-24")).toEqual(pairs);
   });
 

@@ -28,10 +28,12 @@ export function playBattle(state: BattleState, mine: AiLevel, theirs: AiLevel): 
 
 export type RivalMatch = { a: string; b: string; format: string; winner: "a" | "b" | "draw"; rounds: number; state: BattleState };
 
-// Two rivals fight in a format: each brings its team (the strongest that fit) and leads with the first of them.
+// Two rivals fight in a format: each brings its team (the strongest that fit) and leads with the first of them,
+// each playing with its own AI (a poor player's Normal), else the level given.
 export function playRivalMatch(a: Rival, b: Rival, f: PvpFormat, level: AiLevel = RIVAL_PVP_AI): RivalMatch | null {
   const ta = chooseFighters(rivalTeam(a, f), firstPicks(f.size), f.size), tb = chooseFighters(rivalTeam(b, f), firstPicks(f.size), f.size);
   if (ta.fighters.length < f.size || tb.fighters.length < f.size) return null;
-  const end = playBattle(createBattle(ta.fighters, tb.fighters), level, level);
+  const lv = (r: Rival) => (level === RIVAL_PVP_AI ? r.ai ?? level : level);
+  const end = playBattle(createBattle(ta.fighters, tb.fighters), lv(a), lv(b));
   return { a: a.id, b: b.id, format: f.id, winner: end.winner === "A" ? "a" : end.winner === "B" ? "b" : "draw", rounds: end.round, state: end };
 }

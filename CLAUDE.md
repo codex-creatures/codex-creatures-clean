@@ -136,7 +136,7 @@ https://github.com/codex-creatures/codex-creatures-clean) as the copy that Verce
 | `npm run lint` | ESLint |
 | `npm run registry:rules` | after changing scan odds, rarity weights, species, weapon/armour kinds or soul stones: writes a migration with the global registry's new rules (then apply it to Supabase). A test fails until it's done |
 | `npm run props:sprites` | after adding art: refreshes the prop builder's list of pictures (lib/props/sprites.json) |
-| `npm run pvp:rivals` | plays the ranked ladder's Silver band of seven simulated rivals through the game again (lib/pvp/rivalSim.ts, about 4 min) and writes lib/pvp/rivals.json; `-- gold` the Gold band's eight (lib/pvp/rivals-gold.json, side by side, much longer); only when the user asks (every player meets these rosters) |
+| `npm run pvp:rivals` | plays the ranked ladder's fifteen simulated rivals through the game again side by side (lib/pvp/rivalSim.ts, about 40 min), places them afresh and writes lib/pvp/rivals.json and rivals-gold.json; then a migration with their new ratings; only when the user asks (every player meets these rosters) |
 | `npm run setup:google` | one-off: sets up Google sign-in (the user runs it in their own terminal: it asks for secrets) |
 | `npm run build:offline` | static export into `codex-offline/` with `Play (Windows).bat` (PowerShell server on :8123) |
 | `Start Game.bat` / `Update.bat` | the user's double-click launchers (`scripts/game-status.mjs`, `open-when-ready.mjs`, `update.mjs`) |

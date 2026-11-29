@@ -46,5 +46,5 @@ next-env.d.ts
 # the 3D model trial of 2026-11-18 (Meshy and Rodin .glb files, 57 MB): kept on this laptop only
 /art/models-samples/
 
-# The Gold rivals' parts while scripts/pvp-rivals.mjs plays them
-lib/pvp/.gold-parts/
+# The rivals' parts while scripts/pvp-rivals.mjs plays them
+lib/pvp/.rival-parts/

@@ -71,9 +71,11 @@ export function pickRival<T extends { id: string; rating: number }>(rivals: read
 }
 
 // The day's rival round: the rivals in a ring, shuffled by the day, each
-// fighting its two neighbours (so n rivals make n battles, each rival in
-// two). Two rivals make one battle.
-export function dailyPairs(ids: readonly string[], day: string): [string, string][] {
+// fighting the DAILY_GAMES / 2 on either side of it (so with enough rivals,
+// each is in DAILY_GAMES battles, all different). Two rivals make one battle.
+// (Four since 2026-11-30, the user: so the ranks settle sooner.)
+export const DAILY_GAMES = 4;
+export function dailyPairs(ids: readonly string[], day: string, games = DAILY_GAMES): [string, string][] {
   const ring = [...ids].sort();
   const rng = seeded(`rivals:${day}`);
   for (let i = ring.length - 1; i > 0; i--) {
@@ -82,7 +84,14 @@ export function dailyPairs(ids: readonly string[], day: string): [string, string
   }
   if (ring.length < 2) return [];
   if (ring.length === 2) return [[ring[0], ring[1]]];
-  return ring.map((id, i) => [id, ring[(i + 1) % ring.length]]);
+  const out: [string, string][] = [];
+  const seen = new Set<string>(); // (a small ring would meet the same pair twice)
+  for (let k = 1; k <= Math.max(1, Math.floor(games / 2)); k++) for (let i = 0; i < ring.length; i++) {
+    const p: [string, string] = [ring[i], ring[(i + k) % ring.length]];
+    const key = [...p].sort().join("|");
+    if (!seen.has(key)) { seen.add(key); out.push(p); }
+  }
+  return out;
 }
 
 // Today, as the day's key (UTC, so every player's copy agrees).

@@ -21,6 +21,7 @@ import { ARMOR_META, ARMOR_SLOTS, wornArmor, type ArmorSlot } from "../items/arm
 import { RARITIES } from "../items/gear";
 import { bringMax, duelLevel, rarityAllowed, type PvpFormat } from "./formats";
 import type { DuelTeam } from "./duel";
+import type { AiLevel } from "../combat/thinkingAi";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
 
@@ -50,8 +51,9 @@ export type Rival = {
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
   band?: "gold";                  // missing: the Silver band, the first seven (lib/pvp/rivalSim.ts BANDS)
-  taught?: boolean;               // one of the three taught from the ranked data (rivalSim.ts TAUGHT)
-  teams?: Record<string, string[]>; // a taught rival's ranked picks by format id: creature ids, best first, the lead first
+  skill?: "clever" | "average" | "poor"; // how well it plays (rivalSim.ts SKILLS), apart from how far it got
+  ai?: AiLevel;                   // the AI it plays ranked with, if not the Hard (a poor player's Normal)
+  teams?: Record<string, string[]>; // a clever rival's ranked picks by format id: creature ids, best first, the lead first
 };
 
 // How a rival's name is shown: plainly a machine (the user, 2026-11-24: "Blaze - AI").
@@ -91,7 +93,7 @@ export function rivalCandidates(r: Rival, f: PvpFormat) {
     if (best) used.add(best.id);
     return best;
   };
-  // (A taught rival's own order for the format comes first, then the rest as usual.)
+  // (A clever rival's own order for the format comes first, then the rest as usual.)
   const taught = r.teams?.[f.id] ?? [];
   const at = (d: CreatureOrItemDrop) => { const i = taught.indexOf(d.id); return i < 0 ? Infinity : i; };
   const sorted = r.inventory.filter(isCreatureDrop).filter((d) => rarityAllowed(d.rarity, f) && findCreatureTemplate(d.creatureId, d.name))
