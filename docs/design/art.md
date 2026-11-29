@@ -55,6 +55,15 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - Redrawn art gets a new address for its back too (`ART_REV`), so phones fetch it at once.
   - Amber Wasp's back (2026-11-03) is still side-on, the only old one off the standard; left for
     the user to decide.
+- ✅ **Walks** (the user, 2026-11-29): the 19 two-legged creatures walk in the Labyrinth while they
+  move about their rooms (still when they stop), an 8-frame loop at 9 frames a second
+  (`CREATURE_WALKS` in lib/sprites/creatures.ts, sheets in `public/sprites/creatures/walk/`, 128px frames,
+  the still at [x, y] in each; components/WalkView3D.tsx `Upright`). Made with
+  `animate_image_pixminimax` from the still padded to 128×128 (1 generation each): "a walk cycle in place,
+  facing left … stays the same size". Faults to watch: shrinking partway (redo with `initial_pose` and
+  "the same size in every frame"), and a jumpy loop (redo with the still as `last_frame` too, which closes
+  it). Four-legged, many-legged and flying creatures are still to do (harder). art/walks-2026-11/ keeps
+  every try and job id.
 - ✅ **Fighters on a diagonal** (the user, 2026-11-04): yours near and low on the left, the foe
   further back, higher and smaller (`MY_SPOT`, `FOE_SPOT`, `FOE_DEPTH` 0.75 in
   components/BattleScreen.tsx; bosses `BOSS_BACK`, `BOSS_DEPTH` 0.8 in components/BossStage.tsx).

@@ -5,7 +5,7 @@
 // Creatures without art show a rune egg instead (see EGG).
 
 import type { Sprite } from "./pixels";
-import { withArt, artFor } from "./art";
+import { withArt, artFor, type Anim } from "./art";
 
 export const CREATURE_SPRITES: Record<string, Sprite> = {};
 
@@ -98,9 +98,26 @@ export const EGG: Sprite = [
 export const ART_REV: Record<string, number> = { dire_wolf: 2 };
 export const creatureArtSrc = (id: string) => `/sprites/creatures/${id}.png${ART_REV[id] ? `?v=${ART_REV[id]}` : ""}`;
 
+// The two-legged creatures' walks (the user, 2026-11-29; art/walks-2026-11): 8 frames side by side, each
+// WALK_FRAME px square, the creature's still sitting at [x, y] in each (where the frame was padded from it).
+// PixMiniMax, from the still. Played while one walks in the Labyrinth (components/WalkView3D.tsx Upright).
+export const WALK_FRAME = 128;
+export const CREATURE_WALKS: Record<string, [x: number, y: number]> = {
+  cave_bat: [34, 63], cinder_husk: [15, 14], crystal_golem: [3, 9], dreadpox: [22, 34],
+  flame_imp: [28, 53], gloom_gnome: [17, 23], gravewarden: [6, 6], grub_keeper: [8, 22],
+  leafblade_scout: [27, 45], mole_hag: [9, 8], plague_rat: [32, 67], rattlebones: [29, 42],
+  shambler: [27, 38], swamp_witch: [21, 37], sylvaran: [28, 32], thicket_archer: [23, 50],
+  thunderhead: [10, 20], troglodyte_brute: [4, 14], veilstalker: [21, 43],
+};
+const walkOf = (id: string): Anim | undefined => {
+  const at = CREATURE_WALKS[id];
+  return at && { src: `/sprites/creatures/walk/${id}.png`, frames: 8, w: WALK_FRAME, h: WALK_FRAME, x: at[0], y: at[1] };
+};
+
 // Each one's art.
 for (const [id, [w, h]] of Object.entries(ART_SIZES)) {
-  CREATURE_SPRITES[id] = withArt(["."], { src: creatureArtSrc(id), w, h, ...(FLOATERS.has(id) ? { floats: true } : {}), ...(FACING_RIGHT.has(id) ? { faces: "right" as const } : {}) });
+  const walk = walkOf(id);
+  CREATURE_SPRITES[id] = withArt(["."], { src: creatureArtSrc(id), w, h, ...(FLOATERS.has(id) ? { floats: true } : {}), ...(FACING_RIGHT.has(id) ? { faces: "right" as const } : {}), ...(walk ? { walk } : {}) });
 }
 
 // Klutz (69×85, with an 8-frame walk), drawn walking right.

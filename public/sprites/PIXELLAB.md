@@ -228,6 +228,34 @@ the other 33 redone 2026-11-27 with a sheet for each of what shows from behind
 | creatures/back/veilstalker.png | d1fe32d2-c11e-4b53-8913-0cd466493cce (round 3, 45-degree turn) |
 | creatures/back/void_serpent.png | 35cb4299-fb7f-4f3b-b400-8a2f113a7d2e (inpaint of c3 neck stripe) |
 
+
+## Creature walks
+
+`creatures/walk/<id>.png`: 8 frames of 128×128 side by side, each two-legged creature walking in place
+(animate_image_pixminimax from its still padded to 128×128; art/walks-2026-11/, 2026-11-29).
+
+| File | PixelLab job |
+|---|---|
+| creatures/walk/cave_bat.png | 5d198275-678f-455e-acc4-02b848999413 |
+| creatures/walk/cinder_husk.png | d24d1ce4-2d27-4240-9d66-63de023daf0d |
+| creatures/walk/crystal_golem.png | b4cae426-a671-4605-9b65-c48f1d98050c |
+| creatures/walk/dreadpox.png | d96069ff-d3f4-44bf-bf25-680650bb99e2 |
+| creatures/walk/flame_imp.png | a5fa3791-4ca3-4a3f-adce-d8b9c53bbea8 |
+| creatures/walk/gloom_gnome.png | 91aca1e9-877e-4119-ad2d-f5ed8329960c (seed7, last frame pinned to the first (seamless loop)) |
+| creatures/walk/gravewarden.png | 33ad668c-1d73-4ac5-bf70-6f3efb2e66cd |
+| creatures/walk/grub_keeper.png | 809193d9-4734-4e3c-a399-68da802ed4f6 |
+| creatures/walk/leafblade_scout.png | e9106ac6-6633-451c-89e5-81daedd57801 |
+| creatures/walk/mole_hag.png | a886a4f1-0e6d-42eb-a578-b46ec8ce4146 |
+| creatures/walk/plague_rat.png | e8b655d9-cb44-4500-abbe-863d5eb1e2d3 |
+| creatures/walk/rattlebones.png | 22db3321-7d46-4a42-8377-13e76bea5937 |
+| creatures/walk/shambler.png | dca4666b-905d-488d-98da-52c60cf3817c |
+| creatures/walk/swamp_witch.png | b5ce7e4d-f1bb-4aa2-ae8a-1e05ec79b9df |
+| creatures/walk/sylvaran.png | 743d9409-69b5-4b0b-8c21-4b006d3d5a22 (seed7, same size kept, bow held) |
+| creatures/walk/thicket_archer.png | fd3b488c-d66b-47eb-ad11-05081a2aec1c |
+| creatures/walk/thunderhead.png | 3bb3b598-7f45-4ae3-891d-3a518a7062da |
+| creatures/walk/troglodyte_brute.png | 9259827b-3557-4a15-9464-d0da820b7f90 |
+| creatures/walk/veilstalker.png | 97d3aad2-f1e9-4eb6-84a8-777692e8d2cc |
+
 ## The walkable Labyrinth: art samples (2026-11-06, samples only, not in the game)
 
 Three-quarter top-down, for `/lab/walk` (its Art toggle). PixelLab ids, not gallery ids

@@ -1,0 +1,22 @@
+id	try	job	note
+cave_bat	1	5d198275-678f-455e-acc4-02b848999413	seed22
+rattlebones	1	22db3321-7d46-4a42-8377-13e76bea5937	seed22
+troglodyte_brute	1	9259827b-3557-4a15-9464-d0da820b7f90	seed22
+thicket_archer	1	fd3b488c-d66b-47eb-ad11-05081a2aec1c	seed22
+grub_keeper	1	809193d9-4734-4e3c-a399-68da802ed4f6	seed22
+plague_rat	1	e8b655d9-cb44-4500-abbe-863d5eb1e2d3	seed22
+shambler	1	dca4666b-905d-488d-98da-52c60cf3817c	seed22
+leafblade_scout	1	e9106ac6-6633-451c-89e5-81daedd57801	seed22
+flame_imp	1	a5fa3791-4ca3-4a3f-adce-d8b9c53bbea8	seed22
+mole_hag	1	a886a4f1-0e6d-42eb-a578-b46ec8ce4146	seed22
+gloom_gnome	1	353dc2f1-2264-4b56-b50b-4a378c998c07	seed22
+veilstalker	1	97d3aad2-f1e9-4eb6-84a8-777692e8d2cc	seed22
+cinder_husk	1	d24d1ce4-2d27-4240-9d66-63de023daf0d	seed22
+gravewarden	1	33ad668c-1d73-4ac5-bf70-6f3efb2e66cd	seed22
+crystal_golem	1	b4cae426-a671-4605-9b65-c48f1d98050c	seed22
+swamp_witch	1	b5ce7e4d-f1bb-4aa2-ae8a-1e05ec79b9df	seed22
+dreadpox	1	d96069ff-d3f4-44bf-bf25-680650bb99e2	seed22
+thunderhead	1	3bb3b598-7f45-4ae3-891d-3a518a7062da	seed22
+sylvaran	1	9f86ef11-75ae-413a-9360-f1242123e9c9	seed22
+sylvaran	2	743d9409-69b5-4b0b-8c21-4b006d3d5a22	seed7, same size kept, bow held
+gloom_gnome	2	91aca1e9-877e-4119-ad2d-f5ed8329960c	seed7, last frame pinned to the first (seamless loop)

@@ -4,7 +4,7 @@ import { CREATURE_TEMPLATES, CREATURE_BY_ID, CREATURES_BY_RARITY, KLUTZ, LEARNAB
 import { rollProficiency, rollMoves, rollSpread, RARE_MOVE_CHANCE, BORN_MOVES } from "../lib/creatures/creatureRoll";
 import { creatureOrCard, makeCreatureDrop, summonFromCards, REAL_CREATURE_CHANCE } from "../lib/creatures/summon";
 import { pickCreatureId } from "../lib/items/gameHelpers";
-import { CREATURE_SPRITES, BACK_SPRITES, fightSprite, creatureArtSrc } from "../lib/sprites/creatures";
+import { CREATURE_SPRITES, BACK_SPRITES, fightSprite, creatureArtSrc, CREATURE_WALKS, WALK_FRAME } from "../lib/sprites/creatures";
 import { readFileSync } from "node:fs";
 import { SPECIES_RACES } from "../lib/creatures/racesV2";
 import { artFor, flipToFace } from "../lib/sprites/art";
@@ -144,5 +144,15 @@ describe("creature art", () => {
     expect([...Object.keys(SPECIES_RACES), "klutz"].filter((id) => !BACK_SPRITES[id])).toEqual([]);
     // A redrawn creature's back gets a new address too, so phones fetch it at once (the Mythiclaw's).
     expect(artFor(BACK_SPRITES.dire_wolf)!.src).toBe("/sprites/creatures/back/dire_wolf.png?v=2");
+  });
+
+  it("each two-legged creature's walk: 8 frames side by side, its still inside each frame, on its art", () => {
+    expect(Object.keys(CREATURE_WALKS).length).toBeGreaterThan(0);
+    for (const [id, [x, y]] of Object.entries(CREATURE_WALKS)) {
+      const png = readFileSync(`public/sprites/creatures/walk/${id}.png`), art = artFor(CREATURE_SPRITES[id])!;
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], id).toEqual([WALK_FRAME * 8, WALK_FRAME]);
+      expect(art.walk, id).toMatchObject({ src: `/sprites/creatures/walk/${id}.png`, frames: 8, x, y });
+      expect(x + art.w <= WALK_FRAME && y + art.h <= WALK_FRAME, id).toBe(true);
+    }
   });
 });

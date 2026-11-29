@@ -40,7 +40,7 @@ import { WALK_TILES, WALK_HERO8, WALK_BOB, WALK_WITCH, KIT_LIGHTS, KIT_PX, FLOOR
 import { useWalkPlay, type WalkPlayProps } from "@/hooks/useWalkPlay";
 import { Stick, Warmth, WalkScroll } from "@/components/WalkParts";
 import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
-import { artFor } from "@/lib/sprites/art";
+import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
@@ -483,7 +483,8 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
       : mood === "rummage" ? () => { const g = now(), d = stoop(performance.now() / 1000 + phase); return { sy: 1 - RUMMAGE_POSE.dip * d, dx: RUMMAGE_POSE.lean * d * (Math.cos(g.facing) > 0.1 ? 1 : -1) }; }
       : undefined;
     out.push(<Upright key={`foe:${f.room}:${f.index}`} src={a.src} x={f.x} y={f.y} w={wd} h={tall} below={0} colour={shade && (() => { const g = now(); return shade(g.x, g.y); })}
-      follow={() => { const g = now(); return { x: g.x, y: g.y, flip: (Math.cos(g.facing) > 0.1) !== (a.faces === "right") }; }} pose={pose} />);
+      follow={() => { const g = now(); return { x: g.x, y: g.y, flip: (Math.cos(g.facing) > 0.1) !== (a.faces === "right"), moving: g.path.length > 0 }; }} pose={pose}
+      walk={a.walk && { anim: a.walk, artW: a.w, artH: a.h }} />);
     if (mood === "sleep") out.push(<Snore key={`z:${f.room}:${f.index}`} at={now} up={tall * SLEEP_POSE.sy} phase={phase} />);
     if (alarmed) out.push(<Mark key={`!foe:${f.room}:${f.index}`} at={now} up={tall + 0.25} pop={A!.at} />);
   }
@@ -704,16 +705,33 @@ export function Mounted({ x, y, up, rotation = 0, children }: { x: number; y: nu
 // lights, or (`colour`, Stone) tinted by the light where it stands.
 // `follow`: where it stands now (and whether it's turned round), read every frame, for one that walks.
 // `pose`: how far it's squashed down (sy, a share of its height) and nudged across (dx, u) this frame: a foe asleep or rummaging.
-export function Upright({ src, x, y, w, h, below, colour, follow, pose }: { src: string; x: number; y: number; w: number; h: number; below: number; colour?: Tint;
-  follow?: () => { x: number; y: number; flip?: boolean }; pose?: () => { sy: number; dx?: number } }) {
+// `walk`: its walk (an 8-frame sheet, the still at [x, y] in each frame; `art`: the still's own px size), played
+// while `follow` says it's moving: a whole frame drawn, placed so the still in it sits where the still would.
+export function Upright({ src, x, y, w, h, below, colour, follow, pose, walk }: { src: string; x: number; y: number; w: number; h: number; below: number; colour?: Tint;
+  follow?: () => { x: number; y: number; flip?: boolean; moving?: boolean }; pose?: () => { sy: number; dx?: number };
+  walk?: { anim: Anim; artW: number; artH: number } }) {
   const mesh = useRef<THREE.Mesh>(null);
+  const frames = useMemo(() => walk && Array.from({ length: walk.anim.frames }, (_, i) => part(walk.anim.src, i / walk.anim.frames, 0, 1 / walk.anim.frames, 1)), [walk]);
   useFrame(() => {
     const m = mesh.current, at = follow?.();
     if (m && typeof colour === "function") (m.material as THREE.MeshBasicMaterial).color.copy(colour());
     if (!m || !at) return;
-    const p = pose?.(), hh = h * (p?.sy ?? 1);
+    const p = pose?.(), sy = p?.sy ?? 1, flip = at.flip ? -1 : 1, mat = m.material as THREE.MeshBasicMaterial;
+    if (walk && frames && at.moving) {
+      // (Units per art pixel, from the still's width; the frame's middle and foot row against the still's.)
+      const A = walk.anim, k = w / walk.artW, fw = A.w * k, fh = A.h * (h / walk.artH);
+      const cx = (A.w / 2 - (A.x + walk.artW / 2)) * k, feet = (A.h - A.y - walk.artH) * (h / walk.artH);
+      const tex = frames[Math.floor((performance.now() / 1000) * WALK_FPS) % A.frames];
+      if (mat.map !== tex) { mat.map = tex; mat.needsUpdate = true; }
+      m.position.set(at.x + flip * cx + (p?.dx ?? 0), (fh * sy) / 2 - feet - below, at.y + 0.05);
+      m.scale.set(flip * fw, fh * sy, 1);
+      return;
+    }
+    const still = texture(src);
+    if (mat.map !== still) { mat.map = still; mat.needsUpdate = true; }
+    const hh = h * sy;
     m.position.set(at.x + (p?.dx ?? 0), hh / 2 - below, at.y + 0.05);
-    m.scale.set(at.flip ? -w : w, hh, 1);
+    m.scale.set(flip * w, hh, 1);
   });
   return (
     <mesh ref={mesh} raycast={() => null} position={[x, h / 2 - below, y + 0.05]} scale={[w, h, 1]}>
@@ -762,6 +780,7 @@ function Witch({ find, stretch, shade }: { find: () => { x: number; y: number; f
 // on the floor; the art faces left, so it's mirrored heading right.
 const STROLLS: Record<string, Parameters<typeof artFor>[0]> = { "merchant-walk": MERCHANT, "librarian-walk": LIBRARIAN };
 const STROLL_FPS = 9; // walk frames a second (the tavern's)
+const WALK_FPS = 9;   // …and a creature's (lib/sprites/creatures.ts CREATURE_WALKS)
 export function Stroller({ find, art, w, stretch, shade }: { find: () => { x: number; y: number; facing: number; path: unknown[] }; art: NonNullable<ReturnType<typeof artFor>>;
   w: number; stretch: number; shade?: (x: number, y: number) => THREE.Color }) {
   const mesh = useRef<THREE.Mesh>(null);
