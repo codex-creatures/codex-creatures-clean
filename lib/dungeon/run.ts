@@ -1019,6 +1019,10 @@ export type Room = {
   sack?: SackItem[];   // a stash, or a beaten fight's loot: what's (still) inside
   opened?: boolean;    // …and you've opened it
   golden?: boolean;    // a mini boss's golden chest (GOLDEN_CHEST): locked till a Gold Key opens it
+  lever?: string;      // (World version 20) a lever on this room's wall, opening this sealed room (vault.ts)
+  pulled?: true;       // …and you've pulled it
+  vault?: true;        // (World version 20) the sealed room a lever opens: a mini boss and a better chest (vault.ts)
+  unsealed?: true;     // …and its lever has been pulled: its doorways are open
   money?: boolean;     // a money stash (MONEY_STASH): its gold is in its sack
   container?: "sack" | "chest" | "strongbox"; // a beaten fight's loot: a sack (ordinary fights), a rickety chest (mini bosses, the Cyclops) or a strongbox (the Hydra, the Warden)
   quest?: "club" | "thief"; // part of the first quest (lib/quest.ts)

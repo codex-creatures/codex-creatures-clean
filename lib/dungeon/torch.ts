@@ -77,14 +77,16 @@ export function torchGlow(d: number, lit: boolean, known: boolean, radius = TORC
   return known ? REMEMBERED : 1;
 }
 
-// Is this tunnel closed off from where you are?
-export const tunnelShut = (layout: Layout, p: Progress, t: Tunnel) => !isOpen(layout, p, t.a) || !isOpen(layout, p, t.b);
+// Is this tunnel closed off from where you are? (sealed: rooms a lever hasn't opened yet, vault.ts: their
+// tunnels are shut too, whichever side of the cut-off they're on.)
+export const tunnelShut = (layout: Layout, p: Progress, t: Tunnel, sealed: readonly string[] = []) =>
+  !isOpen(layout, p, t.a) || !isOpen(layout, p, t.b) || sealed.includes(t.a) || sealed.includes(t.b);
 
 // The floorplan as it stands: every closed tunnel solid rock, its doors
 // too (the open room's wall runs straight across). Tiles an open tunnel
 // shares are left alone.
-export function shutPlan(fp: Floorplan, layout: Layout, p: Progress): Floorplan {
-  const shut = layout.tunnels.filter((t) => tunnelShut(layout, p, t));
+export function shutPlan(fp: Floorplan, layout: Layout, p: Progress, sealed: readonly string[] = []): Floorplan {
+  const shut = layout.tunnels.filter((t) => tunnelShut(layout, p, t, sealed));
   if (shut.length === 0) return fp;
   const tiles = fp.tiles.slice();
   const keep = new Set<number>();
@@ -95,26 +97,27 @@ export function shutPlan(fp: Floorplan, layout: Layout, p: Progress): Floorplan 
 
 // The rubble at closed tunnels' mouths: for each closed tunnel with one end
 // in a room still open, its door tiles in that room's wall, and which wall
-// ("top": the room's top wall, so you came up it…).
-export type Rubble = { key: string; room: string; tiles: Pt[]; wall: "top" | "bottom" | "left" | "right" };
-export function rubbleOf(fp: Floorplan, layout: Layout, p: Progress): Rubble[] {
+// ("top": the room's top wall, so you came up it…). sealed: a doorway into a room a lever hasn't opened
+// (vault.ts), which always shows its rubble, a tunnel across too: it's a door you're meant to see.
+export type Rubble = { key: string; room: string; tiles: Pt[]; wall: "top" | "bottom" | "left" | "right"; sealed?: true };
+export function rubbleOf(fp: Floorplan, layout: Layout, p: Progress, sealed: readonly string[] = []): Rubble[] {
   const out: Rubble[] = [];
   for (const t of layout.tunnels) {
-    if (!tunnelShut(layout, p, t)) continue;
-    const aOpen = isOpen(layout, p, t.a), bOpen = isOpen(layout, p, t.b);
+    if (!tunnelShut(layout, p, t, sealed)) continue;
+    const aOpen = isOpen(layout, p, t.a) && !sealed.includes(t.a), bOpen = isOpen(layout, p, t.b) && !sealed.includes(t.b);
     if (aOpen === bOpen) continue; // both closed: nothing you can see
     const room = aOpen ? t.a : t.b;
     const tiles = fp.doors.filter((d) => d.link === t.key && d.room === room).map(({ x, y }) => ({ x, y }));
     // Up tunnels: a (below) is entered by the tunnel's bottom row, in its top wall; b by its top row, in its bottom wall.
     const wall = t.up ? (room === t.a ? "top" : "bottom") : room === t.a ? "right" : "left";
-    out.push({ key: t.key, room, tiles, wall });
+    out.push({ key: t.key, room, tiles, wall, ...(sealed.includes(t.a) || sealed.includes(t.b) ? { sealed: true as const } : {}) });
   }
   return out;
 }
 
 // Rubble is only shown in a tunnel up's mouth: a tunnel across that's closed is just wall, as if
 // there'd never been one (the user, 2026-11-09).
-export const showsRubble = (r: Rubble) => r.wall === "top" || r.wall === "bottom";
+export const showsRubble = (r: Rubble) => r.wall === "top" || r.wall === "bottom" || !!r.sealed;
 
 // The tunnels that fell in behind you: closed, their mouth still in an open
 // room, and you'd seen it (known: the tiles you've seen). The ones you can't

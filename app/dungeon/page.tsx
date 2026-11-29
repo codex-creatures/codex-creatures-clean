@@ -33,7 +33,7 @@ import { DAMAGE_TYPE_INFO } from "@/lib/creatures/creatureData";
 import { damageTypesOn } from "@/lib/combat/engine";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import { dropFromOutcome, weaponDrop, armorDrop, codexDrop, randomCodexMove, randomArmorSlot, scrollDrop, potionDrop } from "@/lib/drops";
-import { goldenDrops } from "@/lib/dungeon/walkRooms";
+import { goldenDrops, roomDepth } from "@/lib/dungeon/walkRooms";
 import { bountiful, scholarly, enchanted, CHEST_ENCHANT } from "@/lib/items/enchantments";
 import { dealtDamage } from "@/lib/combat/battle";
 import { clubRoom, klutzClub, isClub, thiefRoom, rollBox, wantsClub, wantsThief } from "@/lib/quest";
@@ -45,6 +45,7 @@ import { SECOND_WIND_HEAL, SET_BONUS } from "@/lib/items/armor";
 import type { ItemKey } from "@/lib/items/ceilings";
 import type { ArmorKey } from "@/lib/items/armor";
 import { planFinds } from "@/lib/items/plans";
+import { vaultDrops, vaultSide } from "@/lib/dungeon/vault";
 import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, enemyFighter, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack } from "@/lib/dungeon/run";
 import { countDaily } from "@/lib/daily";
 import { noteItemUsed, noteWin, updateChallenge, usedItemOn } from "@/lib/challenge";
@@ -1055,6 +1056,21 @@ export default function DungeonPage() {
     if (c?.deck && !c.deckTaken) openDeck(true);
   }
   // (World version 14) Walked up to a bookcase against the wall: searched once; now and then a codex is tucked in it.
+  // (World version 20) Pulled the lever on a room's wall (lib/dungeon/vault.ts): it stays down, the sealed room it
+  // opens is unsealed (its doorways clear) and shown on the scroll, and a line says which way it lies.
+  function walkLever(id: string, st: WalkState) {
+    battle.clear();
+    updateRun((r) => walkTo(walkKeep(r, st), id));
+    const r = loadDungeon().run, c = r?.current, vault = c?.lever;
+    if (!r?.walk || !c || !vault || c.pulled) return;
+    updateRun((x) => {
+      if (!x.current || !x.walk) return x;
+      const v = x.walk.rooms[vault];
+      return { ...x, current: { ...x.current, pulled: true }, seen: [...new Set([...(x.seen ?? []), vault])],
+        walk: { ...x.walk, rooms: v ? { ...x.walk.rooms, [vault]: { ...v, unsealed: true } } : x.walk.rooms } };
+    });
+    setNotes([`⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, a sealed door rumbles open. It's on your scroll.`]);
+  }
   function walkShelf(id: string, st: WalkState) {
     battle.clear();
     updateRun((r) => walkTo(walkKeep(r, st), id));
@@ -1282,6 +1298,8 @@ export default function DungeonPage() {
     // (A golden chest: GOLDEN_DROPS weapons and armour, Rare or better, instead.)
     if (room.golden) sack.push(...goldenDrops(dungeonOf(r)).map((d): SackItem => ({ gear: d })));
     else if (miniboss) sack.push(...minibossExtras(Math.random));
+    // (World version 20) A sealed room's mini boss guards a better chest: VAULT_DROPS gear a rarity above its own (vault.ts).
+    if (room.vault) sack.push(...vaultDrops(dungeonOf(r), r.walk ? roomDepth(r.map, runPosition(r)) : Infinity).map((d): SackItem => ({ gear: d })));
     // The Den's schematics you want next, now and then (lib/items/plans.ts: the cage's, the boxes', the bookcase's, the pit's).
     if (!room.golden && (miniboss || room.kind === "boss")) sack.push(...planFinds(room.kind === "boss" ? "boss" : "miniboss", dungeonOf(r), game.wantedPlans()));
     // Mini boss and boss chests sometimes hold an XP scroll.
@@ -1519,7 +1537,7 @@ export default function DungeonPage() {
         onTapClose={walkPanel ? () => setWalkPanel(false) : undefined}
         been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
         team={run.team.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp }] : []; })} hp={run.hp}
-        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
+        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
         <button className="pixel-btn" onClick={walkHome} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3 }}>🏠 Head home</button>
       )}

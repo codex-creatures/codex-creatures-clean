@@ -423,6 +423,27 @@ history), loot into your bag, the chief's cages, the haul, retreat, losing.
   New has been played (the user's call), and porting `/lab/walk` onto WalkView (it keeps its
   own copy of the drawing for now, with its testing switches).
 
+## 7b. ✅ The lever and its sealed room (the user, 2026-11-28; world version 20; built 2026-11-29)
+
+A mini quest in every walked Labyrinth run (the Cyclops's, the Hydra's, the Minotaur's; not the
+Encampment, not the first quest's run). lib/dungeon/vault.ts; the numbers are 🧪, Claude's.
+- **The lever** is on the top wall of a room 1–5 in (`LEVER_DEPTH`; an ordinary room: a den, a
+  brute's, a chest, a stash, a pool, a campfire), placed as `lever:<room>` (place.ts pass 6g, off the
+  doors and wall torches). Drawn in 3D from plain shapes for now (components/WalkView3D.tsx `Lever`,
+  no art), with a "!" over it till it's pulled. Walk up to it and it's pulled, once: it stays down.
+- **The sealed room** is 10–14 rooms in (`VAULT_DEPTH`), in the other half of the dungeon from the
+  lever (left ↔ right), reachable from it, the furthest across that fits; it's there whether you pull
+  the lever or not. Till then its doorways are rock with rubble showing (a tunnel across too:
+  torch.ts `sealed`), and the scroll shows a 🔒 on its mark. Pulled: the doorways open, the room is
+  shown on the scroll (as a clairvoyance scroll shows one), and a line says which way it lies.
+- **Inside**: a mini boss at the dungeon's strongest non-boss level (its `maxLevel`), never a golden
+  chest, with three times a mini boss's gold (`VAULT_GOLD`). Its chest is a tier above a mini
+  boss's (the user's pick): its usual finds plus `VAULT_DROPS` weapons and armour (3 in the Labyrinth,
+  4 in the Deep, 5 deeper), each a rarity above the mini boss's own gear there (now and then two, by
+  the band's step up), Legendary only from the Hydra on, as a golden chest's (`vaultDrops`).
+- Rolled once as the run starts, from the run's seed (`vault:<seed>`), so nothing else the run
+  rolls moves; saved in the rooms (`Room.lever`, `pulled`, `vault`, `unsealed`). Old runs have none.
+
 ## 8. ✅ People who wander, and the locators (the user, 2026-11-10; decision 39; built 2026-11-10)
 
 A core mechanic, for every walkable dungeon; **built in the Cyclops first** (the Encampment has

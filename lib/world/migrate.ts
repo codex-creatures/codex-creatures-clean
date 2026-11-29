@@ -63,6 +63,7 @@ const TURNED_V = 15;         // (a table turned end-on: the first thing that tur
 const SEARCH_V = 17;         // (a corner crate to search)
 const CORNERS_V = 16;        // (a storehouse's crates, groups of decor in corners, the boss's standing torches)
 const STOCK_V = 18;          // (a stockroom's stacked crates)
+const LEVER_V = 20;          // (the lever that opens a sealed room: lib/dungeon/vault.ts)
 const CORNER_DEFS = new Set(["store-crates", "store-barrels", "standing-torch", "barrels", "crates", "fallen-pillar", "skull", "nest", "pots"]);
 const FINDS = new Set(["dynamite", "backpack"]);
 
@@ -95,6 +96,7 @@ export function placedProblem(placed: unknown, v = LEGACY_WALK_V): string | null
     if (((p.def === "bookcase" && p.id.startsWith("shelf:")) || FINDS.has(p.def)) && v < SHELVES_V) return `${p.id}: a ${p.def} in a world version ${v} run`;
     if (CORNER_DEFS.has(p.def) && v < CORNERS_V) return `${p.id}: a ${p.def} in a world version ${v} run`;
     if (p.def === "stacked-crates" && v < STOCK_V) return `${p.id}: a ${p.def} in a world version ${v} run`;
+    if (p.def === "lever" && v < LEVER_V) return `${p.id}: a ${p.def} in a world version ${v} run`;
     if (p.codex !== undefined && (p.def !== "bookcase" || p.codex !== true || v < SHELVES_V)) return `${p.id}: a codex it can't have`;
     if (p.search !== undefined && (p.def !== "crates" || p.search !== true || v < SEARCH_V)) return `${p.id}: a search it can't have`;
     if (!whole(p.sx) || !whole(p.sy)) return `${p.id}: subcells aren't whole numbers`;

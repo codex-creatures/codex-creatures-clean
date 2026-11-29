@@ -161,6 +161,10 @@ const DEFS: ObjectDef[] = [
   def("dynamite", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 0.6, collision: "walk-over", interact: usable("take") }), legacyVisual({ base: DYNAMITE_ART }, { width: SACK_U })),
   def("backpack", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 0.6, collision: "walk-over", interact: usable("take") }), legacyVisual({ base: BACKPACK_ART }, { width: SACK_U })),
   def("club", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 0.6, collision: "walk-over", interact: usable("take") }), legacyVisual({ base: CLUB_ART }, { width: SACK_U })),
+  // (v20) The lever that opens a sealed room (lib/dungeon/vault.ts): drawn in 3D on the wall above its spot
+  // (components/WalkView3D.tsx Lever), used from the floor in front; nothing blocks walking.
+  def("lever", { ...floorThing({ footprint: { w: 1, d: 1 }, kind: "interactable", height: 1, collision: "walk-over", interact: usable("pull") }) },
+    { art: {}, bounds: { left: 0.2, right: 0.2, up: 1.2, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   def("lectern", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 1, interact: usable("read") }), legacyVisual({ base: ref(WALK_LECTERN) }, { width: legacyU(WALK_LECTERN.size) })),
   def("cage", floorThing({ footprint: { w: 3, d: 3 }, kind: "interactable", height: 1.2, interact: usable("open") }), legacyVisual({ shut: ref(WALK_CAGE), open: ref(WALK_CAGE_OPEN) }, { width: legacyU(WALK_CAGE.size) })),
   // Lights.

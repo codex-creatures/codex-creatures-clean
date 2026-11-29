@@ -114,7 +114,7 @@ export function foeStarts(placed: Placements, ids: string[], room: (id: string) 
 // which of its pictures; solid and npc come from the definition.
 export type Thing = { key: string; room: string; x: number; y: number; def: string; state?: string; open: boolean; solid: boolean;
   cage?: number; flag?: boolean; npc?: boolean; glow?: boolean; inert?: boolean; guarded?: boolean; deck?: true; golden?: true; money?: true /* a money stash's sack (run.ts MONEY_STASH) */;
-  shelf?: true; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
+  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
 const thingOf = (t: Omit<Thing, "solid" | "npc">): Thing => {
   const d = objectDef(t.def);
   return { ...t, solid: d.collision === "solid", ...(d.kind === "npc" ? { npc: true } : {}) };
@@ -205,6 +205,9 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
     }
     // (World version 14) A bookcase against the wall, to search once; a storehouse's finds on its floor, with a "!"
     // over each (behind its guard, while it has one).
+    // (World version 20) The lever that opens a sealed room (vault.ts): pulled once, then it stays down.
+    const lever = r.lever ? placed.spot(`lever:${id}`) : null;
+    if (lever) out.push(thingOf({ key: `lever:${id}`, room: id, ...lever, def: "lever", state: r.pulled ? "down" : "up", open: !!r.pulled, lever: true, ...(r.pulled ? { inert: true as const } : {}) }));
     const shelf = placed.spot(`shelf:${id}`);
     if (shelf) out.push(thingOf({ key: `shelf:${id}`, room: id, ...shelf, def: "bookcase", state: shut(r.shelfSearched), open: !!r.shelfSearched, shelf: true }));
     // (World version 16) Groups of decor in its corners (in the way, nothing to use), and a storehouse's crates and barrels to search.

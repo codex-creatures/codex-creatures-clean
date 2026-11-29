@@ -16,6 +16,7 @@ import { shutPlan, FLARE_WALK } from "@/lib/dungeon/torch";
 import type { DungeonId, Room } from "@/lib/dungeon/run";
 import type { WalkRun } from "@/lib/dungeon/walkRun";
 import { foeMoods } from "@/lib/dungeon/foes";
+import { sealedRooms } from "@/lib/dungeon/vault";
 import type { DungeonMap } from "@/lib/dungeon/map";
 import { foeStarts, guarding, roomIds, thingsOf, solidCells, walkRule, tappedThing, tappedOnRay, usableNear, fromRuns, type Thing } from "@/lib/world/walkWorld";
 import { placementsOfWalk } from "@/lib/world/migrate";
@@ -41,6 +42,7 @@ export type WalkPlayProps = {
   onCage?: (id: string, cage: number, state: WalkState) => void;
   onDeck?: (id: string, state: WalkState) => void; // walked up to a deck of cards on a room's table (world version 13)
   onShelf?: (id: string, state: WalkState) => void; // …a bookcase against a room's wall (world version 14)
+  onLever?: (id: string, state: WalkState) => void; // …the lever that opens a sealed room (world version 20)
   onPickup?: (id: string, what: "dynamite" | "backpack" | "club", state: WalkState) => void; // …a storehouse's find on its floor (world version 14), Klutz's Club (the first quest's run)
   onCrate?: (id: string, crate: number, state: WalkState) => void; // …one of a storehouse's crates or barrels (world version 16)
   onBox?: (id: string, key: string, state: WalkState) => void; // …a crate in a room's corner (world version 17)
@@ -56,8 +58,14 @@ export function useWalkPlay(P0: WalkPlayProps) {
   const layout = walk.layout;
   const plan = useMemo(() => layoutFloorplan(layout), [layout]);
   const [progress, setProgress] = useState<Progress>({ room: walk.room, line: walk.line ?? Infinity });
+  // Every room (and second den), and what's in them where it starts, as saved in the run (lib/world/placements.ts).
+  const ids = useMemo(() => roomIds(layout, map), [layout, map]);
+  // The rooms a lever hasn't opened yet (vault.ts): their doorways are blocked. (Kept as one string, so the
+  // floorplan below is only worked out again when one opens.)
+  const sealedKey = sealedRooms(ids, room).join(",");
+  const sealed = useMemo(() => (sealedKey ? sealedKey.split(",") : []), [sealedKey]);
   // The floorplan as it stands: closed tunnels are rock. Walking, light, sight and drawing all use it.
-  const live = useMemo(() => shutPlan(plan, layout, progress), [plan, layout, progress]);
+  const live = useMemo(() => shutPlan(plan, layout, progress, sealed), [plan, layout, progress, sealed]);
   // The rooms cut off behind you (drawn dimmed): a 1 on each of their tiles and the walls round them.
   const closed = useMemo(() => {
     const out = new Uint8Array(plan.w * plan.h);
@@ -67,8 +75,6 @@ export function useWalkPlay(P0: WalkPlayProps) {
     }
     return out;
   }, [plan, layout, progress]);
-  // Every room (and second den), and what's in them where it starts, as saved in the run (lib/world/placements.ts).
-  const ids = useMemo(() => roomIds(layout, map), [layout, map]);
   const [placed] = useState(() => placementsOfWalk(walk, map, dungeon, room));
   // The walk going on (lib/world/walkSim.ts): you, what you've seen, the lights, foes, the alarm. Kept between frames.
   const [sim] = useState(() => {
@@ -110,6 +116,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
     : t.cage !== undefined ? props.current.onCage?.(t.room, t.cage, st) : t.deck ? props.current.onDeck?.(t.room, st)
     : t.crate !== undefined ? props.current.onCrate?.(t.room, t.crate, st)
     : t.box ? props.current.onBox?.(t.room, t.key, st)
+    : t.lever ? props.current.onLever?.(t.room, st)
     : t.shelf ? props.current.onShelf?.(t.room, st) : t.pickup ? props.current.onPickup?.(t.room, t.pickup, st) : props.current.onObject(t.room, st));
 
   // Where you may walk: what the forward rule allows, only where you've seen, and never into a chest.
@@ -204,6 +211,6 @@ export function useWalkPlay(P0: WalkPlayProps) {
   // The on-screen stick, pushed (or let go: null).
   const push = (p: Pt | null) => { stick.current = p; };
 
-  return { plan, live, layout, progress, closed, sim, things, warming, usable, push, step, tapAt, holdAt, use };
+  return { plan, live, layout, progress, sealed, closed, sim, things, warming, usable, push, step, tapAt, holdAt, use };
 }
 export type WalkPlay = ReturnType<typeof useWalkPlay>;

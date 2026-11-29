@@ -192,7 +192,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
         <Canvas key={view.perspective ? "p" : "o"} resize={{ offsetSize: true }} orthographic={!view.perspective} flat shadows={view.shadows ? "basic" : false}
           gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.info.autoReset = false; /* (counted by hand: read, then reset, each frame) */ }}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
-          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} closed={W.closed} view={view} step={step} things={W.things} room={play.room}
+          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room}
             busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} />
         </Canvas>
       </div>
@@ -200,7 +200,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
       {!scroll && <Stick onPush={W.push} />}
       {W.warming && !scroll && <Warmth team={team} warming={W.warming} />}
       {scroll && <WalkScroll map={play.map} layout={W.layout} plan={plan} known={sim.known} trail={sim.trail} progress={W.progress} cuts={sim.cuts}
-        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} onClose={onScrollClose}
+        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} locked={W.sealed} onClose={onScrollClose}
         people={tracked(play.walk.tracking, sim, W.layout, W.live, W.progress, play.room)} />}
     </div>
   );
@@ -214,8 +214,8 @@ function tracked(kinds: LocatorKey[] | undefined, sim: WalkSim, layout: Layout, 
 }
 
 // ── The world, in the scene ───────────────────────────────────────────────
-function World({ sim, live, layout, progress, closed, view, step, things, room, busy, frame, cameraRef, onStats, life }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; closed: Uint8Array; view: View3D; step: (now: number) => void;
+function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void;
   things: () => Thing[]; room: (id: string) => Room | undefined; busy: boolean; frame: React.RefObject<Frame | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; onStats?: (s: Stats3D) => void; life: FloorLifeSpots;
 }) {
@@ -333,7 +333,7 @@ function World({ sim, live, layout, progress, closed, view, step, things, room, 
     state.gl.info.reset();
   });
 
-  const others = { sim, live, layout, progress, frame, things: things(), room, stretch, closed };
+  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed };
   if (view.stone) return (
     <>
       <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} />
@@ -402,8 +402,8 @@ export const FLAME_COLOUR = "#ffd27a";
 const GEM_UP = 1.3;                    // u: a "!" over the healing gem
 const SHAKE_U = 0.09;                  // u: the picture's shake as a tunnel falls in (the 2D view's 3 art pixels at 32 a unit)
 const RUBBLE = { colours: ["#5b5560", "#6f6872", "#48434d"], size: 0.22, drop: 3 }; // the 2D view's stones; fallen from `drop` u up
-function Sprites({ sim, live, layout, progress, frame, things, room, stretch, closed, sconces = true, shade }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; frame: React.RefObject<Frame | null>; things: Thing[]; closed: Uint8Array;
+function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed?: string[]; frame: React.RefObject<Frame | null>; things: Thing[]; closed: Uint8Array;
   room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color;
 }) {
   const seen = (x: number, y: number) => sim.known[Math.round(y) * live.w + Math.round(x)] === 1;
@@ -420,6 +420,12 @@ function Sprites({ sim, live, layout, progress, frame, things, room, stretch, cl
     const person = isPerson(t.key) ? () => sim.people.find((q) => q.id === t.key) : undefined;
     const witch = t.def === "witch" ? person ?? (() => sim.npcs.find((n) => n.room === t.room)) : undefined;
     if (witch?.()) { out.push(<Witch key={t.key} find={witch} stretch={stretch} shade={shade} />); continue; }
+    // (World version 20) The lever that opens a sealed room, on the wall behind its spot; a "!" over it till it's pulled.
+    if (t.def === "lever") {
+      out.push(<Mounted key={t.key} x={t.x} y={t.y - 0.5} up={LEVER.up}><Lever down={t.open} colour={shade && (() => shade(t.x, t.y))} /></Mounted>);
+      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER.up + 0.6} />);
+      continue;
+    }
     if (!a) continue;
     const b = d.visual.bounds, w = b.left + b.right, h = (b.up + b.down) * stretch;
     const walking = person && STROLLS[t.def] && artFor(STROLLS[t.def]);
@@ -524,7 +530,7 @@ function Sprites({ sim, live, layout, progress, frame, things, room, stretch, cl
       </Mounted>,
     );
   }
-  for (const r of rubbleOf(sim.plan, layout, progress).filter(showsRubble)) {
+  for (const r of rubbleOf(sim.plan, layout, progress, sealed).filter(showsRubble)) {
     if (!sim.falls.has(r.key) && !r.tiles.some((q) => sim.known[q.y * live.w + q.x])) continue; // never seen: just rock
     out.push(<RubbleHeap key={r.key} sim={sim} r={r} shade={shade} />);
   }
@@ -842,6 +848,30 @@ function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: numb
     });
   });
   return <>{Array.from({ length: SNORE.count }, (_, i) => <mesh key={i} ref={(m) => { zs.current[i] = m; }} raycast={() => null} renderOrder={2}><planeGeometry /><meshBasicMaterial map={ZED()} transparent depthTest={false} /></mesh>)}</>;
+}
+
+// The lever (world version 20, lib/dungeon/vault.ts), built in 3D from plain shapes (no art yet): an iron
+// plate on the wall, `up` u high, and its handle, tipped up till it's pulled, then down (swinging there).
+const LEVER = { up: 1.0, plate: [0.3, 0.42, 0.06], handle: [0.06, 0.4, 0.06], knob: 0.11, tilt: 0.7, swing: 6 };
+const LEVER_COLOURS = { plate: "#4a4650", handle: "#6b5a44", knob: "#b8862f" };
+function Lever({ down, colour }: { down: boolean; colour?: () => THREE.Color }) {
+  const arm = useRef<THREE.Group>(null), mats = useRef<THREE.MeshBasicMaterial[]>([]);
+  useFrame((_, dt) => {
+    const g = arm.current, to = down ? Math.PI - LEVER.tilt : LEVER.tilt;
+    if (g) g.rotation.z += (to - g.rotation.z) * Math.min(1, dt * LEVER.swing);
+    if (colour) { const c = colour(); mats.current.forEach((m, i) => m.color.set(Object.values(LEVER_COLOURS)[i]).multiply(c)); }
+  });
+  const mat = (i: number, c: string) => <meshBasicMaterial ref={(m) => { if (m) mats.current[i] = m; }} color={c} />;
+  const [pw, ph, pd] = LEVER.plate, [hw, hh, hd] = LEVER.handle;
+  return (
+    <group>
+      <mesh raycast={() => null} position={[0, 0, pd / 2]}><boxGeometry args={[pw, ph, pd]} />{mat(0, LEVER_COLOURS.plate)}</mesh>
+      <group ref={arm} position={[0, 0, pd + hd / 2]} rotation={[0, 0, LEVER.tilt]}>
+        <mesh raycast={() => null} position={[0, hh / 2, 0]}><boxGeometry args={[hw, hh, hd]} />{mat(1, LEVER_COLOURS.handle)}</mesh>
+        <mesh raycast={() => null} position={[0, hh, 0]}><boxGeometry args={[LEVER.knob, LEVER.knob, LEVER.knob]} />{mat(2, LEVER_COLOURS.knob)}</mesh>
+      </group>
+    </group>
+  );
 }
 
 // Rubble where a tunnel fell in (the 2D view's: five stones a tile, a little into the room), falling in

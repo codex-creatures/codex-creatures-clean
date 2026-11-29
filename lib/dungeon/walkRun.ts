@@ -17,6 +17,7 @@
 // or not: you can slip past foes unseen, and they're still there.
 
 import { seeded } from "../creatures/soulStones";
+import { addVault } from "./vault";
 import { goldenChestRoom, withMoney, makeRoom, leaveRoom, wonAtTop, rollBookcases, type Cage, type DungeonId, type DungeonRun, type Room } from "./run";
 import { rollPeople, locatorFinds, CAMPFIRE_STASH, type Person } from "./people";
 import type { LocatorKey } from "../items/materials";
@@ -72,7 +73,8 @@ export const SECOND_DEN = 0.35;
 // dynamite: Klutz's dynamite quest wants a storehouse (the Labyrinth's large room).
 // wander: people who wander (decision 39; the Cyclops's, world version 9 on, and the Hydra's); false: the rooms as
 // they were before (the tests' runs made at older world versions).
-export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0): DungeonRun {
+// vault: a lever and the sealed room it opens (vault.ts; world version 20 on): every walked Labyrinth run.
+export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault = wander): DungeonRun {
   const layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 ? WALK_HYDRA : WALK_LABYRINTH, rng);
   const map = dungeon === 0 ? campMap(layout, false, rng) : labyrinthMap(layout, false, dungeon, rng, dynamite, wander);
   const rooms = rollWalkRooms(map, rng, true, [], dungeon, bindle);
@@ -95,6 +97,8 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
     if (r.kind === "chest" && goldenChestRoom(dungeon, roomDepth(map, id), seeded(`golden:${seed}:${id}`)())) rooms[id] = { ...r, golden: true };
     else if (r.kind === "stash" || (r.kind === "campfire" && r.sack)) rooms[id] = withMoney(r, dungeon, seeded(`money:${seed}:${id}`));
   }
+  const withVault = vault ? addVault(map, layout, rooms, seed, dungeon) : rooms;
+  if (withVault !== rooms) Object.assign(rooms, withVault);
   const fires = placeCampfires(layoutFloorplan(layout), map, (id) => roomCentre(layout.rooms[id]), rng, dungeon === 0 ? CAMPFIRE_CHANCE : 0);
   const people = wander ? rollPeople(map, layout, layoutFloorplan(layout), rooms, rng, dungeon, bindle) : null;
   if (people) Object.assign(rooms, people.rooms);

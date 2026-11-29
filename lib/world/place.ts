@@ -74,7 +74,7 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 19;         // the world version a new run is placed at (foes' room by their look sizes; version.ts)
+export const PLACED_V = 20;         // the world version a new run is placed at (the lever and its sealed room; version.ts)
 // (v12) Tables (the user, 2026-11-11): the chance a room has one (rooms of these kinds, not the
 // entrance or the boss's), and that one has a candle on it. A cards room's deck stands on a table of its own. 🧪
 export const TABLE_CHANCE = 0.25;
@@ -123,6 +123,7 @@ export const SHELF_CODEX = 0.1;
 export const SHELF_ROOMS = new Set([...TABLE_ROOMS].filter((k) => k !== "library"));
 const SHELF_PASS = 62, FINDS_PASS = 63; // (v14) their own random numbers
 const CRATES_PASS = 64, CORNER_PASS = 65; // (v16)
+const LEVER_PASS = 66;               // (v20) the lever's own random numbers
 export const BOOKCASE_DOOR_GAP = 2;  // (v10) panels: no broken bookcase this close to the panel inside a door (either way)
 // Spawn clearance by size class (§3): subcells round a big creature's footprint kept free of solid things.
 export const SPAWN_CLEARANCE: Partial<Record<string, number>> = { large: 1, huge: 1 };
@@ -815,6 +816,33 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
       }
       if (both) pair++;
     }
+  }
+
+  // 6g. (v20) The lever (lib/dungeon/vault.ts): against its room's top wall (it's drawn on the wall, used
+  // from the floor in front), off the doors and the wall torches, wherever one fits (the user, 2026-11-28).
+  const lever = objectDef("lever");
+  for (const id of v >= 20 ? parents : []) {
+    const r = room(id);
+    if (!r?.lever) continue;
+    const rng = passRng(walk.seed, id, LEVER_PASS), doors = doorsInside(o, fp.rooms[id], id);
+    const torches = placed.filter((i) => i.room === id && (i.def === "sconce" || i.def === "sconce-side")).map((i) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) }));
+    // (Off the doors as far as a bookcase keeps, else, in a narrow room, just off the doorway itself.)
+    const wall = (gap: number) => roomPanels(fp.rooms[id]).filter((q) => rock({ x: q.x, y: q.y - 1 })
+      && !doors.some((d) => Math.max(Math.abs(d.x - q.x), Math.abs(d.y - q.y)) <= gap)
+      && !torches.some((t) => t.x === q.x && Math.abs(t.y - q.y) <= 1));
+    const lid = `lever:${id}`;
+    let at: Sub | null = null;
+    for (const gap of [BOOKCASE_DOOR_GAP, 0]) {
+      const list = wall(gap);
+      while (list.length && !at) {
+        const q = list.splice(Math.floor(rng() * list.length), 1)[0];
+        at = spotsIn(fp, lever, q).find((a) => tryAt(lever, a, lid, id)) ?? null;
+      }
+      if (at) break;
+    }
+    if (!at) { report.problems.push({ id: lid, room: id, what: "no valid spot for the lever" }); continue; }
+    put(lever, at, lid);
+    placed.push({ id: lid, def: "lever", room: id, ...at, size: { ...lever.footprint } });
   }
 
   // 7. Spawns: every fight room's foes, and the card witch.

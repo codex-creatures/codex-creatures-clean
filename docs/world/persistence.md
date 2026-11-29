@@ -157,6 +157,7 @@ v0 → v1 → v2 are migrations.
 | 17 | the user (2026-11-17) | no nests in rooms' corners (`CORNER_THEMES_V17`: crates and pots in their place); a corner crate carries `search: true` (refused below v17 and on anything but `crates`), searched once (`Room.boxesSearched`), now and then holding one material bundle or consumable (`cornerCrateFind`) |
 | 18 | the user (2026-11-20) | stockrooms: an ordinary room ("stockroom", `WALK_ROOM_MIX`) with a rickety chest (`crate:<room>:0`, all its stores but the materials) and 2–3 stacked crates (`stacked-crates`, refused below v18) and barrels sharing its materials (`withCrates`) |
 | 19 | the user (2026-11-26) | foes given room by their look sizes (lib/creatures/sizes.ts; `LOOK_SIZES_V`, `LOOK_CLASS` in lib/world/creatures.ts): a size 1 tiny, 2 small, 3 and 4 medium, 5 large, the bosses still huge; up to v18 the 2026-11-08 classes (`SPECIES_SIZE`) |
+| 20 | the user (2026-11-28) | a lever (`lever:<room>`, refused below v20; place.ts pass 6g, against its room's top wall) in a room 1–5 in, and the sealed room it opens 10–14 in on the dungeon's other side (`Room.lever`, `Room.pulled`, `Room.vault`, `Room.unsealed`; lib/dungeon/vault.ts): its doorways rock with rubble till the lever's pulled |
 
 **Pinned, so old versions can't drift:** v3 (tests/placeV3.test.ts), v4–v18 (tests/placeV4Pinned.test.ts,
 saved runs in tests/fixtures/pins/), each fixture's `tests/golden/walk/<fixture>.placed.json`, and the

@@ -43,7 +43,10 @@
 //    (`stacked-crates`), searched one by one as a storehouse's: new runs only.
 // 19: foes given room by their look sizes (lib/creatures/sizes.ts: a size 1 tiny, 2 small, 3 and 4 medium, 5
 //    large; bosses still huge) instead of the 2026-11-08 classes (the user, 2026-11-26): new runs only.
-export const WALK_V = 19;
+// 20: a lever on a wall in one of the first rooms (1–5 in) and the sealed room it opens, 10–14 in on the
+//    dungeon's other side, its doorways blocked till the lever's pulled (lib/dungeon/vault.ts; Room.lever,
+//    Room.vault; the user, 2026-11-28). The lever is placed (`lever:<room>`, place.ts pass 6g): new runs only.
+export const WALK_V = 20;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 
