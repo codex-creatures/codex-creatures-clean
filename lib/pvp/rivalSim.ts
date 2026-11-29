@@ -61,7 +61,9 @@ import { getStatCapForDrop } from "../items/gameHelpers";
 import { createBattle } from "../combat/battle";
 import type { AiLevel } from "../combat/thinkingAi";
 import type { Fighter } from "../combat/engine";
-import { playBattle, playRivalMatch } from "./rivalMatch";
+import { RIVAL_PVP_AI, playBattle, playRivalMatch } from "./rivalMatch";
+import { bringMax } from "./formats";
+import { candidateFighter, rivalCandidates } from "./rivals";
 import { ELO_START, eloUpdate } from "./elo";
 import { RANKED_FORMATS } from "./ranked";
 import {
@@ -103,9 +105,27 @@ export const WARMUP_BATTLES = 10;
 // Spare gear a rival keeps for the queues its best gear is too rare for (per creature and slot).
 const SPARES_KEPT = 8;
 export const RIVAL_NAMES = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow"];
-export const RIVAL_COUNT = RIVAL_NAMES.length;
 // How well the rival plays its fights (the user: Normal walking the dungeons, Hard in PvP).
 export const RIVAL_AI: AiLevel = "normal";
+
+// ── The bands (the user, 2026-11-29) ─────────────────────────────────
+// The first seven are the Silver band, played as above. The Gold band is
+// played further: the Hard AI in the dungeons too, 150 scans, and at the
+// Hydra till it's beaten (HYDRA_TRIES at most; one that still hasn't joins as
+// it is: the user, "just let him join as he is"). Three of the Gold band are
+// "taught" what the ranked matches so far showed (TAUGHT, below).
+export type BandId = "silver" | "gold";
+export type Band = { id: BandId; ai: AiLevel; target: typeof TARGET; hydraTries: number; rating: number };
+export const HYDRA_TRIES = 80;
+export const GOLD_TARGET = { ...TARGET, maxRuns: { ...TARGET.maxRuns, 2: HYDRA_TRIES } as Record<DungeonId, number>, scans: [150, 150] as [number, number] };
+export const BANDS: Record<BandId, Band> = {
+  silver: { id: "silver", ai: RIVAL_AI, target: TARGET, hydraTries: 0, rating: ELO_START },
+  gold: { id: "gold", ai: "hard", target: GOLD_TARGET, hydraTries: HYDRA_TRIES, rating: ELO_START },
+};
+export const GOLD_NAMES = ["Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
+// The three Gold rivals taught from the ranked data (the other five build as the Silver band does).
+export const TAUGHT_NAMES = ["Crag", "Flint", "Onyx"];
+export const RIVAL_COUNT = RIVAL_NAMES.length + GOLD_NAMES.length;
 // Potions it carries at most, and when it drinks one (share of HP).
 const POTIONS_MAX = 6, DRINK_AT = 0.45;
 // Seconds of real play each thing stands for, to give a rival a play time (and to run Klutz's clock).
@@ -135,6 +155,7 @@ export const tasteFor = (rng: Rng): Taste => ({ utility: rng() * 0.6, offStyle: 
 
 type Sim = {
   name: string; seed: number; rng: Rng; taste: Taste;
+  band: Band; taught: boolean;
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
   gold: number; player: Progress;
@@ -171,7 +192,7 @@ function teamFor(s: Sim, n: number): string[] {
 }
 
 // ── A new player ──────────────────────────────────────────────────────
-export function newSim(seed: number, name: string): Sim {
+export function newSim(seed: number, name: string, band: Band = BANDS.silver, taught = false): Sim {
   const rng = dice(seed);
   // (The starter rolls with the game's dice: this seed's, for the moment.)
   const real = Math.random;
@@ -179,7 +200,7 @@ export function newSim(seed: number, name: string): Sim {
   let starter: CreatureOrItemDrop;
   try { starter = starterCreature() as CreatureOrItemDrop; } finally { Math.random = real; }
   return {
-    name, seed, rng, taste: tasteFor(rng),
+    name, seed, rng, taste: tasteFor(rng), band, taught,
     inventory: [starter], equipment: {}, gold: 0, player: { level: 1, xp: 0 },
     firstScans: { ...NEW_FIRST_SCANS }, scans: 0, scanCodes: 0,
     meta: { runs: 0, clears: 0, injuries: {}, bag: [], bagSize: BINDLE },
@@ -290,7 +311,7 @@ function fightRoom(s: Sim, run: DungeonRun, room: Room): { run: DungeonRun; won:
   const dungeon = dungeonOf(run);
   const B = room.boss ? bossTeam(room.boss, bossLevel(dungeon)) : fightEnemies(room).map(enemyFighter);
   const start = createBattle(A, B, { A: A.map((f, i) => Math.round(f.maxHp * (run.hp[ids[i]] ?? 1))) }, room.boss);
-  const end = playBattle(start, RIVAL_AI, room.level ?? "hard");
+  const end = playBattle(start, s.band.ai, room.level ?? "hard");
   s.stats.fights++;
   s.stats.playTime += SECONDS.fight;
   const hp = { ...run.hp };
@@ -454,12 +475,30 @@ function moveScore(s: Sim, t: CreatureTemplate, d: CreatureOrItemDrop, m: Skill)
   const races = SPECIES_RACES[t.id] ?? [];
   const roles = creatureRoles(d.proficiency ?? t.proficiency);
   const hybrid = roles.includes("Hybrid") || roles.includes("Balanced");
-  if (isUtility(m)) return 6 + 14 * s.taste.utility;
+  if (isUtility(m)) return (s.taught && m.effect && TAUGHT.hazards.includes(m.effect.kind) ? TAUGHT.hazardScore : 6) + 14 * s.taste.utility;
   const own = m.type === t.cls || hybrid;
   const base = (m.damage * (m.mult ?? 1)) * (own ? 1 : s.taste.offStyle);
   const race = m.race && races.includes(m.race) ? 1.25 : 1;
-  return base * race + (isSteadyMove(m) ? 2 : 0);
+  const lingering = s.taught && m.effect && TAUGHT.lingering.includes(m.effect.kind) ? TAUGHT.lingeringMult : 1;
+  return base * race * lingering + (isSteadyMove(m) ? 2 : 0);
 }
+
+// What the ranked matches so far taught (2026-11-29, 59 matches in pvp_matches; the user won 11 of
+// 14 against the Silver band): the winners laid Caltrops first and fought with codex moves whose
+// effects linger (venom, bleed, crippling, fright, a chain that grows), while the rivals swung their
+// plain core moves (Strike, Smash, Power Shot) and led with whoever had the most levels, which counts
+// for nothing in a scaled queue (a Bellow Toad led eleven of them and lost 77%). So a taught rival
+// values an entry hazard as a move worth a slot and a lingering effect over raw power, and picks and
+// orders its ranked teams by trying its creatures against each other at the queue's level
+// (rankedTeams), a hazard-layer leading. 🧪 the weights are Claude's.
+export const TAUGHT = {
+  hazards: ["caltrops", "cloud"] as string[],
+  hazardScore: 30,
+  lingering: ["venom", "poison", "bleed", "cripple", "fright", "chain", "septic", "ignite", "weaken", "blood"] as string[],
+  lingeringMult: 1.5,
+  trialPool: 10,   // the creatures it tries against each other, per queue
+  trialGames: 2,   // games per pair
+};
 
 // Would learning this move put it in the creature's four?
 function wouldLearn(s: Sim, d: CreatureOrItemDrop, move: string): boolean {
@@ -571,18 +610,20 @@ export function goHome(s: Sim) {
 function nextDungeon(s: Sim, lastDied: boolean): DungeonId | null {
   const dungeons: DungeonId[] = [0, 1, 2];
   // The Cyclops: room for more while he's unbeaten (CYCLOPS_TRIES), as the user wants every rival past him.
-  const room = (d: DungeonId) => (s.stats.runs[d] ?? 0) < (d === 1 && !(s.stats.clears[1] ?? 0) ? CYCLOPS_TRIES : TARGET.maxRuns[d]);
+  const target = s.band.target;
+  const room = (d: DungeonId) => (s.stats.runs[d] ?? 0) < (d === 1 && !(s.stats.clears[1] ?? 0) ? CYCLOPS_TRIES : target.maxRuns[d]);
   // The Hydra opens once the Cyclops is beaten, as in the game.
-  const open = dungeons.find((d) => (d !== 2 || (s.stats.clears[1] ?? 0) > 0) && (s.stats.clears[d] ?? 0) < TARGET.clears[d] && room(d));
+  const open = dungeons.find((d) => (d !== 2 || (s.stats.clears[1] ?? 0) > 0) && (s.stats.clears[d] ?? 0) < target.clears[d] && room(d));
   if (open === undefined) return null;
   const back = dungeons[Math.max(0, dungeons.indexOf(open) - 1)];
   if (back !== open && room(back) && ((lastDied && s.rng() < 0.6) || s.gold < entryFee(open, s.meta))) return back;
   return open;
 }
 
-export function simulateRival(seed: number, name: string, onLog?: (line: string) => void): Rival {
+export function simulateRival(seed: number, name: string, onLog?: (line: string) => void, band: Band = BANDS.silver, taught = false): Rival {
   const real = Math.random;
-  const s = newSim(seed, name);
+  const s = newSim(seed, name, band, taught);
+  const TARGET = band.target;
   Math.random = s.rng;
   try {
     const scansWanted = TARGET.scans[0] + Math.floor(s.rng() * (TARGET.scans[1] - TARGET.scans[0] + 1));
@@ -591,7 +632,9 @@ export function simulateRival(seed: number, name: string, onLog?: (line: string)
     goHome(s);
     let died = false, total = 0, batched = false;
     // (The run cap gives way while the Cyclops is unbeaten: everyone gets past him, CYCLOPS_TRIES allowing.)
-    for (; total < TARGET.totalRuns || (!(s.stats.clears[1] ?? 0) && (s.stats.runs[1] ?? 0) < CYCLOPS_TRIES); total++) {
+    // (The Gold band's gives way at the Hydra too, till it's beaten: HYDRA_TRIES allowing.)
+    const unbeaten = (d: DungeonId, tries: number) => !(s.stats.clears[d] ?? 0) && (s.stats.runs[d] ?? 0) < tries;
+    for (; total < TARGET.totalRuns || unbeaten(1, CYCLOPS_TRIES) || (band.hydraTries > 0 && unbeaten(2, band.hydraTries)); total++) {
       const d = nextDungeon(s, died);
       if (d === null) break;
       const out = simRun(s, d);
@@ -605,10 +648,33 @@ export function simulateRival(seed: number, name: string, onLog?: (line: string)
     }
     while (s.scans < scansWanted) simScan(s);
     goHome(s);
+    const r = toRival(s);
+    return s.taught ? { ...r, teams: rankedTeams(r) } : r;
   } finally {
     Math.random = real;
   }
-  return toRival(s);
+}
+
+// A taught rival's ranked teams: for each queue, its likeliest creatures (TAUGHT.trialPool) fight each
+// other one on one at the queue's level with the hard AI, TAUGHT.trialGames a pair; the most wins
+// come first, and among those it brings, one that lays a hazard leads.
+export function rankedTeams(r: Rival): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const f of Object.values(RANKED_FORMATS)) {
+    const pool = rivalCandidates(r, f).slice(0, TAUGHT.trialPool);
+    const fighters = pool.map((c) => candidateFighter(c, f));
+    const wins = pool.map(() => 0);
+    for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) for (let g = 0; g < TAUGHT.trialGames; g++) {
+      const [x, y] = g % 2 ? [j, i] : [i, j];
+      const end = playBattle(createBattle([fighters[x]], [fighters[y]]), RIVAL_PVP_AI, RIVAL_PVP_AI);
+      if (end.winner === "A") wins[x]++; else if (end.winner === "B") wins[y]++; else { wins[x] += 0.5; wins[y] += 0.5; }
+    }
+    const ranked = pool.map((c, i) => ({ id: c.drop.id, w: wins[i], hazard: fighters[i].skills.some((m) => !!m.effect && TAUGHT.hazards.includes(m.effect.kind)) }))
+      .sort((a, b) => b.w - a.w);
+    const lead = ranked.slice(0, bringMax(f)).find((x) => x.hazard);
+    out[f.id] = (lead ? [lead, ...ranked.filter((x) => x !== lead)] : ranked).map((x) => x.id);
+  }
+  return out;
 }
 
 // The rival as the game keeps it: its creatures, what they wear (and some
@@ -633,7 +699,8 @@ function toRival(s: Sim): Rival {
     .sort((a, b) => order(b.rarity) - order(a.rarity) || sum(b.stats) - sum(a.stats)).slice(0, SPARES_KEPT);
   const inventory = [...keep, ...items(s).filter((g) => wornIds.has(g.id)), ...spares];
   return {
-    id: s.name.toLowerCase(), name: s.name, seed: s.seed, player: { level: s.player.level, xp: s.player.xp }, rating: ELO_START,
+    id: s.name.toLowerCase(), name: s.name, seed: s.seed, player: { level: s.player.level, xp: s.player.xp }, rating: s.band.rating,
+    ...(s.band.id !== "silver" ? { band: s.band.id } : {}), ...(s.taught ? { taught: true } : {}),
     stats: {
       ...s.stats, scans: s.scans, gold: s.gold, species: new Set(creatures(s).map((c) => c.creatureId)).size, path: [...s.path],
       klutz: { level: s.klutz.level ?? 1, trips: s.klutzTrips, learned: [...(s.klutz.learned ?? [])] },
@@ -664,4 +731,40 @@ export function warmUp(rivals: Rival[], seed = 1, onLog?: (line: string) => void
 // All seven, seeded apart, then warmed up.
 export function simulateRivals(onLog?: (line: string) => void, names = RIVAL_NAMES, baseSeed = 20261124): Rival[] {
   return warmUp(names.map((name, i) => simulateRival(baseSeed + i * 7919, name, onLog)), baseSeed, onLog);
+}
+
+// The Gold band (the user, 2026-11-29): eight more, seeded apart from the Silver band, played with the
+// Hard AI to a Hydra clear; three of them taught (TAUGHT_NAMES). `only` plays some of them (the writer
+// runs them side by side); the warm-up is then warmUpBand.
+export function simulateGold(onLog?: (line: string) => void, only: readonly string[] = GOLD_NAMES, baseSeed = 20261129): Rival[] {
+  return GOLD_NAMES.flatMap((name, i) => (only.includes(name) ? [simulateRival(baseSeed + i * 7919, name, onLog, BANDS.gold, TAUGHT_NAMES.includes(name))] : []));
+}
+
+// The placement (the user, 2026-11-29: "make everyone the same rank then have them battle each other
+// 10 times each to decide who falls into what rank"): every rival back to ELO_START, then each plays
+// PLACEMENT_GAMES matches against the others, the queues by turns, every match moving both ratings.
+// The pairs: the rivals in a ring shuffled by the seed, each against the ones 1 to PLACEMENT_GAMES / 2
+// places along it (so with more rivals than that, each plays exactly PLACEMENT_GAMES, all different).
+export const PLACEMENT_GAMES = 10;
+export function placementPairs(ids: readonly string[], games = PLACEMENT_GAMES, seed = 3): [string, string][] {
+  const rng = dice(seed);
+  const ring = [...ids];
+  for (let i = ring.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [ring[i], ring[j]] = [ring[j], ring[i]]; }
+  const out: [string, string][] = [];
+  for (let k = 1; k <= Math.floor(games / 2); k++) for (let i = 0; i < ring.length; i++) if (ring.length > 2 * k || i + k < ring.length) out.push([ring[i], ring[(i + k) % ring.length]]);
+  return out;
+}
+export function placeRivals(rivals: Rival[], games = PLACEMENT_GAMES, seed = 3, onLog?: (line: string) => void): Rival[] {
+  const out = rivals.map((r) => ({ ...r, rating: ELO_START }));
+  const by = new Map(out.map((r) => [r.id, r]));
+  const queues = Object.values(RANKED_FORMATS);
+  placementPairs(out.map((r) => r.id), games, seed).forEach(([x, y], n) => {
+    const a = by.get(x)!, b = by.get(y)!, f = queues[n % queues.length];
+    const m = playRivalMatch(a, b, f);
+    if (!m) return;
+    const u = eloUpdate(a.rating, b.rating, m.winner === "a" ? "win" : m.winner === "b" ? "loss" : "draw");
+    a.rating = u.a; b.rating = u.b;
+    onLog?.(`placement ${n + 1}: ${a.name} v ${b.name} (${f.name}): ${m.winner === "draw" ? "a draw" : `${m.winner === "a" ? a.name : b.name} wins`} → ${a.name} ${a.rating}, ${b.name} ${b.rating}`);
+  });
+  return out;
 }

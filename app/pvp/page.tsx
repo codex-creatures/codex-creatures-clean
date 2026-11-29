@@ -27,7 +27,7 @@ import { fetchLadder, type Ladder } from "@/lib/online/ranked";
 import { PVP_TEAM_MAX, PVP_TEAM_SLOTS, teamRarity } from "@/lib/pvp/teams";
 import { BRING_EXTRA, eligibleCount, type PvpFormat } from "@/lib/pvp/formats";
 import { QUEUE_SECONDS, RANKED_FORMATS, RANKED_QUEUES, type RankedQueue } from "@/lib/pvp/ranked";
-import { ELO_START, pickRival, ratingChange } from "@/lib/pvp/elo";
+import { ELO_START, RANKS, pickRival, rankOf, ratingChange } from "@/lib/pvp/elo";
 import { AI_SUFFIX, RIVALS, rivalById, rivalName } from "@/lib/pvp/rivals";
 import { startDailyRound, watchRound, type RoundState } from "@/lib/pvp/dailyRound";
 // The rivals' daily round is played in a worker so the game doesn't stall (lib/pvp/workerPlay.ts).
@@ -241,11 +241,12 @@ function Ranked() {
 
   return (
     <>
-      <Head title={`🏆 Ranked · ${ladder ? myRating : "-"}`}>
+      <Head title={`🏆 Ranked · ${ladder ? `${rankOf(myRating).icon} ${rankOf(myRating).name} ${myRating}` : "-"}`}>
         <Help title="Ranked">
           <ul>
             <li>Queue for a match and you&apos;re paired with a player near your <b>rating</b>. Win and it rises; lose and it drops (Elo: everyone starts at {ELO_START}).</li>
-            <li>For now the other players are the game&apos;s own: seven <b>rivals</b> marked <b>{AI_SUFFIX.trim()}</b>, each played through the game by the computer, with creatures, gear and moves of their own. They fight with the hard AI.</li>
+            <li><b>Ranks</b> by rating: {RANKS.map((r, i) => <span key={r.name}>{i ? ", " : ""}{r.icon} <b style={{ color: r.color }}>{r.name}</b>{i ? ` from ${r.from}` : ""}</span>)}. Everyone starts in Silver.</li>
+            <li>For now the other players are the game&apos;s own: {RIVALS.length} <b>rivals</b> marked <b>{AI_SUFFIX.trim()}</b>, each played through the game by the computer, with creatures, gear and moves of their own. They fight with the hard AI. The first seven played to the Cyclops; eight more played on to the Hydra. Each was placed by ten matches against the others. You meet rivals of your own rank.</li>
             <li><b>3v3:</b> Rare the rarest creature or gear, everyone at Lv 15. <b>5v5:</b> up to Legendary, everyone at Lv 25. Bring the size and {BRING_EXTRA} more, then pick who fights.</li>
             <li>A ranked match changes nothing in your game but your rating: no XP, gold or injuries. Leaving loses.</li>
             <li>The rivals fight each other too: once a day, and two of them after every match you play, so their ratings keep moving. Whoever opens the portal first runs the daily battles in the background.</li>
@@ -286,7 +287,8 @@ function Ranked() {
                       {r ? rivalName(r) : row.name}{row.me ? " (you)" : ""}
                     </span>
                     <span className="pixel-font" style={{ fontSize: 12, color: MUTED, minWidth: 40, textAlign: "right" }} title={worth !== null ? `A win over them is worth ${worth}` : undefined}>{row.games} 🗡️</span>
-                    <span className="pixel-font" style={{ fontSize: 14, color: GOLD, minWidth: 44, textAlign: "right" }}>{row.rating}</span>
+                    <span style={{ fontSize: 14, width: 20, textAlign: "center" }} title={rankOf(row.rating).name}>{rankOf(row.rating).icon}</span>
+                    <span className="pixel-font" style={{ fontSize: 14, color: rankOf(row.rating).color, minWidth: 44, textAlign: "right" }}>{row.rating}</span>
                   </li>
                 );
               })}

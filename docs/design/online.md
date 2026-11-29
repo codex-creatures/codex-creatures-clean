@@ -179,7 +179,7 @@ account, kept entirely apart from Vouchee.
   - ✅ **Ranked, against simulated rivals first** (the user, 2026-11-24, decision 58; built 2026-11-24; shelved
     2026-11-04 till then). The portal's Ranked tab has **two queues**, both scaled so every creature fights at exactly
     the level: **3v3, Rare the rarest creature or gear, Lv 15** and **5v5, up to Legendary, Lv 25** (`RANKED_FORMATS`,
-    lib/pvp/ranked.ts). Queue and you're matched with one of **seven rivals**, named like "Blaze - AI" (`AI_SUFFIX`):
+    lib/pvp/ranked.ts). Queue and you're matched with one of the **rivals** (seven at first, the Silver band; fifteen since 2026-11-29), named like "Blaze - AI" (`AI_SUFFIX`):
     the game's own players, each made by playing the game's real rules from the start with the AI
     (lib/pvp/rivalSim.ts, `npm run pvp:rivals`): the ten calibration scans and more as it goes, the Encampment, the
     Cyclops and the Hydra on the scroll map with the Normal AI, loot carried home in its bag, gear and codexes that
@@ -204,8 +204,11 @@ account, kept entirely apart from Vouchee.
       from the result (`ranked_result`), so a copy can't invent a rating (it can still invent a result: not hardened,
       like the rest of PvP). **Every match is kept with its log** (`pvp_matches`, the last 2,000) for building a
       better AI later (the user). The Ranked tab shows your rating, the top 50 (rivals marked), and each rival's games.
-    - **Matchmaking:** one of the two rivals nearest your rating, at random, never the one you fought last
-      (`pickRival`); a 2 s "Searching…" beat (`QUEUE_SECONDS`). The rivals' ratings move too, so a rival that keeps
+    - **Matchmaking:** **within your rank** (the user, 2026-11-29: "a gold doesn't vs a bronze"; `inRank`): only rivals
+      in your rank, or if it has none, the nearest rank that has some (the higher on a tie); among them one of the two
+      nearest your rating, at random, never the one you fought last (`pickRival`). The side match after your match
+      keeps its two rivals in one rank too (`pickSidePair`, from the ladder's ratings); the daily round still pairs
+      across ranks, which is what lets a rival climb or fall between them; a 2 s "Searching…" beat (`QUEUE_SECONDS`). The rivals' ratings move too, so a rival that keeps
       beating players climbs away from them.
     - **The rivals' daily round** (the user: "each AI battles each other once every day"): each rival fights two
       others (`dailyPairs`: a ring shuffled by the day, the queues by turns). The game has no server, so the first
@@ -223,8 +226,28 @@ account, kept entirely apart from Vouchee.
       Leaving loses, on the ladder too. **No rewards yet** (the user: skip for now). Rivals never appear on the
       other leaderboards.
     - It replaces the Pit's "VS AI" testing battle: that chip is gone and app/battle is dev-only (`page.dev.tsx`).
-    - Later: more rivals, some scaled up for the Legendary queue (the user), seasons, rewards, real players in the
-      queue.
+    - ✅ **Ranks and a second band of rivals** (the user, 2026-11-29: "the current pvp is not challenging enough";
+      decision 69). **Ranks** by rating (`RANKS`, lib/pvp/elo.ts): 🥉 Bronze, 🥈 Silver from 900, 🥇 Gold from 1100,
+      💠 Platinum from 1300, 💎 Diamond from 1500 (🧪 the cut-offs are Claude's). Everyone starts in Silver; the Ranked
+      tab's title shows your rank, and each ladder row its icon. The seven rivals above are the **Silver band**. The
+      **Gold band** is eight more (`GOLD_NAMES`, lib/pvp/rivals-gold.json, `npm run pvp:rivals -- gold`), played by
+      the same simulator further (`BANDS.gold`, lib/pvp/rivalSim.ts): the **Hard AI** in the dungeons too, **150
+      scans** each, and at the Hydra until it's beaten (`HYDRA_TRIES`, 80; one that still hasn't joins as it is, the
+      user). **The placement** (the user: "make everyone the same rank then have them battle each other 10 times each"):
+      all fifteen back to 1000, then each plays `PLACEMENT_GAMES` (10) matches against ten different others, the queues
+      by turns (`placeRivals`, `placementPairs`); the ratings that leaves are the ladder's seeds for every rival (a
+      migration resets the Silver band's live ratings to them). Players' ratings aren't touched. **Three are "taught"**
+      (`TAUGHT_NAMES`, `TAUGHT`) what the ranked matches so far showed (59 matches; the user won 11 of 14): the
+      winners laid Caltrops first and fought with codex moves whose effects linger, while the rivals swung plain core
+      moves and led with whoever had the most levels, which counts for nothing in a scaled queue. So a taught rival
+      values an entry hazard as worth a slot and a lingering effect (venom, bleed, crippling, fright, chain…) at 1.5×,
+      and picks and orders its ranked team by playing its creatures against each other one on one at the queue's level
+      (`rankedTeams`, kept as the rival's `teams`), a hazard-layer leading. The other five build as the Silver band
+      does, so the two can be compared. Everyone still fights with the same hard AI. **What it showed** (2026-11-29, `BANDS_SIM=1`, four games a pair: every Gold rival against every
+      Silver one, both queues): the taught three won **80%** against the Silver band, the untaught five **44%** (Drift
+      alone strong), and the taught beat the untaught Gold rivals **87%** of 60 games. The levels and the 150 scans did
+      little by themselves; the team choice and the moves did. (Teaching all of them is the user's call.)
+    - Later: seasons, rewards, real players in the queue.
   - Later: challenging players who aren't friends.
   - First playtest goal (by about 2026-11-21): the user and a friend fight each other.
 - 🧪 **Order of work** (Claude's plan): 1) Supabase project, email login, name, cloud saves, the

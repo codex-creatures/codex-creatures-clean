@@ -146,7 +146,7 @@ describe("the side match after a ranked match", () => {
     const quiet = fakeClient({ rival_match: {} });
     expect(await startSideMatch(quiet.client, f, async () => null)).toBe(false);
     expect(await startSideMatch(quiet.client, f, async () => { throw new Error("no worker"); })).toBe(false);
-    expect(quiet.calls).toHaveLength(0);
+    expect(quiet.calls.filter((c) => c.fn === "rival_match")).toHaveLength(0); // (only the ladder was asked, for the ratings)
     // (Offline, or refused by the server: false, and the player's own result stands.)
     expect(await postRivalMatch(fakeClient({}).client, { a: "blaze", b: "dusk", format: f.id, winner: "a", log: [] })).toBe(false);
     expect(await postRivalMatch(fakeClient({ rival_match: new Error("offline") }).client, { a: "blaze", b: "dusk", format: f.id, winner: "a", log: [] })).toBe(false);
@@ -157,7 +157,7 @@ describe("the side match after a ranked match", () => {
     const { playRoundBattle } = await import("../lib/pvp/dailyRound");
     const ok = await startSideMatch(posting.client, f, async (p) => playRoundBattle(p, "easy"));
     expect(ok).toBe(true);
-    const args = posting.calls[0].args;
+    const args = posting.calls.find((c) => c.fn === "rival_match")!.args;
     expect(RIVALS.map((r) => r.id)).toContain(args.a);
     expect(["a", "b", "draw"]).toContain(args.winner);
     expect((args.log as unknown[]).length).toBeGreaterThan(0);

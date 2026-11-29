@@ -1,6 +1,8 @@
 // tests/elo.test.ts: the ranked ladder's rating (lib/pvp/elo.ts).
 import { describe, expect, it } from "vitest";
-import { ELO_K, ELO_START, MATCH_NEAREST, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
+import { ELO_K, ELO_START, MATCH_NEAREST, RANKS, inRank, rankOf, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
+import { pickSidePair } from "../lib/pvp/sideMatch";
+import { RANKED_FORMATS } from "../lib/pvp/ranked";
 
 describe("Elo", () => {
   it("equals are even, and the better side is favoured", () => {
@@ -76,5 +78,41 @@ describe("the daily round", () => {
   it("keys the day in UTC", () => {
     expect(dayKey(new Date("2026-11-24T23:30:00Z"))).toBe("2026-11-24");
     expect(dayKey(new Date("2026-11-25T00:30:00Z"))).toBe("2026-11-25");
+  });
+});
+
+describe("ranks", () => {
+  it("run Bronze to Diamond by rating, everyone starting in Silver", () => {
+    expect(RANKS.map((r) => r.name)).toEqual(["Bronze", "Silver", "Gold", "Platinum", "Diamond"]);
+    expect(rankOf(ELO_START).name).toBe("Silver");
+    expect(rankOf(899).name).toBe("Bronze");
+    expect(rankOf(900).name).toBe("Silver");
+    expect(rankOf(1100).name).toBe("Gold");
+    expect(rankOf(1299).name).toBe("Gold");
+    expect(rankOf(1300).name).toBe("Platinum");
+    expect(rankOf(2400).name).toBe("Diamond");
+    expect(rankOf(-50).name).toBe("Bronze");
+  });
+});
+
+describe("matchmaking by rank", () => {
+  const r = (id: string, rating: number) => ({ id, rating });
+  it("keeps you in your rank, even when someone outside it is nearer", () => {
+    const pool = [r("bronze", 895), r("silver", 1090), r("gold", 1105)];
+    for (let i = 0; i < 50; i++) expect(pickRival(pool, 905)!.id).toBe("silver"); // (895 is nearer, but Bronze)
+    for (let i = 0; i < 50; i++) expect(pickRival(pool, 1100)!.id).toBe("gold");
+    expect(inRank(pool, 1000).map((x) => x.id)).toEqual(["silver"]);
+  });
+  it("with nobody in your rank, the nearest rank that has someone (the higher on a tie)", () => {
+    expect(inRank([r("a", 850), r("b", 1600)], 1400).map((x) => x.id)).toEqual(["b"]);
+    expect(inRank([r("a", 850), r("b", 1200)], 1000).map((x) => x.id)).toEqual(["b"]);
+    expect(inRank([r("a", 850), r("b", 1600)], 1000).map((x) => x.id)).toEqual(["a"]);
+  });
+  it("side matches keep both rivals in one rank", () => {
+    const ratings = { a: 850, b: 870, c: 1200, d: 1210 };
+    for (let i = 0; i < 50; i++) {
+      const p = pickSidePair(RANKED_FORMATS["3v3"], Object.keys(ratings), Math.random, ratings)!;
+      expect(rankOf(ratings[p.a as keyof typeof ratings]).name).toBe(rankOf(ratings[p.b as keyof typeof ratings]).name);
+    }
   });
 });

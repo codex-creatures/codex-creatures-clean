@@ -22,6 +22,7 @@ import { RARITIES } from "../items/gear";
 import { bringMax, duelLevel, rarityAllowed, type PvpFormat } from "./formats";
 import type { DuelTeam } from "./duel";
 import data from "./rivals.json";
+import goldData from "./rivals-gold.json";
 
 // What a creature wears and fights with (the save's shape: hooks/useGameState.ts Loadout).
 export type RivalLoadout = { weaponId?: string; helmetId?: string; chestId?: string; legsId?: string; moves?: string[] };
@@ -48,6 +49,9 @@ export type Rival = {
   stats: RivalStats;
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
+  band?: "gold";                  // missing: the Silver band, the first seven (lib/pvp/rivalSim.ts BANDS)
+  taught?: boolean;               // one of the three taught from the ranked data (rivalSim.ts TAUGHT)
+  teams?: Record<string, string[]>; // a taught rival's ranked picks by format id: creature ids, best first, the lead first
 };
 
 // How a rival's name is shown: plainly a machine (the user, 2026-11-24: "Blaze - AI").
@@ -55,7 +59,9 @@ export const AI_SUFFIX = " - AI";
 export const rivalName = (r: Pick<Rival, "name">) => `${r.name}${AI_SUFFIX}`;
 
 // (Their creatures were rolled before the 2026-11-25 species %s: moved over as a save's are.)
-export const RIVALS: Rival[] = (data as unknown as Rival[]).map((r) => ({
+// The Silver band (rivals.json) and the Gold band (rivals-gold.json, the user, 2026-11-29).
+// A rival as the file keeps it, made ready to play.
+export const loadRival = (r: Rival): Rival => ({
   ...r,
   inventory: r.inventory.map((d) => {
     if (!d.creatureId || (d.dropType !== "creature" && d.dropType !== "card")) return d;
@@ -63,7 +69,8 @@ export const RIVALS: Rival[] = (data as unknown as Rival[]).map((r) => ({
     upgradePcts(c, CREATURE_BY_ID[d.creatureId]);
     return c;
   }),
-}));
+});
+export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival);
 export const rivalById = (id: string) => RIVALS.find((r) => r.id === id);
 
 const SLOT_FIELD: Record<ArmorSlot, "helmetId" | "chestId" | "legsId"> = { helmet: "helmetId", chest: "chestId", legs: "legsId" };
@@ -84,8 +91,11 @@ export function rivalCandidates(r: Rival, f: PvpFormat) {
     if (best) used.add(best.id);
     return best;
   };
+  // (A taught rival's own order for the format comes first, then the rest as usual.)
+  const taught = r.teams?.[f.id] ?? [];
+  const at = (d: CreatureOrItemDrop) => { const i = taught.indexOf(d.id); return i < 0 ? Infinity : i; };
   const sorted = r.inventory.filter(isCreatureDrop).filter((d) => rarityAllowed(d.rarity, f) && findCreatureTemplate(d.creatureId, d.name))
-    .sort((a, b) => (b.level ?? 1) - (a.level ?? 1) || order(b.rarity) - order(a.rarity));
+    .sort((a, b) => at(a) - at(b) || (b.level ?? 1) - (a.level ?? 1) || order(b.rarity) - order(a.rarity));
   return sorted.map((d) => {
     const l = r.equipment[d.id] ?? {};
     const fits = (id: string | undefined, slot: "weapon" | ArmorSlot) => { const g = id ? items.get(id) : undefined; return g && rarityAllowed(g.rarity, f) ? g : spare(slot); };
@@ -96,14 +106,17 @@ const sumStats = (g: CreatureOrItemDrop) => Object.values(g.stats ?? {}).reduce(
 
 // The team a rival brings to a duel in this format: as many as may be
 // brought, each fighting at the format's level. Empty if it can't fill the size.
+// One of them as it fights in the format (at the format's level).
+export function candidateFighter({ drop, weapon, pieces, moves }: ReturnType<typeof rivalCandidates>[number], f: PvpFormat) {
+  const at = { ...drop, level: duelLevel(drop.level ?? 1, f) };
+  return fighterFor(at, findCreatureTemplate(drop.creatureId, drop.name)!, weapon?.stats, pieces, moves, weapon?.itemKey as ItemKey | undefined, weapon);
+}
+
 export function rivalTeam(r: Rival, f: PvpFormat): DuelTeam {
   const picks = rivalCandidates(r, f).slice(0, bringMax(f));
   if (picks.length < f.size) return { fighters: [], info: [] };
   return {
-    fighters: picks.map(({ drop, weapon, pieces, moves }) => {
-      const at = { ...drop, level: duelLevel(drop.level ?? 1, f) };
-      return fighterFor(at, findCreatureTemplate(drop.creatureId, drop.name)!, weapon?.stats, pieces, moves, weapon?.itemKey as ItemKey | undefined, weapon);
-    }),
+    fighters: picks.map((c) => candidateFighter(c, f)),
     info: picks.map(({ drop, weapon, pieces }) => {
       const t = findCreatureTemplate(drop.creatureId, drop.name)!;
       const worn = pieces.flatMap((p) => (p ? [p] : []));
