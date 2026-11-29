@@ -23,6 +23,8 @@ Start here to find the one file a task needs. Read that file's relevant section,
    Nor is [polish-audit-2026-11.md](polish-audit-2026-11.md): a dated report (2026-11-23) of what an overnight
    polish pass found, fixed and left for the user. Nor is [cleanup-audit-2026-11.md](cleanup-audit-2026-11.md):
    a dated list (2026-11-24) of what's old, unused or out of date, for the user to pick from.
+   Nor is [newcomer-audit-2026-11.md](newcomer-audit-2026-11.md): a dated report (2026-11-30) of a
+   new player's first hour, with options and soul stone ideas for the user.
 6. [CLAUDE.md](../CLAUDE.md) holds the working rules (hard rules, git, commands, conventions);
    [README.md](../README.md) at the top is for the human (setup, running, saves, git).
 
