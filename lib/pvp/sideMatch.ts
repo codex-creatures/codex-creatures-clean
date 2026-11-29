@@ -11,7 +11,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PvpFormat } from "./formats";
 import { playRoundBattle } from "./dailyRound";
-import { inRank } from "./elo";
+import { drawNear } from "./elo";
 import { RIVALS } from "./rivals";
 import { fetchLadder, postRivalMatch, type RoundResult } from "../online/ranked";
 
@@ -19,14 +19,14 @@ export type SidePair = { a: string; b: string; format: PvpFormat };
 // Who plays the battle: here, or (the game) a worker (lib/pvp/workerPlay.ts).
 export type SidePlayer = (pair: SidePair) => Promise<RoundResult | null>;
 
-// Two different rivals at random, in the format given; with their ratings, the second from the
-// first's rank (lib/pvp/elo.ts inRank: a Gold rival doesn't fight a Bronze one).
+// Two different rivals at random, in the format given; with their ratings, the second drawn near the
+// first as a player's rival is (lib/pvp/elo.ts drawNear: a Gold rival doesn't fight a Bronze one).
 export function pickSidePair(format: PvpFormat, ids: string[] = RIVALS.map((r) => r.id), rng: () => number = Math.random, ratings?: Record<string, number>): SidePair | null {
   if (ids.length < 2) return null;
   const a = ids[Math.floor(rng() * ids.length)];
-  let rest = ids.filter((id) => id !== a);
-  if (ratings && ratings[a] !== undefined) rest = inRank(rest.map((id) => ({ id, rating: ratings[id] ?? 1000 })), ratings[a]).map((r) => r.id);
-  return { a, b: rest[Math.floor(rng() * rest.length)], format };
+  const rest = ids.filter((id) => id !== a);
+  const b = ratings && ratings[a] !== undefined ? drawNear(rest.map((id) => ({ id, rating: ratings[id] ?? 1000 })), ratings[a], rng)!.id : rest[Math.floor(rng() * rest.length)];
+  return { a, b, format };
 }
 
 const ratingsNow = async (client: SupabaseClient) => {

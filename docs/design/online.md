@@ -204,11 +204,12 @@ account, kept entirely apart from Vouchee.
       from the result (`ranked_result`), so a copy can't invent a rating (it can still invent a result: not hardened,
       like the rest of PvP). **Every match is kept with its log** (`pvp_matches`, the last 2,000) for building a
       better AI later (the user). The Ranked tab shows your rating, the top 50 (rivals marked), and each rival's games.
-    - **Matchmaking:** **within your rank** (the user, 2026-11-29: "a gold doesn't vs a bronze"; `inRank`): only rivals
-      in your rank, or if it has none, the nearest rank that has some (the higher on a tie); among them one of the two
-      nearest your rating, at random, never the one you fought last (`pickRival`). The side match after your match
-      keeps its two rivals in one rank too (`pickSidePair`, from the ladder's ratings); the daily round still pairs
-      across ranks, which is what lets a rival climb or fall between them; a 2 s "Searching…" beat (`QUEUE_SECONDS`). The rivals' ratings move too, so a rival that keeps
+    - **Matchmaking:** **within one rank of yours** (the user, 2026-11-29: "a gold doesn't vs a bronze", but "a low elo
+      silver" may meet "a mid elo gold", and an upset pays more; `MATCH_RANKS`, `inRange`), or if nobody's that
+      near, the nearest rank that has someone (the higher on a tie). Within that, drawn at random with nearer ratings
+      likelier (`matchWeight`: one `MATCH_SPREAD`, 150, away is half as likely as an equal), never the one you fought
+      last (`pickRival`). The side match after your match draws its second rival near the first the same way
+      (`pickSidePair`, from the ladder's ratings); the daily round still pairs anyone; a 2 s "Searching…" beat (`QUEUE_SECONDS`). The rivals' ratings move too, so a rival that keeps
       beating players climbs away from them.
     - **The rivals' daily round** (the user: "each AI battles each other once every day"): each rival fights two
       others (`dailyPairs`: a ring shuffled by the day, the queues by turns). The game has no server, so the first

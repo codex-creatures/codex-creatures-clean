@@ -32,31 +32,42 @@ export function eloUpdate(a: number, b: number, result: DuelResult, k = ELO_K): 
 // What a would gain (or lose) from this result.
 export const ratingChange = (a: number, b: number, result: DuelResult, k = ELO_K) => eloUpdate(a, b, result, k).a - a;
 
-// How many of the nearest rivals the match is drawn from.
-export const MATCH_NEAREST = 2;
-
-// Matchmaking by rank (the user, 2026-11-29: "a gold doesn't vs a bronze"):
-// only those in your rank; if your rank has nobody, the nearest rank that has
-// someone (the higher one on a tie, so you're pulled up rather than down).
-export function inRank<T extends { rating: number }>(pool: readonly T[], rating: number): T[] {
+// Matchmaking (the user, 2026-11-29): anyone within MATCH_RANKS ranks of
+// yours ("a gold doesn't vs a bronze", but "a low elo silver" may meet "a mid
+// elo gold", and beating them is worth more). If nobody's that near, the
+// nearest rank that has someone (the higher one on a tie, so you're pulled up).
+export const MATCH_RANKS = 1;
+// Within that, nearer ratings are likelier: a rival MATCH_SPREAD away is half as likely as an equal.
+export const MATCH_SPREAD = 150;
+export function inRange<T extends { rating: number }>(pool: readonly T[], rating: number): T[] {
   const at = (x: number) => RANKS.indexOf(rankOf(x));
   const mine = at(rating);
   const dist = (r: T) => Math.abs(at(r.rating) - mine);
+  const near = pool.filter((r) => dist(r) <= MATCH_RANKS);
+  if (near.length || !pool.length) return near;
   const best = Math.min(...pool.map(dist));
-  const ranks = new Set(pool.filter((r) => dist(r) === best).map((r) => at(r.rating)));
-  const pickRank = Math.max(...ranks);
+  const pickRank = Math.max(...pool.filter((r) => dist(r) === best).map((r) => at(r.rating)));
   return pool.filter((r) => at(r.rating) === pickRank);
 }
 
-// The rival you're matched with: within your rank (inRank), one of the
-// MATCH_NEAREST nearest in rating, at random, never the one you fought last
-// if there's anyone else.
+// How likely a rival this far away is to be drawn (1 for an equal).
+export const matchWeight = (gap: number) => 1 / (1 + (gap / MATCH_SPREAD) ** 2);
+
+// One of the pool drawn for this rating: within range (inRange), weighted by matchWeight.
+export function drawNear<T extends { id: string; rating: number }>(pool: readonly T[], rating: number, rng: () => number = Math.random): T | undefined {
+  const near = [...inRange(pool, rating)].sort((x, y) => x.id.localeCompare(y.id));
+  const ws = near.map((r) => matchWeight(r.rating - rating));
+  let roll = rng() * ws.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < near.length; i++) if ((roll -= ws[i]) < 0) return near[i];
+  return near[near.length - 1];
+}
+
+// The rival you're matched with: drawn near your rating (drawNear), never the
+// one you fought last if there's anyone else.
 export function pickRival<T extends { id: string; rating: number }>(rivals: readonly T[], rating: number, lastId?: string, rng: () => number = Math.random): T | undefined {
   if (rivals.length === 0) return undefined;
-  const ranked = inRank(rivals, rating);
-  const others = ranked.length > 1 ? ranked.filter((r) => r.id !== lastId) : ranked;
-  const near = [...others].sort((x, y) => Math.abs(x.rating - rating) - Math.abs(y.rating - rating) || x.id.localeCompare(y.id)).slice(0, MATCH_NEAREST);
-  return near[Math.floor(rng() * near.length)];
+  const others = rivals.length > 1 ? rivals.filter((r) => r.id !== lastId) : rivals;
+  return drawNear(others, rating, rng);
 }
 
 // The day's rival round: the rivals in a ring, shuffled by the day, each

@@ -1,6 +1,6 @@
 // tests/elo.test.ts: the ranked ladder's rating (lib/pvp/elo.ts).
 import { describe, expect, it } from "vitest";
-import { ELO_K, ELO_START, MATCH_NEAREST, RANKS, inRank, rankOf, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
+import { ELO_K, ELO_START, MATCH_SPREAD, RANKS, inRange, matchWeight, rankOf, dailyPairs, dayKey, eloUpdate, expectedScore, pickRival, ratingChange } from "../lib/pvp/elo";
 import { pickSidePair } from "../lib/pvp/sideMatch";
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
 
@@ -34,12 +34,14 @@ describe("Elo", () => {
 describe("matchmaking", () => {
   const rivals = [900, 950, 1000, 1050, 1100, 1300, 1500].map((rating, i) => ({ id: `r${i}`, rating }));
 
-  it("picks one of the nearest in rating", () => {
-    const seen = new Set<string>();
-    for (let i = 0; i < 200; i++) seen.add(pickRival(rivals, 1000, undefined, Math.random)!.id);
-    expect(seen.size).toBe(MATCH_NEAREST);
-    expect(seen.has("r2")).toBe(true); // 1000 itself
-    expect([...seen].every((id) => ["r1", "r2", "r3"].includes(id))).toBe(true);
+  it("draws near your rating, nearer likelier, but not only the nearest", () => {
+    const seen = new Map<string, number>();
+    for (let i = 0; i < 2000; i++) { const id = pickRival(rivals, 1000, undefined, Math.random)!.id; seen.set(id, (seen.get(id) ?? 0) + 1); }
+    expect(seen.get("r2")!).toBeGreaterThan(seen.get("r4")!); // 1000 itself over 1100
+    expect(seen.get("r4")!).toBeGreaterThan(0);               // a Gold one for a Silver
+    expect(seen.has("r5")).toBe(false);                        // 1300 is Platinum: two ranks up
+    expect(matchWeight(0)).toBe(1);
+    expect(matchWeight(MATCH_SPREAD)).toBe(0.5);
   });
 
   it("never the same rival twice running, when there's anyone else", () => {
@@ -97,22 +99,24 @@ describe("ranks", () => {
 
 describe("matchmaking by rank", () => {
   const r = (id: string, rating: number) => ({ id, rating });
-  it("keeps you in your rank, even when someone outside it is nearer", () => {
-    const pool = [r("bronze", 895), r("silver", 1090), r("gold", 1105)];
-    for (let i = 0; i < 50; i++) expect(pickRival(pool, 905)!.id).toBe("silver"); // (895 is nearer, but Bronze)
-    for (let i = 0; i < 50; i++) expect(pickRival(pool, 1100)!.id).toBe("gold");
-    expect(inRank(pool, 1000).map((x) => x.id)).toEqual(["silver"]);
+  const at = (x: number) => RANKS.indexOf(rankOf(x));
+  it("reaches one rank either way, never two", () => {
+    const pool = [r("bronze", 895), r("silver", 1000), r("gold", 1200), r("plat", 1350)];
+    expect(inRange(pool, 1150).map((x) => x.id)).toEqual(["silver", "gold", "plat"]); // Gold: no Bronze
+    expect(inRange(pool, 950).map((x) => x.id)).toEqual(["bronze", "silver", "gold"]); // Silver: either way
   });
-  it("with nobody in your rank, the nearest rank that has someone (the higher on a tie)", () => {
-    expect(inRank([r("a", 850), r("b", 1600)], 1400).map((x) => x.id)).toEqual(["b"]);
-    expect(inRank([r("a", 850), r("b", 1200)], 1000).map((x) => x.id)).toEqual(["b"]);
-    expect(inRank([r("a", 850), r("b", 1600)], 1000).map((x) => x.id)).toEqual(["a"]);
+  it("with nobody that near, the nearest rank that has someone (the higher on a tie)", () => {
+    expect(inRange([r("a", 850), r("b", 1600)], 1400).map((x) => x.id)).toEqual(["b"]);
+    expect(inRange([r("a", 850), r("b", 1600)], 1200).map((x) => x.id)).toEqual(["b"]);
+    expect(inRange([r("a", 850), r("b", 1600)], 1000).map((x) => x.id)).toEqual(["a"]);
+    expect(inRange([], 1000)).toEqual([]);
   });
-  it("side matches keep both rivals in one rank", () => {
-    const ratings = { a: 850, b: 870, c: 1200, d: 1210 };
-    for (let i = 0; i < 50; i++) {
+  it("side matches keep their two within a rank of each other", () => {
+    const ratings = { a: 850, b: 870, c: 1000, d: 1200, e: 1210 };
+    for (let i = 0; i < 100; i++) {
       const p = pickSidePair(RANKED_FORMATS["3v3"], Object.keys(ratings), Math.random, ratings)!;
-      expect(rankOf(ratings[p.a as keyof typeof ratings]).name).toBe(rankOf(ratings[p.b as keyof typeof ratings]).name);
+      expect(p.a).not.toBe(p.b);
+      expect(Math.abs(at(ratings[p.a as keyof typeof ratings]) - at(ratings[p.b as keyof typeof ratings]))).toBeLessThanOrEqual(1);
     }
   });
 });
