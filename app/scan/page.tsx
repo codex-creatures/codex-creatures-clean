@@ -332,7 +332,7 @@ export default function ScanPage() {
       {tools && <div style={{ marginTop: 40, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,0.08)", display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <span style={{ fontSize: 12, opacity: 0.45, marginRight: "auto" }}>Testing tools · <Link href="/settings" style={{ color: "inherit", textDecoration: "underline" }}>export your save first</Link></span>
         {!game.tavern.blasted && (
-          <button onClick={game.openRubbleForTesting} title="Open the rubble in the Den now, as if you'd done Klutz's quest and fetched the Labyrinth Stone" style={dangerBtn}>
+          <button onClick={game.openRubbleForTesting} title="Move the Den's old wall now, as if you'd done Klutz's quest and fetched the Labyrinth Stone" style={dangerBtn}>
             🧨 Open the rubble
           </button>
         )}

@@ -455,13 +455,10 @@ function ScanTip({ game }: { game: ReturnType<typeof useGameState> }) {
 // action you take next.
 // Klutz's tours to choose from (lib/tour.ts), two by two: the full one
 // glowing for a new player; no glow once you've had one.
-function TourChoices({ again }: { again?: boolean }) {
+function TourChoices() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-      {TOUR_CHOICES.map((c) => (
-        <button key={c.id} className={`pixel-btn${!again && c.id === "full" ? " tutorial-pulse" : ""}`}
-          onClick={() => startTour(c.id)}>{c.label}</button>
-      ))}
+      {TOUR_CHOICES.map((c) => <button key={c.id} className="pixel-btn" onClick={() => startTour(c.id)}>{c.label}</button>)}
     </div>
   );
 }
@@ -477,7 +474,7 @@ function TutorialWindow({ onClose }: { onClose: () => void }) {
           <div className="pixel-font" style={{ fontSize: 18, color: GOLD, flex: 1 }}>🗺️ Show me round</div>
           <button className="chip" style={{ minWidth: 44, minHeight: 44 }} onClick={onClose} aria-label="Close">✕</button>
         </div>
-        <TourChoices again />
+        <TourChoices />
       </div>
     </div>
   );
@@ -529,9 +526,10 @@ function QuestTalk({ game, first, onKit, onHunt }: { game: ReturnType<typeof use
   }
   if (q.stage === "stash") {
     return say(
-      <>&ldquo;There — it&apos;s all in your Storehouse. Want me to show you round? The basics, how fights work, how gear works, or the lot?&rdquo;</>,
+      <>&ldquo;There — it&apos;s all in your Storehouse. Want me to show you round first?&rdquo;</>,
+      // One choice (the user, 2026-12-01): the basics, which end at the box's gear and offer fights and gear.
       <div style={{ display: "grid", gap: 8 }}>
-        <TourChoices />
+        <button className="pixel-btn tutorial-pulse" onClick={() => startTour("basics")}>🗺️ Show me round</button>
         <button className="pixel-btn" onClick={game.questSkipTutorial}>Skip the tutorial</button>
       </div>,
     );
@@ -575,7 +573,7 @@ function QuestTalk({ game, first, onKit, onHunt }: { game: ReturnType<typeof use
     );
   }
   if (game.tavern.dynamite && !game.tavern.blasted) {
-    return say(<>&ldquo;The Labyrinth Stone! Take it to the Den&apos;s right-hand wall and I&apos;ll set it in. Stand back: it moves!&rdquo;</>,
+    return say(<>&ldquo;The Labyrinth Stone! Take it to the old wall in the Den, the glowing socket, and I&apos;ll set it in. Stand back: it moves!&rdquo;</>,
       <Link href="/" className="pixel-btn">🏠 To the Den</Link>);
   }
   if (game.tavern.blasted && !game.tavern.repaired) {

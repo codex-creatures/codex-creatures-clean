@@ -126,7 +126,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   (`needsGearUp`). Each step glows (the user, 2026-10-31): the Pit in the Den, the Creatures tab, your
   creature, the armour slots you have armour for, a piece in the picker, Equip, then "Back to Klutz".
   Once the box is opened, Klutz offers "Show me round" or "Skip the tutorial" (the user, 2026-11-01):
-  skipping goes straight to him hunting for you (`skipTutorial`).
+  skipping goes straight to him hunting for you (`skipTutorial`). Till you've looked in the Storehouse
+  (the "stash" stage) the Storehouse glows in the Den (2026-12-01: before, nothing showed the way there).
 - ✅ **His first trip** (the user, 2026-11-20: "guide them to equip Klutz before we send him into the Labyrinth";
   `klutzFirstStep`, lib/quest.ts): once he's helping (after "Deal.", or skipping the tutorial) and till he's first sent, he
   asks to be kitted out (a weapon or any armour on him: his Kit tab and its Equip glow), then to be sent (the Hunt tab and
@@ -147,9 +148,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     = its style, the (i), energy and how it comes back, the race chart with pictures in Klutz's
     bubble (components/TourPicture.tsx), swapping, turn order; ends on the chart in the Bestiary),
     **Items** (rarity budgets, what a kind leans to, armour, a creature's % as extra from its gear;
-    ends in the Inventory), and **The full tour** (all three in a row). Offered two by two when the
-    box is opened, beside "Skip the tutorial". Klutz's line sits inside the screen's safe area, so
-    it's never under a phone's notch.
+    ends in the Storehouse), and **The full tour** (all three in a row). ✅ When the box is opened
+    (the user, 2026-12-01, option A of docs/newcomer-audit-2026-11.md: five buttons at once was too many) Klutz offers
+    one glowing "Show me round", the basics, beside "Skip the tutorial". The basics end in the Storehouse at
+    the box's gear (which moves the quest on), with **Combat** and **Items** buttons on its last step
+    (a step's `offer`). All four are still in the Tutorial window. Klutz's line sits inside the screen's
+    safe area, so it's never under a phone's notch.
 - ✅ **Equipping:** gear can be dragged onto a creature (loot windows, and the bag in the Labyrinth)
   or onto its slot (the creature window). Dragged straight from a chest, it opens the compare
   window with nothing moved (bag full or not); equipped, what it replaces goes in the bag, or into

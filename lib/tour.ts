@@ -1,7 +1,9 @@
 // lib/tour.ts
-// Klutz's tours: offered once you've opened his box (lib/quest.ts, the
-// "stash" stage), and again any time from his page. There are three, plus
-// all three in a row (TOURS):
+// Klutz's tours: once you've opened his box (lib/quest.ts, the "stash"
+// stage) he offers the basics, which end in your Storehouse with the box's
+// gear (so the quest goes on) offering the other two (the user, 2026-12-01:
+// one choice, not five). All of them again any time from his page. There
+// are three, plus all three in a row (TOURS):
 // - basics: round the Den, what each place is for, in a line each;
 // - combat: how fights work (races and their colours, a move's style and
 //   energy, the race chart), with pictures in Klutz's bubble;
@@ -17,6 +19,7 @@
 // target: a data-tour="…" mark on that screen ("den-<OBJ id>" is a place's
 // label in the Den, lit up by the Den itself); none, and Klutz just talks.
 // show: a picture in his bubble (TourOverlay draws it).
+// offer: buttons on that step to go straight on to another tour.
 
 import { OBJ, type ObjId } from "./den3d/objects";
 import { readSave, writeSaveField } from "./save";
@@ -27,7 +30,7 @@ import { SWAP_ENERGY_RESTORE } from "./combat/battle";
 import { RARITY_BUDGETS } from "./items/budgets";
 
 export type TourPicture = "races" | "tablets" | "styles" | "flip" | "energy" | "chart";
-export type TourStep = { path: string; target?: string; say: string; show?: TourPicture };
+export type TourStep = { path: string; target?: string; say: string; show?: TourPicture; offer?: TourId[] };
 export type TourId = "basics" | "combat" | "items" | "full";
 
 const den = (id: number) => `den-${id}`;
@@ -77,7 +80,11 @@ const BASICS: TourStep[] = [
   { path: "/", target: den(OBJ.arch), say: "The Labyrinth. Start with the Encampment: rooms of fights, chests and merchants, and a chief at the end. Beat it and the rest opens up." },
   { path: "/", target: den(OBJ.arch), say: "Your team's HP carries from room to room, so bring potions. Knocked out, and I drag you home, but what's left on the floors is lost." },
 ];
-const BASICS_END: TourStep = { path: "/", say: "That's the basics! Ask me about fights or gear any time and I'll go deeper." };
+// The basics end at the box's gear, in the Storehouse (looking moves the first quest on), with the other two offered.
+const BASICS_END: TourStep[] = [
+  { path: "/", target: den(OBJ.chest), say: "That's the basics! The gear from my box is in your Storehouse. Let's have a look." },
+  { path: "/chest", target: "grid", say: "Here it is. Want to know how fights or gear work? Pick one, or tap anywhere and I'll see you at my cabin.", offer: ["combat", "items"] },
+];
 
 // ── Combat ────────────────────────────────────────────────────────
 const COMBAT: TourStep[] = [
@@ -114,7 +121,7 @@ const ITEMS: TourStep[] = [
 ];
 
 export const TOURS: Record<TourId, TourStep[]> = {
-  basics: [...BASICS, BASICS_END],
+  basics: [...BASICS, ...BASICS_END],
   combat: COMBAT,
   items: ITEMS,
   full: [...BASICS, ...COMBAT, ...ITEMS],

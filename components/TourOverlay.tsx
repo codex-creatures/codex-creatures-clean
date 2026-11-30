@@ -16,7 +16,7 @@ import PixelSprite from "./PixelSprite";
 import TourPicture from "./TourPicture";
 import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 import { useTour } from "@/hooks/useTour";
-import { TOURS, endTour, nextTourStep, stepOf } from "@/lib/tour";
+import { TOURS, TOUR_CHOICES, endTour, nextTourStep, startTour, stepOf } from "@/lib/tour";
 
 type Box = { key: string; left: number; top: number; width: number; height: number; low: boolean }; // low: in the bottom half
 const PAD = 6;         // room round the lit-up thing
@@ -82,6 +82,15 @@ export default function TourOverlay() {
         <div className="tutorial-tip speech" style={{ fontSize: 15, flex: 1, minWidth: 0, lineHeight: 1.4, maxHeight: "100%", overflowY: "auto" }}>
           <b>Klutz:</b> &ldquo;{s.say}&rdquo;
           {s.show && <TourPicture show={s.show} />}
+          {s.offer && (
+            <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+              {s.offer.map((id) => (
+                <button key={id} className="pixel-btn" style={{ flex: 1, minHeight: 44 }} onClick={(e) => { e.stopPropagation(); startTour(id); }}>
+                  {TOUR_CHOICES.find((c) => c.id === id)?.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 6, fontSize: 12, opacity: 0.75 }}>
             <span>{at.step + 1}/{count} · {last ? "tap to finish" : "tap to carry on"}</span>
             {!last && (

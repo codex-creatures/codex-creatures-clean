@@ -69,6 +69,18 @@ describe("Klutz's tours", () => {
     expect(bad).toEqual([]);
   });
 
+  it("the basics end in the Storehouse with the box's gear (so the first quest goes on), offering fights and gear (the user, 2026-12-01)", () => {
+    const last = TOURS.basics[TOURS.basics.length - 1];
+    expect(last.path).toBe("/chest");
+    expect(last.offer).toEqual(["combat", "items"]);
+    // Offers only on the basics' last step, and only of real tours other than the one you're on.
+    for (const id of IDS) TOURS[id].forEach((s, i) => {
+      if (!s.offer) return;
+      expect(id === "basics" && i === TOURS.basics.length - 1).toBe(true);
+      for (const o of s.offer) expect(o in TOURS && o !== id).toBe(true);
+    });
+  });
+
   it("keeps Klutz's lines short", () => {
     expect(IDS.flatMap((id) => TOURS[id].filter((s) => s.say.length > 180).map((s) => s.say))).toEqual([]);
   });

@@ -48,7 +48,7 @@ export default function TavernPage() {
   if (!t.blasted) {
     return (
       <DenFrame title="Tavern" icon="🍺">
-        <p style={{ color: MUTED }}>The way&apos;s still blocked with rubble.</p>
+        <p style={{ color: MUTED }}>The way&apos;s still shut: the old wall hasn&apos;t moved.</p>
         <Link href="/" className="pixel-btn">← Back to the Den</Link>
       </DenFrame>
     );
@@ -64,7 +64,7 @@ export default function TavernPage() {
           <div className="pixel-font" style={{ fontSize: 17, color: "#f1d9a0" }}>{t.repaired ? "The tavern" : "A tavern, in ruins"}</div>
           <Help title="The tavern">
             <ul>
-              <li>It was hidden behind the rubble. Repair it with <b>{REPAIR_COST.metal_bars} metal bars, {REPAIR_COST.planks} planks and {REPAIR_COST.nails} nails</b>.</li>
+              <li>It was hidden behind the old wall. Repair it with <b>{REPAIR_COST.metal_bars} metal bars, {REPAIR_COST.planks} planks and {REPAIR_COST.nails} nails</b>.</li>
               <li>Beat the Cyclops and its <b>head</b> goes up over the door.</li>
               <li>Once it&apos;s repaired, the <b>merchant</b>, the <b>librarian</b> and the <b>Enchantress</b> may each call <b>every half hour</b>, on their own chance, so several can be in at once. One who comes stays that half hour. Tap them in the room to trade. The <b>merchant</b> also buys: gear for what the crate pays, the rest at half his price.</li>
               <li>The <b>Enchantress</b> rerolls an item&apos;s enchantment for <b>1 essence crystal</b> and gold by its rarity (Rare {REROLL_GOLD.rare!.toLocaleString()}, Epic {REROLL_GOLD.epic!.toLocaleString()}, Legendary {REROLL_GOLD.legendary!.toLocaleString()}).</li>

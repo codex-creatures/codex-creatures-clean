@@ -40,14 +40,15 @@ export default function Home() {
   const [clears, setClears] = useState(0);
   const [deepClears, setDeepClears] = useState(0);
   useEffect(() => { const meta = loadDungeon().meta; setClears(meta.clears); setDeepClears(meta.deepClears ?? 0); }, []);
-  // Where Klutz has sent you: the cage for your first creature, then the Pit to
-  // kit it out; later, with his dynamite, the rubble (lib/tavern.ts).
+  // Where Klutz has sent you: the cage for your first creature, the Storehouse to see his box's gear,
+  // then the Pit to kit your creature out; later, with the Labyrinth Stone, the old wall (lib/tavern.ts).
   const mine = game.inventory.filter((d) => d.dropType === "creature");
   const tour = useTour();
   const tourAt = tourDenTarget(tour); // (Klutz's tour, showing you a place)
   const highlight = !game.hydrated ? undefined
     : tourAt !== undefined ? tourAt
     : needsFirstCreature(game.quest, mine.length > 0) && game.caged.length > 0 ? OBJ.cage
+    : game.quest.stage === "stash" ? OBJ.chest
     : needsGearUp(game.quest, mine.map((c) => game.equipment[c.id])) ? OBJ.pit
     : canBlast(game.tavern) ? OBJ.tavern : undefined;
 
