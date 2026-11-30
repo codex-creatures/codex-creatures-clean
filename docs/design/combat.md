@@ -368,6 +368,21 @@ power counts for less as attack grows.
   chosen), paid once; swapping out ends it. Strong against walls (their HP % swells their HP), and the counter is real:
   the foe can swap in a fast hitter while you can't change move. The AI counts the 6% when it weighs moves.
 
+### The healing moves (the user, 2026-12-01)
+
+🧪 Built 2026-12-01. Names, races and what they do are the user's (and Lick Wounds' rarity, heal and cooldown); the
+other numbers and rarities are Claude's (`LEACHING_VINES`, `FEAST_HEAL`, `LICK_HEAL` in lib/creatures/codexMoves.ts).
+Learners are Claude's draft for the user's tick chart. All three heal through Absorbent Skin (doubled).
+Simmed (two identical Rare teams of three, Lv 16, Rare gear, Normal AI, the move in one side's fourth slot, 60 fights,
+±12 points): Vampiric Bite 67% and Healing Blessing 88% as yardsticks; Leaching Vines 60% (at 60 energy 58%, at 25
+power 50%), Feast 72%, **Lick Wounds 90%** (the strongest of them, as a Common: long AI fights flatter heals).
+- **Leaching Vines** (Uncommon, Geo, ranged, 20 power, 50 energy): heals 30% of the damage it does. Vampiric Bite's
+  heal at 10 less energy: at 60 it came out under Vampiric Bite and was used half as often.
+- **Feast** (Uncommon, Beast, melee, 25 power, 50 energy, the usual damage for its cost): if it knocks the target
+  out, it heals **30% of the fallen foe's max HP**. The greedy AI counts that heal when Feast would finish the foe.
+- **Lick Wounds** (Common, Beast, utility, 40 energy, 4-round cooldown): heals 30% of its max HP at once and stops
+  its bleeding. It costs the turn.
+
 ### Planned
 
 - 📌 More effects: vampirism, curse/blind, fear (blocks swapping). More moves from encounters,

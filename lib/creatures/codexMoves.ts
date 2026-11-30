@@ -15,6 +15,11 @@ import type { RaceV2 } from "./racesV2";
 type Rarity = NonNullable<Skill["codexRarity"]>;
 
 // Horn Rush: the share of its agility it swings with. Spirit Blade: the share of the target's max HP each swing adds.
+// The healing moves (the user, 2026-12-01): Leaching Vines' share of its damage, Feast's of the fallen foe's max HP,
+// Lick Wounds' of its own max HP.
+export const LEACHING_VINES = 0.3;
+export const FEAST_HEAL = 0.3;
+export const LICK_HEAL = 0.3;
 export const HORN_RUSH_AGILITY = 0.6;
 export const SPIRIT_BLADE = { share: 0.06, boss: 0.03 };
 type Extra = Partial<Skill>;
@@ -171,4 +176,17 @@ export const CODEX_MOVES_2026: Skill[] = [
   move("Spirit Blade", "melee", "divine", 20, 60, "epic", { kind: "spiritblade", share: SPIRIT_BLADE.share, bossShare: SPIRIT_BLADE.boss, swings: 3 },
     ["veilstalker", "mr_shadows", "aurelius", "pale_rider", "gravewarden", "crystal_golem", "hexed_puppet", "leafblade_scout", "storm_phoenix", "sylvaran", "thunderhead"],
     "+6% of the target's max HP through armour (3% on a boss). Locked in for 3 rounds (paid once) unless it swaps out."),
+
+  // The user's healing moves (2026-12-01): names, races, rarity (Lick Wounds) and what they do the user's; the numbers
+  // and the other rarities Claude's, simmed. Learners are Claude's draft (Geo and earthy or leafy ones for the vines,
+  // beasts with jaws for Feast, furred and scaled beasts for Lick Wounds) for the user's tick chart.
+  move("Leaching Vines", "ranged", "geo", 20, 50, "uncommon", { kind: "lifesteal", share: LEACHING_VINES },
+    ["crystalback", "crystal_golem", "dust_sprite", "tunnel_wyrm", "thunderhead", "sylvaran", "leafblade_scout", "thicket_archer", "swamp_witch", "mole_hag", "gloom_gnome", "grub_keeper", "labyrinth_sprite"],
+    "Heals 30% of the damage it does."),
+  move("Feast", "melee", "beast", 25, 50, "uncommon", { kind: "feast", share: FEAST_HEAL },
+    ["moss_wolf", "dire_wolf", "ironhide", "hollow_matriarch", "void_serpent", "plague_rat", "skinwing", "gutsnout", "bellow_toad", "tunnel_wyrm", "cave_bat", "deep_angler", "mole_hag"],
+    "If it knocks the target out, it heals 30% of the target's max HP."),
+  utility("Lick Wounds", "beast", 40, "common", { kind: "lick", heal: LICK_HEAL },
+    ["moss_wolf", "dire_wolf", "bellow_toad", "ironhide", "crystalback", "hollow_matriarch", "plague_rat", "skinwing", "gutsnout", "aurelius", "cave_bat", "amber_wasp"],
+    "Heals 30% of its max HP and stops its bleeding. 4-round cooldown.", { cooldown: 4, self: true }),
 ];

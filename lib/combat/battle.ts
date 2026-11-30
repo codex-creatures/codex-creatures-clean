@@ -630,6 +630,14 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         actor.statuses = [...actor.statuses.filter((s) => s.id !== "corpsify"), { id: "corpsify", rounds: CORPSIFY_ROUNDS, hp: fx.reviveHp }];
         text += ` — if it falls before the end of next round, it rises again`;
       }
+      // Lick Wounds: a heal now, and the bleeding stops.
+      if (fx?.kind === "lick") {
+        const bled = actor.statuses.some((s) => s.id === "bleed");
+        actor.statuses = actor.statuses.filter((s) => s.id !== "bleed");
+        const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, actor.maxHp * fx.heal)));
+        actor.hp += healed;
+        text += ` — +${healed} HP${bled ? ", and the bleeding stops" : ""}`;
+      }
       if (fx?.kind === "meditate") {
         const gained = Math.max(0, Math.min(MAX_ENERGY - actor.energy, fx.energy));
         actor.energy += gained;
@@ -961,6 +969,14 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       }
       if (armorFx.length) hit.armorFx = armorFx.join(" · ");
       if (target.hp <= 0 && !burntOut) knockedOut(state, foeKey, targetIdx);
+      // Feast: a knockout feeds it, a share of the fallen foe's max HP.
+      if (fx?.kind === "feast" && !missed && target.hp <= 0 && actor.hp > 0) {
+        const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, target.maxHp * fx.share)));
+        if (healed > 0) {
+          actor.hp += healed;
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `feasts on ${target.name} (+${healed} HP)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed });
+        }
+      }
 
       // Nullify: some of a magic hit bounces back at the attacker.
       if (!missed && damage > 0 && skill.type === "magic" && hasSet(target, "arcane_nullifier") && actor.hp > 0) {

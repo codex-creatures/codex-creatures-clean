@@ -97,6 +97,9 @@ export type MoveEffect =
   | { kind: "forcepush"; burst: number }                 // a small hit; the caltrops and cloud under your team go, and caltrops are hurled at the target for this share of its max HP
   | { kind: "curse"; power: number; minRounds: number; maxRounds: number; spread: number } // no hit: the target takes a power-`power` hit each round; swapping out, it may pass to a benched teammate
   // The user's Mythiclaw moves (2026-11-26).
+  // The user's healing moves (2026-12-01).
+  | { kind: "feast"; share: number }                     // a hit; if it knocks the target out, it heals this share of the target's max HP
+  | { kind: "lick"; heal: number }                       // self: heals this share of its max HP, and stops its bleeding
   | { kind: "agilstrike"; share: number }                 // a melee hit that swings with this share of its agility (slows included) in place of its melee attack
   | { kind: "slow"; chance: number; loss: number; rounds: number } // a chance the target loses this share of its agility for a few rounds (no stumble, unlike a cripple)
   | { kind: "spiritblade"; share: number; bossShare: number; swings: number }; // each hit adds this share of the target's max HP (bossShare against a boss), past armour; it swings `swings` rounds running (paid once) unless it swaps out

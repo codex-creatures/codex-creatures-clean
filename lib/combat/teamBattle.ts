@@ -124,6 +124,8 @@ export function aiChooseSkill(me: Combatant, them: Combatant): Skill | undefined
     if (fx?.kind === "cripple" && !isCrippled(them) && theirAgil >= myAgil && theirAgil * (1 - CRIPPLE_AGILITY_LOSS) < myAgil) {
       v += fx.chance * expectedDamage(me, them);
     }
+    // Feast: a knockout heals it too.
+    if (fx?.kind === "feast" && hit >= them.hp) v += Math.min(me.maxHp - me.hp, them.maxHp * fx.share);
     // Haste is this round only, so going first is only worth it for a knockout.
     if (fx?.kind === "dash" && hit >= them.hp && theirAgil >= myAgil && myAgil * (1 + fx.agilityBonus) > theirAgil) {
       v += theirHit;

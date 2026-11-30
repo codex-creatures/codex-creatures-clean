@@ -18,8 +18,8 @@ const has = (f: Combatant, id: string) => f.statuses.some((s) => s.id === id);
 afterEach(() => vi.restoreAllMocks());
 
 describe("the 2026-11 codex moves: who, what rarity, where they come from", () => {
-  it("all 41 are special-move codexes, each with learners, a rarity and a short description", () => {
-    expect(CODEX_MOVES_2026).toHaveLength(41);
+  it("all 44 are special-move codexes, each with learners, a rarity and a short description", () => {
+    expect(CODEX_MOVES_2026).toHaveLength(44); // (+3 healing moves, the user, 2026-12-01)
     for (const m of CODEX_MOVES_2026) {
       expect(SPECIAL_MOVES).toContain(m);
       expect(MOVE_BY_NAME[m.name], m.name).toBe(m);
@@ -264,5 +264,56 @@ describe("the 2026-11 codex moves in a fight", () => {
     expect(s.sides.A.ground).toEqual([]);
     expect(has(activeOf(s.sides.A), "poison")).toBe(false);
     sendInReplacement(s, "A", 0); // (nothing to do: no one's down)
+  });
+});
+
+// The user's healing moves (2026-12-01).
+import { FEAST_HEAL, LICK_HEAL, LEACHING_VINES } from "../lib/creatures/codexMoves";
+describe("the healing moves (the user, 2026-12-01)", () => {
+  const healOf = (s: ReturnType<typeof createBattle>, side: "A" | "B", text: string) =>
+    s.log.flatMap((e) => (e.type === "effect" && e.side === side && e.text.includes(text) && "damage" in e ? [e.damage ?? 0] : []));
+
+  it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 4-round cooldown", () => {
+    expect(MOVE_BY_NAME["Leaching Vines"]).toMatchObject({ type: "ranged", race: "geo", effect: { kind: "lifesteal", share: LEACHING_VINES } });
+    expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", effect: { kind: "feast", share: FEAST_HEAL } });
+    expect(MOVE_BY_NAME["Lick Wounds"]).toMatchObject({ race: "beast", codexRarity: "common", cooldown: 4, self: true, damage: 0, effect: { kind: "lick", heal: LICK_HEAL } });
+    expect([LEACHING_VINES, FEAST_HEAL, LICK_HEAL]).toEqual([0.3, 0.3, 0.3]);
+  });
+
+  it("Leaching Vines: a ranged hit that heals 30% of its damage", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([big(fighter("sylvaran", ["Leaching Vines", "Strike"]))], [big(fighter("moss_wolf", ["Strike"]))]);
+    s.sides.A.team[0].hp = 500;
+    resolveRound(s, { A: attack("Leaching Vines"), B: attack("Strike") });
+    const hit = s.log.find((e): e is Extract<BattleEvent, { type: "attack" }> => e.type === "attack" && e.side === "A")!;
+    expect(healOf(s, "A", "drains")).toEqual([Math.round(hit.damage * LEACHING_VINES)]);
+  });
+
+  it("Feast: only a knockout heals, 30% of the fallen foe's max HP", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const foe = { ...fighter("moss_wolf", ["Strike"]), maxHp: 400, hp: 400 };
+    const s = createBattle([big(fighter("dire_wolf", ["Feast", "Strike"]))], [foe, big(fighter("moss_wolf", ["Strike"]))]);
+    s.sides.A.team[0].hp = 300;
+    resolveRound(s, { A: attack("Feast"), B: attack("Strike") });
+    expect(healOf(s, "A", "feasts")).toEqual([]); // (not knocked out: no heal)
+    s.sides.B.team[0].hp = 1;
+    const before = s.sides.A.team[0].hp;
+    resolveRound(s, { A: attack("Feast"), B: attack("Strike") });
+    expect(healOf(s, "A", "feasts")).toEqual([Math.round(400 * FEAST_HEAL)]);
+    expect(s.sides.A.team[0].hp).toBeGreaterThan(before);
+  });
+
+  it("Lick Wounds: heals 30% of its max HP and stops its bleeding; then 4 rounds to wait", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([big(fighter("moss_wolf", ["Lick Wounds", "Strike"]))], [big(fighter("moss_wolf", ["Strike"]))]);
+    const me = s.sides.A.team[0];
+    me.hp = 300;
+    me.statuses = [{ id: "bleed", rounds: 99, dmg: 20 }];
+    resolveRound(s, { A: attack("Lick Wounds"), B: attack("Strike") });
+    expect(has(me, "bleed")).toBe(false);
+    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes(`+${Math.round(999 * LICK_HEAL)} HP, and the bleeding stops`))).toBe(true);
+    expect(() => resolveRound(s, { A: attack("Lick Wounds"), B: attack("Strike") })).toThrow(); // cooling down
+    expect(abilityOf(MOVE_BY_NAME["Lick Wounds"])).toBe("Heal");
+    expect(abilityOf(MOVE_BY_NAME.Feast)).toBe("Feast");
   });
 });
