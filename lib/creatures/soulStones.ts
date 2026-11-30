@@ -30,7 +30,7 @@ export const SOUL_STONES: Record<SoulStoneKey, { name: string; icon: string; tex
   revitalise:        { name: "Revitalise",        icon: "💚", text: "Swapped out to the bench, it heals 25% of its max HP." },
   // The second five (the user, 2026-12-01).
   bramble_armour:    { name: "Bramble Armour",    icon: "🌿", text: "Hit by a melee attack: the attacker takes 10% of the damage back." },
-  inner_fire:        { name: "Inner Fire",        icon: "🔥", text: "Melee attackers are burned, as by Flame Body. Fire moves heal it 20% of its max HP instead of hurting it, and it can't be burned." },
+  inner_fire:        { name: "Inner Fire",        icon: "🔥", text: "Fire moves heal it 20% of its max HP instead of hurting it, it can't be burned, and it burns away a poison cloud under its team." },
   absorbent_skin:    { name: "Absorbent Skin",    icon: "🧽", text: "Every heal on it is doubled." },
   reckless:          { name: "Reckless",          icon: "💢", text: "Its hits do 20% more damage, and hits on it do 20% more too." },
   energized:         { name: "Energized",         icon: "⚡", text: "Starts every fight on 120 energy instead of 100." },
@@ -43,7 +43,6 @@ export const PERFECTIONIST_STEP = 0.1;
 export const REVITALISE_HEAL = 0.25;
 export const BRAMBLE_REFLECT = 0.1;   // of the damage a melee hit did to it
 export const INNER_FIRE_HEAL = 0.2;   // of its max HP, from a fire move
-export const INNER_FIRE_BURN = 0.3;   // of a melee attacker's hit, before armour: Flame Body's share (its reflect, lib/creatures/codexMoves.ts)
 export const ABSORBENT_MULT = 2;
 export const RECKLESS_MULT = 1.2;     // dealt, and taken
 export const ENERGIZED_START = 120;   // energy at the start of a fight (the most is usually MAX_ENERGY, 100)

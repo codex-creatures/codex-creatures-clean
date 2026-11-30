@@ -35,7 +35,7 @@ import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
 import { bossActions, bossEndOfRound, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
-import { ABSORBENT_MULT, BRAMBLE_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_BURN, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
+import { ABSORBENT_MULT, BRAMBLE_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
   type SoulStoneKey } from "../creatures/soulStones";
 
 export const SWAP_ENERGY_RESTORE = 0.5; // share of MISSING energy restored on swap-out
@@ -133,6 +133,17 @@ function layGround(state: BattleState, key: SideKey, g: GroundEffect) {
     cloud.boost = 1 + CLOUD_BLOOD_BOOST;
   }
   state.log.push({ type: "ground", side: key, ground: s.ground.map((x) => ({ ...x })) });
+  if (g.kind === "cloud") burnsCloud(state, key);
+}
+// Inner Fire: a creature with it on side key's field burns away the poison cloud under its team.
+function burnsCloud(state: BattleState, key: SideKey) {
+  const s = state.sides[key];
+  if (!groundOf(s, "cloud")) return;
+  const i = fieldOf(s).find((j) => s.team[j].hp > 0 && !s.team[j].hidden && s.team[j].soulStone === "inner_fire");
+  if (i === undefined) return;
+  const f = s.team[i];
+  state.log.push({ type: "effect", side: key, index: i, name: f.name, text: `burns the poison cloud away (${SOUL_STONES.inner_fire.name})`, hp: f.hp, statuses: f.statuses.map((x) => ({ ...x })), kind: "ability" });
+  clearGroundLogged(state, key, ["cloud"]);
 }
 export function clearGroundLogged(state: BattleState, key: SideKey, kinds: GroundKind[]) {
   const s = state.sides[key];
@@ -243,9 +254,10 @@ export const perfectionistBonus = (f: Fighter, s?: Streak) =>
 // - Trickster: its utility moves (used on itself) go before everyone.
 // - Revitalise: swapped out, it heals REVITALISE_HEAL of its max HP.
 // - Bramble Armour: a melee hit on it sends BRAMBLE_REFLECT of its damage back.
-// - Inner Fire: melee attackers are burned as by Flame Body (INNER_FIRE_BURN of their hit, before
-//   armour); a fire move (FIRE_MOVES) heals it INNER_FIRE_HEAL of its max HP instead of hurting it,
-//   with none of its effects; it can't be burned.
+// - Inner Fire (the user, 2026-12-01: Flame Body's cloud burning, not its burn back): a fire move
+//   (FIRE_MOVES) heals it INNER_FIRE_HEAL of its max HP instead of hurting it, with none of its
+//   effects; it can't be burned; while it's on the field no poison cloud stays under its team
+//   (burnsCloud: one laid there, or there when it comes in, goes up in smoke before it poisons anyone).
 // - Absorbent Skin: every heal on it is doubled (healOn).
 // - Reckless: its hits and hits on it do RECKLESS_MULT as much.
 // - Energized: starts the fight on ENERGIZED_START energy (more than MAX_ENERGY; it never tops back
@@ -908,8 +920,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       // Force Push: whatever it can shove lying under your team goes (caltrops and the cloud; blood and gore stay), hit or miss.
       if (fx?.kind === "forcepush") clearGroundLogged(state, key, ["caltrops", "cloud"]);
       // Flame Body: a melee attacker takes a share of its hit (before armour).
-      // (Inner Fire burns them the same, always.)
-      const flame = Math.max(target.statuses.find((s) => s.id === "flame")?.loss ?? 0, hasStone(target, "inner_fire") ? INNER_FIRE_BURN : 0);
+      const flame = target.statuses.find((s) => s.id === "flame")?.loss ?? 0;
       if (flame > 0 && !missed && skill.type === "melee" && skill.damage > 0 && actor.hp > 0) {
         const raw = (skill.damage + effectiveStats(actor).atk) * (skill.mult ?? 1);
         const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(raw * flame)));
@@ -1180,6 +1191,7 @@ function groundOnEntry(state: BattleState, key: SideKey, index: number) {
   const s = state.sides[key];
   const f = s.team[index];
   caltropsOnEntry(state, key, index);
+  burnsCloud(state, key); // (an Inner Fire coming in: before the cloud can poison it)
   cloudPoison(state, key, index);
   const pool = groundOf(s, "blood");
   if (!pool || !f || f.hp <= 0 || untouchedByBlood(f)) return;

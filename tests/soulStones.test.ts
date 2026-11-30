@@ -8,7 +8,7 @@ import { MOVE_BY_NAME } from "../lib/creatures/creatureData";
 import { MAX_ENERGY, ENERGY_REGEN } from "../lib/combat/engine";
 import type { Fighter } from "../lib/combat/engine";
 import {
-  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP, BRAMBLE_REFLECT, INNER_FIRE_HEAL, INNER_FIRE_BURN, RECKLESS_MULT, ENERGIZED_START, ABSORBENT_MULT, FIRE_MOVES,
+  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP, BRAMBLE_REFLECT, INNER_FIRE_HEAL, RECKLESS_MULT, ENERGIZED_START, ABSORBENT_MULT, FIRE_MOVES,
   rollSoulStone, soulStoneOf, stonesFor, type SoulStoneKey,
 } from "../lib/creatures/soulStones";
 import { makeCreatureDrop, summonFromCards } from "../lib/creatures/summon";
@@ -242,18 +242,27 @@ describe("the second five (the user, 2026-12-01)", () => {
     expect(hitsOn(p, "A")[0]).toBeGreaterThan(0);
   });
 
-  it("Inner Fire: melee attackers are burned as by Flame Body", () => {
+  it("Inner Fire: no burn back on melee attackers (the user, 2026-12-01), but a poison cloud under its team burns away", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = createBattle([brute()], [wall("inner_fire")]);
     resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
-    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("flames"))).toBe(true);
-    const a = activeOf(s.sides.A);
-    expect(a.hp).toBeLessThan(a.maxHp);
-    // …about 30% of its hit before armour: far more than Bramble Armour's 10% after.
-    const b = createBattle([brute()], [wall("bramble_armour")]);
-    resolveRound(b, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
-    expect(a.maxHp - a.hp).toBeGreaterThan(activeOf(b.sides.A).maxHp - activeOf(b.sides.A).hp);
-    expect(INNER_FIRE_BURN).toBe(0.3);
+    expect(activeOf(s.sides.A).hp).toBe(activeOf(s.sides.A).maxHp);
+    // A cloud laid under it goes up in smoke before it poisons anyone.
+    const smog = () => withMoves(buildFighter(CREATURE_BY_ID.swamp_witch, { magic: 40, hp: 900 }), ["Choking Smog", "Jab"]);
+    const c = createBattle([smog()], [wall("inner_fire")]);
+    resolveRound(c, { A: { kind: "attack", skillName: "Choking Smog" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(c.sides.B.ground?.some((g) => g.kind === "cloud") ?? false).toBe(false);
+    expect(activeOf(c.sides.B).statuses.some((x) => x.id === "poison")).toBe(false);
+    // Without the stone it stays and poisons.
+    const p = createBattle([smog()], [wall()]);
+    resolveRound(p, { A: { kind: "attack", skillName: "Choking Smog" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(p.sides.B.ground?.some((g) => g.kind === "cloud")).toBe(true);
+    // A cloud already there burns away when it comes in, before it can poison it.
+    const q = createBattle([smog()], [wall(), wall("inner_fire")]);
+    resolveRound(q, { A: { kind: "attack", skillName: "Choking Smog" }, B: { kind: "attack", skillName: "Meditate" } });
+    resolveRound(q, { A: { kind: "attack", skillName: "Jab" }, B: { kind: "swap", to: 1 } });
+    expect(q.sides.B.ground?.some((g) => g.kind === "cloud") ?? false).toBe(false);
+    expect(q.sides.B.team[1].statuses.some((x) => x.id === "poison")).toBe(false);
   });
 
   it("Absorbent Skin: heals on it are doubled", () => {
@@ -265,6 +274,22 @@ describe("the second five (the user, 2026-12-01)", () => {
     };
     expect(run()).toBe(150);
     expect(run("absorbent_skin")).toBe(100 + 50 * ABSORBENT_MULT);
+  });
+
+  it("Absorbent Skin: Vampiric Bite's drain and Blood Sacrifice's pool heal it double too (the user, 2026-12-01)", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const healedBy = (move: string, text: string, stone?: SoulStoneKey) => {
+      const me = with_(withMoves(buildFighter(CREATURE_BY_ID.ironhide, { melee: 40, magic: 40, hp: 900 }), [move, "Jab"]), stone);
+      const s = createBattle([me], [wall()]);
+      s.sides.A.team[0].hp = Math.round(s.sides.A.team[0].maxHp / 2);
+      resolveRound(s, { A: { kind: "attack", skillName: move }, B: { kind: "attack", skillName: "Meditate" } });
+      return s.log.flatMap((e) => (e.type === "effect" && e.side === "A" && e.text.includes(text) && "damage" in e ? [e.damage ?? 0] : []))[0] ?? 0;
+    };
+    for (const [move, text] of [["Vampiric Bite", "drains"], ["Blood Sacrifice", "drinks from the blood"]] as const) {
+      const plain = healedBy(move, text);
+      expect(plain, move).toBeGreaterThan(0);
+      expect(Math.abs(healedBy(move, text, "absorbent_skin") - plain * ABSORBENT_MULT), move).toBeLessThanOrEqual(1); // (rounding)
+    }
   });
 
   it("Reckless: 20% more damage dealt, and 20% more taken", () => {
