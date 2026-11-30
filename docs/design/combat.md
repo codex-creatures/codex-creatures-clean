@@ -380,7 +380,8 @@ power 50%), Feast 72%, **Lick Wounds 90%** (the strongest of them, as a Common: 
   heal at 10 less energy: at 60 it came out under Vampiric Bite and was used half as often.
 - **Feast** (Uncommon, Beast, melee, 25 power, 50 energy, the usual damage for its cost): if it knocks the target
   out, it heals **30% of the fallen foe's max HP**. The greedy AI counts that heal when Feast would finish the foe.
-- **Lick Wounds** (Common, Beast, utility, 40 energy, 4-round cooldown): heals 30% of its max HP at once and stops
+- **Lick Wounds** (Common, Beast, utility, 40 energy, 5-round cooldown since the sim (4 simmed at 90%; the user: the hit
+  that round still lands, and it heals only itself)): heals 30% of its max HP at once and stops
   its bleeding. It costs the turn.
 
 ### Planned

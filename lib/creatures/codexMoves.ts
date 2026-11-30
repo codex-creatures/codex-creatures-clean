@@ -188,5 +188,5 @@ export const CODEX_MOVES_2026: Skill[] = [
     "If it knocks the target out, it heals 30% of the target's max HP."),
   utility("Lick Wounds", "beast", 40, "common", { kind: "lick", heal: LICK_HEAL },
     ["moss_wolf", "dire_wolf", "bellow_toad", "ironhide", "crystalback", "hollow_matriarch", "plague_rat", "skinwing", "gutsnout", "aurelius", "cave_bat", "amber_wasp"],
-    "Heals 30% of its max HP and stops its bleeding. 4-round cooldown.", { cooldown: 4, self: true }),
+    "Heals 30% of its max HP and stops its bleeding. 5-round cooldown.", { cooldown: 5, self: true }),
 ];

@@ -273,10 +273,10 @@ describe("the healing moves (the user, 2026-12-01)", () => {
   const healOf = (s: ReturnType<typeof createBattle>, side: "A" | "B", text: string) =>
     s.log.flatMap((e) => (e.type === "effect" && e.side === side && e.text.includes(text) && "damage" in e ? [e.damage ?? 0] : []));
 
-  it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 4-round cooldown", () => {
+  it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 5-round cooldown", () => {
     expect(MOVE_BY_NAME["Leaching Vines"]).toMatchObject({ type: "ranged", race: "geo", effect: { kind: "lifesteal", share: LEACHING_VINES } });
     expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", effect: { kind: "feast", share: FEAST_HEAL } });
-    expect(MOVE_BY_NAME["Lick Wounds"]).toMatchObject({ race: "beast", codexRarity: "common", cooldown: 4, self: true, damage: 0, effect: { kind: "lick", heal: LICK_HEAL } });
+    expect(MOVE_BY_NAME["Lick Wounds"]).toMatchObject({ race: "beast", codexRarity: "common", cooldown: 5, self: true, damage: 0, effect: { kind: "lick", heal: LICK_HEAL } });
     expect([LEACHING_VINES, FEAST_HEAL, LICK_HEAL]).toEqual([0.3, 0.3, 0.3]);
   });
 
@@ -303,7 +303,7 @@ describe("the healing moves (the user, 2026-12-01)", () => {
     expect(s.sides.A.team[0].hp).toBeGreaterThan(before);
   });
 
-  it("Lick Wounds: heals 30% of its max HP and stops its bleeding; then 4 rounds to wait", () => {
+  it("Lick Wounds: heals 30% of its max HP and stops its bleeding; then 5 rounds to wait", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = createBattle([big(fighter("moss_wolf", ["Lick Wounds", "Strike"]))], [big(fighter("moss_wolf", ["Strike"]))]);
     const me = s.sides.A.team[0];
