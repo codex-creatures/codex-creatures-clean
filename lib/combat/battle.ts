@@ -35,7 +35,7 @@ import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
 import { bossActions, bossEndOfRound, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
-import { ABSORBENT_MULT, BRAMBLE_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
+import { ABSORBENT_MULT, SPIKED_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
   type SoulStoneKey } from "../creatures/soulStones";
 
 export const SWAP_ENERGY_RESTORE = 0.5; // share of MISSING energy restored on swap-out
@@ -253,7 +253,7 @@ export const perfectionistBonus = (f: Fighter, s?: Streak) =>
 // - Perfectionist: see above.
 // - Trickster: its utility moves (used on itself) go before everyone.
 // - Revitalise: swapped out, it heals REVITALISE_HEAL of its max HP.
-// - Bramble Armour: a melee hit on it sends BRAMBLE_REFLECT of its damage back.
+// - Spiked Plating: a melee hit on it sends SPIKED_REFLECT of its damage back.
 // - Inner Fire (the user, 2026-12-01: Flame Body's cloud burning, not its burn back): a fire move
 //   (FIRE_MOVES) heals it INNER_FIRE_HEAL of its max HP instead of hurting it, with none of its
 //   effects; it can't be burned; while it's on the field no poison cloud stays under its team
@@ -938,12 +938,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           if (actor.hp <= 0) knockedOut(state, key, actorIdx);
         }
       }
-      // Bramble Armour: a melee hit sends a share of its damage back.
-      if (!missed && damage > 0 && skill.type === "melee" && hasStone(target, "bramble_armour") && actor.hp > 0) {
-        const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(damage * BRAMBLE_REFLECT)));
+      // Spiked Plating: a melee hit sends a share of its damage back.
+      if (!missed && damage > 0 && skill.type === "melee" && hasStone(target, "spiked_plating") && actor.hp > 0) {
+        const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(damage * SPIKED_REFLECT)));
         if (back > 0) {
           actor.hp -= back;
-          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is cut by ${target.name}'s ${SOUL_STONES.bramble_armour.name} (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is cut by ${target.name}'s ${SOUL_STONES.spiked_plating.name} (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
           if (actor.hp <= 0) knockedOut(state, key, actorIdx);
         }
       }

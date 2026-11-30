@@ -44,7 +44,7 @@ export const CODEX_SPRITE = icon("codex");
 export const STONE_SPRITES: Partial<Record<SoulStoneKey, Sprite>> = {
   toxic_skin: icon("stones/toxic_skin"), haunting_presence: icon("stones/haunting_presence"), unstoppable_force: icon("stones/unstoppable_force"),
   perfectionist: icon("stones/perfectionist"), trickster: icon("stones/trickster"), revitalise: icon("stones/revitalise"),
-  inner_fire: icon("stones/inner_fire"), absorbent_skin: icon("stones/absorbent_skin"), reckless: icon("stones/reckless"), energized: icon("stones/energized"),
+  inner_fire: icon("stones/inner_fire"), absorbent_skin: icon("stones/absorbent_skin"), reckless: icon("stones/reckless"), energized: icon("stones/energized"), spiked_plating: icon("stones/spiked_plating"),
 };
 export const SCROLL_SPRITE = icon("xp_scroll");
 export const SCHEMATIC_SPRITE = icon("schematic");

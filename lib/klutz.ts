@@ -266,7 +266,7 @@ const addTrip = (k: KlutzState, t: KlutzTrip): KlutzTrip[] => [t, ...tripLog(k)]
 // no potions on his trips (no Absorbent Skin: hardly anything heals him there).
 // A stone he got back when you could pick one for free, he keeps.
 export const KLUTZ_STONES: SoulStoneKey[] = ["toxic_skin", "haunting_presence", "unstoppable_force", "perfectionist",
-  "bramble_armour", "inner_fire", "reckless", "energized"];
+  "spiked_plating", "inner_fire", "reckless", "energized"];
 export function giveKlutzStone(k: KlutzState, inventory: Drop[], stoneId: string, gold: number, now = Date.now()): { klutz: KlutzState; inventory: Drop[]; cost: number } | null {
   if (k.expedition && !k.expedition.collected && now < k.expedition.endsAt) return null; // he's out hunting
   const stone = inventory.find((d) => d.id === stoneId);

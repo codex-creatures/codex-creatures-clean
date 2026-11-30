@@ -496,7 +496,7 @@ an approved picture as the style image. Samples till the user approves them.
 
 ## The second five soul stones, drafts (2026-12-01; in the game unpushed, awaiting the user's approval)
 
-Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outline, detail, shading; not its colours). Copies in walk/samples/drafts/soul-<key>.png. Bramble Armour's job was refused (not made): it shows its 🌿 icon until it has art.
+Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outline, detail, shading; not its colours). Copies in walk/samples/drafts/soul-<key>.png. Spiked Plating (Bramble Armour till the user renamed it) was made after the others, the same way.
 
 | File (items/stones/) | Job |
 |---|---|
@@ -504,3 +504,4 @@ Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outlin
 | absorbent_skin.png | a4825735-1cc9-480b-8249-865d14f085e7 |
 | reckless.png | 81739308-8606-44a3-adbe-8957efa69453 |
 | energized.png | 6c0c3a98-4cea-4800-8f43-945ff828c2ef |
+| spiked_plating.png | 18cca7f7-8626-4b35-93eb-d290d8b68c4b |

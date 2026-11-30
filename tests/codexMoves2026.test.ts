@@ -282,7 +282,7 @@ describe("the healing moves (the user, 2026-12-01)", () => {
 
   it("Leaching Vines: a ranged hit that heals 30% of its damage", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
-    const s = createBattle([big(fighter("sylvaran", ["Leaching Vines", "Strike"]))], [big(fighter("moss_wolf", ["Strike"]))]);
+    const s = createBattle([big(fighter("mole_hag", ["Leaching Vines", "Strike"]))], [big(fighter("moss_wolf", ["Strike"]))]);
     s.sides.A.team[0].hp = 500;
     resolveRound(s, { A: attack("Leaching Vines"), B: attack("Strike") });
     const hit = s.log.find((e): e is Extract<BattleEvent, { type: "attack" }> => e.type === "attack" && e.side === "A")!;

@@ -8,7 +8,7 @@ import { MOVE_BY_NAME } from "../lib/creatures/creatureData";
 import { MAX_ENERGY, ENERGY_REGEN } from "../lib/combat/engine";
 import type { Fighter } from "../lib/combat/engine";
 import {
-  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP, BRAMBLE_REFLECT, INNER_FIRE_HEAL, RECKLESS_MULT, ENERGIZED_START, ABSORBENT_MULT, FIRE_MOVES,
+  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP, SPIKED_REFLECT, INNER_FIRE_HEAL, RECKLESS_MULT, ENERGIZED_START, ABSORBENT_MULT, FIRE_MOVES,
   rollSoulStone, soulStoneOf, stonesFor, type SoulStoneKey,
 } from "../lib/creatures/soulStones";
 import { makeCreatureDrop, summonFromCards } from "../lib/creatures/summon";
@@ -21,11 +21,11 @@ const with_ = (f: Fighter, soulStone?: SoulStoneKey): Fighter => (soulStone ? { 
 const attacks = (log: BattleEvent[], side: "A" | "B") => log.filter((e): e is Extract<BattleEvent, { type: "attack" }> => e.type === "attack" && e.side === side);
 
 describe("who gets a soul stone", () => {
-  it("only Rare or better, every one of those has 2 to 4 to roll from (the user, 2026-12-01), and nothing else does", () => {
+  it("only Rare or better, every one of those has a pool to roll from (the user's picks, 2026-12-01: mostly 2 to 4), and nothing else does", () => {
     for (const r of ["common", "uncommon"] as const) for (const t of CREATURES_BY_RARITY[r]) expect(stonesFor(t.id)).toEqual([]);
     const bad = (["rare", "epic", "legendary"] as const).flatMap((r) => CREATURES_BY_RARITY[r].filter((t) => {
       const p = stonesFor(t.id);
-      return p.length < 2 || p.length > 4 || new Set(p).size !== p.length;
+      return p.length < 1 || p.length > 5 || new Set(p).size !== p.length || p.some((k) => !SOUL_STONE_KEYS.includes(k));
     }).map((t) => t.id));
     expect(bad).toEqual([]);
     // Every stone is in some pool, so each can be born with.
@@ -214,14 +214,14 @@ describe("the second five (the user, 2026-12-01)", () => {
   const caster = () => withMoves(buildFighter(CREATURE_BY_ID.sylvaran, { magic: 40, ranged: 40, hp: 900 }), ["Fireball", "Piercing Shot"]);
   const hitsOn = (s: ReturnType<typeof createBattle>, side: "A" | "B") => attacks(s.log, side).map((e) => e.damage);
 
-  it("Bramble Armour: a melee hit sends 10% of its damage back; a ranged one doesn't", () => {
+  it("Spiked Plating: a melee hit sends 10% of its damage back; a ranged one doesn't", () => {
     vi.spyOn(Math, "random").mockReturnValue(0.5);
-    const s = createBattle([brute()], [wall("bramble_armour")]);
+    const s = createBattle([brute()], [wall("spiked_plating")]);
     resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
-    const back = Math.max(1, Math.round(hitsOn(s, "A")[0] * BRAMBLE_REFLECT));
-    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("Bramble Armour"))).toBe(true);
+    const back = Math.max(1, Math.round(hitsOn(s, "A")[0] * SPIKED_REFLECT));
+    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("Spiked Plating"))).toBe(true);
     expect(activeOf(s.sides.A).maxHp - activeOf(s.sides.A).hp).toBe(back);
-    const r = createBattle([caster()], [wall("bramble_armour")]);
+    const r = createBattle([caster()], [wall("spiked_plating")]);
     resolveRound(r, { A: { kind: "attack", skillName: "Piercing Shot" }, B: { kind: "attack", skillName: "Meditate" } });
     expect(activeOf(r.sides.A).hp).toBe(activeOf(r.sides.A).maxHp);
   });

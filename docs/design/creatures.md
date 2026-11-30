@@ -174,11 +174,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ **The second five** (the user's names and effects, 2026-12-01; built the same day). 🧪 A first sim (two identical
   Rare teams of three, Lv 16, Rare gear, Normal AI, 200 fights each, the stone on every creature of one side; the first six
   for comparison: Toxic Skin 79%, Perfectionist 73%, Revitalise 68%, Haunting Presence 58%, Unstoppable Force 53%,
-  Trickster 53%): Bramble Armour 79%, Energized 61%, Reckless 50% (it cuts both ways), Inner Fire 48% and Absorbent
+  Trickster 53%): Spiked Plating 79%, Energized 61%, Reckless 50% (it cuts both ways), Inner Fire 48% and Absorbent
   Skin 48%. Those two need the right fight: fire moves and poison clouds for Inner Fire (91% while it also burned melee
   attackers back, taken out the same day), heals for Absorbent Skin.
-  Their pictures are drafts awaiting the user's approval (PIXELLAB.md); Bramble Armour has none yet and shows its icon.
-  - **Bramble Armour**: hit by a melee attack, the attacker takes 10% of the damage back (`BRAMBLE_REFLECT`).
+  Their pictures are drafts awaiting the user's approval (PIXELLAB.md). Spiked Plating was Bramble Armour until the user renamed it, the same day, before it went live.
+  - **Spiked Plating**: hit by a melee attack, the attacker takes 10% of the damage back (`SPIKED_REFLECT`).
   - **Inner Fire** (the user, 2026-12-01: Flame Body's other side, not its burn back): a fire move (`FIRE_MOVES`:
     Flame Spit, Flame Burst, Ember Sling, Eruption, Erupt, Firebolt, Fireball, Sacred Flame, Emulate; Claude's list of
     "anything that uses flame", any race) heals it 20% of its max HP instead of hurting it, with none of its effects;

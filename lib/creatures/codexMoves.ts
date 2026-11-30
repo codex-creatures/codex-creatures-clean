@@ -178,15 +178,14 @@ export const CODEX_MOVES_2026: Skill[] = [
     "+6% of the target's max HP through armour (3% on a boss). Locked in for 3 rounds (paid once) unless it swaps out."),
 
   // The user's healing moves (2026-12-01): names, races, rarity (Lick Wounds) and what they do the user's; the numbers
-  // and the other rarities Claude's, simmed. Learners are Claude's draft (Geo and earthy or leafy ones for the vines,
-  // beasts with jaws for Feast, furred and scaled beasts for Lick Wounds) for the user's tick chart.
+  // and the other rarities Claude's, simmed. Learners are the user's ticks (2026-12-01, the tick chart claude.ai/artifact/LMAtWKQgfCmLpN73onRiVz).
   move("Leaching Vines", "ranged", "geo", 20, 50, "uncommon", { kind: "lifesteal", share: LEACHING_VINES },
-    ["crystalback", "crystal_golem", "dust_sprite", "tunnel_wyrm", "thunderhead", "sylvaran", "leafblade_scout", "thicket_archer", "swamp_witch", "mole_hag", "gloom_gnome", "grub_keeper", "labyrinth_sprite"],
+    ["bellow_toad", "crystal_golem", "hollow_matriarch", "the_watcher", "swamp_witch", "gleamling", "thunderhead", "dreadpox", "grub_keeper", "mole_hag", "gloom_gnome", "hexed_puppet", "labyrinth_sprite"],
     "Heals 30% of the damage it does."),
   move("Feast", "melee", "beast", 25, 50, "uncommon", { kind: "feast", share: FEAST_HEAL },
-    ["moss_wolf", "dire_wolf", "ironhide", "hollow_matriarch", "void_serpent", "plague_rat", "skinwing", "gutsnout", "bellow_toad", "tunnel_wyrm", "cave_bat", "deep_angler", "mole_hag"],
+    ["moss_wolf", "dire_wolf", "cave_bat", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "mr_shadows", "storm_phoenix", "deep_angler", "tunnel_wyrm", "plague_rat", "dreadpox", "pale_rider", "skinwing", "gutsnout", "mole_hag", "troglodyte_brute", "hexed_puppet"],
     "If it knocks the target out, it heals 30% of the target's max HP."),
   utility("Lick Wounds", "beast", 40, "common", { kind: "lick", heal: LICK_HEAL },
-    ["moss_wolf", "dire_wolf", "bellow_toad", "ironhide", "crystalback", "hollow_matriarch", "plague_rat", "skinwing", "gutsnout", "aurelius", "cave_bat", "amber_wasp"],
+    ["moss_wolf", "bellow_toad", "dire_wolf", "ironhide", "cave_bat", "rust_beetle", "crystalback", "void_serpent", "shambler", "plague_rat", "glob", "skinwing", "gutsnout", "grub_keeper", "mole_hag"],
     "Heals 30% of its max HP and stops its bleeding. 5-round cooldown.", { cooldown: 5, self: true }),
 ];
