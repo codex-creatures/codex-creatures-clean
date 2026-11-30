@@ -644,7 +644,7 @@ function SoulSlot({ stone, onClick, active, changeable }: { stone?: SoulStoneKey
         width: 60, height: 60, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26,
         background: s ? "radial-gradient(circle, rgba(185,230,255,0.25), #101117 75%)" : "#101117",
         border: `3px solid ${s ? "rgba(185,230,255,0.6)" : "#2f3340"}`, boxShadow: "inset 2px 2px 0 rgba(255,255,255,0.06), 0 3px 0 rgba(0,0,0,0.5)",
-      }}>{stone && s ? <PixelSprite sprite={STONE_SPRITES[stone]} scale={3.3} /> : <span style={{ fontSize: 18, color: changeable ? MUTED : "#3a3e4b" }}>{changeable ? "+" : "—"}</span>}</Box>
+      }}>{stone && s ? (STONE_SPRITES[stone] ? <PixelSprite sprite={STONE_SPRITES[stone]!} scale={3.3} /> : <span style={{ fontSize: 30 }}>{s.icon}</span>) : <span style={{ fontSize: 18, color: changeable ? MUTED : "#3a3e4b" }}>{changeable ? "+" : "—"}</span>}</Box>
     </div>
   );
 }

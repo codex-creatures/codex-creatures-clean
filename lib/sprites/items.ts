@@ -39,10 +39,12 @@ export const TOOL_SPRITES: Record<ToolKey, Sprite> = {
   klutz_pack: icon("tools/klutz_pack"),
 };
 export const CODEX_SPRITE = icon("codex");
-// The soul stones (public/sprites/items/stones/<key>.png; approved 2026-11-16).
-export const STONE_SPRITES: Record<SoulStoneKey, Sprite> = {
+// The soul stones (public/sprites/items/stones/<key>.png; the first six approved 2026-11-16; the second
+// five's are drafts, 2026-12-01, awaiting the user's say: PIXELLAB.md). One without a picture shows its icon.
+export const STONE_SPRITES: Partial<Record<SoulStoneKey, Sprite>> = {
   toxic_skin: icon("stones/toxic_skin"), haunting_presence: icon("stones/haunting_presence"), unstoppable_force: icon("stones/unstoppable_force"),
   perfectionist: icon("stones/perfectionist"), trickster: icon("stones/trickster"), revitalise: icon("stones/revitalise"),
+  inner_fire: icon("stones/inner_fire"), absorbent_skin: icon("stones/absorbent_skin"), reckless: icon("stones/reckless"), energized: icon("stones/energized"),
 };
 export const SCROLL_SPRITE = icon("xp_scroll");
 export const SCHEMATIC_SPRITE = icon("schematic");

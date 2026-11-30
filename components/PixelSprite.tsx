@@ -12,7 +12,7 @@ import { WEAPON_SPRITES, ARMOR_SPRITES, HELMET_SPRITES, LEGS_SPRITES, POTION_SPR
 import { MATERIALS, type MaterialKey } from "@/lib/items/materials";
 import { CREATURE_SPRITES, EGG } from "@/lib/sprites/creatures";
 import type { CreatureOrItemDrop } from "@/lib/types";
-import type { SoulStoneKey } from "@/lib/creatures/soulStones";
+import { SOUL_STONES, type SoulStoneKey } from "@/lib/creatures/soulStones";
 
 export default function PixelSprite({ sprite, scale = 4, title, style }: {
   sprite: Sprite; scale?: number; title?: string; style?: React.CSSProperties;
@@ -107,7 +107,9 @@ export function PotionIcon({ kind }: { kind: "potion" | "lesser" }) {
 
 // A soul stone's picture, for a line of text or a tile.
 export function StoneIcon({ k, scale = 1.25 }: { k: SoulStoneKey; scale?: number }) {
-  return <PixelSprite sprite={STONE_SPRITES[k]} scale={scale} style={{ verticalAlign: "middle", marginRight: 2, display: "inline-block" }} />;
+  const sp = STONE_SPRITES[k];
+  if (!sp) return <span style={{ verticalAlign: "middle", marginRight: 2 }}>{SOUL_STONES[k].icon}</span>; // (no picture yet)
+  return <PixelSprite sprite={sp} scale={scale} style={{ verticalAlign: "middle", marginRight: 2, display: "inline-block" }} />;
 }
 
 // A schematic's picture (the rolled blueprint), for a line of text.

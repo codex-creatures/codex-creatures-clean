@@ -493,3 +493,14 @@ an approved picture as the style image. Samples till the user approves them.
 | den3d/parts/dummy.png | job 265546f2-1b15-480d-a4a3-f47663c53ade (32 × 64, a crop of den/training-pit.png's dummy as style, seed 52; trimmed to 30 × 56) |
 | den3d/parts/stone-bricks.png, stone-blocks.png, stone-bricks-3.png, stone-runes.png | tiles pro 111e5ed2-b2a4-4e35-a5a0-f8523996f605 (16 square top-down tiles at 48 px, seed 7, segmentation, a palette of the altar drawing's stone lifted a step lighter for lit rendering): tiles 9, 2, 14 and 6 (the rest showed a light grey edge line when tiled). For the prop recipes (lib/props/recipes), 2026-11-19; bricks, blocks and runes then lifted 18% brighter for lit rendering (a level change, no repaint) |
 | den3d/parts/*.png (the rest), den3d/portal-arch.png | cut from approved pictures by scripts/den-parts.mjs (no generation): the altar's fire, skull and lantern, the pool's water, the sand, the Labyrinth's grey stone; the portal's arch is den3d/arch.png mirrored and turned green |
+
+## The second five soul stones, drafts (2026-12-01; in the game unpushed, awaiting the user's approval)
+
+Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outline, detail, shading; not its colours). Copies in walk/samples/drafts/soul-<key>.png. Bramble Armour's job was refused (not made): it shows its 🌿 icon until it has art.
+
+| File (items/stones/) | Job |
+|---|---|
+| inner_fire.png | 9dbe6b0a-d636-4f22-bbb7-affd669578a6 |
+| absorbent_skin.png | a4825735-1cc9-480b-8249-865d14f085e7 |
+| reckless.png | 81739308-8606-44a3-adbe-8957efa69453 |
+| energized.png | 6c0c3a98-4cea-4800-8f43-945ff828c2ef |

@@ -122,8 +122,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   (and on cards). They **replaced the old abilities** (Keen Eye, Divine Healing), which are gone.
 - Only Rare or better, and not guaranteed: Rare 25%, Epic 60%, Legendary 100% (`SOUL_STONE_CHANCE`),
   cards included. Summoning "choose" keeps the card's stone; "random" rolls a new one.
-- Each Rare+ species has a pool of **at least 2** stones (`POOLS`, picked by Claude to fit each
-  creature; the user may re-sort them), so two of a species can differ. Trickster only goes on
+- Each Rare+ species has a pool of **2 to 4** stones (the user, 2026-12-01: "2-3, max 4"; `POOLS`, picked by
+  Claude to fit each creature; the user may re-sort them), so two of a species can differ. Trickster only goes on
   races with a utility move (Divine: Mirage; Undead: Corpsify).
 - Creatures and cards from before soul stones get theirs rolled once on load (`soulStoneOf`,
   seeded by the drop's id). Save field `soulStone` on the drop: a key, or `null` for none.
@@ -135,11 +135,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - **Klutz:** he can't just pick one: you give him one of your loose soul stones from his Equip
   window (tap the soul stone slot), on the same terms as a creature (free into an empty slot,
   5,000 gold to replace his, the old one destroyed), and only while he's home (the user,
-  2026-10-31; before that you chose his stone for free, and a stone he got then he keeps). Only the four that do
-  something for him (`KLUTZ_STONES`): no Revitalise (he never swaps out) and no Trickster (no
-  utility move). Saved as `KlutzState.soulStone` (missing = none).
+  2026-10-31; before that you chose his stone for free, and a stone he got then he keeps). Only the eight that do
+  something for him (`KLUTZ_STONES`): no Revitalise (he never swaps out), no Trickster (no
+  utility move) and no Absorbent Skin (nothing much heals him on his trips). Saved as `KlutzState.soulStone` (missing = none).
 - **Loose soul stones** (the user, 2026-10-25): a stone found on its own, as a consumable item
-  (`stone` on the drop, `soulStoneDrop`), always one particular stone of the six.
+  (`stone` on the drop, `soulStoneDrop`), always one particular stone of the eleven.
   - Scans: 1% of outcomes (`SCAN_ODDS.soul_stone`, taken from armour: now 26%), **only for the
     first ever to scan the barcode**; anyone after gets gold (`claimedOutcome`). Online, "first"
     means first of all players (the global registry, §12).
@@ -171,6 +171,23 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     (`turnPriority`, lib/combat/battle.ts). Its text: "Its utility moves always go first." (Attacks
     with a side effect, like Cripple, are attacks: not included.)
   - **Revitalise**: swapped out to the bench, heals 25% of its max HP.
+- ✅ **The second five** (the user's names and effects, 2026-12-01; built the same day). 🧪 A first sim (two identical
+  Rare teams of three, Lv 16, Rare gear, Normal AI, 200 fights each, the stone on every creature of one side; the first six
+  for comparison: Toxic Skin 79%, Perfectionist 73%, Revitalise 68%, Haunting Presence 58%, Unstoppable Force 53%,
+  Trickster 53%): **Inner Fire 91%**, Bramble Armour 79%, Energized 61%, Reckless 50% (it cuts both ways), Absorbent
+  Skin 48% (nothing heals in these fights: it needs potions, drains or Healing Blessing).
+  Their pictures are drafts awaiting the user's approval (PIXELLAB.md); Bramble Armour has none yet and shows its icon.
+  - **Bramble Armour**: hit by a melee attack, the attacker takes 10% of the damage back (`BRAMBLE_REFLECT`).
+  - **Inner Fire**: always as if under Flame Body (melee attackers take 30% of their hit, before armour:
+    `INNER_FIRE_BURN`), and a fire move (`FIRE_MOVES`: Flame Spit, Flame Burst, Ember Sling, Eruption, Erupt,
+    Firebolt, Fireball, Sacred Flame, Emulate; Claude's list of "anything that uses flame", any race) heals it 20%
+    of its max HP instead of hurting it, with none of its effects; it can't be burned. ⚠️ Claude's reading of
+    "does the Flame Body effect": the full 30%, which is three times Bramble Armour's.
+  - **Absorbent Skin**: every heal on it in a fight is doubled (potions, drains, Healing Blessing, Revitalise-like
+    heals, blood pools). Not revivals, and not potions drunk between Labyrinth rooms.
+  - **Reckless**: its hits do 20% more, and hits on it 20% more (the hit itself: not poison, burns or recoil).
+  - **Energized**: starts every fight on 120 energy instead of 100. Nothing takes the extra 20 away (a rest, a
+    swap or Meditate never brings it down to 100), but energy never tops back up past 100.
 - 📌 More stones later: the user plans to expand the list.
 - ❓ A slave trader who buys creatures (with the Tavern's encounters): mentioned, not designed.
 

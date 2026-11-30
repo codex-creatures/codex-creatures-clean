@@ -262,9 +262,11 @@ const addTrip = (k: KlutzState, t: KlutzTrip): KlutzTrip[] => [t, ...tripLog(k)]
 // same terms as your creatures: free into an empty slot, SOUL_STONE_REPLACE_COST
 // gold to replace his (the old one is destroyed), and the stone is used up.
 // Not while he's out hunting. Only the ones that do something for him: he hunts
-// alone (so never swaps out: no Revitalise) and has no utility move (no Trickster).
+// alone (so never swaps out: no Revitalise), has no utility move (no Trickster) and drinks
+// no potions on his trips (no Absorbent Skin: hardly anything heals him there).
 // A stone he got back when you could pick one for free, he keeps.
-export const KLUTZ_STONES: SoulStoneKey[] = ["toxic_skin", "haunting_presence", "unstoppable_force", "perfectionist"];
+export const KLUTZ_STONES: SoulStoneKey[] = ["toxic_skin", "haunting_presence", "unstoppable_force", "perfectionist",
+  "bramble_armour", "inner_fire", "reckless", "energized"];
 export function giveKlutzStone(k: KlutzState, inventory: Drop[], stoneId: string, gold: number, now = Date.now()): { klutz: KlutzState; inventory: Drop[]; cost: number } | null {
   if (k.expedition && !k.expedition.collected && now < k.expedition.endsAt) return null; // he's out hunting
   const stone = inventory.find((d) => d.id === stoneId);

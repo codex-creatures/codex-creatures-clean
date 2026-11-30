@@ -35,7 +35,8 @@ import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
 import { bossActions, bossEndOfRound, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
-import { HAUNT_CHANCE, PERFECTIONIST_STEP, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN, type SoulStoneKey } from "../creatures/soulStones";
+import { ABSORBENT_MULT, BRAMBLE_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_BURN, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
+  type SoulStoneKey } from "../creatures/soulStones";
 
 export const SWAP_ENERGY_RESTORE = 0.5; // share of MISSING energy restored on swap-out
 export const MAX_ROUNDS = 100;
@@ -153,7 +154,7 @@ const cannotBleed = (f: Fighter) => !!f.races?.includes("undead");
 const roll = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
 // Burn (Flame Spit) works like poison, and can sit alongside it, but Geo are immune. Fire and
 // blood don't mix: a burn puts out a bleed, and a new bleed puts out a burn (the user, 2026-11-19).
-export const burnImmune = (f: Fighter) => !!f.races?.includes("geo");
+export const burnImmune = (f: Fighter) => !!f.races?.includes("geo") || f.soulStone === "inner_fire";
 export function burnWith(f: Combatant, dmg: number, rounds: number): boolean {
   const old = f.statuses.find((s) => s.id === "burn");
   if (old && (old.dmg ?? 0) * old.rounds >= dmg * rounds) return false;
@@ -241,7 +242,20 @@ export const perfectionistBonus = (f: Fighter, s?: Streak) =>
 // - Perfectionist: see above.
 // - Trickster: its utility moves (used on itself) go before everyone.
 // - Revitalise: swapped out, it heals REVITALISE_HEAL of its max HP.
+// - Bramble Armour: a melee hit on it sends BRAMBLE_REFLECT of its damage back.
+// - Inner Fire: melee attackers are burned as by Flame Body (INNER_FIRE_BURN of their hit, before
+//   armour); a fire move (FIRE_MOVES) heals it INNER_FIRE_HEAL of its max HP instead of hurting it,
+//   with none of its effects; it can't be burned.
+// - Absorbent Skin: every heal on it is doubled (healOn).
+// - Reckless: its hits and hits on it do RECKLESS_MULT as much.
+// - Energized: starts the fight on ENERGIZED_START energy (more than MAX_ENERGY; it never tops back
+//   up past MAX_ENERGY, but nothing takes the extra away either: gainEnergy).
 const hasStone = (f: Fighter, key: SoulStoneKey) => f.soulStone === key;
+// A heal on f, before it's capped at its max HP.
+const healOn = (f: Fighter, amount: number) => (hasStone(f, "absorbent_skin") ? amount * ABSORBENT_MULT : amount);
+// Energy back, up to MAX_ENERGY, but never down (an Energized creature can start above it).
+const gainEnergy = (energy: number, gain: number) => Math.max(energy, Math.min(MAX_ENERGY, energy + gain));
+const isFireMove = (s: Skill) => FIRE_MOVES.has(s.name);
 
 export type SideKey = "A" | "B";
 
@@ -349,7 +363,7 @@ export const aliveCount = (s: BattleSide) => s.team.filter((f) => f.hp > 0).leng
 export function createBattle(teamA: Fighter[], teamB: Fighter[], startHp: Partial<Record<SideKey, number[]>> = {}, bossB?: BossKind,
   opts: { pairB?: boolean; turnLimit?: number } = {}): BattleState {
   const fresh = (t: Fighter[], hp?: number[]): Combatant[] =>
-    t.map((f, i) => ({ ...f, hp: Math.max(1, Math.min(f.maxHp, hp?.[i] ?? f.maxHp)), energy: MAX_ENERGY, statuses: [] }));
+    t.map((f, i) => ({ ...f, hp: Math.max(1, Math.min(f.maxHp, hp?.[i] ?? f.maxHp)), energy: hasStone(f, "energized") ? ENERGIZED_START : MAX_ENERGY, statuses: [] }));
   const side = (key: SideKey, team: Fighter[]): BattleSide =>
     ({ key, team: fresh(team, startHp[key]), active: 0, swaps: 0, lastSwapRound: -99 });
   const B = side("B", teamB);
@@ -469,8 +483,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     const leaving = activeOf(s);
     if (leaving.hp <= 0) continue; // the ground knocked it out as the round began: it's replaced instead
     const leavingIdx = s.active;
-    const restored = Math.round((MAX_ENERGY - leaving.energy) * SWAP_ENERGY_RESTORE);
-    leaving.energy = Math.min(MAX_ENERGY, leaving.energy + restored);
+    const restored = Math.max(0, Math.round((MAX_ENERGY - leaving.energy) * SWAP_ENERGY_RESTORE));
+    leaving.energy = gainEnergy(leaving.energy, restored);
     changeActive(state, k, a.to);
     s.swaps++;
     s.lastSwapRound = state.round;
@@ -479,7 +493,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     cameIn.push(k);
     // Revitalise: swapping out restores some HP.
     if (hasStone(leaving, "revitalise") && leaving.hp > 0 && leaving.hp < leaving.maxHp) {
-      const healed = Math.min(leaving.maxHp - leaving.hp, Math.round(leaving.maxHp * REVITALISE_HEAL));
+      const healed = Math.min(leaving.maxHp - leaving.hp, Math.round(healOn(leaving, leaving.maxHp * REVITALISE_HEAL)));
       leaving.hp += healed;
       state.log.push({ type: "effect", side: k, index: leavingIdx, name: leaving.name, text: `is restored by ${SOUL_STONES.revitalise.name} (+${healed} HP)`,
         hp: leaving.hp, statuses: leaving.statuses.map((x) => ({ ...x })), kind: "ability", damage: healed });
@@ -512,7 +526,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       continue;
     }
     const me = activeOf(s);
-    const healed = Math.min(a.heal, me.maxHp - me.hp);
+    const healed = Math.min(Math.round(healOn(me, a.heal)), me.maxHp - me.hp);
     me.hp += healed;
     me.streak = undefined;
     state.log.push({ type: "effect", side: k, index: s.active, name: me.name, text: `drinks a ${a.item} (+${healed} HP)`, hp: me.hp,
@@ -549,7 +563,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     if (action.kind === "pass") {
       // Resting recovers the usual energy, so a creature whose cheapest move
       // costs more than it has can't get stuck.
-      actor.energy = Math.min(MAX_ENERGY, actor.energy + ENERGY_REGEN);
+      actor.energy = gainEnergy(actor.energy, ENERGY_REGEN);
       actor.streak = undefined;
       state.log.push({ type: "pass", side: key, name: actor.name });
       continue;
@@ -579,7 +593,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     const woundUp = fx?.kind === "charge" && actor.statuses.some((s) => s.id === "charged");
     // Spirit Blade: paid once, then it swings on for free while it's locked in.
     const lockedIn = fx?.kind === "spiritblade" && actor.statuses.some((s) => s.id === "locked" && s.move === skill.name);
-    actor.energy = Math.min(MAX_ENERGY, actor.energy - (woundUp || lockedIn ? 0 : skill.energyCost) + ENERGY_REGEN);
+    { const left = actor.energy - (woundUp || lockedIn ? 0 : skill.energyCost); actor.energy = gainEnergy(left, ENERGY_REGEN); }
     // (Its swings this round and the next ones: it ticks at the end of each round, so swings rounds in all.)
     if (fx?.kind === "spiritblade" && !lockedIn && fx.swings > 1) actor.statuses = [...actor.statuses.filter((s) => s.id !== "locked"), { id: "locked", rounds: fx.swings, move: skill.name }];
     // Mega Smash: the first use winds up (and pays); the next strikes.
@@ -605,7 +619,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         text += ` — if it falls before the end of next round, it rises again`;
       }
       if (fx?.kind === "meditate") {
-        const gained = Math.min(MAX_ENERGY - actor.energy, fx.energy);
+        const gained = Math.max(0, Math.min(MAX_ENERGY - actor.energy, fx.energy));
         actor.energy += gained;
         text += ` — +${gained} energy`;
       }
@@ -722,6 +736,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (gore && !cannotBleed(target) && raceOfMove(skill) === "toxic") m *= 1 + gore.amp;
         damage = Math.round(damage * m);
       }
+      // Reckless: harder hits out, and in.
+      if (!missed && damage > 0 && (hasStone(actor, "reckless") || hasStone(target, "reckless"))) {
+        const both = (hasStone(actor, "reckless") ? RECKLESS_MULT : 1) * (hasStone(target, "reckless") ? RECKLESS_MULT : 1);
+        damage = Math.round(damage * both);
+        armorFx.push(`${SOUL_STONES.reckless.name}: +${Math.round((both - 1) * 100)}%`);
+      }
       if (woundUp) actor.statuses = actor.statuses.filter((s) => s.id !== "charged");
       if (!missed && perfect > 1) {
         damage = Math.round(damage * perfect);
@@ -753,7 +773,10 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         armorFx.push(`${SET_BONUS.juggernaut_platemail.name}: hangs on with 1 HP`);
       }
       if (lethal) { damage = target.hp; armorFx.length = 0; }
-      if (!missed && skill.damage > 0) {
+      // Inner Fire: a fire move feeds it instead (none of the hit's damage or effects).
+      const fed = !missed && !lethal && skill.damage > 0 && isFireMove(skill) && hasStone(target, "inner_fire") && target.hp > 0;
+      if (fed) { damage = 0; armorFx.length = 0; armorFx.push(`${SOUL_STONES.inner_fire.name}: the fire feeds it`); }
+      if (!missed && !fed && skill.damage > 0) {
         state.hits++;
         if (damage <= 1) state.minDamageHits++;
       }
@@ -798,7 +821,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       state.log.push(hit);
       let burntOut = false; // (the burst below already knocked it out)
       // Emulate: the cloud goes up in flames, one more tick of it as fire (so Toxic too).
-      if (burnt && target.hp > 0) {
+      if (burnt && target.hp > 0 && !fed) {
         const fire = Math.min(target.hp - bossMinHp(state, foeKey, targetIdx), Math.max(1, Math.round(target.maxHp * burnt.tick * (burnt.boost ?? 1))));
         if (fire > 0) {
           target.hp -= fire;
@@ -810,13 +833,13 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const changed: string[] = [];
       if (!missed) {
         if (fx?.kind === "lifesteal" && damage > 0 && actor.hp > 0) {
-          const healed = Math.min(actor.maxHp - actor.hp, Math.round(damage * fx.share));
+          const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, damage * fx.share)));
           if (healed > 0) { actor.hp += healed; state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `drains ${healed} HP`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed }); }
         }
         // A Leeching (the Labyrinth) or Vampiric (PvP) weapon: a share of the hit back as health.
         const leech = (actor.enchant?.leeching ?? 0) + (actor.enchant?.vampiric ?? 0);
         if (leech > 0 && damage > 0 && actor.hp > 0) {
-          const healed = Math.min(actor.maxHp - actor.hp, Math.round(damage * leech));
+          const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, damage * leech)));
           if (healed > 0) { actor.hp += healed; state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `drinks ${healed} HP from the hit`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed }); }
         }
         if (fx?.kind === "agility") actor.agilityUp = Math.max(actor.agilityUp ?? 0, fx.gain);
@@ -867,23 +890,41 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (fx?.kind === "cloud") layGround(state, foeKey, { kind: "cloud", move: skill.name, rounds: roll(fx.minRounds, fx.maxRounds) + 1, tick: fx.tick, tailMin: fx.tailMin, tailMax: fx.tailMax });
         if (fx?.kind === "cloud") cloudPoison(state, foeKey, foe.active);
       }
-      // Warded: none of this hit's status effects stick.
-      if (isWarded(target)) {
+      // Warded (or fed by the fire, Inner Fire): none of this hit's status effects stick.
+      if (isWarded(target) || fed) {
         target.statuses = target.statuses.filter((s) => statusesBefore.has(s) || !WARD_BLOCKS.includes(s.id));
         target.defenceCut = cutBefore;
         changed.length = 0;
       }
       if (changed.length) state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: changed.join(" · ").toLowerCase(), hp: target.hp, statuses: target.statuses.map((s) => ({ ...s })), kind: "ability" });
+      if (fed) {
+        const healed = Math.min(target.maxHp - target.hp, Math.max(1, Math.round(target.maxHp * INNER_FIRE_HEAL)));
+        if (healed > 0) {
+          target.hp += healed;
+          hit.targetHpAfter = target.hp;
+          state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: `is fed by the fire (+${healed} HP)`, hp: target.hp, statuses: target.statuses.map((x) => ({ ...x })), kind: "heal", damage: healed });
+        }
+      }
       // Force Push: whatever it can shove lying under your team goes (caltrops and the cloud; blood and gore stay), hit or miss.
       if (fx?.kind === "forcepush") clearGroundLogged(state, key, ["caltrops", "cloud"]);
       // Flame Body: a melee attacker takes a share of its hit (before armour).
-      const flame = target.statuses.find((s) => s.id === "flame");
-      if (flame && !missed && skill.type === "melee" && skill.damage > 0 && actor.hp > 0) {
+      // (Inner Fire burns them the same, always.)
+      const flame = Math.max(target.statuses.find((s) => s.id === "flame")?.loss ?? 0, hasStone(target, "inner_fire") ? INNER_FIRE_BURN : 0);
+      if (flame > 0 && !missed && skill.type === "melee" && skill.damage > 0 && actor.hp > 0) {
         const raw = (skill.damage + effectiveStats(actor).atk) * (skill.mult ?? 1);
-        const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(raw * (flame.loss ?? 0))));
+        const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(raw * flame)));
         if (back > 0) {
           actor.hp -= back;
           state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is burned by ${target.name}'s flames (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
+          if (actor.hp <= 0) knockedOut(state, key, actorIdx);
+        }
+      }
+      // Bramble Armour: a melee hit sends a share of its damage back.
+      if (!missed && damage > 0 && skill.type === "melee" && hasStone(target, "bramble_armour") && actor.hp > 0) {
+        const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(damage * BRAMBLE_REFLECT)));
+        if (back > 0) {
+          actor.hp -= back;
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is cut by ${target.name}'s ${SOUL_STONES.bramble_armour.name} (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
           if (actor.hp <= 0) knockedOut(state, key, actorIdx);
         }
       }
@@ -936,8 +977,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const to = picked !== undefined && swapTargets(state.sides[key]).includes(picked) ? picked : smokeSwapTo(state, key);
       if (to !== undefined) {
         const s = state.sides[key];
-        const restored = Math.round((MAX_ENERGY - actor.energy) * SWAP_ENERGY_RESTORE);
-        actor.energy = Math.min(MAX_ENERGY, actor.energy + restored);
+        const restored = Math.max(0, Math.round((MAX_ENERGY - actor.energy) * SWAP_ENERGY_RESTORE));
+        actor.energy = gainEnergy(actor.energy, restored);
         changeActive(state, key, to);
         s.swaps++;
         s.lastSwapRound = state.round;
@@ -957,7 +998,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     s.blessing = undefined;
     const me = activeOf(s);
     if (b.round < state.round || me.hp <= 0) continue;
-    const healed = Math.min(me.maxHp - me.hp, Math.round(me.maxHp * b.heal));
+    const healed = Math.min(me.maxHp - me.hp, Math.round(healOn(me, me.maxHp * b.heal)));
     me.hp += healed;
     state.log.push({ type: "effect", side: k, index: s.active, name: me.name, text: `is healed by ${b.by}'s Healing Blessing (+${healed} HP)`,
       hp: me.hp, statuses: me.statuses.map((x) => ({ ...x })), kind: "heal", damage: healed });
@@ -1046,7 +1087,7 @@ function victorious(state: BattleState, key: SideKey, index: number) {
   const f = state.sides[key].team[index];
   const share = f.enchant?.victorious ?? 0;
   if (share <= 0 || f.hp <= 0) return;
-  const healed = Math.min(f.maxHp - f.hp, Math.max(1, Math.round(f.maxHp * share)));
+  const healed = Math.min(f.maxHp - f.hp, Math.max(1, Math.round(healOn(f, f.maxHp * share))));
   if (healed <= 0) return;
   f.hp += healed;
   state.log.push({ type: "effect", side: key, index, name: f.name, text: `is heartened as a foe falls (+${healed} HP)`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed });
@@ -1112,7 +1153,7 @@ function bloodHit(state: BattleState, key: SideKey, index: number, pool: BloodPo
 function bloodLeech(state: BattleState, key: SideKey, pool: BloodPool, damage: number) {
   const s = state.sides[key];
   const me = activeOf(s);
-  const healed = Math.min(me.maxHp - me.hp, Math.round(damage * pool.leech));
+  const healed = Math.min(me.maxHp - me.hp, Math.round(healOn(me, damage * pool.leech)));
   if (me.hp <= 0 || me.hidden || healed <= 0) return;
   me.hp += healed;
   state.log.push({ type: "effect", side: key, index: s.active, name: me.name, text: `drinks from the blood (+${healed} HP)`, hp: me.hp, statuses: me.statuses.map((x) => ({ ...x })), kind: "heal", damage: healed });

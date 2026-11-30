@@ -1,9 +1,10 @@
 // tests/battleSoak.test.ts: battles at random, by the thousand (lib/combat/battle.ts). Every creature, with any four
 // of every move in the game, any soul stone, armour set and enchantment, against random choices, each AI and each
 // boss, in every kind of fight. Whatever happens, some things must always hold: HP stays between 0 and its most,
-// energy between 0 and 100, a creature knocked out doesn't act, every battle ends, and its end makes sense
+// energy between 0 and 100 (an Energized creature 120), a creature knocked out doesn't act, every battle ends, and its end makes sense
 // (docs/polish-audit-2026-11.md, bugs).
 import { describe, expect, it } from "vitest";
+import { ENERGIZED_START } from "../lib/creatures/soulStones";
 import { CREATURE_TEMPLATES, MOVE_BY_NAME, isSteadyMove, type Skill } from "../lib/creatures/creatureData";
 import { buildFighter } from "../lib/combat/loadout";
 import { MAX_ENERGY, type Fighter } from "../lib/combat/engine";
@@ -97,7 +98,7 @@ function broken(state: BattleState): string | null {
     const s = state.sides[k];
     for (const [i, f] of s.team.entries()) {
       if (!(f.hp >= 0 && f.hp <= f.maxHp)) return `${k}${i} ${f.name}: HP ${f.hp} of ${f.maxHp}`;
-      if (!(f.energy >= 0 && f.energy <= MAX_ENERGY)) return `${k}${i} ${f.name}: energy ${f.energy}`;
+      if (!(f.energy >= 0 && f.energy <= (f.soulStone === "energized" ? ENERGIZED_START : MAX_ENERGY))) return `${k}${i} ${f.name}: energy ${f.energy}`;
       if (!(f.maxHp > 0)) return `${k}${i} ${f.name}: most HP ${f.maxHp}`;
       for (const st of f.statuses) if (!(st.rounds >= 0)) return `${k}${i} ${f.name}: status ${st.id} with ${st.rounds} rounds left`;
     }

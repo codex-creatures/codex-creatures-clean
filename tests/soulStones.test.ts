@@ -3,10 +3,12 @@ import { CREATURE_BY_ID as LIVE_BY_ID, PRE_V2_SPECIES, CREATURES_BY_RARITY, SPEC
 // Battle mechanics tests use the older species, with the moves they were written with.
 const CREATURE_BY_ID = { ...LIVE_BY_ID, ...PRE_V2_SPECIES };
 import { buildFighter } from "../lib/combat/loadout";
-import { createBattle, resolveRound, activeOf, isCrippled, isUtilityMove, turnPriority, type BattleEvent } from "../lib/combat/battle";
+import { createBattle, resolveRound, activeOf, isCrippled, isUtilityMove, turnPriority, burnImmune, type BattleEvent } from "../lib/combat/battle";
+import { MOVE_BY_NAME } from "../lib/creatures/creatureData";
+import { MAX_ENERGY, ENERGY_REGEN } from "../lib/combat/engine";
 import type { Fighter } from "../lib/combat/engine";
 import {
-  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP,
+  POOLS, SOUL_STONE_CHANCE, TOXIC_SKIN, REVITALISE_HEAL, PERFECTIONIST_STEP, BRAMBLE_REFLECT, INNER_FIRE_HEAL, INNER_FIRE_BURN, RECKLESS_MULT, ENERGIZED_START, ABSORBENT_MULT, FIRE_MOVES,
   rollSoulStone, soulStoneOf, stonesFor, type SoulStoneKey,
 } from "../lib/creatures/soulStones";
 import { makeCreatureDrop, summonFromCards } from "../lib/creatures/summon";
@@ -19,9 +21,15 @@ const with_ = (f: Fighter, soulStone?: SoulStoneKey): Fighter => (soulStone ? { 
 const attacks = (log: BattleEvent[], side: "A" | "B") => log.filter((e): e is Extract<BattleEvent, { type: "attack" }> => e.type === "attack" && e.side === side);
 
 describe("who gets a soul stone", () => {
-  it("only Rare or better, every one of those has 2+ to roll from, and nothing else does", () => {
+  it("only Rare or better, every one of those has 2 to 4 to roll from (the user, 2026-12-01), and nothing else does", () => {
     for (const r of ["common", "uncommon"] as const) for (const t of CREATURES_BY_RARITY[r]) expect(stonesFor(t.id)).toEqual([]);
-    for (const r of ["rare", "epic", "legendary"] as const) for (const t of CREATURES_BY_RARITY[r]) expect(stonesFor(t.id).length).toBeGreaterThanOrEqual(2);
+    const bad = (["rare", "epic", "legendary"] as const).flatMap((r) => CREATURES_BY_RARITY[r].filter((t) => {
+      const p = stonesFor(t.id);
+      return p.length < 2 || p.length > 4 || new Set(p).size !== p.length;
+    }).map((t) => t.id));
+    expect(bad).toEqual([]);
+    // Every stone is in some pool, so each can be born with.
+    expect(SOUL_STONE_KEYS.filter((k) => !Object.values(POOLS).some((p) => p.includes(k)))).toEqual([]);
     const rarePlus = new Set((["rare", "epic", "legendary"] as const).flatMap((r) => CREATURES_BY_RARITY[r].map((t) => t.id)));
     for (const id of Object.keys(POOLS)) expect(rarePlus.has(id)).toBe(true);
   });
@@ -198,6 +206,97 @@ describe("soul stones in battle", () => {
 
 import { starterCreature } from "../lib/creatures/starter";
 import { giveKlutzStone, KLUTZ_STONES, type KlutzState } from "../lib/klutz";
+describe("the second five (the user, 2026-12-01)", () => {
+  const brute = (stone?: SoulStoneKey) => with_(buildFighter(CREATURE_BY_ID.ironhide, { melee: 40, hp: 900 }, undefined, ["Slash", "Crush"]), stone);
+  // (The foe only meditates: no hit back to muddle the numbers.)
+  const withMoves = (f: Fighter, names: string[]): Fighter => ({ ...f, skills: names.map((n) => MOVE_BY_NAME[n]) });
+  const wall = (stone?: SoulStoneKey) => with_(withMoves(buildFighter(CREATURE_BY_ID.crystal_golem, undefined, { hp: 900 }), ["Meditate", "Jab"]), stone);
+  const caster = () => withMoves(buildFighter(CREATURE_BY_ID.sylvaran, { magic: 40, ranged: 40, hp: 900 }), ["Fireball", "Piercing Shot"]);
+  const hitsOn = (s: ReturnType<typeof createBattle>, side: "A" | "B") => attacks(s.log, side).map((e) => e.damage);
+
+  it("Bramble Armour: a melee hit sends 10% of its damage back; a ranged one doesn't", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([brute()], [wall("bramble_armour")]);
+    resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
+    const back = Math.max(1, Math.round(hitsOn(s, "A")[0] * BRAMBLE_REFLECT));
+    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("Bramble Armour"))).toBe(true);
+    expect(activeOf(s.sides.A).maxHp - activeOf(s.sides.A).hp).toBe(back);
+    const r = createBattle([caster()], [wall("bramble_armour")]);
+    resolveRound(r, { A: { kind: "attack", skillName: "Piercing Shot" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(activeOf(r.sides.A).hp).toBe(activeOf(r.sides.A).maxHp);
+  });
+
+  it("Inner Fire: a fire move heals it 20% instead of hurting it, and it can't be burned", () => {
+    expect([...FIRE_MOVES].filter((n) => !MOVE_BY_NAME[n])).toEqual([]); // every fire move is a real move
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([caster()], [wall("inner_fire")]);
+    const me = s.sides.B.team[0];
+    me.hp = 100;
+    resolveRound(s, { A: { kind: "attack", skillName: "Fireball" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(hitsOn(s, "A")).toEqual([0]);
+    expect(me.hp).toBe(100 + Math.round(me.maxHp * INNER_FIRE_HEAL));
+    expect(burnImmune(me)).toBe(true);
+    // A plain wall takes the Fireball.
+    const p = createBattle([caster()], [wall()]);
+    resolveRound(p, { A: { kind: "attack", skillName: "Fireball" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(hitsOn(p, "A")[0]).toBeGreaterThan(0);
+  });
+
+  it("Inner Fire: melee attackers are burned as by Flame Body", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([brute()], [wall("inner_fire")]);
+    resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("flames"))).toBe(true);
+    const a = activeOf(s.sides.A);
+    expect(a.hp).toBeLessThan(a.maxHp);
+    // …about 30% of its hit before armour: far more than Bramble Armour's 10% after.
+    const b = createBattle([brute()], [wall("bramble_armour")]);
+    resolveRound(b, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
+    expect(a.maxHp - a.hp).toBeGreaterThan(activeOf(b.sides.A).maxHp - activeOf(b.sides.A).hp);
+    expect(INNER_FIRE_BURN).toBe(0.3);
+  });
+
+  it("Absorbent Skin: heals on it are doubled", () => {
+    const run = (stone?: SoulStoneKey) => {
+      const s = createBattle([wall(stone)], [wall()]);
+      s.sides.A.team[0].hp = 100;
+      resolveRound(s, { A: { kind: "item", item: "Lesser Potion", heal: 50 }, B: { kind: "attack", skillName: "Meditate" } });
+      return s.sides.A.team[0].hp;
+    };
+    expect(run()).toBe(150);
+    expect(run("absorbent_skin")).toBe(100 + 50 * ABSORBENT_MULT);
+  });
+
+  it("Reckless: 20% more damage dealt, and 20% more taken", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const hit = (a?: SoulStoneKey, b?: SoulStoneKey) => {
+      const s = createBattle([brute(a)], [wall(b)]);
+      resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
+      return hitsOn(s, "A")[0];
+    };
+    const plain = hit();
+    expect(hit("reckless")).toBe(Math.round(plain * RECKLESS_MULT));
+    expect(hit(undefined, "reckless")).toBe(Math.round(plain * RECKLESS_MULT));
+    expect(hit("reckless", "reckless")).toBe(Math.round(plain * RECKLESS_MULT * RECKLESS_MULT));
+  });
+
+  it("Energized: starts on 120 energy, keeps it until spent, and never tops back up past 100", () => {
+    const s = createBattle([wall("energized"), wall()], [wall()]);
+    expect(activeOf(s.sides.A).energy).toBe(ENERGIZED_START);
+    expect(s.sides.A.team[1].energy).toBe(MAX_ENERGY);
+    resolveRound(s, { A: { kind: "attack", skillName: "Meditate" }, B: { kind: "attack", skillName: "Meditate" } }); // meditating doesn't take the extra away
+    expect(activeOf(s.sides.A).energy).toBe(ENERGIZED_START);
+    resolveRound(s, { A: { kind: "swap", to: 1 }, B: { kind: "attack", skillName: "Jab" } }); // nor does a swap
+    expect(s.sides.A.team[0].energy).toBe(ENERGIZED_START);
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const t = createBattle([brute("energized")], [wall()]);
+    resolveRound(t, { A: { kind: "attack", skillName: "Crush" }, B: { kind: "attack", skillName: "Meditate" } });
+    const crush = activeOf(t.sides.A).skills.find((m) => m.name === "Crush")!;
+    const left = ENERGIZED_START - crush.energyCost;
+    expect(activeOf(t.sides.A).energy).toBe(Math.max(left, Math.min(MAX_ENERGY, left + ENERGY_REGEN)));
+  });
+});
+
 describe("the starter's and Klutz's soul stones", () => {
   it("the starter always has a soul stone from its species pool", () => {
     for (let i = 0; i < 200; i++) {
@@ -223,6 +322,7 @@ describe("the starter's and Klutz's soul stones", () => {
   it("only stones that do something for him, and not while he's out hunting", () => {
     expect(KLUTZ_STONES).not.toContain("revitalise");
     expect(KLUTZ_STONES).not.toContain("trickster");
+    expect(KLUTZ_STONES).not.toContain("absorbent_skin");
     const r = soulStoneDrop("revitalise");
     expect(giveKlutzStone({}, [r], r.id, 0)).toBeNull();
     const p = soulStoneDrop("perfectionist");
@@ -267,7 +367,7 @@ describe("loose soul stones", () => {
     expect(setStoneIn([c, card], c.id, card.id, 1e9)).toBeNull();
   });
 
-  it("boss chests: the Cyclops 2%, the Warden 5%, any of the six", () => {
+  it("boss chests: the Cyclops 2%, the Warden 5%, any of the stones", () => {
     expect([CYCLOPS_SOUL_STONE, WARDEN_SOUL_STONE]).toEqual([0.02, 0.05]);
     expect(bossSoulStone(true, () => 0.019)).toHaveLength(1);
     expect(bossSoulStone(true, () => 0.02)).toHaveLength(0);

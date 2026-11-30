@@ -147,7 +147,7 @@ interesting situations, real decisions, progression and surprises, not feel they
 - **Onboarding scan gate** (later): the game stays locked until you scan a real barcode, then
   Klutz drags you out of the labyrinth. Deliberately unconventional: don't "fix" it. Edge cases
   unsolved (manual entry, no camera, app-store review). [design/scanning.md](design/scanning.md) §2
-- **More soul stones**, and **cosmetic variants** (1 in 500 real-creature drops, first scanner
+- **More soul stones** (the second five built 2026-12-01: creatures.md), and **cosmetic variants** (1 in 500 real-creature drops, first scanner
   only, for trading). [design/creatures.md](design/creatures.md) §4
 - ✅ **More combat effects** (built 2026-11-13, decisions 41 and 43; the user adds three more Uncommon codexes, Beast, Divine and Geo): vampirism, curse/blind, fear (blocks swapping); more moves from
   encounters, drops or daily quests. More **ground effects** that interact (the user's direction,
