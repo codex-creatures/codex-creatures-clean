@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { flame, torchFlame, breath, moteAt, dripAt, FLICKER, BREATH, DUST, DRIP } from "../lib/render3d/ambience";
+import { torchReach } from "../lib/dungeon/torch";
 
 describe("the dungeon's ambience", () => {
   it("a flame stays near full power, dips in a gutter now and then, and two flames don't flicker together", () => {
@@ -33,6 +34,8 @@ describe("the dungeon's ambience", () => {
       expect(m.y).toBeGreaterThanOrEqual(DUST.low);
       expect(m.y).toBeLessThanOrEqual(DUST.high);
     }
+    // Out to a lit flare's reach, so a flare shows dust to its edge.
+    expect(DUST.reach).toBeGreaterThanOrEqual(torchReach(1));
     const a = moteAt(3, 10, 40, 25), b = moteAt(3, 10.1, 40, 25);
     expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.1);
   });

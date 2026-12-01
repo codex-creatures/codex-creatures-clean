@@ -10,10 +10,16 @@
 // Pure numbers, all from the clock: nothing here is saved or touches the walk. Drawn in
 // components/WalkView3D.tsx. The numbers are 🧪 (Claude's, for the user to judge).
 
-export const FLICKER = { depth: 0.1, gutterEvery: 9, gutterDip: 0.22, gutterTime: 0.35 }; // 🧪
+import { TORCH_RADIUS, FLARE_REACH } from "../dungeon/torch";
+
+export const FLICKER ={ depth: 0.1, gutterEvery: 9, gutterDip: 0.22, gutterTime: 0.35 }; // 🧪
 export const TORCH_FLICKER = 0.4;  // 🧪 your torch's flicker, as a share of a wall torch's
 export const BREATH = { period: 7, depth: 0.12 }; // 🧪 seconds a breath; how far the remembered dark swells
-export const DUST = { count: 70, reach: 5, rise: 0.06, drift: 0.12, low: 0.15, high: 2.1, glow: 0.55 }; // 🧪
+// Dust fills a square out to a lit flare's reach (the user, 2026-12-02: it stopped at 5 tiles under a
+// flare; seen to the flare's edge, dimmer out there as the light is), `density` specks a tile (0.7 till
+// then: too much). Unlit specks don't show, so without a flare it's only what your torch reaches.
+const DUST_REACH = TORCH_RADIUS * FLARE_REACH + 0.5, DUST_DENSITY = 0.35; // 🧪
+export const DUST = { count: Math.round(DUST_DENSITY * (2 * DUST_REACH) ** 2), reach: DUST_REACH, rise: 0.06, drift: 0.12, low: 0.15, high: 2.1, glow: 0.55 }; // 🧪
 export const DRIP = { fall: 0.45, from: 2.2 }; // 🧪 seconds a drop falls before it lands; u it falls from
 
 // A number 0–1 from a seed and a salt (the same each time).
