@@ -56,14 +56,15 @@ export const MINOTAUR_PARTS: Part[] = [
 // How much tougher than their parts above each boss fights (the user, 2026-12-02: "make the bosses much
 // harder… because how much loot they provide, that should be the true test"; a Lv 21 Pale Rider alone was
 // one-shotting the Hydra, and the Minotaur hit like a Nibble). hp multiplies every part's HP; damage, every
-// hit it lands. 🧪 to play-test: 1 and 1 is the bosses as they were. The Cyclops, the newcomers' first
-// boss, is left as it was. Sims (tests/bossSim.test.ts, a Lv 21 Legendary and two Epics in Epic gear, the
+// hit it lands. 🧪 to play-test: 1 and 1 is the bosses as they were. Only their damage is up (the user,
+// 2026-12-02): the Minotaur's HP was raised before and Cleanse makes big damage hard, and the Hydra should be
+// something of a damage race; the Cyclops is balanced as it is. Sims (tests/bossSim.test.ts, a Lv 21 Legendary and two Epics in Epic gear, the
 // hard AI; 20 to 25 fights each), the party's wins at 1× / 1.25× / 1.5× / 2× both: the Hydra 92% / 48% /
 // 24% / 0%, the Minotaur (five of them) 70% / 50% / 20% / 0%. (1.5× damage alone: 60% at both.)
 export const BOSS_TOUGHER: Record<BossKind, { hp: number; damage: number }> = {
   cyclops:  { hp: 1, damage: 1 },
-  hydra:    { hp: 1.5, damage: 1.5 },
-  minotaur: { hp: 1.5, damage: 1.5 },
+  hydra:    { hp: 1, damage: 1.5 },
+  minotaur: { hp: 1, damage: 1.5 },
 };
 
 // The parts of each boss, in team order.

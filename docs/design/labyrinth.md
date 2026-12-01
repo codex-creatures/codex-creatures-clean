@@ -228,7 +228,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 
 - 🧪 **Tougher bosses** (the user, 2026-12-02: the bosses hold the best loot, so they should be the true
   test; the way to them needn't get much harder). `BOSS_TOUGHER` (lib/creatures/bosses.ts) multiplies
-  each boss's HP and the damage of every hit it lands, on top of everything below. Sim with
+  each boss's HP and the damage of every hit it lands, on top of everything below. Set (the user, 2026-12-02): the Hydra's and the Minotaur's damage ×1.5, their HP as it was (the Minotaur's was raised before and Cleanse makes big damage hard; the Hydra a damage race); the Cyclops as it was. A Lv 21 Legendary and two Epics in Epic gear: the Hydra 92% → 60%, the Minotaur (five of them) 70% → 60%. Sim with
   tests/bossSim.test.ts (`SIM_T`).
 
 - ✅ **The Cyclops** (lib/creatures/bosses.ts, lib/combat/bossAi.ts), each phase with a full health bar:
