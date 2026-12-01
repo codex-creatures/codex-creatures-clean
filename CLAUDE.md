@@ -137,7 +137,7 @@ https://github.com/codex-creatures/codex-creatures-clean) as the copy that Verce
 | `npm run registry:rules` | after changing scan odds, rarity weights, species, weapon/armour kinds or soul stones: writes a migration with the global registry's new rules (then apply it to Supabase). A test fails until it's done |
 | `npm run props:sprites` | after adding art: refreshes the prop builder's list of pictures (lib/props/sprites.json) |
 | `npm run fx:clips` | after adding or changing an attack effect in public/sprites/fx: refreshes lib/fx/clips.json |
-| `npm run pvp:rivals` | plays the ranked ladder's fifteen simulated rivals through the game again side by side (lib/pvp/rivalSim.ts, about 40 min), places them afresh and writes lib/pvp/rivals.json and rivals-gold.json; then a migration with their new ratings; only when the user asks (every player meets these rosters) |
+| `npm run pvp:rivals` | plays the ranked ladder's simulated rivals through the game again side by side (lib/pvp/rivalSim.ts; all fifteen, or `RIVALS_TO_PLAY=Crag,Drift`; about 40 min, the champions longer) and writes lib/pvp/rivals.json and rivals-gold.json (the rest kept as they are, everyone at 1000); only when the user asks (every player meets these rosters) |
 | `npm run setup:google` | one-off: sets up Google sign-in (the user runs it in their own terminal: it asks for secrets) |
 | `npm run build:offline` | static export into `codex-offline/` with `Play (Windows).bat` (PowerShell server on :8123) |
 | `Start Game.bat` / `Update.bat` | the user's double-click launchers (`scripts/game-status.mjs`, `open-when-ready.mjs`, `update.mjs`) |

@@ -12,6 +12,8 @@
 // - easy:   the greedy AI (biggest move, swaps only when clearly losing)
 // - normal: short lookahead plus a little noise, so it sometimes misjudges
 // - hard:   deeper lookahead, no noise
+// - master: the champion rivals' (the user, 2026-12-02: "the frontrunners that people really struggle
+//           to surpass"): deeper still. About 0.5 s a turn on a laptop, so a second or two on a phone.
 
 import {
   activeOf, affordableSkills, attackTargets, cloneBattle, fieldOf, other, resolveRound, sendInReplacement, swapTargets,
@@ -20,15 +22,16 @@ import {
 import { aiChooseAction, aiChooseReplacement } from "./teamBattle";
 import { OFF_RACE_USE, poisonImmune } from "./engine";
 
-export type AiLevel = "easy" | "normal" | "hard";
+export type AiLevel = "easy" | "normal" | "hard" | "master";
 
 type Thinking = { rollouts: number; depth: number; noise: number };
 export const THINKING: Record<Exclude<AiLevel, "easy">, Thinking> = {
   normal: { rollouts: 12, depth: 5, noise: 0.01 },
   hard:   { rollouts: 48, depth: 8, noise: 0 }, // (32 until 2026-11-24: too few to tell a hazard's cost from the noise)
+  master: { rollouts: 128, depth: 12, noise: 0 },
 };
 
-export const AI_LEVEL_LABELS: Record<AiLevel, string> = { easy: "Easy", normal: "Normal", hard: "Hard" };
+export const AI_LEVEL_LABELS: Record<AiLevel, string> = { easy: "Easy", normal: "Normal", hard: "Hard", master: "Master" };
 
 // ── Entry points ──────────────────────────────────────────────────
 export function chooseAiAction(state: BattleState, key: SideKey, level: AiLevel): BattleAction {

@@ -4,7 +4,8 @@
 -- 1. The ladder: each player's record, and how many of their losses came from leaving a match
 --    (forfeit: left in the game; gone: closed the app, settled by the server).
 select coalesce(p.name, r.name) as player, r.rating, r.games, r.wins, r.losses,
-  (select count(*) from public.pvp_matches m where m.a = r.id and m.reason in ('forfeit', 'gone')) as walked_out
+  (select count(*) from public.pvp_matches m where m.a = r.id and m.reason in ('forfeit', 'gone')
+     and m.played_at > (select max(started_at) from public.leaderboard_seasons)) as walked_out
 from public.pvp_ratings r left join public.profiles p on p.id = r.user_id
 order by r.rating desc;
 
@@ -12,7 +13,7 @@ order by r.rating desc;
 select p.name as player, m.played_at, replace(m.b, 'rival:', '') as rival, m.format, m.winner, m.reason, m.a_before, m.a_after,
   m.played_at - lag(m.played_at) over (partition by m.a order by m.played_at) as since_last
 from public.pvp_matches m join public.profiles p on p.id::text = m.a
-where m.kind = 'ranked'
+where m.kind = 'ranked' and m.played_at > (select max(started_at) from public.leaderboard_seasons)  -- since the reset
 order by m.played_at desc;
 
 -- 3. New barcodes found, per player per hour. The rules allow 25 free, then about 3 an hour

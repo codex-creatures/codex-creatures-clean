@@ -26,12 +26,11 @@ import { readAccount } from "@/lib/online/account";
 import { fetchLadder, type Ladder } from "@/lib/online/ranked";
 import { PVP_TEAM_MAX, PVP_TEAM_SLOTS, teamRarity } from "@/lib/pvp/teams";
 import { BRING_EXTRA, eligibleCount, type PvpFormat } from "@/lib/pvp/formats";
-import { QUEUE_SECONDS, RANKED_FORMATS, RANKED_QUEUES, type RankedQueue } from "@/lib/pvp/ranked";
+import { QUEUE_SECONDS, QUEUE_WAIT_SECONDS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUE, pickPracticeRival, type RankedQueue } from "@/lib/pvp/ranked";
+import { paired, queueJoin, queuePoll } from "@/lib/online/ranked";
 import { ELO_START, RANKS, pickRival, rankOf, ratingChange } from "@/lib/pvp/elo";
 import { AI_SUFFIX, RIVALS, rivalById, rivalName } from "@/lib/pvp/rivals";
-import { startDailyRound, watchRound, type RoundState } from "@/lib/pvp/dailyRound";
 // The rivals' daily round is played in a worker so the game doesn't stall (lib/pvp/workerPlay.ts).
-import { roundPlayer } from "@/lib/pvp/workerPlay";
 
 // sessionStorage (per tab, never in saves): the rival you fought last, so the next match is someone else.
 const LAST_RIVAL_KEY = "codex_creatures_ranked_last";
@@ -48,14 +47,8 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 
 export default function PvpPortalPage() {
   const [tab, setTab] = useState<Tab>("friends");
-  // Opening the portal signed in starts the rivals' daily round if today's hasn't been run (it goes on in the background).
-  useEffect(() => {
-    const client = onlineClient();
-    if (!client) return;
-    let live = true;
-    readAccount(client).then((acc) => { if (live && acc.status === "in") void startDailyRound(client, new Date(), roundPlayer); });
-    return () => { live = false; };
-  }, []);
+  // (The rivals' daily round, started here till 2026-12-02, is off: the user wants the side matches
+  // after each 5v5 to be all that moves the rivals. lib/pvp/dailyRound.ts is kept.)
   const dock = (
     <div className="dock-tabs">
       {TABS.map((t) => (
@@ -197,8 +190,8 @@ function Ranked() {
   const game = useGameState();
   const [view, setView] = useState<RankedView>({ status: onlineConfig.ok ? "loading" : "off" });
   const [queued, setQueued] = useState<RankedQueue | null>(null);
-  const [round, setRound] = useState<RoundState | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const searching = useRef(true); // (false once you've left the tab: a queue left waiting is taken out)
   // Who you could bring to each queue (creatures and gear within its rarity).
   const [fit, setFit] = useState<Record<RankedQueue, number>>({ "3v3": 0, "5v5": 0 });
   useEffect(() => {
@@ -211,6 +204,7 @@ function Ranked() {
     const client = onlineClient();
     if (!client) return;
     let live = true;
+    searching.current = true;
     (async () => {
       const acc = await readAccount(client);
       if (!live) return;
@@ -218,8 +212,12 @@ function Ranked() {
       const ladder = await fetchLadder(client);
       if (live) setView(ladder ? { status: "ok", ladder } : { status: "down" });
     })();
-    const stop = watchRound((s) => { if (live) setRound(s); });
-    return () => { live = false; stop(); window.clearTimeout(timer.current); };
+    return () => {
+      live = false;
+      searching.current = false;
+      window.clearTimeout(timer.current);
+      if (client) void queuePoll(client, true);
+    };
   }, []);
 
   const ladder = view.status === "ok" ? view.ladder : null;
@@ -230,26 +228,44 @@ function Ranked() {
     if (queued || !ladder) return;
     let last: string | undefined;
     try { last = window.sessionStorage.getItem(LAST_RIVAL_KEY) ?? undefined; } catch {}
-    const rival = pickRival(rivals, myRating, last);
+    // 5v5 is rated: a rival near your rating. 3v3 is practice: one of the practice rivals, at random.
+    const rival = q === RATED_QUEUE ? pickRival(rivals, myRating, last) : { id: pickPracticeRival(last) };
     if (!rival) return;
-    try { window.sessionStorage.setItem(LAST_RIVAL_KEY, rival.id); } catch {}
+    const f = RANKED_FORMATS[q];
+    const meetRival = () => {
+      try { window.sessionStorage.setItem(LAST_RIVAL_KEY, rival.id); } catch {}
+      router.push(`/duel?m=ranked-${crypto.randomUUID()}&f=${f.id}&rival=${rival.id}`);
+    };
     setQueued(q);
-    timer.current = window.setTimeout(() => router.push(`/duel?m=ranked-${crypto.randomUUID()}&f=${RANKED_FORMATS[q].id}&rival=${rival.id}`), QUEUE_SECONDS * 1000);
+    const client = onlineClient();
+    if (q !== RATED_QUEUE || !client) { timer.current = window.setTimeout(meetRival, QUEUE_SECONDS * 1000); return; }
+    // 5v5: first, another player queueing now (QUEUE_WAIT_SECONDS); nobody, and a rival.
+    (async () => {
+      const until = Date.now() + QUEUE_WAIT_SECONDS * 1000;
+      let a = await queueJoin(client, f.id);
+      while (!paired(a) && a?.waiting && Date.now() < until && searching.current) {
+        await new Promise((ok) => setTimeout(ok, 1000));
+        a = await queuePoll(client, false);
+      }
+      if (!paired(a) && a?.waiting) a = await queuePoll(client, true);
+      if (!searching.current) return;
+      if (paired(a)) router.push(`/duel?m=${a.match}&f=${f.id}&vs=${encodeURIComponent(a.vs)}&pair=1${a.host ? "&host=1" : ""}`);
+      else meetRival();
+    })();
   };
-  const roundLine = !round ? "" : round.status === "playing" ? `Today's rival round: battle ${round.played} of ${round.of}…`
-    : round.status === "posted" ? "Today's rival round: played here and posted." : round.status === "taken" ? "Today's rival round: already played." : "Today's rival round couldn't be posted.";
 
   return (
     <>
       <Head title={`🏆 Ranked · ${ladder ? `${rankOf(myRating).icon} ${rankOf(myRating).name} ${myRating}` : "-"}`}>
         <Help title="Ranked">
           <ul>
-            <li>Queue for a match and you&apos;re paired with a player near your <b>rating</b>. Win and it rises; lose and it drops (Elo: everyone starts at {ELO_START}).</li>
+            <li><b>5v5 is rated:</b> queue and you&apos;re paired with another player queueing at the same time, or else a rival near your <b>rating</b>. Win and it rises; lose and it drops (Elo: everyone starts at {ELO_START}).</li>
+            <li><b>3v3 is practice:</b> no rating, against one of five rivals, one of each kind, to learn the ropes.</li>
             <li><b>Ranks</b> by rating: {RANKS.map((r, i) => <span key={r.name}>{i ? ", " : ""}{r.icon} <b style={{ color: r.color }}>{r.name}</b>{i ? ` from ${r.from}` : ""}</span>)}. Everyone starts in Silver.</li>
-            <li>For now the other players are the game&apos;s own: {RIVALS.length} <b>rivals</b> marked <b>{AI_SUFFIX.trim()}</b>, each played through the game by the computer, with creatures, gear and moves of their own. They fight with the hard AI. The first seven played to the Cyclops; eight more played on to the Hydra. Each was placed by ten matches against the others. You meet rivals within a rank of yours, the nearer the likelier; an upset over a higher one pays more.</li>
+            <li>For now the other players are the game&apos;s own: {RIVALS.length} <b>rivals</b> marked <b>{AI_SUFFIX.trim()}</b>, each played through the game by the computer, with creatures, gear and moves of their own. Some play better than others, and two champions play best of all. You meet rivals within a rank of yours, the nearer the likelier; an upset over a higher one pays more.</li>
             <li><b>3v3:</b> Rare the rarest creature or gear, everyone at Lv 15. <b>5v5:</b> up to Legendary, everyone at Lv 25. Bring the size and {BRING_EXTRA} more, then pick who fights.</li>
             <li>A ranked match changes nothing in your game but your rating: no XP, gold or injuries. Leaving loses.</li>
-            <li>The rivals fight each other too: once a day, and two of them after every match you play, so their ratings keep moving. Whoever opens the portal first runs the daily battles in the background.</li>
+            <li>The rivals fight each other too: three matches after every rated match you play, so their ratings keep moving.</li>
             <li>Each match is kept, with its moves, to teach a better AI later.</li>
           </ul>
         </Help>
@@ -262,13 +278,13 @@ function Ranked() {
             <button key={q} className="pixel-btn" disabled={!can} onClick={() => queue(q)}
               title={fit[q] < f.size ? `You need ${f.size} creatures that fit ${f.name} (you have ${fit[q]})` : `Queue for ${f.name}`}
               style={{ minHeight: 56, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 15, lineHeight: 1.2, opacity: can || queued === q ? 1 : 0.5 }}>
-              <span>{queued === q ? "Searching…" : `⚔️ Queue ${q}`}</span>
+              <span>{queued === q ? "Searching…" : q === RATED_QUEUE ? `🏆 Queue ${q}` : `🎯 Practice ${q}`}</span>
               <span className="pixel-font" style={{ fontSize: 11, color: MUTED, textTransform: "none" }}>{f.name.replace(`${q} · `, "")} · {fit[q]} fit</span>
             </button>
           );
         })}
       </div>
-      <div className="pixel-font" style={{ fontSize: 12, color: MUTED, minHeight: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{roundLine}</div>
+      <div className="pixel-font" style={{ fontSize: 12, color: MUTED, minHeight: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{"5v5 counts for your rating · 3v3 is practice"}</div>
       <div style={SCROLL}>
         {view.status === "off" ? <p style={NOTE}>Ranked is part of the online game.</p>
           : view.status === "loading" ? <p style={NOTE}>Loading…</p>

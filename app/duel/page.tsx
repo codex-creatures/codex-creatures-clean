@@ -22,6 +22,10 @@
 // the hard AI (lib/pvp/rivalGuest.ts): no connection. Its result goes to the
 // ladder (lib/online/ranked.ts), and your rating's move is shown at the end.
 // Leaving loses, as in any duel.
+//
+// Two players paired by the 5v5 queue (app/pvp; the user, 2026-12-02) meet here as in a friend's duel,
+// with &pair=1 (and &host=1 for the one who was waiting: their phone runs the fight). It's rated: the
+// result goes to the ladder (lib/online/ranked.ts reportPair).
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { countDaily } from "@/lib/daily";
@@ -41,7 +45,8 @@ import { Duel, firstPicks, type DuelMember, type DuelTeam, type DuelView } from 
 import { bringMax, ineligibleReason, parseFormat, TURN_SECONDS, type PvpFormat } from "@/lib/pvp/formats";
 import { RivalGuest } from "@/lib/pvp/rivalGuest";
 import { rivalById, rivalName, rivalTeam, type Rival } from "@/lib/pvp/rivals";
-import { reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
+import { reportPair, reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
+import { isRated } from "@/lib/pvp/ranked";
 import { startSideMatch } from "@/lib/pvp/sideMatch";
 import { sidePlayer } from "@/lib/pvp/workerPlay";
 import { PVP_TEAM_SLOTS, readPvpTeams, teamPicks } from "@/lib/pvp/teams";
@@ -61,7 +66,7 @@ const SEEN_KEY = "codex_creatures_duel_seen";
 // The duel joined since this page loaded (React may run the joining twice in development: that's not a reload).
 let joinedHere: string | null = null;
 
-type Params = { matchId: string; format: PvpFormat; vs: string; to: string | null; rival: Rival | null };
+type Params = { matchId: string; format: PvpFormat; vs: string; to: string | null; rival: Rival | null; pair: boolean; host: boolean };
 
 function readParams(): Params | null {
   const p = new URLSearchParams(window.location.search);
@@ -69,7 +74,8 @@ function readParams(): Params | null {
   if (!m || !format) return null;
   const rival = p.get("rival") ? rivalById(p.get("rival")!) ?? null : null;
   if (p.get("rival") && !rival) return null;
-  return { matchId: m, format, vs: rival ? rivalName(rival) : (p.get("vs") ?? "").slice(0, 16) || "your friend", to: rival ? null : p.get("to"), rival };
+  const pair = !rival && p.get("pair") === "1";
+  return { matchId: m, format, vs: rival ? rivalName(rival) : (p.get("vs") ?? "").slice(0, 16) || (pair ? "a player" : "your friend"), to: rival ? null : p.get("to"), rival, pair, host: pair && p.get("host") === "1" };
 }
 
 const memberOf = (c: OwnedCreature): DuelMember => ({
@@ -131,8 +137,9 @@ export default function DuelPage() {
         if (!live) return;
         if (acc.status !== "in" || !acc.name) { setProblem("Sign in on the title screen to play ranked."); return; }
         if (fitNow.length < p.format.size) { setProblem(`You need ${p.format.size} creatures that fit ${p.format.name} (you have ${fitNow.length}).`); return; }
-        // The ladder holds the match from here: leaving it any way at all (closing the app too) loses it.
-        if (!(await startRanked(client, { rival: r.id, format: p.format.id }))) { if (live) setProblem("Couldn't reach the ladder. Try again in a moment."); return; }
+        // A rated match: the ladder holds it from here, so leaving it any way at all (closing the app too) loses it.
+        // (Practice, 3v3, goes nowhere.)
+        if (isRated(p.format.id) && !(await startRanked(client, { rival: r.id, format: p.format.id }))) { if (live) setProblem("Couldn't reach the ladder. Try again in a moment."); return; }
         if (!live) return;
         const d = new Duel({
           role: "host", format: p.format,
@@ -157,7 +164,7 @@ export default function DuelPage() {
         const d = duel.current;
         rival.current?.stop();
         // Leaving a match under way loses it, on the ladder too.
-        if (d && (d.view.phase === "pick" || d.view.phase === "lead" || d.view.phase === "battle") && !reported.current) {
+        if (d && (d.view.phase === "pick" || d.view.phase === "lead" || d.view.phase === "battle") && !reported.current && isRated(p.format.id)) {
           reported.current = true;
           d.forfeit();
           void reportRanked(client, { rival: r.id, format: p.format.id, result: "loss", reason: "forfeit", log: d.myBattle()?.log ?? [] });
@@ -179,7 +186,7 @@ export default function DuelPage() {
     setOwned(list);
     const fitNow = list.filter((c) => !whyNot(c, p.format));
     let link: DuelLink | null = null, live = true, again: number | undefined;
-    const isHost = !!p.to;
+    const isHost = !!p.to || p.host;
 
     (async () => {
       const acc = await readAccount(client);
@@ -224,7 +231,14 @@ export default function DuelPage() {
       const d = duel.current;
       // Leaving: an unanswered invite is called off; a duel under way is lost.
       if (d && d.view.phase === "waiting" && isHost && p?.to) cancelInvite(client!, p.to, p.matchId);
-      else if (d && d.view.phase !== "over" && d.view.phase !== "cancelled") d.forfeit();
+      else if (d && d.view.phase !== "over" && d.view.phase !== "cancelled") {
+        d.forfeit();
+        // A rated match with another player: leaving loses it on the ladder too.
+        if (p.pair && d.view.phase !== "waiting" && !reported.current) {
+          reported.current = true;
+          void reportPair(client!, { pair: p.matchId, result: "loss", reason: "forfeit", log: d.myBattle()?.log ?? [] });
+        }
+      }
       setTimeout(() => link?.close(), 500); // (time for the last word to go)
       duel.current = null;
     };
@@ -237,12 +251,12 @@ export default function DuelPage() {
     const info = view.phase === "battle" || view.phase === "over" ? view.info : undefined;
     if (!state || !info || shown.current === state) return;
     shown.current = state;
-    const kind = params.rival ? "Ranked" : "Duel";
+    const kind = params.rival ? (isRated(params.format.id) ? "Ranked" : "Practice") : params.pair ? "Ranked" : "Duel";
     if (!battle.match) {
       const m: Match = { state, info, teams: { A: state.sides.A.team, B: state.sides.B.team }, level: "normal", opponent: params.vs, title: `${kind} vs ${params.vs}` };
       battle.resume(m);
     } else battle.show(state);
-    if (view.phase === "over" && view.reason === "battle" && view.result === "win" && !params.rival) countDaily("duel"); // (the daily quests: lib/daily.ts; a friend, not a rival)
+    if (view.phase === "over" && view.reason === "battle" && view.result === "win" && !params.rival && !params.pair) countDaily("duel"); // (the daily quests: lib/daily.ts; a friend, not a rival)
     if (view.phase === "over" && view.reason === "battle" && state.winner) {
       const m: Match = { state, info, teams: { A: state.sides.A.team, B: state.sides.B.team }, level: "normal", opponent: params.vs };
       saveBattle({ id: crypto.randomUUID(), date: new Date().toISOString(), winner: state.winner, rounds: state.round, title: `${kind} vs ${params.vs}`,
@@ -252,11 +266,14 @@ export default function DuelPage() {
 
   // A ranked match over: its result goes to the ladder once, and the rating's move comes back.
   useEffect(() => {
-    if (!view || !params?.rival || view.phase !== "over" || reported.current) return;
+    if (!view || !params || view.phase !== "over" || reported.current) return;
+    if (!(params.rival && isRated(params.format.id)) && !params.pair) return;
     reported.current = true;
     const client = onlineClient();
     const r = params.rival;
-    Promise.resolve(client ? reportRanked(client, { rival: r.id, format: params.format.id, result: view.result, reason: view.reason, log: view.state?.log ?? [] }) : null).then((move) => {
+    const log = view.state?.log ?? [];
+    Promise.resolve(!client ? null : r ? reportRanked(client, { rival: r.id, format: params.format.id, result: view.result, reason: view.reason, log })
+      : reportPair(client, { pair: params.matchId, result: view.result, reason: view.reason, log })).then((move) => {
       setRating(move);
       // Your result saved, two random rivals fight each other too, in the background (lib/pvp/sideMatch.ts): the ladder keeps moving.
       if (client && move) void startSideMatch(client, params.format, sidePlayer);
@@ -272,12 +289,12 @@ export default function DuelPage() {
     router.push(home);
   };
   const frame = (children: React.ReactNode, dock?: React.ReactNode, fill = true) => (
-    <DenFrame title={params ? `${params.rival ? "Ranked" : "Duel"} · ${params.format.name}` : "Duel"} icon={params?.rival ? "🏆" : "⚔️"} onBack={leave} backLabel={inDuel ? "Leave" : home === "/pvp" ? "Portal" : "Board"} fill={fill} dock={dock}>{children}</DenFrame>
+    <DenFrame title={params ? `${params.rival ? (isRated(params.format.id) ? "Ranked" : "Practice") : params.pair ? "Ranked" : "Duel"} · ${params.format.name}` : "Duel"} icon={params?.rival || params?.pair ? "🏆" : "⚔️"} onBack={leave} backLabel={inDuel ? "Leave" : home === "/pvp" ? "Portal" : "Board"} fill={fill} dock={dock}>{children}</DenFrame>
   );
   // A ranked match's end: how your rating moved (a fixed line, so nothing jumps while it's fetched).
-  const ratingLine = params?.rival ? (
+  const ratingLine = params?.rival || params?.pair ? (
     <span className="pixel-font" style={{ fontSize: 14, color: rating === null ? "#ff8a80" : GOLD, minHeight: 20, display: "block", textAlign: "center" }}>
-      {rating === undefined ? "Saving your rating…" : rating === null ? "Your rating couldn't be saved." : `Rating ${rating.before} → ${rating.after} (${rating.after >= rating.before ? "+" : ""}${rating.after - rating.before})`}
+      {params.rival && !isRated(params.format.id) ? "Practice: no rating" : rating === undefined ? "Saving your rating…" : rating === null ? "Your rating couldn't be saved." : `Rating ${rating.before} → ${rating.after} (${rating.after >= rating.before ? "+" : ""}${rating.after - rating.before})`}
     </span>
   ) : null;
 

@@ -219,7 +219,20 @@ account, kept entirely apart from Vouchee.
       last (`pickRival`). The side match after your match draws its second rival near the first the same way
       (`pickSidePair`, from the ladder's ratings); the daily round still pairs anyone; a 2 s "Searching…" beat (`QUEUE_SECONDS`). The rivals' ratings move too, so a rival that keeps
       beating players climbs away from them.
-    - **The rivals' daily round** (the user: "each AI battles each other once every day"): each rival fights
+    - ✅ **The tournament's ladder** (the user, 2026-12-02, decision 71; for the first tournament, won by the top
+      of the 5v5 ladder at a deadline the user runs): **only 5v5 is rated** (`RATED_QUEUE`, `isRated`, lib/pvp/ranked.ts;
+      the server takes only its format). **3v3 is practice**: no rating, nothing posted, against one of
+      `PRACTICE_RIVALS` (Cinder, Ember, Hollow, Gale, Drift: one of each skill, the Silver band's where there's a
+      choice) drawn at random. **Players meet in the 5v5 queue**: queueing waits up to `QUEUE_WAIT_SECONDS` (6) for
+      another player queueing too (`queue_join` / `queue_poll`, tables `pvp_queue` and `pvp_pairs`,
+      supabase/migrations/…_rated_5v5_only.sql); paired, the one who was waiting hosts and the two meet on the duel
+      screen as in a friend's duel (`&pair=1`, `&host=1`), and it's rated: either player's word settles it once
+      (`pair_result`; a win in the first 30 s counts as a draw; a disagreeing second word marks the pair
+      `disputed` for the audit; leaving loses). Nobody: a rival, as before. A friend's duel still counts for
+      nothing. **The daily round is off** (`rival_round` takes nothing): the three side matches after each rated
+      match are all that moves the rivals. **Everyone starts at 1000** at the fresh start
+      (supabase/tournament/reset.sql), rivals too; no placement. Not yet tried by two real players.
+    - **The rivals' daily round** (off since 2026-12-02, above; the user: "each AI battles each other once every day"): each rival fights
       **four** others (`DAILY_GAMES`, two till 2026-11-30, when the user wanted the ranks to settle sooner; `dailyPairs`:
       a ring shuffled by the day, each against the two on either side, the queues by turns; the server takes up to
       `ROUND_MAX`, 40, a day). The game has no server, so the first
@@ -262,7 +275,20 @@ account, kept entirely apart from Vouchee.
       taste for utility moves and play ranked with the **Normal** AI (the rival's `ai`). The first try, 2026-11-29,
       taught three of the Gold band only: they won 80% against the Silver band where the other five won 44%, and 87%
       against those five; the levels and scans did little by themselves, the team choice and the moves did.
-    - Later: seasons, rewards, real players in the queue.
+    - ✅ **Five skills, set by hand** (the user, 2026-12-02, decision 71: "only 2 in the poor, a normal above that
+      that uses some utility moves", and two clever ones made "the frontrunners that people really struggle to
+      surpass"; `SKILLS`, `SKILL_AI`, lib/pvp/rivalSim.ts): **poor** (Ash, Cinder: no utility moves, the Normal
+      AI); **steady** (Ember, Grim, Onyx: utility moves valued at least `STEADY_UTILITY`, the Normal AI); **average**
+      (Blaze, Frost, Hollow, Bramble, Flint: the Hard AI); **clever** (Dusk, Gale, Haze: as above); **champion** (Crag,
+      Drift: the **Master AI**, `THINKING.master` in lib/combat/thinkingAi.ts, 128 lookaheads 12 rounds deep, about
+      0.5 s a turn on a laptop). For now they play with their Gold band rosters and clever teams (the user, 2026-12-02: "lets just finish them now"; the run below was stopped before they finished). Built to come: the champions are the Gold band **played further** (`BANDS.champion`,
+      `CHAMPION_TARGET`, the same seeds): 300 scans, the Hydra beaten three times, then the **Minotaur** (the
+      simulator's first 5-a-side dungeon, `MINOTAUR_TRIES`), for Legendary creatures and gear. Their ranked teams
+      are picked by **playing whole teams** against the strongest clever and average rivals (`championTeams`,
+      `CHAMPION_TRIALS`: the clever team and 24 others drawn from its best nine, then each member tried as the
+      lead), so combos win out by play (`RIVALS_TO_PLAY=Crag,Drift npm run pvp:rivals`, an hour or more). Ember, Grim and
+      Onyx were played again for their new skill; the other twelve are as they were.
+    - Later: seasons, rewards.
   - Later: challenging players who aren't friends.
   - First playtest goal (by about 2026-11-21): the user and a friend fight each other.
 - 🧪 **Order of work** (Claude's plan): 1) Supabase project, email login, name, cloud saves, the

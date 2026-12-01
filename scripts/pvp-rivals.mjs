@@ -1,8 +1,8 @@
 // scripts/pvp-rivals.mjs (npm run pvp:rivals)
-// Plays the ranked ladder's fifteen simulated rivals through the game
+// Plays the ranked ladder's simulated rivals (all fifteen, or RIVALS_TO_PLAY) through the game
 // (lib/pvp/rivalSim.ts), each in its own process side by side (the Gold
-// band plays with the Hard AI, so it takes a while: about 20 minutes), then
-// places them all afresh (placeRivals) and writes the Silver band to
+// band plays with the Hard AI, so it takes a while: about 20 minutes; the champions longer), then
+// writes the Silver band to
 // lib/pvp/rivals.json and the Gold band to lib/pvp/rivals-gold.json. Run it
 // after a balance change that should reach them.
 // (The playing is done by tests/rivalSim.test.ts, which can read the game's TypeScript.)
@@ -12,7 +12,9 @@ import { existsSync, rmSync } from "node:fs";
 
 const PARTS = "lib/pvp/.rival-parts";
 // (lib/pvp/rivalSim.ts RIVAL_NAMES and GOLD_NAMES)
-const NAMES = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow", "Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
+const ALL = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow", "Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
+// RIVALS_TO_PLAY=Crag,Drift plays only those; the rest stay as the repo has them.
+const NAMES = process.env.RIVALS_TO_PLAY ? process.env.RIVALS_TO_PLAY.split(",") : ALL;
 const vitest = (filter) => ["vitest", "run", "tests/rivalSim.test.ts", "-t", `"${filter}"`];
 
 rmSync(PARTS, { recursive: true, force: true });

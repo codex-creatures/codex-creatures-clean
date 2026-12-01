@@ -7,10 +7,9 @@
    "level": 30,
    "xp": 0
   },
-  "rating": 917,
+  "rating": 1000,
   "band": "gold",
   "skill": "poor",
-  "ai": "normal",
   "stats": {
    "scans": 150,
    "runs": {
@@ -1133,7 +1132,8 @@
    },
    "3cec3c0a-cfeb-431f-b378-c86212f81be0": {},
    "000712d8-7b29-4248-8875-55e0b51dba91": {}
-  }
+  },
+  "ai": "normal"
  },
  {
   "id": "bramble",
@@ -1143,7 +1143,7 @@
    "level": 30,
    "xp": 0
   },
-  "rating": 870,
+  "rating": 1000,
   "band": "gold",
   "skill": "average",
   "stats": {
@@ -2487,9 +2487,9 @@
    "level": 30,
    "xp": 0
   },
-  "rating": 1131,
-  "band": "gold",
-  "skill": "clever",
+  "rating": 1000,
+  "band": "champion",
+  "skill": "champion",
   "stats": {
    "scans": 150,
    "runs": {
@@ -3768,7 +3768,8 @@
     "22f5c41b-8a55-4d36-ae24-0abafc9a3f01",
     "8de9cd11-850a-4f52-9716-6991d2983611"
    ]
-  }
+  },
+  "ai": "master"
  },
  {
   "id": "drift",
@@ -3778,9 +3779,9 @@
    "level": 24,
    "xp": 396
   },
-  "rating": 1070,
-  "band": "gold",
-  "skill": "clever",
+  "rating": 1000,
+  "band": "champion",
+  "skill": "champion",
   "stats": {
    "scans": 150,
    "runs": {
@@ -5050,7 +5051,8 @@
     "a7d619ad-69b9-4e6a-b8b5-e48df374f480",
     "54da548a-eb52-4813-8ec9-1d0435be84a6"
    ]
-  }
+  },
+  "ai": "master"
  },
  {
   "id": "flint",
@@ -5060,7 +5062,7 @@
    "level": 30,
    "xp": 0
   },
-  "rating": 1025,
+  "rating": 1000,
   "band": "gold",
   "skill": "average",
   "stats": {
@@ -6377,152 +6379,110 @@
   "name": "Grim",
   "seed": 20300724,
   "player": {
-   "level": 30,
-   "xp": 0
+   "level": 23,
+   "xp": 300
   },
-  "rating": 1009,
+  "rating": 1000,
   "band": "gold",
-  "skill": "poor",
+  "skill": "steady",
   "ai": "normal",
   "stats": {
    "scans": 150,
    "runs": {
     "0": 9,
-    "1": 24,
-    "2": 36
+    "1": 16,
+    "2": 3
    },
    "clears": {
-    "0": 7,
-    "1": 10,
+    "0": 5,
+    "1": 4,
     "2": 1
    },
-   "fights": 480,
-   "wins": 432,
-   "playTime": 42792,
-   "species": 31,
-   "gold": 37950,
+   "fights": 194,
+   "wins": 177,
+   "playTime": 19176,
+   "species": 23,
+   "gold": 11290,
    "path": [
-    "E:dead:7:L1",
-    "E:dead:8:L2",
-    "E:cleared:10:L3",
+    "E:dead:6:L1",
+    "E:dead:9:L2",
+    "E:cleared:8:L2",
     "E:cleared:9:L4",
     "E:cleared:7:L4",
-    "E:cleared:7:L4",
-    "E:cleared:8:L5",
-    "C:dead:10:L5",
-    "E:cleared:7:L6",
-    "C:dead:11:L6",
-    "E:cleared:7:L7",
-    "C:retreated:14:L7",
-    "C:retreated:7:L8",
+    "E:cleared:10:L5",
+    "E:cleared:9:L6",
+    "C:dead:9:L6",
+    "C:dead:7:L6",
+    "E:dead:8:L6",
+    "C:dead:7:L7",
+    "E:retreated:7:L7",
+    "C:dead:19:L8",
+    "C:dead:11:L8",
+    "C:dead:11:L9",
     "C:dead:10:L9",
-    "C:dead:16:L10",
-    "C:dead:20:L10",
-    "C:dead:12:L11",
-    "C:dead:13:L11",
+    "C:dead:10:L10",
+    "C:dead:19:L11",
     "C:dead:10:L12",
-    "C:dead:15:L12",
-    "C:cleared:18:L14",
-    "C:cleared:19:L16",
-    "C:cleared:21:L18",
-    "H:dead:12:L18",
-    "C:dead:19:L19",
-    "C:cleared:20:L20",
-    "H:dead:17:L22",
-    "C:cleared:18:L23",
-    "H:dead:13:L23",
-    "C:cleared:18:L25",
-    "H:dead:12:L25",
-    "H:dead:16:L26",
-    "C:cleared:17:L27",
-    "H:dead:14:L27",
-    "H:dead:6:L27",
-    "H:dead:7:L28",
-    "H:dead:19:L29",
-    "C:dead:15:L29",
-    "H:dead:4:L29",
-    "C:cleared:16:L30",
-    "H:dead:9:L30",
-    "C:cleared:19:L30",
-    "H:dead:16:L30",
-    "C:dead:14:L30",
-    "H:dead:7:L30",
-    "H:dead:18:L30",
-    "H:dead:12:L30",
-    "H:dead:16:L30",
-    "H:dead:17:L30",
-    "C:cleared:17:L30",
-    "H:dead:19:L30",
-    "H:dead:10:L30",
-    "H:dead:16:L30",
-    "H:dead:10:L30",
-    "H:dead:11:L30",
-    "H:dead:12:L30",
-    "H:retreated:13:L30",
-    "H:dead:3:L30",
-    "H:dead:13:L30",
-    "H:dead:12:L30",
-    "H:dead:16:L30",
-    "H:dead:18:L30",
-    "H:dead:18:L30",
-    "H:dead:18:L30",
-    "H:dead:14:L30",
-    "H:dead:9:L30",
-    "H:dead:18:L30",
-    "H:dead:16:L30",
-    "H:cleared:21:L30"
+    "C:cleared:20:L14",
+    "C:dead:19:L15",
+    "C:cleared:20:L16",
+    "C:dead:16:L17",
+    "C:cleared:15:L18",
+    "H:dead:6:L19",
+    "C:cleared:19:L20",
+    "H:dead:16:L21",
+    "H:cleared:16:L23"
    ],
    "klutz": {
-    "level": 13,
-    "trips": 13,
+    "level": 11,
+    "trips": 5,
     "learned": [
-     "Blessed Bolt",
-     "Fissure",
-     "Horn Rush"
+     "Emulate",
+     "Vampiric Bite"
     ]
    }
   },
   "inventory": [
    {
-    "id": "d7725706-06a3-4718-af94-afab36a3f40d",
-    "barcode": "",
+    "id": "12960774-a438-4dc2-87b3-90ef30df868e",
+    "barcode": "sim:20300724:6",
     "dropType": "creature",
-    "creatureId": "aurelius",
+    "creatureId": "gravewarden",
     "rarity": "rare",
     "roll": 0,
-    "name": "Aurelius",
-    "desc": "Half man, half horse, all warrior. Carries the weight of myth.",
+    "name": "Gravewarden",
+    "desc": "A knight who never left his post, his own tombstone strapped to his arm.",
     "proficiency": {
-     "atk": 12,
-     "rng": 22,
+     "atk": 14,
+     "rng": 2,
      "mag": 3,
-     "agil": 15,
-     "mdef": 12,
-     "rdef": 4,
-     "magdef": 9,
-     "hp": 25
+     "agil": 4,
+     "mdef": 30,
+     "rdef": 26,
+     "magdef": 3,
+     "hp": 35
     },
     "moves": [
-     "Shot",
-     "Power Shot",
-     "Quickshot"
+     "Strike",
+     "Smash",
+     "Rush"
     ],
     "moveSet": 2,
     "styleSet": 1,
     "pctSet": 3,
-    "soulStone": null,
-    "createdAt": "2026-11-29T14:04:45.704Z",
-    "level": 29,
-    "xp": 1289,
+    "soulStone": "revitalise",
+    "createdAt": "2026-12-01T18:31:46.845Z",
     "learned": [
-     "Obsidian Arrows",
-     "Pin Down",
-     "Crippling Shot",
-     "Impale"
-    ]
+     "Meditate",
+     "Mega Smash",
+     "Cripple",
+     "Spirit Blade"
+    ],
+    "level": 20,
+    "xp": 345
    },
    {
-    "id": "1ea9dd36-8dbc-405d-a38e-97d3c6457cd4",
+    "id": "7bfb73fb-37d2-43db-a0c8-13d68409379b",
     "barcode": "",
     "dropType": "creature",
     "creatureId": "veilstalker",
@@ -6550,59 +6510,17 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": "haunting_presence",
-    "createdAt": "2026-11-29T14:04:09.687Z",
-    "level": 28,
-    "xp": 1085,
+    "createdAt": "2026-12-01T18:31:46.841Z",
+    "level": 13,
+    "xp": 412,
     "learned": [
-     "Blessed Bolt",
-     "Crippling Shot",
-     "Soul Snatch",
+     "Feast",
      "Headbutt",
-     "Impale",
-     "Spirit Blade"
+     "Vampiric Bite"
     ]
    },
    {
-    "id": "af7ee601-66b3-42f3-a9f3-aa36d1c88f93",
-    "barcode": "sim:20300724:6",
-    "dropType": "creature",
-    "creatureId": "gravewarden",
-    "rarity": "rare",
-    "roll": 0,
-    "name": "Gravewarden",
-    "desc": "A knight who never left his post, his own tombstone strapped to his arm.",
-    "proficiency": {
-     "atk": 14,
-     "rng": 2,
-     "mag": 3,
-     "agil": 4,
-     "mdef": 30,
-     "rdef": 26,
-     "magdef": 3,
-     "hp": 35
-    },
-    "moves": [
-     "Strike",
-     "Smash",
-     "Rush"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": "haunting_presence",
-    "createdAt": "2026-11-29T14:04:09.691Z",
-    "learned": [
-     "Meditate",
-     "Whiplash",
-     "Cripple",
-     "Impale",
-     "Spirit Blade"
-    ],
-    "level": 22,
-    "xp": 415
-   },
-   {
-    "id": "41dd4484-6a4a-46d0-8f4f-c2c84fbb9c4c",
+    "id": "df9facab-00f6-4b6f-8d68-d5c5be2d19ac",
     "barcode": "",
     "dropType": "creature",
     "creatureId": "dire_wolf",
@@ -6611,13 +6529,13 @@
     "name": "Mythiclaw",
     "desc": "A white beast of the old shrines, horned and taloned. Whatever it judges, it runs down.",
     "proficiency": {
-     "atk": 32,
-     "rng": 2,
-     "mag": 5,
-     "agil": 37,
-     "mdef": 14,
-     "rdef": 5,
-     "magdef": 16,
+     "atk": 33,
+     "rng": 3,
+     "mag": 6,
+     "agil": 36,
+     "mdef": 12,
+     "rdef": 7,
+     "magdef": 14,
      "hp": 15
     },
     "moves": [
@@ -6629,145 +6547,33 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": null,
-    "createdAt": "2026-11-29T14:06:58.108Z",
+    "createdAt": "2026-12-01T18:32:14.240Z",
     "learned": [
-     "Healing Blessing",
-     "Horn Rush",
-     "Cripple"
+     "Divine Strength",
+     "Pounce",
+     "Horn Rush"
     ],
-    "level": 11,
-    "xp": 95
+    "level": 7,
+    "xp": 32
    },
    {
-    "id": "33e2349f-dd34-468f-9401-97baa53379d6",
-    "barcode": "sim:20300724:26",
+    "id": "6bb1345b-381e-49d4-8e4b-921cb2d7b8fe",
+    "barcode": "sim:20300724:69",
     "dropType": "creature",
-    "creatureId": "mr_shadows",
+    "creatureId": "crystal_golem",
     "rarity": "epic",
     "roll": 0,
-    "name": "Mr. Shadows",
-    "desc": "A worn teddy bear sits innocently. Behind it, a demonic shadow stretches across the wall.",
+    "name": "Crystal Golem",
+    "desc": "Slow enough to dodge. Strong enough that it doesn't matter.",
     "proficiency": {
-     "atk": 13,
-     "rng": 3,
-     "mag": 25,
-     "agil": 15,
-     "mdef": 24,
-     "rdef": 19,
-     "magdef": 7,
-     "hp": 19
-    },
-    "moves": [
-     "Zap",
-     "Blast",
-     "Blink"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": "haunting_presence",
-    "createdAt": "2026-11-29T14:07:48.346Z",
-    "learned": [
-     "Force Push",
-     "Soul Snatch",
-     "Hobble Hex",
-     "Emulate"
-    ],
-    "level": 10,
-    "xp": 33
-   },
-   {
-    "id": "d35679a3-f448-4dc7-9892-f56660480706",
-    "barcode": "sim:20300724:45",
-    "dropType": "creature",
-    "creatureId": "swamp_witch",
-    "rarity": "epic",
-    "roll": 0,
-    "name": "Swamp Witch",
-    "desc": "Never seen in the open. Attacks from fog and distance.",
-    "proficiency": {
-     "atk": 6,
-     "rng": 0,
-     "mag": 49,
-     "agil": 14,
-     "mdef": 4,
-     "rdef": 16,
-     "magdef": 14,
-     "hp": 9
-    },
-    "moves": [
-     "Zap",
-     "Blast",
-     "Blink"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": "toxic_skin",
-    "createdAt": "2026-11-29T14:07:48.347Z",
-    "learned": [
-     "Crippling Shot",
-     "Hobble Hex",
-     "Septic Shock"
-    ],
-    "level": 10,
-    "xp": 33
-   },
-   {
-    "id": "2fbd009e-70a8-4aff-9711-a68e8a2e56f2",
-    "barcode": "",
-    "dropType": "creature",
-    "creatureId": "plague_rat",
-    "rarity": "common",
-    "roll": 0,
-    "name": "Plague Rat",
-    "desc": "Mangy, yellow-toothed and never alone for long.",
-    "proficiency": {
-     "atk": 14,
-     "rng": 3,
-     "mag": 3,
-     "agil": 16,
-     "mdef": 2,
-     "rdef": 4,
-     "magdef": 5,
-     "hp": 14
-    },
-    "moves": [
-     "Strike",
-     "Smash",
-     "Rush"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": null,
-    "createdAt": "2026-11-29T14:04:26.897Z",
-    "level": 11,
-    "xp": 35,
-    "learned": [
-     "Ambush",
-     "Claw",
-     "Cripple"
-    ]
-   },
-   {
-    "id": "2596342f-cc6d-45c6-bee0-403dc718739f",
-    "barcode": "",
-    "dropType": "creature",
-    "creatureId": "glob",
-    "rarity": "rare",
-    "roll": 0,
-    "name": "Glob",
-    "desc": "A slug of green slime with a mouth that never stops melting. What it swallows, it keeps.",
-    "proficiency": {
-     "atk": 14,
-     "rng": 2,
-     "mag": 3,
-     "agil": 4,
-     "mdef": 20,
-     "rdef": 14,
-     "magdef": 4,
-     "hp": 50
+     "atk": 18,
+     "rng": 4,
+     "mag": 14,
+     "agil": 5,
+     "mdef": 11,
+     "rdef": 28,
+     "magdef": 38,
+     "hp": 61
     },
     "moves": [
      "Strike",
@@ -6778,26 +6584,32 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": "revitalise",
-    "createdAt": "2026-11-29T14:18:52.322Z",
-    "level": 5
+    "createdAt": "2026-12-01T18:32:31.021Z",
+    "learned": [
+     "Cleansing Water",
+     "Emulate",
+     "Cripple"
+    ],
+    "level": 7,
+    "xp": 32
    },
    {
-    "id": "0a747373-a057-4714-a7b0-36d1e7c92342",
+    "id": "ccf3f50a-0b0d-46c0-9305-12aaef533c78",
     "barcode": "",
     "dropType": "creature",
-    "creatureId": "rotgut_fly",
-    "rarity": "uncommon",
+    "creatureId": "thicket_archer",
+    "rarity": "common",
     "roll": 0,
-    "name": "Rotgut Fly",
-    "desc": "A bloated fly the size of a dog. It spits what it ate last, and it ate something awful.",
+    "name": "Thicket Archer",
+    "desc": "Small, green-cloaked, and never where the arrow came from.",
     "proficiency": {
-     "atk": 3,
+     "atk": 5,
      "rng": 19,
-     "mag": 4,
-     "agil": 19,
-     "mdef": 6,
-     "rdef": 3,
-     "magdef": 7,
+     "mag": 2,
+     "agil": 10,
+     "mdef": 1,
+     "rdef": 6,
+     "magdef": 3,
      "hp": 5
     },
     "moves": [
@@ -6809,11 +6621,170 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": null,
-    "createdAt": "2026-11-29T14:10:23.597Z",
+    "createdAt": "2026-12-01T18:32:16.214Z",
+    "level": 9,
+    "xp": 104,
+    "learned": [
+     "Crippling Shot",
+     "Bone Javelin"
+    ]
+   },
+   {
+    "id": "71432c46-3b79-4286-a94d-55bed5e4824a",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "amber_wasp",
+    "rarity": "uncommon",
+    "roll": 0,
+    "name": "Amber Wasp",
+    "desc": "Glass jaw but lightning fast. Always strikes first.",
+    "proficiency": {
+     "atk": 22,
+     "rng": 3,
+     "mag": 3,
+     "agil": 22,
+     "mdef": 3,
+     "rdef": 0,
+     "magdef": 4,
+     "hp": 12
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:32:35.975Z",
+    "level": 7,
+    "learned": [
+     "Hobble Hex"
+    ],
+    "xp": 31
+   },
+   {
+    "id": "d7e619e7-bc83-4510-9237-8db784af94ba",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "rattlebones",
+    "rarity": "common",
+    "roll": 0,
+    "name": "Rattlebones",
+    "desc": "A skeleton that never got the message. It rattles when it laughs, and it laughs when it hits.",
+    "proficiency": {
+     "atk": 18,
+     "rng": 4,
+     "mag": 2,
+     "agil": 8,
+     "mdef": 3,
+     "rdef": 6,
+     "magdef": 5,
+     "hp": 19
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:32:35.981Z",
     "level": 5
    },
    {
-    "id": "55c727d0-b1db-455e-b5db-bf3433889814",
+    "id": "51510bfd-0767-4d99-aa23-be89ec781716",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "plague_rat",
+    "rarity": "common",
+    "roll": 0,
+    "name": "Plague Rat",
+    "desc": "Mangy, yellow-toothed and never alone for long.",
+    "proficiency": {
+     "atk": 13,
+     "rng": 3,
+     "mag": 3,
+     "agil": 17,
+     "mdef": 2,
+     "rdef": 6,
+     "magdef": 3,
+     "hp": 14
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:32:35.982Z",
+    "level": 5
+   },
+   {
+    "id": "865aaca8-0c00-4176-87e4-f93b761a4396",
+    "barcode": "sim:20300724:12",
+    "dropType": "creature",
+    "creatureId": "deep_angler",
+    "rarity": "rare",
+    "roll": 0,
+    "name": "Deep Angler",
+    "desc": "A blind cave fish on crooked legs. Follow its glowing lure and you'll never find your way out.",
+    "proficiency": {
+     "atk": 23,
+     "rng": 3,
+     "mag": 17,
+     "agil": 12,
+     "mdef": 10,
+     "rdef": 11,
+     "magdef": 5,
+     "hp": 29
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:31:49.578Z",
+    "level": 3,
+    "xp": 78,
+    "learned": [
+     "Cleansing Water",
+     "Vampiric Bite",
+     "Bone Javelin"
+    ]
+   },
+   {
+    "id": "54044eae-6e21-4817-941b-b639c32aa8ae",
+    "barcode": "sim:20300724:10",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "temporal_maul",
+    "rarity": "rare",
+    "roll": 93,
+    "name": "Temporal Maul",
+    "desc": "Heavy melee weapon. Massive melee damage, low agility and HP.",
+    "stats": {
+     "melee": 24,
+     "ranged": 25,
+     "magic": 12,
+     "agility": 8,
+     "hp": 31
+    },
+    "createdAt": "2026-12-01T18:31:46.848Z",
+    "enchant": "bossbane"
+   },
+   {
+    "id": "fabb4ada-4a00-476f-bd7c-a0bd7084845c",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
@@ -6831,650 +6802,801 @@
      "agility": 0,
      "hp": 40
     },
-    "createdAt": "2026-11-29T14:04:09.741Z"
+    "createdAt": "2026-12-01T18:31:46.870Z"
    },
    {
-    "id": "f2b00628-6a1b-43e3-b451-8e95e6cada1d",
-    "barcode": "sim:20300724:18",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "basalt_bulwark",
-    "rarity": "epic",
-    "roll": 55,
-    "name": "Basalt Bulwark",
-    "desc": "True tank weapon. Massive HP, minimal offensive stats.",
-    "stats": {
-     "melee": 23,
-     "ranged": 30,
-     "magic": 15,
-     "agility": 0,
-     "hp": 52
-    },
-    "createdAt": "2026-11-29T14:04:41.145Z"
-   },
-   {
-    "id": "3b056f02-9605-4b59-ab51-2335c7d54535",
+    "id": "af1b4a1b-6f96-4c8b-a093-69249228be85",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
-    "armorKey": "dragonscale_tunic",
-    "armorSlot": "legs",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "helmet",
     "armorV": 2,
-    "rarity": "epic",
-    "roll": 52,
-    "name": "Dragonscale Tunic Greaves",
-    "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
-    "stats": {
-     "mDef": 38,
-     "rDef": 4,
-     "magDef": 0,
-     "agility": 38,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:05:00.963Z"
-   },
-   {
-    "id": "8e45e001-b14d-4818-88e0-a730c9a76906",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arcane_nullifier",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 93,
-    "name": "Arcane Nullifier Greaves",
-    "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+    "rarity": "rare",
+    "roll": 78,
+    "name": "Colossal Shellarmor Helm",
+    "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
     "stats": {
      "mDef": 17,
-     "rDef": 60,
-     "magDef": 25,
+     "rDef": 36,
+     "magDef": 33,
      "agility": 0,
-     "hp": 18
+     "hp": 14
     },
-    "createdAt": "2026-11-29T14:06:11.610Z"
+    "createdAt": "2026-12-01T18:31:47.174Z"
    },
    {
-    "id": "c20272b5-fab4-4777-978f-9062ff0bab81",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arcane_nullifier",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 49,
-    "name": "Arcane Nullifier Helm",
-    "desc": "Helmet piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
-    "stats": {
-     "mDef": 32,
-     "rDef": 39,
-     "magDef": 21,
-     "agility": 6,
-     "hp": 22
-    },
-    "createdAt": "2026-11-29T14:06:21.987Z"
-   },
-   {
-    "id": "fbfabc6e-041d-49d3-8d45-2cbcd9020c5e",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 32,
-    "name": "Frontier’s Mail Greaves",
-    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 25,
-     "rDef": 20,
-     "magDef": 41,
-     "agility": 0,
-     "hp": 34
-    },
-    "createdAt": "2026-11-29T14:06:38.238Z"
-   },
-   {
-    "id": "006dcd13-a020-4d15-9591-8e6da881fb1e",
-    "barcode": "sim:20300724:137",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "ironfang_guard",
-    "rarity": "epic",
-    "roll": 63,
-    "name": "Ironfang Guard",
-    "desc": "Defensive weapon with melee focus. High HP, moderate melee.",
-    "stats": {
-     "melee": 31,
-     "ranged": 27,
-     "magic": 0,
-     "agility": 22,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:07:48.444Z"
-   },
-   {
-    "id": "93b3b577-ac37-4c08-99a3-47acbfe1efe0",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 1,
-    "name": "Arrowward Mantle Helm",
-    "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 16,
-     "rDef": 12,
-     "magDef": 42,
-     "agility": 10,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:08:13.296Z"
-   },
-   {
-    "id": "b4702656-9db9-426f-9bc3-01b1a4b78087",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "aether_shield",
-    "rarity": "epic",
-    "roll": 22,
-    "name": "Aether Shield",
-    "desc": "Defensive weapon with magic focus. High HP and agility, moderate magic.",
-    "stats": {
-     "melee": 25,
-     "ranged": 11,
-     "magic": 23,
-     "agility": 32,
-     "hp": 29
-    },
-    "createdAt": "2026-11-29T14:08:16.926Z"
-   },
-   {
-    "id": "a77f8a05-da9c-4505-b682-ce728fc5cfca",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 9,
-    "name": "Polished Chainbolster Helm",
-    "desc": "Helmet piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 6,
-     "rDef": 76,
-     "magDef": 10,
-     "agility": 28,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:09:27.366Z"
-   },
-   {
-    "id": "9126130d-6418-4fca-af71-34742f7dc432",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 45,
-    "name": "Frontier’s Mail Greaves",
-    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 12,
-     "rDef": 34,
-     "magDef": 14,
-     "agility": 24,
-     "hp": 36
-    },
-    "createdAt": "2026-11-29T14:10:43.543Z",
-    "enchant": "runed"
-   },
-   {
-    "id": "19dd31b1-0087-4d1f-881f-cb70e2e8aff3",
+    "id": "8176b964-c11b-4dac-a0cc-7995d0cb468a",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "weapon",
     "itemKey": "frostspire_staff",
     "rarity": "epic",
-    "roll": 60,
+    "roll": 46,
     "name": "Frostspire Staff",
     "desc": "Heavy magic weapon. Massive magic damage, low agility.",
     "stats": {
-     "melee": 0,
+     "melee": 25,
      "ranged": 15,
-     "magic": 34,
-     "agility": 29,
-     "hp": 42
+     "magic": 37,
+     "agility": 0,
+     "hp": 43
     },
-    "createdAt": "2026-11-29T14:11:02.147Z"
+    "createdAt": "2026-12-01T18:32:09.687Z"
    },
    {
-    "id": "abc8f691-bbed-4d33-95ec-30bf3de17d28",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 56,
-    "name": "Polished Chainbolster Chestpiece",
-    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 18,
-     "rDef": 43,
-     "magDef": 30,
-     "agility": 11,
-     "hp": 18
-    },
-    "createdAt": "2026-11-29T14:11:16.974Z"
-   },
-   {
-    "id": "794bf6a9-7e97-4642-9965-268a4a8e37bb",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 42,
-    "name": "Colossal Shellarmor Helm",
-    "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 31,
-     "rDef": 36,
-     "magDef": 16,
-     "agility": 28,
-     "hp": 9
-    },
-    "createdAt": "2026-11-29T14:12:54.589Z"
-   },
-   {
-    "id": "f9739896-db39-466a-865a-d6a6c09c7c00",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "basalt_bulwark",
-    "rarity": "legendary",
-    "roll": 91,
-    "name": "Basalt Bulwark",
-    "desc": "True tank weapon. Massive HP, minimal offensive stats.",
-    "stats": {
-     "melee": 50,
-     "ranged": 0,
-     "magic": 0,
-     "agility": 35,
-     "hp": 65
-    },
-    "createdAt": "2026-11-29T14:13:30.475Z"
-   },
-   {
-    "id": "2c6d641e-bab5-425b-9bf0-16b23230e147",
+    "id": "fa103b58-8834-45df-9897-c232952daf37",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "arcane_nullifier",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 48,
-    "name": "Arcane Nullifier Chestpiece",
-    "desc": "Chest piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
-    "stats": {
-     "mDef": 19,
-     "rDef": 0,
-     "magDef": 70,
-     "agility": 28,
-     "hp": 3
-    },
-    "createdAt": "2026-11-29T14:12:22.226Z"
-   },
-   {
-    "id": "1c8d5e7b-cdd5-4c07-912d-91595eea2ae2",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 69,
-    "name": "Frontier’s Mail Chestpiece",
-    "desc": "Chest piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 19,
-     "rDef": 26,
-     "magDef": 10,
-     "agility": 47,
-     "hp": 18
-    },
-    "createdAt": "2026-11-29T14:14:47.335Z"
-   },
-   {
-    "id": "85534252-e298-488b-a92e-1d982633509e",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 65,
-    "name": "Arrowward Mantle Chestpiece",
-    "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 21,
-     "rDef": 48,
-     "magDef": 23,
-     "agility": 20,
-     "hp": 8
-    },
-    "createdAt": "2026-11-29T14:15:48.336Z"
-   },
-   {
-    "id": "a063617e-0627-4212-9bd5-4ad789a7c019",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "juggernaut_platemail",
     "armorSlot": "legs",
     "armorV": 2,
     "rarity": "epic",
-    "roll": 28,
-    "name": "Juggernaut Platemail Greaves",
-    "desc": "Legs piece. Defence wall. High defence against every style with decent HP, low agility.",
+    "roll": 45,
+    "name": "Arcane Nullifier Greaves",
+    "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
     "stats": {
-     "mDef": 32,
-     "rDef": 43,
-     "magDef": 9,
-     "agility": 17,
-     "hp": 19
+     "mDef": 2,
+     "rDef": 22,
+     "magDef": 88,
+     "agility": 0,
+     "hp": 8
     },
-    "createdAt": "2026-11-29T14:15:48.337Z"
+    "createdAt": "2026-12-01T18:32:09.687Z"
    },
    {
-    "id": "11089933-159a-4fdc-988e-b5ccee45f8a7",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 59,
-    "name": "Frontier’s Mail Helm",
-    "desc": "Helmet piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 37,
-     "rDef": 14,
-     "magDef": 14,
-     "agility": 36,
-     "hp": 19
-    },
-    "createdAt": "2026-11-29T14:16:15.880Z"
-   },
-   {
-    "id": "ae795502-2685-476e-b3e6-d2a4742d7f49",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "juggernaut_platemail",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 37,
-    "name": "Juggernaut Platemail Chestpiece",
-    "desc": "Chest piece. Defence wall. High defence against every style with decent HP, low agility.",
-    "stats": {
-     "mDef": 36,
-     "rDef": 16,
-     "magDef": 17,
-     "agility": 11,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:17:55.399Z"
-   },
-   {
-    "id": "b0e7eac6-8e95-4292-98a5-64100a715a6c",
+    "id": "db1af5c1-465b-488a-bb18-73f5071b4503",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "juggernaut_platemail",
     "armorSlot": "helmet",
     "armorV": 2,
-    "rarity": "epic",
+    "rarity": "rare",
     "roll": 8,
     "name": "Juggernaut Platemail Helm",
     "desc": "Helmet piece. Defence wall. High defence against every style with decent HP, low agility.",
     "stats": {
-     "mDef": 7,
-     "rDef": 13,
-     "magDef": 57,
-     "agility": 17,
-     "hp": 26
+     "mDef": 40,
+     "rDef": 1,
+     "magDef": 13,
+     "agility": 16,
+     "hp": 30
     },
-    "createdAt": "2026-11-29T14:18:34.942Z"
+    "createdAt": "2026-12-01T18:32:17.147Z"
    },
    {
-    "id": "e57226fe-0a3b-45ac-8570-53bcfbfb350d",
+    "id": "7c2e8de1-1f3c-4b2e-96a7-a7d87a46ec76",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "arrowward_mantle",
     "armorSlot": "helmet",
     "armorV": 2,
-    "rarity": "legendary",
-    "roll": 52,
+    "rarity": "rare",
+    "roll": 47,
     "name": "Arrowward Mantle Helm",
     "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
     "stats": {
-     "mDef": 0,
-     "rDef": 103,
-     "magDef": 0,
+     "mDef": 11,
+     "rDef": 8,
+     "magDef": 15,
      "agility": 33,
-     "hp": 14
+     "hp": 33
     },
-    "createdAt": "2026-11-29T14:18:59.675Z"
+    "createdAt": "2026-12-01T18:32:26.559Z"
    },
    {
-    "id": "d7f4b43e-226f-4e8b-8f27-ff695cfc218d",
+    "id": "7f12b1f2-ad25-4543-8c1e-34045a462964",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 14,
+    "name": "Dragonscale Tunic Chestpiece",
+    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 29,
+     "rDef": 25,
+     "magDef": 0,
+     "agility": 34,
+     "hp": 32
+    },
+    "createdAt": "2026-12-01T18:32:28.400Z",
+    "enchant": "fleet"
+   },
+   {
+    "id": "e43d13b6-f225-4641-921b-6a9ffacaeacd",
+    "barcode": "sim:20300724:27",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "basalt_bulwark",
+    "rarity": "rare",
+    "roll": 54,
+    "name": "Basalt Bulwark",
+    "desc": "True tank weapon. Massive HP, minimal offensive stats.",
+    "stats": {
+     "melee": 13,
+     "ranged": 25,
+     "magic": 9,
+     "agility": 20,
+     "hp": 33
+    },
+    "createdAt": "2026-12-01T18:32:30.976Z"
+   },
+   {
+    "id": "f02fa360-c509-42e7-bf3c-f1af7ee071e6",
+    "barcode": "sim:20300724:29",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 68,
+    "name": "Frontier’s Mail Chestpiece",
+    "desc": "Chest piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 45,
+     "rDef": 0,
+     "magDef": 50,
+     "agility": 0,
+     "hp": 25
+    },
+    "createdAt": "2026-12-01T18:32:30.977Z",
+    "enchant": "cleansing"
+   },
+   {
+    "id": "dfaacaec-7c6f-4cb7-b2b0-67b8fc3f93e8",
+    "barcode": "sim:20300724:39",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "chainbound_aegis",
+    "rarity": "epic",
+    "roll": 94,
+    "name": "Chainbound Aegis",
+    "desc": "Defensive weapon with ranged focus. High HP, moderate ranged.",
+    "stats": {
+     "melee": 0,
+     "ranged": 43,
+     "magic": 15,
+     "agility": 0,
+     "hp": 62
+    },
+    "createdAt": "2026-12-01T18:32:31.020Z"
+   },
+   {
+    "id": "a6fcffad-252a-4f21-ae00-09ba8f737436",
+    "barcode": "sim:20300724:81",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 54,
+    "name": "Frontier’s Mail Greaves",
+    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 47,
+     "rDef": 15,
+     "magDef": 12,
+     "agility": 10,
+     "hp": 36
+    },
+    "createdAt": "2026-12-01T18:32:31.022Z"
+   },
+   {
+    "id": "a05e1d64-911e-4e44-b748-d59a53e525e0",
+    "barcode": "sim:20300724:85",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 95,
+    "name": "Dragonscale Tunic Chestpiece",
+    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 29,
+     "rDef": 12,
+     "magDef": 0,
+     "agility": 58,
+     "hp": 1
+    },
+    "createdAt": "2026-12-01T18:32:31.022Z",
+    "enchant": "cleansing"
+   },
+   {
+    "id": "a4f09f38-bcd4-4c3a-8a31-29808f1080b1",
+    "barcode": "sim:20300724:102",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "arrowward_mantle",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 5,
+    "name": "Arrowward Mantle Chestpiece",
+    "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+    "stats": {
+     "mDef": 18,
+     "rDef": 50,
+     "magDef": 13,
+     "agility": 4,
+     "hp": 15
+    },
+    "createdAt": "2026-12-01T18:32:31.023Z"
+   },
+   {
+    "id": "230ff18e-c8ca-4025-9950-c11cf5f9da9b",
+    "barcode": "sim:20300724:112",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 94,
+    "name": "Dragonscale Tunic Helm",
+    "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 6,
+     "rDef": 35,
+     "magDef": 0,
+     "agility": 44,
+     "hp": 15
+    },
+    "createdAt": "2026-12-01T18:32:31.024Z"
+   },
+   {
+    "id": "f72e55eb-0679-4e79-9a50-d079d5088556",
+    "barcode": "sim:20300724:139",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "chainbound_aegis",
+    "rarity": "legendary",
+    "roll": 25,
+    "name": "Chainbound Aegis",
+    "desc": "Defensive weapon with ranged focus. High HP, moderate ranged.",
+    "stats": {
+     "melee": 27,
+     "ranged": 19,
+     "magic": 0,
+     "agility": 11,
+     "hp": 93
+    },
+    "createdAt": "2026-12-01T18:32:31.024Z",
+    "enchant": "leeching"
+   },
+   {
+    "id": "e6c229b8-3b41-4d2d-9902-11140a6a3e76",
+    "barcode": "sim:20300724:142",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 57,
+    "name": "Colossal Shellarmor Greaves",
+    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "stats": {
+     "mDef": 48,
+     "rDef": 13,
+     "magDef": 20,
+     "agility": 18,
+     "hp": 1
+    },
+    "createdAt": "2026-12-01T18:32:31.025Z",
+    "enchant": "stalwart"
+   },
+   {
+    "id": "a1764b7d-7b81-4896-a919-b22b04be593e",
+    "barcode": "sim:20300724:148",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "polished_chainbolster",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 99,
+    "name": "Polished Chainbolster Greaves",
+    "desc": "Legs piece. All-rounder armour. Consistent against every style, never extreme.",
+    "stats": {
+     "mDef": 28,
+     "rDef": 29,
+     "magDef": 21,
+     "agility": 24,
+     "hp": 18
+    },
+    "createdAt": "2026-12-01T18:32:31.025Z"
+   },
+   {
+    "id": "f01529f6-84b3-4947-aea5-61b2bdcfd134",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 1,
+    "name": "Dragonscale Tunic Helm",
+    "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 16,
+     "rDef": 12,
+     "magDef": 28,
+     "agility": 43,
+     "hp": 1
+    },
+    "createdAt": "2026-12-01T18:32:35.970Z"
+   },
+   {
+    "id": "e0816c69-1f0f-4de2-aab7-508ac63ce752",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 64,
+    "name": "Frontier’s Mail Greaves",
+    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 10,
+     "rDef": 26,
+     "magDef": 11,
+     "agility": 34,
+     "hp": 19
+    },
+    "createdAt": "2026-12-01T18:32:51.568Z"
+   },
+   {
+    "id": "fc6a0f9d-1be2-4f1b-9114-7acfa8437805",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 4,
+    "name": "Frontier’s Mail Greaves",
+    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 24,
+     "rDef": 32,
+     "magDef": 0,
+     "agility": 46,
+     "hp": 18
+    },
+    "createdAt": "2026-12-01T18:32:51.568Z"
+   },
+   {
+    "id": "620c0364-061e-40d8-ba19-188619b6eb89",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "weapon",
-    "itemKey": "temporal_maul",
+    "itemKey": "serrated_fanblade",
     "rarity": "epic",
-    "roll": 63,
-    "name": "Temporal Maul",
-    "desc": "Heavy melee weapon. Massive melee damage, low agility and HP.",
+    "roll": 10,
+    "name": "Serrated Fan-Blade",
+    "desc": "Agile melee weapon. High agility and melee, lower HP.",
     "stats": {
-     "melee": 66,
-     "ranged": 0,
-     "magic": 15,
-     "agility": 0,
-     "hp": 39
+     "melee": 58,
+     "ranged": 13,
+     "magic": 8,
+     "agility": 1,
+     "hp": 40
     },
-    "createdAt": "2026-11-29T14:20:10.876Z"
+    "createdAt": "2026-12-01T18:32:52.161Z"
    },
    {
-    "id": "814a01b2-fb0c-4b44-9ec7-174461d786d8",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "ironfang_guard",
-    "rarity": "epic",
-    "roll": 67,
-    "name": "Ironfang Guard",
-    "desc": "Defensive weapon with melee focus. High HP, moderate melee.",
-    "stats": {
-     "melee": 23,
-     "ranged": 35,
-     "magic": 15,
-     "agility": 0,
-     "hp": 47
-    },
-    "createdAt": "2026-11-29T14:20:17.348Z"
-   },
-   {
-    "id": "7ef94eaa-3066-4052-b2e5-60cbbea9281b",
+    "id": "5f0e33fe-029f-4af1-94bd-e7d67461dbcf",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "colossal_shellarmor",
-    "armorSlot": "chest",
+    "armorSlot": "legs",
     "armorV": 2,
     "rarity": "epic",
-    "roll": 50,
-    "name": "Colossal Shellarmor Chestpiece",
-    "desc": "Chest piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "roll": 88,
+    "name": "Colossal Shellarmor Greaves",
+    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
     "stats": {
-     "mDef": 28,
-     "rDef": 34,
-     "magDef": 24,
-     "agility": 26,
-     "hp": 8
+     "mDef": 46,
+     "rDef": 0,
+     "magDef": 29,
+     "agility": 28,
+     "hp": 17
     },
-    "createdAt": "2026-11-29T14:22:01.390Z"
+    "createdAt": "2026-12-01T18:32:35.973Z"
    },
    {
-    "id": "2cec6a07-bcc0-4c5e-8439-77f24945dd88",
+    "id": "5db5985a-8a47-4f15-9398-d764ba7a4039",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 19,
+    "name": "Frontier’s Mail Helm",
+    "desc": "Helmet piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 50,
+     "rDef": 0,
+     "magDef": 47,
+     "agility": 10,
+     "hp": 13
+    },
+    "createdAt": "2026-12-01T18:32:35.981Z"
+   },
+   {
+    "id": "7217bb8a-ff51-4640-bfb3-c79718bb7a2a",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 5,
+    "name": "Frontier’s Mail Helm",
+    "desc": "Helmet piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 35,
+     "rDef": 11,
+     "magDef": 0,
+     "agility": 38,
+     "hp": 16
+    },
+    "createdAt": "2026-12-01T18:33:09.242Z"
+   },
+   {
+    "id": "379f483e-130d-4bc3-aa9c-7e807330e387",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 29,
+    "name": "Dragonscale Tunic Chestpiece",
+    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 15,
+     "rDef": 18,
+     "magDef": 17,
+     "agility": 32,
+     "hp": 18
+    },
+    "createdAt": "2026-12-01T18:33:35.815Z"
+   },
+   {
+    "id": "0efb14ad-315e-4b90-aee4-874732c79bda",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "weeping_greatbow",
+    "rarity": "epic",
+    "roll": 98,
+    "name": "Weeping Great-Bow",
+    "desc": "Heavy ranged weapon. Massive ranged damage, low agility.",
+    "stats": {
+     "melee": 0,
+     "ranged": 37,
+     "magic": 15,
+     "agility": 25,
+     "hp": 43
+    },
+    "createdAt": "2026-12-01T18:33:44.749Z"
+   },
+   {
+    "id": "f1560e9c-bfdf-4abf-8a48-c63e556b1550",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "arcane_nullifier",
-    "armorSlot": "legs",
+    "armorSlot": "chest",
     "armorV": 2,
     "rarity": "legendary",
-    "roll": 99,
-    "name": "Arcane Nullifier Greaves",
-    "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+    "roll": 96,
+    "name": "Arcane Nullifier Chestpiece",
+    "desc": "Chest piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
     "stats": {
-     "mDef": 34,
-     "rDef": 0,
-     "magDef": 28,
-     "agility": 32,
-     "hp": 56
+     "mDef": 9,
+     "rDef": 29,
+     "magDef": 29,
+     "agility": 17,
+     "hp": 66
     },
-    "createdAt": "2026-11-29T14:22:34.952Z"
+    "createdAt": "2026-12-01T18:33:44.749Z"
    },
    {
-    "id": "3f7ef34e-b0b6-46d4-819a-4113be470884",
+    "id": "37b8c34e-748a-48b9-8ba8-8b50e16cde35",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "legs",
+    "armorKey": "juggernaut_platemail",
+    "armorSlot": "chest",
     "armorV": 2,
-    "rarity": "legendary",
-    "roll": 89,
-    "name": "Arrowward Mantle Greaves",
-    "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+    "rarity": "rare",
+    "roll": 69,
+    "name": "Juggernaut Platemail Chestpiece",
+    "desc": "Chest piece. Defence wall. High defence against every style with decent HP, low agility.",
     "stats": {
-     "mDef": 18,
-     "rDef": 55,
-     "magDef": 11,
-     "agility": 16,
+     "mDef": 21,
+     "rDef": 29,
+     "magDef": 7,
+     "agility": 25,
+     "hp": 18
+    },
+    "createdAt": "2026-12-01T18:31:46.873Z"
+   },
+   {
+    "id": "a5cf587b-57b8-4cf0-b988-1c7c1f68f4a9",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "arcane_nullifier",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 68,
+    "name": "Arcane Nullifier Helm",
+    "desc": "Helmet piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+    "stats": {
+     "mDef": 16,
+     "rDef": 26,
+     "magDef": 36,
+     "agility": 13,
+     "hp": 9
+    },
+    "createdAt": "2026-12-01T18:31:48.556Z"
+   },
+   {
+    "id": "aef471c3-d994-4b06-b8e2-3f07f1bad26e",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "aether_shield",
+    "rarity": "rare",
+    "roll": 39,
+    "name": "Aether Shield",
+    "desc": "Defensive weapon with magic focus. High HP and agility, moderate magic.",
+    "stats": {
+     "melee": 0,
+     "ranged": 18,
+     "magic": 8,
+     "agility": 6,
+     "hp": 68
+    },
+    "createdAt": "2026-12-01T18:31:53.801Z"
+   },
+   {
+    "id": "473d2ed6-b62a-415b-b428-609103ae576e",
+    "barcode": "sim:20300724:21",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "juggernaut_platemail",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 84,
+    "name": "Juggernaut Platemail Chestpiece",
+    "desc": "Chest piece. Defence wall. High defence against every style with decent HP, low agility.",
+    "stats": {
+     "mDef": 25,
+     "rDef": 36,
+     "magDef": 12,
+     "agility": 27,
+     "hp": 0
+    },
+    "createdAt": "2026-12-01T18:32:11.249Z"
+   },
+   {
+    "id": "e4853276-19d1-431c-951b-5aa0c77ef3af",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "juggernaut_platemail",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "rare",
+    "roll": 4,
+    "name": "Juggernaut Platemail Chestpiece",
+    "desc": "Chest piece. Defence wall. High defence against every style with decent HP, low agility.",
+    "stats": {
+     "mDef": 12,
+     "rDef": 7,
+     "magDef": 33,
+     "agility": 15,
+     "hp": 33
+    },
+    "createdAt": "2026-12-01T18:32:16.394Z"
+   },
+   {
+    "id": "b2d7ffb1-4663-4f4e-90cb-73675998e0b9",
+    "barcode": "sim:20300724:26",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "frostspire_staff",
+    "rarity": "rare",
+    "roll": 15,
+    "name": "Frostspire Staff",
+    "desc": "Heavy magic weapon. Massive magic damage, low agility.",
+    "stats": {
+     "melee": 8,
+     "ranged": 12,
+     "magic": 1,
+     "agility": 29,
      "hp": 50
     },
-    "createdAt": "2026-11-29T14:23:24.885Z"
+    "createdAt": "2026-12-01T18:32:30.976Z"
+   },
+   {
+    "id": "e9edc24b-1983-4cd3-bcfa-cfcc5169d945",
+    "barcode": "sim:20300724:44",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "stormlash_whip",
+    "rarity": "rare",
+    "roll": 27,
+    "name": "Stormlash Whip",
+    "desc": "Hybrid melee weapon. Balanced melee and ranged capabilities.",
+    "stats": {
+     "melee": 44,
+     "ranged": 36,
+     "magic": 0,
+     "agility": 0,
+     "hp": 20
+    },
+    "createdAt": "2026-12-01T18:32:31.021Z"
+   },
+   {
+    "id": "dbbcb984-f834-463b-a4ff-f8852dc25335",
+    "barcode": "sim:20300724:76",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "weeping_greatbow",
+    "rarity": "rare",
+    "roll": 73,
+    "name": "Weeping Great-Bow",
+    "desc": "Heavy ranged weapon. Massive ranged damage, low agility.",
+    "stats": {
+     "melee": 5,
+     "ranged": 55,
+     "magic": 12,
+     "agility": 10,
+     "hp": 18
+    },
+    "createdAt": "2026-12-01T18:32:31.021Z"
    }
   ],
   "equipment": {
-   "d7725706-06a3-4718-af94-afab36a3f40d": {
-    "weaponId": "f9739896-db39-466a-865a-d6a6c09c7c00",
-    "helmetId": "e57226fe-0a3b-45ac-8570-53bcfbfb350d",
-    "chestId": "85534252-e298-488b-a92e-1d982633509e",
-    "legsId": "3f7ef34e-b0b6-46d4-819a-4113be470884",
+   "12960774-a438-4dc2-87b3-90ef30df868e": {
+    "chestId": "f1560e9c-bfdf-4abf-8a48-c63e556b1550",
     "moves": [
+     "Mega Smash",
+     "Smash",
+     "Spirit Blade",
+     "Strike"
+    ],
+    "weaponId": "f72e55eb-0679-4e79-9a50-d079d5088556",
+    "helmetId": "5db5985a-8a47-4f15-9398-d764ba7a4039",
+    "legsId": "a6fcffad-252a-4f21-ae00-09ba8f737436"
+   },
+   "7bfb73fb-37d2-43db-a0c8-13d68409379b": {
+    "weaponId": "620c0364-061e-40d8-ba19-188619b6eb89",
+    "chestId": "fabb4ada-4a00-476f-bd7c-a0bd7084845c",
+    "moves": [
+     "Headbutt",
+     "Smash",
+     "Feast",
+     "Blessed Bolt"
+    ],
+    "helmetId": "af1b4a1b-6f96-4c8b-a093-69249228be85",
+    "legsId": "5f0e33fe-029f-4af1-94bd-e7d67461dbcf"
+   },
+   "df9facab-00f6-4b6f-8d68-d5c5be2d19ac": {
+    "weaponId": "8176b964-c11b-4dac-a0cc-7995d0cb468a",
+    "helmetId": "7217bb8a-ff51-4640-bfb3-c79718bb7a2a",
+    "chestId": "f02fa360-c509-42e7-bf3c-f1af7ee071e6",
+    "legsId": "fc6a0f9d-1be2-4f1b-9114-7acfa8437805",
+    "moves": [
+     "Smash",
+     "Horn Rush",
+     "Pounce",
+     "Strike"
+    ]
+   },
+   "6bb1345b-381e-49d4-8e4b-921cb2d7b8fe": {
+    "weaponId": "dfaacaec-7c6f-4cb7-b2b0-67b8fc3f93e8",
+    "helmetId": "db1af5c1-465b-488a-bb18-73f5071b4503",
+    "chestId": "7f12b1f2-ad25-4543-8c1e-34045a462964",
+    "legsId": "fa103b58-8834-45df-9897-c232952daf37",
+    "moves": [
+     "Smash",
+     "Emulate",
+     "Rush",
+     "Strike"
+    ]
+   },
+   "ccf3f50a-0b0d-46c0-9305-12aaef533c78": {
+    "weaponId": "0efb14ad-315e-4b90-aee4-874732c79bda",
+    "helmetId": "7c2e8de1-1f3c-4b2e-96a7-a7d87a46ec76",
+    "chestId": "a4f09f38-bcd4-4c3a-8a31-29808f1080b1",
+    "legsId": "a1764b7d-7b81-4896-a919-b22b04be593e",
+    "moves": [
+     "Bone Javelin",
      "Power Shot",
-     "Impale",
      "Quickshot",
      "Shot"
     ]
    },
-   "1ea9dd36-8dbc-405d-a38e-97d3c6457cd4": {
-    "weaponId": "f2b00628-6a1b-43e3-b451-8e95e6cada1d",
-    "chestId": "2c6d641e-bab5-425b-9bf0-16b23230e147",
+   "71432c46-3b79-4286-a94d-55bed5e4824a": {
+    "weaponId": "54044eae-6e21-4817-941b-b639c32aa8ae",
+    "helmetId": "230ff18e-c8ca-4025-9950-c11cf5f9da9b",
+    "chestId": "a05e1d64-911e-4e44-b748-d59a53e525e0",
+    "legsId": "e6c229b8-3b41-4d2d-9902-11140a6a3e76",
     "moves": [
-     "Headbutt",
      "Smash",
-     "Impale",
-     "Blessed Bolt"
-    ],
-    "helmetId": "c20272b5-fab4-4777-978f-9062ff0bab81",
-    "legsId": "2cec6a07-bcc0-4c5e-8439-77f24945dd88"
+     "Rush",
+     "Strike",
+     "Hobble Hex"
+    ]
    },
-   "af7ee601-66b3-42f3-a9f3-aa36d1c88f93": {
-    "chestId": "abc8f691-bbed-4d33-95ec-30bf3de17d28",
+   "d7e619e7-bc83-4510-9237-8db784af94ba": {
+    "weaponId": "e43d13b6-f225-4641-921b-6a9ffacaeacd",
+    "helmetId": "f01529f6-84b3-4947-aea5-61b2bdcfd134",
+    "chestId": "379f483e-130d-4bc3-aa9c-7e807330e387",
+    "legsId": "e0816c69-1f0f-4de2-aab7-508ac63ce752",
     "moves": [
      "Smash",
-     "Spirit Blade",
-     "Whiplash",
-     "Strike"
-    ],
-    "weaponId": "006dcd13-a020-4d15-9591-8e6da881fb1e",
-    "helmetId": "a77f8a05-da9c-4505-b682-ce728fc5cfca",
-    "legsId": "3b056f02-9605-4b59-ab51-2335c7d54535"
-   },
-   "41dd4484-6a4a-46d0-8f4f-c2c84fbb9c4c": {
-    "weaponId": "d7f4b43e-226f-4e8b-8f27-ff695cfc218d",
-    "helmetId": "11089933-159a-4fdc-988e-b5ccee45f8a7",
-    "chestId": "55c727d0-b1db-455e-b5db-bf3433889814",
-    "legsId": "fbfabc6e-041d-49d3-8d45-2cbcd9020c5e",
-    "moves": [
-     "Smash",
-     "Horn Rush",
      "Rush",
      "Strike"
     ]
    },
-   "33e2349f-dd34-468f-9401-97baa53379d6": {
-    "weaponId": "b4702656-9db9-426f-9bc3-01b1a4b78087",
-    "helmetId": "794bf6a9-7e97-4642-9965-268a4a8e37bb",
-    "chestId": "7ef94eaa-3066-4052-b2e5-60cbbea9281b",
-    "legsId": "8e45e001-b14d-4818-88e0-a730c9a76906",
+   "51510bfd-0767-4d99-aa23-be89ec781716": {},
+   "865aaca8-0c00-4176-87e4-f93b761a4396": {
     "moves": [
-     "Blast",
-     "Soul Snatch",
-     "Emulate",
-     "Zap"
-    ]
-   },
-   "d35679a3-f448-4dc7-9892-f56660480706": {
-    "weaponId": "19dd31b1-0087-4d1f-881f-cb70e2e8aff3",
-    "helmetId": "93b3b577-ac37-4c08-99a3-47acbfe1efe0",
-    "chestId": "1c8d5e7b-cdd5-4c07-912d-91595eea2ae2",
-    "legsId": "9126130d-6418-4fca-af71-34742f7dc432",
-    "moves": [
-     "Blast",
-     "Blink",
-     "Hobble Hex",
-     "Zap"
-    ]
-   },
-   "2fbd009e-70a8-4aff-9711-a68e8a2e56f2": {
-    "weaponId": "814a01b2-fb0c-4b44-9ec7-174461d786d8",
-    "helmetId": "b0e7eac6-8e95-4292-98a5-64100a715a6c",
-    "chestId": "ae795502-2685-476e-b3e6-d2a4742d7f49",
-    "moves": [
+     "Bone Javelin",
      "Smash",
-     "Rush",
-     "Ambush",
-     "Claw"
-    ],
-    "legsId": "a063617e-0627-4212-9bd5-4ad789a7c019"
-   },
-   "2596342f-cc6d-45c6-bee0-403dc718739f": {},
-   "0a747373-a057-4714-a7b0-36d1e7c92342": {}
+     "Vampiric Bite",
+     "Strike"
+    ]
+   }
   }
  },
  {
@@ -7485,7 +7607,7 @@
    "level": 29,
    "xp": 228
   },
-  "rating": 1026,
+  "rating": 1000,
   "band": "gold",
   "skill": "clever",
   "stats": {
@@ -8821,79 +8943,156 @@
    "level": 30,
    "xp": 0
   },
-  "rating": 986,
+  "rating": 1000,
   "band": "gold",
-  "skill": "poor",
+  "skill": "steady",
   "ai": "normal",
   "stats": {
    "scans": 150,
    "runs": {
     "0": 9,
-    "1": 21,
-    "2": 8
+    "1": 24,
+    "2": 80
    },
    "clears": {
     "0": 7,
-    "1": 6,
-    "2": 1
+    "1": 3
    },
-   "fights": 301,
-   "wins": 277,
-   "playTime": 27075,
-   "species": 20,
-   "gold": 14497,
+   "fights": 695,
+   "wins": 595,
+   "playTime": 60891,
+   "species": 32,
+   "gold": 56597,
    "path": [
     "E:dead:7:L1",
-    "E:dead:10:L2",
-    "E:cleared:9:L3",
-    "E:cleared:7:L4",
-    "E:cleared:8:L4",
+    "E:dead:8:L2",
+    "E:cleared:8:L3",
+    "E:cleared:10:L4",
+    "E:cleared:9:L4",
+    "E:cleared:9:L5",
     "E:cleared:7:L5",
-    "E:cleared:7:L5",
-    "C:dead:13:L6",
-    "E:cleared:8:L7",
-    "C:dead:9:L7",
+    "C:dead:10:L6",
+    "C:dead:8:L6",
     "E:cleared:9:L7",
+    "C:dead:13:L7",
+    "E:cleared:7:L7",
     "C:dead:10:L8",
+    "C:dead:12:L9",
     "C:dead:11:L9",
     "C:dead:16:L10",
-    "C:dead:13:L10",
-    "C:dead:17:L11",
-    "C:dead:13:L12",
-    "C:dead:21:L12",
-    "C:dead:12:L13",
-    "C:cleared:19:L15",
-    "C:dead:16:L15",
-    "C:cleared:17:L17",
-    "C:cleared:20:L19",
-    "H:dead:20:L20",
-    "C:dead:16:L20",
-    "H:dead:9:L21",
-    "C:dead:20:L22",
+    "C:dead:19:L11",
+    "C:retreated:7:L11",
+    "C:retreated:17:L12",
+    "C:dead:17:L12",
+    "C:dead:10:L13",
+    "C:dead:10:L13",
+    "C:cleared:18:L15",
+    "C:dead:9:L15",
+    "C:dead:16:L16",
+    "C:dead:14:L16",
+    "C:cleared:22:L18",
+    "C:dead:13:L18",
+    "C:dead:10:L19",
+    "C:dead:16:L19",
+    "C:cleared:19:L20",
+    "H:dead:3:L21",
+    "C:dead:18:L21",
     "C:dead:16:L22",
-    "C:cleared:18:L23",
-    "H:dead:15:L25",
+    "H:dead:3:L22",
+    "H:dead:8:L22",
+    "H:dead:8:L22",
+    "H:dead:12:L23",
+    "H:dead:7:L23",
+    "H:dead:5:L23",
+    "H:dead:9:L23",
+    "H:dead:6:L24",
+    "H:dead:15:L24",
+    "H:dead:11:L25",
+    "H:dead:6:L25",
     "H:dead:17:L25",
-    "H:dead:9:L26",
-    "H:dead:16:L27",
-    "C:dead:17:L28",
-    "C:cleared:18:L29",
-    "H:dead:8:L29",
-    "C:cleared:19:L30",
-    "H:cleared:18:L30"
+    "H:dead:7:L26",
+    "H:dead:5:L26",
+    "H:dead:16:L26",
+    "H:dead:5:L26",
+    "H:dead:7:L27",
+    "H:dead:10:L27",
+    "H:dead:6:L27",
+    "H:dead:16:L28",
+    "H:dead:13:L28",
+    "H:dead:10:L29",
+    "H:dead:9:L29",
+    "H:dead:16:L29",
+    "H:dead:12:L30",
+    "H:dead:9:L30",
+    "H:dead:7:L30",
+    "H:dead:15:L30",
+    "H:dead:16:L30",
+    "H:dead:10:L30",
+    "H:dead:9:L30",
+    "H:dead:7:L30",
+    "H:dead:7:L30",
+    "H:dead:8:L30",
+    "H:dead:3:L30",
+    "H:dead:3:L30",
+    "H:dead:15:L30",
+    "H:dead:12:L30",
+    "H:dead:9:L30",
+    "H:dead:6:L30",
+    "H:dead:12:L30",
+    "H:dead:23:L30",
+    "H:dead:18:L30",
+    "H:dead:19:L30",
+    "H:dead:13:L30",
+    "H:dead:13:L30",
+    "H:dead:7:L30",
+    "H:dead:12:L30",
+    "H:dead:7:L30",
+    "H:dead:7:L30",
+    "H:dead:9:L30",
+    "H:dead:18:L30",
+    "H:dead:17:L30",
+    "H:dead:16:L30",
+    "H:dead:9:L30",
+    "H:dead:9:L30",
+    "H:dead:6:L30",
+    "H:dead:9:L30",
+    "H:dead:18:L30",
+    "H:dead:13:L30",
+    "H:dead:16:L30",
+    "H:dead:10:L30",
+    "H:dead:15:L30",
+    "H:dead:9:L30",
+    "H:dead:13:L30",
+    "H:dead:14:L30",
+    "H:dead:18:L30",
+    "H:dead:7:L30",
+    "H:dead:16:L30",
+    "H:dead:7:L30",
+    "H:dead:21:L30",
+    "H:dead:17:L30",
+    "H:dead:9:L30",
+    "H:dead:20:L30",
+    "H:retreated:9:L30",
+    "H:dead:10:L30",
+    "H:dead:9:L30",
+    "H:dead:18:L30",
+    "H:dead:17:L30"
    ],
    "klutz": {
-    "level": 10,
-    "trips": 9,
+    "level": 17,
+    "trips": 22,
     "learned": [
-     "Implode",
-     "Mega Smash"
+     "Fissure",
+     "Septic Shock",
+     "Stalactite",
+     "Leaching Vines",
+     "Vampiric Bite"
     ]
    }
   },
   "inventory": [
    {
-    "id": "26c101d2-374e-4431-86b0-6b65da707aa7",
+    "id": "4a3db1f3-0153-4cf8-ae3e-8b16a7425bb9",
     "barcode": "",
     "dropType": "creature",
     "creatureId": "deep_angler",
@@ -8921,203 +9120,20 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": "perfectionist",
-    "createdAt": "2026-11-29T14:04:15.889Z",
-    "level": 27,
-    "xp": 1168,
+    "createdAt": "2026-12-01T18:31:46.557Z",
+    "level": 38,
+    "xp": 1359,
     "learned": [
      "Cripple",
-     "Crippling Shot",
-     "Ambush",
+     "Hobble Hex",
+     "Headbutt",
+     "Impale",
+     "Vampiric Bite",
      "Bone Javelin"
     ]
    },
    {
-    "id": "6021ea4a-f4cf-4a3e-a70e-81fa9a43f738",
-    "barcode": "",
-    "dropType": "creature",
-    "creatureId": "leafblade_scout",
-    "rarity": "uncommon",
-    "roll": 0,
-    "name": "Leafblade Scout",
-    "desc": "Runs the canopy paths with a blade in one hand and a bow on its back.",
-    "proficiency": {
-     "atk": 16,
-     "rng": 12,
-     "mag": 3,
-     "agil": 13,
-     "mdef": 5,
-     "rdef": 5,
-     "magdef": 3,
-     "hp": 15
-    },
-    "moves": [
-     "Strike",
-     "Smash",
-     "Rush"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": null,
-    "createdAt": "2026-11-29T14:04:26.974Z",
-    "level": 14,
-    "xp": 319,
-    "learned": [
-     "Pin Down",
-     "Barrage",
-     "Obsidian Arrows",
-     "Whiplash"
-    ]
-   },
-   {
-    "id": "650c59b2-bad3-4323-86e3-80417049e415",
-    "barcode": "",
-    "dropType": "creature",
-    "creatureId": "rotgut_fly",
-    "rarity": "uncommon",
-    "roll": 0,
-    "name": "Rotgut Fly",
-    "desc": "A bloated fly the size of a dog. It spits what it ate last, and it ate something awful.",
-    "proficiency": {
-     "atk": 4,
-     "rng": 18,
-     "mag": 3,
-     "agil": 21,
-     "mdef": 6,
-     "rdef": 2,
-     "magdef": 7,
-     "hp": 5
-    },
-    "moves": [
-     "Shot",
-     "Power Shot",
-     "Quickshot"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": null,
-    "createdAt": "2026-11-29T14:04:36.740Z",
-    "level": 14,
-    "xp": 419,
-    "learned": [
-     "Divine Strength",
-     "Crippling Shot",
-     "Septic Shock"
-    ]
-   },
-   {
-    "id": "c5982da3-a326-40e0-b18e-48a3e950fb46",
-    "barcode": "sim:20316562:79",
-    "dropType": "creature",
-    "creatureId": "the_watcher",
-    "rarity": "epic",
-    "roll": 0,
-    "name": "The Watcher",
-    "desc": "A Cthulhu-like eye that floats in silence. When it opens fully, something breaks.",
-    "proficiency": {
-     "atk": 9,
-     "rng": 2,
-     "mag": 42,
-     "agil": 12,
-     "mdef": 14,
-     "rdef": 5,
-     "magdef": 18,
-     "hp": 16
-    },
-    "moves": [
-     "Zap",
-     "Blast",
-     "Blink"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": null,
-    "createdAt": "2026-11-29T14:07:41.766Z",
-    "learned": [
-     "Crystal Armour",
-     "Mega Smash"
-    ],
-    "level": 7,
-    "xp": 32
-   },
-   {
-    "id": "293611bb-b5e3-4155-a43a-cbbb7f8b209d",
-    "barcode": "sim:20316562:145",
-    "dropType": "creature",
-    "creatureId": "tunnel_wyrm",
-    "rarity": "epic",
-    "roll": 0,
-    "name": "Tunnel Wyrm",
-    "desc": "Eyeless and armoured in plates of stone. The tunnels it leaves behind are the Labyrinth's oldest.",
-    "proficiency": {
-     "atk": 27,
-     "rng": 3,
-     "mag": 0,
-     "agil": 7,
-     "mdef": 52,
-     "rdef": 23,
-     "magdef": 7,
-     "hp": 81
-    },
-    "moves": [
-     "Strike",
-     "Smash",
-     "Rush"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": "unstoppable_force",
-    "createdAt": "2026-11-29T14:07:41.785Z",
-    "level": 7,
-    "xp": 32,
-    "learned": [
-     "Cripple",
-     "Horn Rush",
-     "Fissure"
-    ]
-   },
-   {
-    "id": "2e2103e1-8756-4b69-885b-0ae13256ef6e",
-    "barcode": "",
-    "dropType": "creature",
-    "creatureId": "tunnel_wyrm",
-    "rarity": "epic",
-    "roll": 0,
-    "name": "Tunnel Wyrm",
-    "desc": "Eyeless and armoured in plates of stone. The tunnels it leaves behind are the Labyrinth's oldest.",
-    "proficiency": {
-     "atk": 27,
-     "rng": 4,
-     "mag": 2,
-     "agil": 6,
-     "mdef": 50,
-     "rdef": 24,
-     "magdef": 8,
-     "hp": 79
-    },
-    "moves": [
-     "Strike",
-     "Smash",
-     "Rush"
-    ],
-    "moveSet": 2,
-    "styleSet": 1,
-    "pctSet": 3,
-    "soulStone": "unstoppable_force",
-    "createdAt": "2026-11-29T14:10:18.061Z",
-    "level": 5,
-    "xp": 1,
-    "learned": [
-     "Cripple",
-     "Fissure",
-     "Horn Rush"
-    ]
-   },
-   {
-    "id": "e5505cb3-d86c-4c77-9850-05947d8558fd",
+    "id": "26c17366-9dcd-4bdf-9ecc-0727e3a73891",
     "barcode": "sim:20316562:3",
     "dropType": "creature",
     "creatureId": "veilstalker",
@@ -9143,35 +9159,119 @@
     "moveSet": 2,
     "styleSet": 1,
     "pctSet": 3,
-    "soulStone": "haunting_presence",
-    "createdAt": "2026-11-29T14:04:15.893Z",
-    "level": 5,
-    "xp": 121,
+    "soulStone": "reckless",
+    "createdAt": "2026-12-01T18:31:46.562Z",
+    "level": 24,
+    "xp": 339,
     "learned": [
-     "Nullifying Voice",
      "Nibble",
-     "Crippling Shot",
-     "Spirit Blade"
+     "Blessed Bolt",
+     "Hobble Hex",
+     "Soul Snatch",
+     "Headbutt",
+     "Vampiric Bite"
     ]
    },
    {
-    "id": "e43462dd-ca5d-4d0f-8722-559e2df186d0",
+    "id": "808f9d2f-debd-4537-b5c2-12bbba4f92bd",
     "barcode": "",
     "dropType": "creature",
-    "creatureId": "hexed_puppet",
+    "creatureId": "thicket_archer",
+    "rarity": "common",
+    "roll": 0,
+    "name": "Thicket Archer",
+    "desc": "Small, green-cloaked, and never where the arrow came from.",
+    "proficiency": {
+     "atk": 5,
+     "rng": 20,
+     "mag": 3,
+     "agil": 10,
+     "mdef": 1,
+     "rdef": 5,
+     "magdef": 3,
+     "hp": 4
+    },
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:31:54.024Z",
+    "level": 22,
+    "xp": 423,
+    "learned": [
+     "Poison Dart",
+     "Razor Arrows",
+     "Bolas Shot",
+     "Whiplash",
+     "Crippling Shot",
+     "Barrage",
+     "Bone Javelin"
+    ]
+   },
+   {
+    "id": "1cbc6396-5881-426d-b541-93ca9f33dd19",
+    "barcode": "sim:20316562:18",
+    "dropType": "creature",
+    "creatureId": "dire_wolf",
     "rarity": "epic",
     "roll": 0,
-    "name": "Hexed Puppet",
-    "desc": "Someone is still working the strings. Nobody has ever seen who.",
+    "name": "Mythiclaw",
+    "desc": "A white beast of the old shrines, horned and taloned. Whatever it judges, it runs down.",
     "proficiency": {
-     "atk": 22,
-     "rng": 4,
-     "mag": 30,
-     "agil": 15,
-     "mdef": 15,
-     "rdef": 17,
-     "magdef": 4,
-     "hp": 20
+     "atk": 35,
+     "rng": 3,
+     "mag": 6,
+     "agil": 34,
+     "mdef": 12,
+     "rdef": 8,
+     "magdef": 13,
+     "hp": 15
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush",
+     "Cripple"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": "reckless",
+    "createdAt": "2026-12-01T18:32:00.077Z",
+    "learned": [
+     "Cripple",
+     "Claw",
+     "Whiplash",
+     "Feast",
+     "Cursed Claw",
+     "Horn Rush"
+    ],
+    "level": 15,
+    "xp": 346
+   },
+   {
+    "id": "bd374dc9-5381-4df0-b956-012c636219cc",
+    "barcode": "sim:20316562:42",
+    "dropType": "creature",
+    "creatureId": "the_watcher",
+    "rarity": "epic",
+    "roll": 0,
+    "name": "The Watcher",
+    "desc": "A Cthulhu-like eye that floats in silence. When it opens fully, something breaks.",
+    "proficiency": {
+     "atk": 11,
+     "rng": 3,
+     "mag": 41,
+     "agil": 12,
+     "mdef": 12,
+     "rdef": 3,
+     "magdef": 19,
+     "hp": 17
     },
     "moves": [
      "Zap",
@@ -9181,27 +9281,113 @@
     "moveSet": 2,
     "styleSet": 1,
     "pctSet": 3,
-    "soulStone": "trickster",
-    "createdAt": "2026-11-29T14:12:56.296Z"
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:32:31.659Z",
+    "learned": [
+     "Healing Blessing",
+     "Implode",
+     "Leaching Vines",
+     "Hobble Hex",
+     "Soul Snatch",
+     "Smite"
+    ],
+    "level": 15,
+    "xp": 346
    },
    {
-    "id": "eaa1f35b-ee02-493b-8036-9e2ad90e7119",
+    "id": "b3027567-5f6f-440d-a274-6445ddc9d39c",
     "barcode": "",
     "dropType": "creature",
-    "creatureId": "deep_angler",
+    "creatureId": "gloom_gnome",
+    "rarity": "uncommon",
+    "roll": 0,
+    "name": "Gloom Gnome",
+    "desc": "Older than the tunnels, by his own account. The orb on his staff remembers the way out; he doesn't.",
+    "proficiency": {
+     "atk": 2,
+     "rng": 3,
+     "mag": 20,
+     "agil": 9,
+     "mdef": 5,
+     "rdef": 5,
+     "magdef": 5,
+     "hp": 25
+    },
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink",
+     "Hobble Hex"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:32:12.364Z",
+    "level": 14,
+    "learned": [
+     "Leaching Vines",
+     "Hobble Hex",
+     "Soul Snatch"
+    ],
+    "xp": 193
+   },
+   {
+    "id": "f52c0d66-08b6-4f9c-a6b7-21b10d81f149",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "flame_imp",
+    "rarity": "uncommon",
+    "roll": 0,
+    "name": "Flame Imp",
+    "desc": "A little devil of red flame with something colder burning inside. Its trident wand spits blue fire.",
+    "proficiency": {
+     "atk": 5,
+     "rng": 2,
+     "mag": 20,
+     "agil": 18,
+     "mdef": 5,
+     "rdef": 2,
+     "magdef": 10,
+     "hp": 6
+    },
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:33:06.323Z",
+    "level": 14,
+    "learned": [
+     "Nullifying Voice",
+     "Voltage Surge",
+     "Obsidian Arrows",
+     "Hobble Hex"
+    ],
+    "xp": 45
+   },
+   {
+    "id": "1bcfd67a-3d3a-4659-b7dc-b576e093b11e",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "glob",
     "rarity": "rare",
     "roll": 0,
-    "name": "Deep Angler",
-    "desc": "A blind cave fish on crooked legs. Follow its glowing lure and you'll never find your way out.",
+    "name": "Glob",
+    "desc": "A slug of green slime with a mouth that never stops melting. What it swallows, it keeps.",
     "proficiency": {
-     "atk": 22,
-     "rng": 3,
-     "mag": 15,
-     "agil": 14,
-     "mdef": 10,
-     "rdef": 11,
-     "magdef": 5,
-     "hp": 30
+     "atk": 14,
+     "rng": 5,
+     "mag": 3,
+     "agil": 3,
+     "mdef": 20,
+     "rdef": 13,
+     "magdef": 4,
+     "hp": 49
     },
     "moves": [
      "Strike",
@@ -9212,937 +9398,704 @@
     "styleSet": 1,
     "pctSet": 3,
     "soulStone": null,
-    "createdAt": "2026-11-29T14:06:39.807Z",
-    "learned": [
-     "Cleansing Water",
-     "Bone Javelin"
-    ]
+    "createdAt": "2026-12-01T18:34:41.396Z",
+    "level": 5
    },
    {
-    "id": "fc6776c3-2fb7-4c7d-b319-d85ced26e40f",
+    "id": "797ed194-571e-4bed-b1a6-544ede6d440b",
     "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "legs",
-    "armorV": 2,
+    "dropType": "creature",
+    "creatureId": "crystalback",
     "rarity": "rare",
-    "roll": 84,
-    "name": "Arrowward Mantle Greaves",
-    "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 15,
-     "rDef": 5,
-     "magDef": 36,
-     "agility": 11,
-     "hp": 33
+    "roll": 0,
+    "name": "Crystalback",
+    "desc": "Its crystalline shell refracts both blade and bolt.",
+    "proficiency": {
+     "atk": 6,
+     "rng": 4,
+     "mag": 7,
+     "agil": 4,
+     "mdef": 15,
+     "rdef": 28,
+     "magdef": 41,
+     "hp": 70
     },
-    "createdAt": "2026-11-29T14:04:15.952Z"
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": null,
+    "createdAt": "2026-12-01T18:40:08.454Z",
+    "level": 5
    },
    {
-    "id": "5aca4e0f-0029-4dd3-bf9d-4a6a906793f0",
+    "id": "bff2a78b-b49f-419d-9d4d-c560738d5c97",
     "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 29,
-    "name": "Polished Chainbolster Chestpiece",
-    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 25,
-     "rDef": 35,
-     "magDef": 5,
-     "agility": 26,
-     "hp": 9
-    },
-    "createdAt": "2026-11-29T14:04:24.692Z",
-    "enchant": "stalwart"
-   },
-   {
-    "id": "35aecd68-084d-46dc-96ca-a92ed64d3732",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 34,
-    "name": "Colossal Shellarmor Chestpiece",
-    "desc": "Chest piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 30,
-     "rDef": 30,
-     "magDef": 0,
-     "agility": 0,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:04:26.110Z"
-   },
-   {
-    "id": "609f40fb-56f2-4bb9-8afc-1512a36d6473",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 60,
-    "name": "Frontier’s Mail Chestpiece",
-    "desc": "Chest piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 15,
-     "rDef": 29,
-     "magDef": 26,
-     "agility": 11,
-     "hp": 19
-    },
-    "createdAt": "2026-11-29T14:04:27.644Z"
-   },
-   {
-    "id": "e610ba45-01b7-48d8-802c-89add408e758",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 69,
-    "name": "Polished Chainbolster Chestpiece",
-    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 41,
-     "rDef": 20,
-     "magDef": 20,
-     "agility": 30,
-     "hp": 9
-    },
-    "createdAt": "2026-11-29T14:04:34.778Z"
-   },
-   {
-    "id": "22c6ca36-9c22-4157-a947-4e9bd775e348",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arcane_nullifier",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 48,
-    "name": "Arcane Nullifier Greaves",
-    "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
-    "stats": {
-     "mDef": 0,
-     "rDef": 19,
-     "magDef": 40,
-     "agility": 20,
-     "hp": 21
-    },
-    "createdAt": "2026-11-29T14:04:59.713Z"
-   },
-   {
-    "id": "15629a48-5774-4fb8-9a9a-6c2de0a79d35",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "juggernaut_platemail",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 5,
-    "name": "Juggernaut Platemail Greaves",
-    "desc": "Legs piece. Defence wall. High defence against every style with decent HP, low agility.",
-    "stats": {
-     "mDef": 47,
-     "rDef": 18,
-     "magDef": 0,
-     "agility": 35,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:05:21.662Z"
-   },
-   {
-    "id": "090af1d1-9771-4c24-91cd-a9ed7609f488",
-    "barcode": "sim:20316562:31",
     "dropType": "item",
     "itemCategory": "weapon",
-    "itemKey": "soul_storm",
+    "itemKey": "aether_shield",
     "rarity": "epic",
-    "roll": 66,
-    "name": "Soul Storm",
-    "desc": "Bruiser magic weapon. High magic and HP, moderate agility.",
+    "roll": 12,
+    "name": "Aether Shield",
+    "desc": "Defensive weapon with magic focus. High HP and agility, moderate magic.",
     "stats": {
-     "melee": 6,
-     "ranged": 15,
+     "melee": 13,
+     "ranged": 16,
      "magic": 40,
-     "agility": 16,
-     "hp": 43
-    },
-    "createdAt": "2026-11-29T14:07:41.744Z"
-   },
-   {
-    "id": "6a9c0556-d1c8-4039-a153-ff8f82ddf8f3",
-    "barcode": "sim:20316562:32",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "frostspire_staff",
-    "rarity": "rare",
-    "roll": 88,
-    "name": "Frostspire Staff",
-    "desc": "Heavy magic weapon. Massive magic damage, low agility.",
-    "stats": {
-     "melee": 0,
-     "ranged": 8,
-     "magic": 35,
-     "agility": 25,
-     "hp": 32
-    },
-    "createdAt": "2026-11-29T14:07:41.744Z"
-   },
-   {
-    "id": "9a59d465-c99e-411c-8f1a-bf89ecab6abd",
-    "barcode": "sim:20316562:43",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 66,
-    "name": "Polished Chainbolster Helm",
-    "desc": "Helmet piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 27,
-     "rDef": 17,
-     "magDef": 33,
-     "agility": 0,
-     "hp": 23
-    },
-    "createdAt": "2026-11-29T14:07:41.749Z"
-   },
-   {
-    "id": "007c74b3-3605-4de1-9752-be1024a45ee1",
-    "barcode": "sim:20316562:50",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "dragonscale_tunic",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 11,
-    "name": "Dragonscale Tunic Chestpiece",
-    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
-    "stats": {
-     "mDef": 37,
-     "rDef": 40,
-     "magDef": 11,
-     "agility": 16,
-     "hp": 16
-    },
-    "createdAt": "2026-11-29T14:07:41.750Z"
-   },
-   {
-    "id": "364b90fd-120f-4dbf-a9b3-938cc42c26f4",
-    "barcode": "sim:20316562:54",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 26,
-    "name": "Colossal Shellarmor Helm",
-    "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 63,
-     "rDef": 0,
-     "magDef": 12,
-     "agility": 7,
-     "hp": 18
-    },
-    "createdAt": "2026-11-29T14:07:41.750Z"
-   },
-   {
-    "id": "4978ffa3-114a-4944-955d-45b8a0d03835",
-    "barcode": "sim:20316562:63",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 34,
-    "name": "Colossal Shellarmor Helm",
-    "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 21,
-     "rDef": 20,
-     "magDef": 32,
-     "agility": 18,
-     "hp": 9
-    },
-    "createdAt": "2026-11-29T14:07:41.759Z",
-    "enchant": "victorious"
-   },
-   {
-    "id": "373bb6ad-143a-42e9-912c-52966b075dd5",
-    "barcode": "sim:20316562:88",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "dragonscale_tunic",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 7,
-    "name": "Dragonscale Tunic Helm",
-    "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
-    "stats": {
-     "mDef": 26,
-     "rDef": 20,
-     "magDef": 26,
-     "agility": 27,
-     "hp": 1
-    },
-    "createdAt": "2026-11-29T14:07:41.767Z"
-   },
-   {
-    "id": "a6fd3d66-ecc4-412a-8a9b-82143da5929f",
-    "barcode": "sim:20316562:95",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "juggernaut_platemail",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 84,
-    "name": "Juggernaut Platemail Helm",
-    "desc": "Helmet piece. Defence wall. High defence against every style with decent HP, low agility.",
-    "stats": {
-     "mDef": 22,
-     "rDef": 33,
-     "magDef": 34,
-     "agility": 23,
-     "hp": 8
-    },
-    "createdAt": "2026-11-29T14:07:41.767Z"
-   },
-   {
-    "id": "e2a53503-7d0d-4a8d-8054-ca923fa64960",
-    "barcode": "sim:20316562:113",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 34,
-    "name": "Polished Chainbolster Chestpiece",
-    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 9,
-     "rDef": 21,
-     "magDef": 20,
-     "agility": 37,
-     "hp": 33
-    },
-    "createdAt": "2026-11-29T14:07:41.777Z"
-   },
-   {
-    "id": "28a7236d-7058-4d87-8c01-2434de36df11",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "stormlash_whip",
-    "rarity": "epic",
-    "roll": 51,
-    "name": "Stormlash Whip",
-    "desc": "Hybrid melee weapon. Balanced melee and ranged capabilities.",
-    "stats": {
-     "melee": 66,
-     "ranged": 23,
-     "magic": 0,
-     "agility": 31,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:09:05.551Z"
-   },
-   {
-    "id": "3e544b7a-781f-4c45-907f-db7d754898d5",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 42,
-    "name": "Polished Chainbolster Chestpiece",
-    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 65,
-     "rDef": 1,
-     "magDef": 42,
-     "agility": 12,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:09:13.226Z"
-   },
-   {
-    "id": "c030e77f-30ec-4cc5-9eb7-fb8d388c8248",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 86,
-    "name": "Arrowward Mantle Greaves",
-    "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 18,
-     "rDef": 51,
-     "magDef": 25,
-     "agility": 5,
-     "hp": 1
-    },
-    "createdAt": "2026-11-29T14:10:08.734Z"
-   },
-   {
-    "id": "e322c335-d3e2-4146-a43f-447114e7be2d",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 63,
-    "name": "Polished Chainbolster Helm",
-    "desc": "Helmet piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 1,
-     "rDef": 20,
-     "magDef": 57,
-     "agility": 42,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:10:34.152Z"
-   },
-   {
-    "id": "be8c6eb2-4fa1-4bc9-942f-5c05e299e429",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "temporal_maul",
-    "rarity": "epic",
-    "roll": 80,
-    "name": "Temporal Maul",
-    "desc": "Heavy melee weapon. Massive melee damage, low agility and HP.",
-    "stats": {
-     "melee": 61,
-     "ranged": 6,
-     "magic": 15,
-     "agility": 17,
-     "hp": 21
-    },
-    "createdAt": "2026-11-29T14:12:24.539Z"
-   },
-   {
-    "id": "3b360c92-23d7-451a-8d20-d18335d1e3a8",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "dragonscale_tunic",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 59,
-    "name": "Dragonscale Tunic Greaves",
-    "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
-    "stats": {
-     "mDef": 34,
-     "rDef": 25,
-     "magDef": 0,
-     "agility": 49,
-     "hp": 12
-    },
-    "createdAt": "2026-11-29T14:12:33.232Z"
-   },
-   {
-    "id": "1f809568-2584-405c-a858-cfc1346392c2",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "chainbound_aegis",
-    "rarity": "epic",
-    "roll": 36,
-    "name": "Chainbound Aegis",
-    "desc": "Defensive weapon with ranged focus. High HP, moderate ranged.",
-    "stats": {
-     "melee": 14,
-     "ranged": 8,
-     "magic": 15,
      "agility": 8,
-     "hp": 75
-    },
-    "createdAt": "2026-11-29T14:13:36.702Z"
-   },
-   {
-    "id": "403e6164-a6e1-41aa-9a70-719d15d6e574",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "dragonscale_tunic",
-    "armorSlot": "chest",
-    "armorV": 2,
-    "rarity": "legendary",
-    "roll": 69,
-    "name": "Dragonscale Tunic Chestpiece",
-    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
-    "stats": {
-     "mDef": 0,
-     "rDef": 20,
-     "magDef": 70,
-     "agility": 14,
-     "hp": 46
-    },
-    "createdAt": "2026-11-29T14:13:47.945Z"
-   },
-   {
-    "id": "52f77b78-e2eb-410d-863c-f06107ddced8",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 73,
-    "name": "Colossal Shellarmor Helm",
-    "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 44,
-     "rDef": 8,
-     "magDef": 22,
-     "agility": 14,
-     "hp": 32
-    },
-    "createdAt": "2026-11-29T14:15:06.617Z"
-   },
-   {
-    "id": "de361a5e-004c-4544-8167-b589972a6572",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "colossal_shellarmor",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 86,
-    "name": "Colossal Shellarmor Greaves",
-    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
-    "stats": {
-     "mDef": 1,
-     "rDef": 22,
-     "magDef": 16,
-     "agility": 18,
      "hp": 43
     },
-    "createdAt": "2026-11-29T14:15:34.952Z"
+    "createdAt": "2026-12-01T18:31:51.899Z"
    },
    {
-    "id": "c1cb43a8-f4c6-4229-b724-ffd0aec18127",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "polished_chainbolster",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 96,
-    "name": "Polished Chainbolster Greaves",
-    "desc": "Legs piece. All-rounder armour. Consistent against every style, never extreme.",
-    "stats": {
-     "mDef": 7,
-     "rDef": 12,
-     "magDef": 27,
-     "agility": 43,
-     "hp": 11
-    },
-    "createdAt": "2026-11-29T14:15:40.711Z"
-   },
-   {
-    "id": "b2eed9bf-3824-4384-99e4-8e7539f999ff",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "serrated_fanblade",
-    "rarity": "epic",
-    "roll": 63,
-    "name": "Serrated Fan-Blade",
-    "desc": "Agile melee weapon. High agility and melee, lower HP.",
-    "stats": {
-     "melee": 32,
-     "ranged": 20,
-     "magic": 0,
-     "agility": 68,
-     "hp": 0
-    },
-    "createdAt": "2026-11-29T14:15:44.316Z"
-   },
-   {
-    "id": "263f9afb-30f7-4cab-b981-96d844dc7ae9",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "epic",
-    "roll": 68,
-    "name": "Arrowward Mantle Greaves",
-    "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 9,
-     "rDef": 47,
-     "magDef": 0,
-     "agility": 24,
-     "hp": 40
-    },
-    "createdAt": "2026-11-29T14:15:46.813Z"
-   },
-   {
-    "id": "aef377a8-6e06-40a1-b132-d3fa506a37fd",
+    "id": "55f05b1a-c473-4e50-a573-611ecaf2776a",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "weapon",
     "itemKey": "void_scythe",
     "rarity": "epic",
-    "roll": 44,
+    "roll": 51,
     "name": "Void Scythe",
     "desc": "Bruiser melee weapon. High melee and HP, moderate agility.",
     "stats": {
-     "melee": 36,
-     "ranged": 27,
-     "magic": 15,
-     "agility": 0,
-     "hp": 42
-    },
-    "createdAt": "2026-11-29T14:16:11.750Z",
-    "enchant": "keen"
-   },
-   {
-    "id": "5a2812de-dd3c-465f-9151-a6e66a441588",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "arrowward_mantle",
-    "armorSlot": "helmet",
-    "armorV": 2,
-    "rarity": "legendary",
-    "roll": 88,
-    "name": "Arrowward Mantle Helm",
-    "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
-    "stats": {
-     "mDef": 45,
-     "rDef": 47,
-     "magDef": 24,
-     "agility": 4,
-     "hp": 30
-    },
-    "createdAt": "2026-11-29T14:16:11.750Z",
-    "enchant": "victorious"
-   },
-   {
-    "id": "4e60d413-9f57-4eee-b685-31bf77e78ecc",
-    "barcode": "",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "stormlash_whip",
-    "rarity": "epic",
-    "roll": 54,
-    "name": "Stormlash Whip",
-    "desc": "Hybrid melee weapon. Balanced melee and ranged capabilities.",
-    "stats": {
-     "melee": 49,
-     "ranged": 25,
-     "magic": 15,
-     "agility": 0,
-     "hp": 31
-    },
-    "createdAt": "2026-11-29T14:16:11.750Z",
-    "enchant": "bounty"
-   },
-   {
-    "id": "7444c32a-6791-45cd-85b1-e7d76382c4ca",
-    "barcode": "sim:20316562:9",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "temporal_maul",
-    "rarity": "rare",
-    "roll": 49,
-    "name": "Temporal Maul",
-    "desc": "Heavy melee weapon. Massive melee damage, low agility and HP.",
-    "stats": {
      "melee": 34,
-     "ranged": 14,
-     "magic": 6,
-     "agility": 10,
-     "hp": 36
+     "ranged": 15,
+     "magic": 15,
+     "agility": 40,
+     "hp": 16
     },
-    "createdAt": "2026-11-29T14:04:15.895Z",
-    "enchant": "leeching"
+    "createdAt": "2026-12-01T18:31:55.724Z"
    },
    {
-    "id": "6dbf563e-2c65-493c-9bc1-bf1d89e3f5eb",
-    "barcode": "sim:20316562:12",
-    "dropType": "item",
-    "itemCategory": "weapon",
-    "itemKey": "frostspire_staff",
-    "rarity": "rare",
-    "roll": 17,
-    "name": "Frostspire Staff",
-    "desc": "Heavy magic weapon. Massive magic damage, low agility.",
-    "stats": {
-     "melee": 11,
-     "ranged": 4,
-     "magic": 41,
-     "agility": 11,
-     "hp": 33
-    },
-    "createdAt": "2026-11-29T14:04:26.974Z"
-   },
-   {
-    "id": "6dbb95ad-fb9b-468c-b803-07234e0755ef",
+    "id": "37c93fef-fd10-4ea4-872c-02f40597ca05",
     "barcode": "",
-    "dropType": "item",
-    "itemCategory": "armor",
-    "armorKey": "frontiers_mail",
-    "armorSlot": "legs",
-    "armorV": 2,
-    "rarity": "rare",
-    "roll": 94,
-    "name": "Frontier’s Mail Greaves",
-    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
-    "stats": {
-     "mDef": 7,
-     "rDef": 11,
-     "magDef": 36,
-     "agility": 18,
-     "hp": 28
-    },
-    "createdAt": "2026-11-29T14:05:18.940Z"
-   },
-   {
-    "id": "b40d58a6-03c5-4e7f-b614-c8922ca7e93c",
-    "barcode": "sim:20316562:21",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "juggernaut_platemail",
     "armorSlot": "helmet",
     "armorV": 2,
-    "rarity": "rare",
-    "roll": 47,
+    "rarity": "epic",
+    "roll": 77,
     "name": "Juggernaut Platemail Helm",
     "desc": "Helmet piece. Defence wall. High defence against every style with decent HP, low agility.",
     "stats": {
-     "mDef": 15,
-     "rDef": 24,
-     "magDef": 17,
-     "agility": 14,
-     "hp": 30
+     "mDef": 25,
+     "rDef": 28,
+     "magDef": 12,
+     "agility": 34,
+     "hp": 21
     },
-    "createdAt": "2026-11-29T14:05:44.615Z",
-    "enchant": "shielded"
+    "createdAt": "2026-12-01T18:32:25.811Z"
    },
    {
-    "id": "ff168457-0927-49e7-bc08-89e17e53b0c1",
+    "id": "6d1f2383-45f8-4b11-b249-d23e857f7297",
+    "barcode": "sim:20316562:26",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "soul_storm",
+    "rarity": "epic",
+    "roll": 9,
+    "name": "Soul Storm",
+    "desc": "Bruiser magic weapon. High magic and HP, moderate agility.",
+    "stats": {
+     "melee": 0,
+     "ranged": 12,
+     "magic": 56,
+     "agility": 0,
+     "hp": 52
+    },
+    "createdAt": "2026-12-01T18:32:31.621Z",
+    "enchant": "leeching"
+   },
+   {
+    "id": "1aa49b0a-7c44-4e53-bd3e-1d718bab99de",
+    "barcode": "sim:20316562:32",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 96,
+    "name": "Dragonscale Tunic Greaves",
+    "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 31,
+     "rDef": 23,
+     "magDef": 0,
+     "agility": 41,
+     "hp": 25
+    },
+    "createdAt": "2026-12-01T18:32:31.622Z"
+   },
+   {
+    "id": "dde5b7bd-5dd0-47c2-9758-262ad6b33070",
+    "barcode": "sim:20316562:76",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "polished_chainbolster",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 47,
+    "name": "Polished Chainbolster Helm",
+    "desc": "Helmet piece. All-rounder armour. Consistent against every style, never extreme.",
+    "stats": {
+     "mDef": 61,
+     "rDef": 15,
+     "magDef": 0,
+     "agility": 36,
+     "hp": 8
+    },
+    "createdAt": "2026-12-01T18:32:31.660Z"
+   },
+   {
+    "id": "84aed1fa-6d90-47c6-98d6-640aad462812",
+    "barcode": "sim:20316562:99",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 36,
+    "name": "Colossal Shellarmor Greaves",
+    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "stats": {
+     "mDef": 17,
+     "rDef": 44,
+     "magDef": 24,
+     "agility": 0,
+     "hp": 35
+    },
+    "createdAt": "2026-12-01T18:32:31.661Z"
+   },
+   {
+    "id": "b3fb3940-36c1-4b20-bfd0-6c395d07ddf7",
+    "barcode": "sim:20316562:133",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 91,
+    "name": "Colossal Shellarmor Greaves",
+    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "stats": {
+     "mDef": 18,
+     "rDef": 13,
+     "magDef": 45,
+     "agility": 15,
+     "hp": 29
+    },
+    "createdAt": "2026-12-01T18:32:31.662Z"
+   },
+   {
+    "id": "cfafeb51-6807-4f94-b54b-bcc83ad40105",
+    "barcode": "sim:20316562:141",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "lightning_trident",
+    "rarity": "epic",
+    "roll": 79,
+    "name": "Lightning Trident",
+    "desc": "Hybrid ranged weapon. Balanced melee and ranged capabilities.",
+    "stats": {
+     "melee": 16,
+     "ranged": 16,
+     "magic": 15,
+     "agility": 34,
+     "hp": 39
+    },
+    "createdAt": "2026-12-01T18:32:31.662Z"
+   },
+   {
+    "id": "e8c49ff8-a56b-4a07-b722-319efaa01fa7",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "polished_chainbolster",
     "armorSlot": "chest",
     "armorV": 2,
-    "rarity": "rare",
-    "roll": 70,
+    "rarity": "epic",
+    "roll": 17,
     "name": "Polished Chainbolster Chestpiece",
     "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
     "stats": {
-     "mDef": 19,
-     "rDef": 1,
-     "magDef": 33,
-     "agility": 35,
-     "hp": 12
+     "mDef": 39,
+     "rDef": 35,
+     "magDef": 38,
+     "agility": 8,
+     "hp": 0
     },
-    "createdAt": "2026-11-29T14:06:12.918Z"
+    "createdAt": "2026-12-01T18:32:44.861Z"
    },
    {
-    "id": "83525ace-f025-4911-8622-5ac827f3e06b",
+    "id": "86d5b546-8804-4d81-9e62-bd0c0ffe7408",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "serrated_fanblade",
+    "rarity": "epic",
+    "roll": 61,
+    "name": "Serrated Fan-Blade",
+    "desc": "Agile melee weapon. High agility and melee, lower HP.",
+    "stats": {
+     "melee": 29,
+     "ranged": 24,
+     "magic": 15,
+     "agility": 37,
+     "hp": 15
+    },
+    "createdAt": "2026-12-01T18:33:19.202Z"
+   },
+   {
+    "id": "a9eb55ad-eb64-4625-9442-2b23fb26f71c",
     "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
-    "armorKey": "arcane_nullifier",
-    "armorSlot": "legs",
+    "armorKey": "juggernaut_platemail",
+    "armorSlot": "helmet",
     "armorV": 2,
-    "rarity": "rare",
-    "roll": 25,
-    "name": "Arcane Nullifier Greaves",
-    "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+    "rarity": "epic",
+    "roll": 65,
+    "name": "Juggernaut Platemail Helm",
+    "desc": "Helmet piece. Defence wall. High defence against every style with decent HP, low agility.",
     "stats": {
-     "mDef": 17,
-     "rDef": 32,
-     "magDef": 35,
-     "agility": 0,
-     "hp": 16
+     "mDef": 42,
+     "rDef": 30,
+     "magDef": 32,
+     "agility": 16,
+     "hp": 0
     },
-    "createdAt": "2026-11-29T14:04:58.650Z"
+    "createdAt": "2026-12-01T18:33:45.088Z"
    },
    {
-    "id": "4ff66c15-abb0-4c34-940f-c0030bdf7443",
-    "barcode": "sim:20316562:25",
+    "id": "5f44d759-16f6-490a-90f6-2ff2cce60ad1",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "polished_chainbolster",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 21,
+    "name": "Polished Chainbolster Helm",
+    "desc": "Helmet piece. All-rounder armour. Consistent against every style, never extreme.",
+    "stats": {
+     "mDef": 1,
+     "rDef": 63,
+     "magDef": 17,
+     "agility": 39,
+     "hp": 0
+    },
+    "createdAt": "2026-12-01T18:33:33.800Z"
+   },
+   {
+    "id": "8282bd1e-250e-41a7-be8b-a4d25615aa76",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 64,
+    "name": "Colossal Shellarmor Chestpiece",
+    "desc": "Chest piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "stats": {
+     "mDef": 52,
+     "rDef": 26,
+     "magDef": 0,
+     "agility": 21,
+     "hp": 21
+    },
+    "createdAt": "2026-12-01T18:33:56.856Z"
+   },
+   {
+    "id": "08c5b558-5e20-4228-9e63-5958c984288a",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 52,
+    "name": "Dragonscale Tunic Greaves",
+    "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 31,
+     "rDef": 37,
+     "magDef": 27,
+     "agility": 11,
+     "hp": 14
+    },
+    "createdAt": "2026-12-01T18:34:18.275Z"
+   },
+   {
+    "id": "c9983113-3902-47ea-bc25-38df222cdc57",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "colossal_shellarmor",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "legendary",
+    "roll": 65,
+    "name": "Colossal Shellarmor Greaves",
+    "desc": "Legs piece. True frontliner plate. Massive MDef + HP, low agility.",
+    "stats": {
+     "mDef": 51,
+     "rDef": 0,
+     "magDef": 50,
+     "agility": 18,
+     "hp": 31
+    },
+    "createdAt": "2026-12-01T18:34:38.018Z"
+   },
+   {
+    "id": "ec29232c-8cf1-449b-983e-523b33d06747",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "dragonscale_tunic",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 97,
+    "name": "Dragonscale Tunic Chestpiece",
+    "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+    "stats": {
+     "mDef": 25,
+     "rDef": 13,
+     "magDef": 24,
+     "agility": 42,
+     "hp": 16
+    },
+    "createdAt": "2026-12-01T18:34:39.196Z"
+   },
+   {
+    "id": "454aa8a2-5b46-40da-b79c-973937d96a28",
+    "barcode": "",
     "dropType": "item",
     "itemCategory": "armor",
     "armorKey": "frontiers_mail",
     "armorSlot": "chest",
     "armorV": 2,
-    "rarity": "rare",
-    "roll": 97,
+    "rarity": "epic",
+    "roll": 34,
     "name": "Frontier’s Mail Chestpiece",
     "desc": "Chest piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
     "stats": {
-     "mDef": 20,
-     "rDef": 0,
-     "magDef": 34,
-     "agility": 19,
-     "hp": 27
+     "mDef": 52,
+     "rDef": 47,
+     "magDef": 20,
+     "agility": 0,
+     "hp": 1
     },
-    "createdAt": "2026-11-29T14:07:41.743Z"
+    "createdAt": "2026-12-01T18:34:59.533Z"
    },
    {
-    "id": "ff444f26-ca1f-4502-985b-05a420dd5eed",
-    "barcode": "sim:20316562:57",
+    "id": "9734e615-ae78-4a8e-9702-feb74f4c8fbc",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "arrowward_mantle",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 95,
+    "name": "Arrowward Mantle Greaves",
+    "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+    "stats": {
+     "mDef": 18,
+     "rDef": 41,
+     "magDef": 13,
+     "agility": 8,
+     "hp": 40
+    },
+    "createdAt": "2026-12-01T18:34:59.533Z"
+   },
+   {
+    "id": "31d8b766-3b67-4ea2-af19-fead1d104387",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "juggernaut_platemail",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 85,
+    "name": "Juggernaut Platemail Helm",
+    "desc": "Helmet piece. Defence wall. High defence against every style with decent HP, low agility.",
+    "stats": {
+     "mDef": 1,
+     "rDef": 24,
+     "magDef": 37,
+     "agility": 41,
+     "hp": 17
+    },
+    "createdAt": "2026-12-01T18:35:44.366Z"
+   },
+   {
+    "id": "91fc0f56-1732-4a7d-aa51-3d89b3b8687f",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "arcane_nullifier",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 45,
+    "name": "Arcane Nullifier Chestpiece",
+    "desc": "Chest piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+    "stats": {
+     "mDef": 33,
+     "rDef": 0,
+     "magDef": 16,
+     "agility": 26,
+     "hp": 45
+    },
+    "createdAt": "2026-12-01T18:35:55.051Z",
+    "enchant": "ironbound"
+   },
+   {
+    "id": "2fd45a1f-0ec3-4524-aea1-de10689be814",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "arrowward_mantle",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 3,
+    "name": "Arrowward Mantle Helm",
+    "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+    "stats": {
+     "mDef": 20,
+     "rDef": 53,
+     "magDef": 24,
+     "agility": 22,
+     "hp": 1
+    },
+    "createdAt": "2026-12-01T18:35:53.290Z"
+   },
+   {
+    "id": "a6274aaf-3d98-420a-b69a-99658adc77e9",
+    "barcode": "",
     "dropType": "item",
     "itemCategory": "weapon",
-    "itemKey": "stormlash_whip",
-    "rarity": "rare",
-    "roll": 66,
-    "name": "Stormlash Whip",
-    "desc": "Hybrid melee weapon. Balanced melee and ranged capabilities.",
+    "itemKey": "chaos_orb",
+    "rarity": "epic",
+    "roll": 41,
+    "name": "Chaos Orb",
+    "desc": "Agile magic weapon. High agility and magic, lower HP.",
     "stats": {
-     "melee": 25,
-     "ranged": 28,
-     "magic": 0,
-     "agility": 18,
-     "hp": 29
+     "melee": 18,
+     "ranged": 0,
+     "magic": 42,
+     "agility": 44,
+     "hp": 16
     },
-    "createdAt": "2026-11-29T14:07:41.750Z",
-    "enchant": "bounty"
+    "createdAt": "2026-12-01T18:36:09.786Z"
+   },
+   {
+    "id": "62b71669-f6c9-4478-82e1-7d6a7c431d67",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 81,
+    "name": "Frontier’s Mail Chestpiece",
+    "desc": "Chest piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 1,
+     "rDef": 20,
+     "magDef": 22,
+     "agility": 44,
+     "hp": 33
+    },
+    "createdAt": "2026-12-01T18:37:02.234Z"
+   },
+   {
+    "id": "58f054f8-3923-4270-92ea-3691538eaf85",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "polished_chainbolster",
+    "armorSlot": "chest",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 22,
+    "name": "Polished Chainbolster Chestpiece",
+    "desc": "Chest piece. All-rounder armour. Consistent against every style, never extreme.",
+    "stats": {
+     "mDef": 26,
+     "rDef": 18,
+     "magDef": 10,
+     "agility": 52,
+     "hp": 14
+    },
+    "createdAt": "2026-12-01T18:37:15.985Z"
+   },
+   {
+    "id": "bfd0f354-a860-4857-84ac-b8fb0fedd09b",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "legs",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 19,
+    "name": "Frontier’s Mail Greaves",
+    "desc": "Legs piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 38,
+     "rDef": 0,
+     "magDef": 24,
+     "agility": 18,
+     "hp": 40
+    },
+    "createdAt": "2026-12-01T18:37:41.175Z"
+   },
+   {
+    "id": "7a7dfdb7-959d-4140-aea1-3052b6672c1f",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "armor",
+    "armorKey": "frontiers_mail",
+    "armorSlot": "helmet",
+    "armorV": 2,
+    "rarity": "epic",
+    "roll": 99,
+    "name": "Frontier’s Mail Helm",
+    "desc": "Helmet piece. Balanced anti-melee armour. Solid MDef + HP with no extreme spikes.",
+    "stats": {
+     "mDef": 22,
+     "rDef": 0,
+     "magDef": 42,
+     "agility": 26,
+     "hp": 30
+    },
+    "createdAt": "2026-12-01T18:41:14.208Z"
+   },
+   {
+    "id": "50f39ccb-e8c3-47c6-bb2f-a3cb098a9a73",
+    "barcode": "",
+    "dropType": "item",
+    "itemCategory": "weapon",
+    "itemKey": "aether_shield",
+    "rarity": "epic",
+    "roll": 43,
+    "name": "Aether Shield",
+    "desc": "Defensive weapon with magic focus. High HP and agility, moderate magic.",
+    "stats": {
+     "melee": 17,
+     "ranged": 10,
+     "magic": 30,
+     "agility": 0,
+     "hp": 63
+    },
+    "createdAt": "2026-12-01T18:41:24.290Z"
    }
   ],
   "equipment": {
-   "26c101d2-374e-4431-86b0-6b65da707aa7": {
-    "weaponId": "28a7236d-7058-4d87-8c01-2434de36df11",
-    "chestId": "403e6164-a6e1-41aa-9a70-719d15d6e574",
+   "4a3db1f3-0153-4cf8-ae3e-8b16a7425bb9": {
+    "weaponId": "55f05b1a-c473-4e50-a573-611ecaf2776a",
+    "chestId": "e8c49ff8-a56b-4a07-b722-319efaa01fa7",
     "moves": [
      "Bone Javelin",
+     "Headbutt",
      "Smash",
-     "Ambush",
      "Rock Toss"
     ],
-    "helmetId": "5a2812de-dd3c-465f-9151-a6e66a441588",
-    "legsId": "3b360c92-23d7-451a-8d20-d18335d1e3a8"
+    "helmetId": "37c93fef-fd10-4ea4-872c-02f40597ca05",
+    "legsId": "c9983113-3902-47ea-bc25-38df222cdc57"
    },
-   "6021ea4a-f4cf-4a3e-a70e-81fa9a43f738": {
-    "weaponId": "be8c6eb2-4fa1-4bc9-942f-5c05e299e429",
-    "chestId": "e610ba45-01b7-48d8-802c-89add408e758",
-    "legsId": "263f9afb-30f7-4cab-b981-96d844dc7ae9",
+   "26c17366-9dcd-4bdf-9ecc-0727e3a73891": {
+    "weaponId": "cfafeb51-6807-4f94-b54b-bcc83ad40105",
     "moves": [
+     "Headbutt",
      "Smash",
-     "Barrage",
-     "Whiplash",
-     "Strike"
+     "Vampiric Bite",
+     "Blessed Bolt"
     ],
-    "helmetId": "52f77b78-e2eb-410d-863c-f06107ddced8"
+    "legsId": "84aed1fa-6d90-47c6-98d6-640aad462812",
+    "helmetId": "dde5b7bd-5dd0-47c2-9758-262ad6b33070",
+    "chestId": "8282bd1e-250e-41a7-be8b-a4d25615aa76"
    },
-   "650c59b2-bad3-4323-86e3-80417049e415": {
-    "weaponId": "1f809568-2584-405c-a858-cfc1346392c2",
-    "helmetId": "e322c335-d3e2-4146-a43f-447114e7be2d",
-    "chestId": "e2a53503-7d0d-4a8d-8054-ca923fa64960",
-    "legsId": "c1cb43a8-f4c6-4229-b724-ffd0aec18127",
+   "808f9d2f-debd-4537-b5c2-12bbba4f92bd": {
+    "weaponId": "bff2a78b-b49f-419d-9d4d-c560738d5c97",
+    "helmetId": "a9eb55ad-eb64-4625-9442-2b23fb26f71c",
     "moves": [
+     "Bone Javelin",
      "Power Shot",
-     "Septic Shock",
-     "Quickshot",
+     "Razor Arrows",
      "Shot"
+    ],
+    "chestId": "ec29232c-8cf1-449b-983e-523b33d06747",
+    "legsId": "1aa49b0a-7c44-4e53-bd3e-1d718bab99de"
+   },
+   "1cbc6396-5881-426d-b541-93ca9f33dd19": {
+    "weaponId": "86d5b546-8804-4d81-9e62-bd0c0ffe7408",
+    "helmetId": "5f44d759-16f6-490a-90f6-2ff2cce60ad1",
+    "chestId": "58f054f8-3923-4270-92ea-3691538eaf85",
+    "legsId": "b3fb3940-36c1-4b20-bfd0-6c395d07ddf7",
+    "moves": [
+     "Feast",
+     "Smash",
+     "Horn Rush",
+     "Claw"
     ]
    },
-   "c5982da3-a326-40e0-b18e-48a3e950fb46": {
-    "weaponId": "090af1d1-9771-4c24-91cd-a9ed7609f488",
-    "helmetId": "a6fd3d66-ecc4-412a-8a9b-82143da5929f",
-    "chestId": "007c74b3-3605-4de1-9752-be1024a45ee1",
-    "legsId": "15629a48-5774-4fb8-9a9a-6c2de0a79d35",
+   "bd374dc9-5381-4df0-b956-012c636219cc": {
+    "weaponId": "6d1f2383-45f8-4b11-b249-d23e857f7297",
+    "helmetId": "31d8b766-3b67-4ea2-af19-fead1d104387",
+    "chestId": "454aa8a2-5b46-40da-b79c-973937d96a28",
+    "legsId": "08c5b558-5e20-4228-9e63-5958c984288a",
     "moves": [
-     "Mega Smash",
+     "Implode",
+     "Smite",
      "Blast",
+     "Zap"
+    ]
+   },
+   "b3027567-5f6f-440d-a274-6445ddc9d39c": {
+    "weaponId": "a6274aaf-3d98-420a-b69a-99658adc77e9",
+    "helmetId": "2fd45a1f-0ec3-4524-aea1-de10689be814",
+    "chestId": "91fc0f56-1732-4a7d-aa51-3d89b3b8687f",
+    "legsId": "9734e615-ae78-4a8e-9702-feb74f4c8fbc",
+    "moves": [
+     "Blast",
+     "Soul Snatch",
      "Blink",
      "Zap"
     ]
    },
-   "293611bb-b5e3-4155-a43a-cbbb7f8b209d": {
-    "weaponId": "b2eed9bf-3824-4384-99e4-8e7539f999ff",
-    "helmetId": "364b90fd-120f-4dbf-a9b3-938cc42c26f4",
-    "chestId": "3e544b7a-781f-4c45-907f-db7d754898d5",
-    "legsId": "de361a5e-004c-4544-8167-b589972a6572",
+   "f52c0d66-08b6-4f9c-a6b7-21b10d81f149": {
+    "weaponId": "50f39ccb-e8c3-47c6-bb2f-a3cb098a9a73",
+    "helmetId": "7a7dfdb7-959d-4140-aea1-3052b6672c1f",
+    "chestId": "62b71669-f6c9-4478-82e1-7d6a7c431d67",
+    "legsId": "bfd0f354-a860-4857-84ac-b8fb0fedd09b",
     "moves": [
-     "Smash",
-     "Horn Rush",
-     "Fissure",
-     "Strike"
+     "Blast",
+     "Voltage Surge",
+     "Blink",
+     "Zap"
     ]
    },
-   "2e2103e1-8756-4b69-885b-0ae13256ef6e": {
-    "weaponId": "aef377a8-6e06-40a1-b132-d3fa506a37fd",
-    "helmetId": "4978ffa3-114a-4944-955d-45b8a0d03835",
-    "chestId": "35aecd68-084d-46dc-96ca-a92ed64d3732",
-    "legsId": "fc6776c3-2fb7-4c7d-b319-d85ced26e40f",
-    "moves": [
-     "Smash",
-     "Horn Rush",
-     "Fissure",
-     "Strike"
-    ]
-   },
-   "e5505cb3-d86c-4c77-9850-05947d8558fd": {
-    "weaponId": "4e60d413-9f57-4eee-b685-31bf77e78ecc",
-    "moves": [
-     "Smash",
-     "Spirit Blade",
-     "Rush",
-     "Strike"
-    ],
-    "chestId": "5aca4e0f-0029-4dd3-bf9d-4a6a906793f0",
-    "helmetId": "9a59d465-c99e-411c-8f1a-bf89ecab6abd",
-    "legsId": "22c6ca36-9c22-4157-a947-4e9bd775e348"
-   },
-   "e43462dd-ca5d-4d0f-8722-559e2df186d0": {},
-   "eaa1f35b-ee02-493b-8036-9e2ad90e7119": {
-    "weaponId": "6a9c0556-d1c8-4039-a153-ff8f82ddf8f3",
-    "helmetId": "373bb6ad-143a-42e9-912c-52966b075dd5",
-    "chestId": "609f40fb-56f2-4bb9-8afc-1512a36d6473",
-    "legsId": "c030e77f-30ec-4cc5-9eb7-fb8d388c8248",
-    "moves": [
-     "Bone Javelin",
-     "Smash",
-     "Rush",
-     "Strike"
-    ]
-   }
+   "1bcfd67a-3d3a-4659-b7dc-b576e093b11e": {},
+   "797ed194-571e-4bed-b1a6-544ede6d440b": {}
   }
  }
 ]

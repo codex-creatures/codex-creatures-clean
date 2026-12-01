@@ -2,10 +2,10 @@
 // with a stand-in client) and the rivals' daily round (lib/pvp/dailyRound.ts).
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { RANKED_FORMATS, RANKED_QUEUES, rankedQueueOf } from "../lib/pvp/ranked";
+import { PRACTICE_RIVALS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUE, isRated, pickPracticeRival, rankedQueueOf } from "../lib/pvp/ranked";
 import { parseFormat } from "../lib/pvp/formats";
 import { ELO_K, eloUpdate } from "../lib/pvp/elo";
-import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked } from "../lib/online/ranked";
+import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked, parseQueue, paired, queueJoin, queuePoll, reportPair } from "../lib/online/ranked";
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
 import { RIVALS } from "../lib/pvp/rivals";
@@ -21,6 +21,36 @@ describe("the queues", () => {
       expect(rankedQueueOf(RANKED_FORMATS[q].id)).toBe(q);
     }
     expect(rankedQueueOf("3v3-rare-15")).toBeUndefined();
+  });
+});
+
+describe("rated and practice (the tournament, 2026-12-02)", () => {
+  it("only 5v5 is rated; 3v3 practice meets one of five rivals, one of each skill, never the last again", () => {
+    expect(RATED_QUEUE).toBe("5v5");
+    expect(isRated(RANKED_FORMATS["5v5"].id)).toBe(true);
+    expect(isRated(RANKED_FORMATS["3v3"].id)).toBe(false);
+    const skills = PRACTICE_RIVALS.map((id) => RIVALS.find((r) => r.id === id)?.skill);
+    expect(new Set(skills).size).toBe(5);
+    for (let i = 0; i < 20; i++) expect(pickPracticeRival("gale", () => i / 20)).not.toBe("gale");
+    for (const id of PRACTICE_RIVALS) expect(RIVALS.some((r) => r.id === id && r.inventory.length > 0)).toBe(true);
+  });
+});
+
+describe("players meeting in the 5v5 queue", () => {
+  it("reads the queue's answers, and asks the server the right things", async () => {
+    expect(parseQueue({ waiting: true })).toEqual({ waiting: true });
+    expect(parseQueue({ match: "m1", host: true, vs: "Craig" })).toEqual({ match: "m1", host: true, vs: "Craig" });
+    expect(parseQueue({ match: "m1" })).toEqual({ match: "m1", host: false, vs: "a player" });
+    expect(parseQueue(null)).toBeNull();
+    expect(paired(parseQueue({ waiting: false }))).toBe(false);
+    const { client, calls } = fakeClient({ queue_join: { waiting: true }, queue_poll: { match: "m2", host: true, vs: "Clarkey" }, pair_result: { before: 1000, after: 1016, rival: { before: 1000, after: 984 } } });
+    expect(await queueJoin(client, RANKED_FORMATS["5v5"].id)).toEqual({ waiting: true });
+    expect(await queuePoll(client, true)).toEqual({ match: "m2", host: true, vs: "Clarkey" });
+    expect(await reportPair(client, { pair: "m2", result: "win", reason: "battle", log: [] })).toEqual({ before: 1000, after: 1016, rival: { before: 1000, after: 984 } });
+    expect(calls.map((c) => c.fn)).toEqual(["queue_join", "queue_poll", "pair_result"]);
+    expect(calls[1].args).toEqual({ leave: true });
+    expect(await queueJoin(fakeClient({}).client, "x")).toBeNull();
+    expect(await reportPair(fakeClient({ pair_result: null }).client, { pair: "m", result: "loss", reason: "forfeit", log: [] })).toBeNull();
   });
 });
 

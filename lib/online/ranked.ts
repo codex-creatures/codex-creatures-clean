@@ -97,6 +97,48 @@ export async function reportRanked(client: SupabaseClient, m: { rival: string; f
   }
 }
 
+// ── Players meeting in the 5v5 queue (the user, 2026-12-02) ──
+// The queue's answer: paired (the match, whether you host, their name), or still waiting.
+export type QueueAnswer = { match: string; host: boolean; vs: string } | { waiting: boolean };
+export function parseQueue(data: unknown): QueueAnswer | null {
+  const o = data as Record<string, unknown> | null;
+  if (!o || typeof o !== "object") return null;
+  if (typeof o.match === "string") return { match: o.match, host: o.host === true, vs: typeof o.vs === "string" && o.vs ? o.vs.slice(0, 16) : "a player" };
+  return typeof o.waiting === "boolean" ? { waiting: o.waiting } : null;
+}
+export const paired = (a: QueueAnswer | null): a is { match: string; host: boolean; vs: string } => !!a && "match" in a;
+
+// Join the 5v5 queue: paired at once with someone waiting, or waiting yourself. null: couldn't be reached.
+export async function queueJoin(client: SupabaseClient, format: string): Promise<QueueAnswer | null> {
+  try {
+    const { data, error } = await timeout(client.rpc("queue_join", { format }));
+    return error ? null : parseQueue(data);
+  } catch {
+    return null;
+  }
+}
+
+// Still waiting? leave: out of the queue (unless you've just been paired: then that's the answer).
+export async function queuePoll(client: SupabaseClient, leave: boolean): Promise<QueueAnswer | null> {
+  try {
+    const { data, error } = await timeout(client.rpc("queue_poll", { leave }));
+    return error ? null : parseQueue(data);
+  } catch {
+    return null;
+  }
+}
+
+// A paired match's result from your side: both ratings move, once. null if it couldn't be posted, or
+// the other player's word got there first (the ladder then has it).
+export async function reportPair(client: SupabaseClient, m: { pair: string; result: DuelResult; reason: OverReason; log: readonly BattleEvent[] }): Promise<RatingMove | null> {
+  try {
+    const { data, error } = await timeout(client.rpc("pair_result", { pair: m.pair, result: m.result, reason: m.reason, log: logToKeep(m.log) }));
+    return error ? null : parseRatingMove(data);
+  } catch {
+    return null;
+  }
+}
+
 export type RoundResult = { a: string; b: string; format: string; winner: "a" | "b" | "draw"; log: readonly BattleEvent[] };
 
 // One rival-against-rival match (the side match after a ranked match you played, lib/pvp/sideMatch.ts). true if it counted.

@@ -37,7 +37,7 @@ export type RivalStats = {
   playTime: number;               // seconds, estimated from what it did
   species: number;
   gold: number;
-  path?: string[];                // each run, in order: "<dungeon>:<outcome>:<rooms>:L<explorer level>" (E the Encampment, C the Cyclops, H the Hydra)
+  path?: string[];                // each run, in order: "<dungeon>:<outcome>:<rooms>:L<explorer level>" (E the Encampment, C the Cyclops, H the Hydra, M the Minotaur)
   klutz?: { level: number; trips: number; learned: string[] }; // its Klutz (he isn't a fighter in PvP; his finds are in its bag)
 };
 
@@ -50,8 +50,8 @@ export type Rival = {
   stats: RivalStats;
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
-  band?: "gold";                  // missing: the Silver band, the first seven (lib/pvp/rivalSim.ts BANDS)
-  skill?: "clever" | "average" | "poor"; // how well it plays (rivalSim.ts SKILLS), apart from how far it got
+  band?: "gold" | "champion";     // missing: the Silver band, the first seven (lib/pvp/rivalSim.ts BANDS)
+  skill?: "champion" | "clever" | "average" | "steady" | "poor"; // how well it plays (rivalSim.ts SKILLS), apart from how far it got
   ai?: AiLevel;                   // the AI it plays ranked with, if not the Hard (a poor player's Normal)
   teams?: Record<string, string[]>; // a clever rival's ranked picks by format id: creature ids, best first, the lead first
 };

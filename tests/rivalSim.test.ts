@@ -7,7 +7,9 @@ import { describe, expect, it } from "vitest";
 import { isCreatureDrop, isItemDrop } from "../lib/types";
 import { findCreatureTemplate } from "../lib/creatures/creatureData";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, goHome, newSim, simRun, simScan, placeRivals, placementPairs, simulateNamed } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, simulateNamed } from "../lib/pvp/rivalSim";
+import { ELO_START } from "../lib/pvp/elo";
+import { existsSync } from "node:fs";
 
 
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
@@ -81,10 +83,15 @@ describe("the rivals in the repo", () => {
   });
 });
 
-// The writer: `npm run pvp:rivals` (scripts/pvp-rivals.mjs) plays each of the fifteen in its own process,
-// side by side (WRITE_RIVALS=part, RIVAL_ONLY=<name>, into PARTS), then WRITE_RIVALS=all places them all
-// afresh (placeRivals) and writes both bands' files.
+// The writer: `npm run pvp:rivals` (scripts/pvp-rivals.mjs) plays the rivals named (all fifteen, or
+// RIVALS_TO_PLAY) each in its own process, side by side (WRITE_RIVALS=part, RIVAL_ONLY=<name>, into
+// PARTS), then WRITE_RIVALS=all writes both bands' files: a rival played comes from its part, one not
+// played stays as the repo has it (its skill and AI set from SKILLS). Everyone starts at ELO_START (the
+// user, 2026-12-02: "when we start everyone is on the same rank"; the placement, placeRivals, is no
+// longer run).
 const PARTS = "lib/pvp/.rival-parts";
+const silverFile = () => JSON.parse(readFileSync("lib/pvp/rivals.json", "utf8")) as Rival[];
+const goldFile = () => JSON.parse(readFileSync("lib/pvp/rivals-gold.json", "utf8")) as Rival[];
 const mode = process.env.WRITE_RIVALS;
 it.skipIf(mode !== "part")("plays one rival", () => {
   mkdirSync(PARTS, { recursive: true });
@@ -94,11 +101,20 @@ it.skipIf(mode !== "part")("plays one rival", () => {
   }
 }, 4 * 60 * 60 * 1000);
 it.skipIf(mode !== "all")("writes the rivals", () => {
-  const part = (n: string) => JSON.parse(readFileSync(`${PARTS}/${n.toLowerCase()}.json`, "utf8")) as Rival;
-  const silver = RIVAL_NAMES.map(part), gold = GOLD_NAMES.map(part);
-  const placed = placeRivals([...silver, ...gold].map(loadRival), undefined, undefined, (line) => console.log(line));
-  const rated = (rs: Rival[]) => rs.map((r) => ({ ...r, rating: placed.find((p) => p.id === r.id)!.rating }));
-  const rivals = [...rated(silver), ...rated(gold)];
+  const kept = (n: string): Rival => {
+    const r = JSON.parse(JSON.stringify([...silverFile(), ...goldFile()].find((x) => x.name === n)!)) as Rival;
+    const skill = SKILLS[n];
+    const { ai: _ai, ...rest } = r;
+    // (A champion not played further yet keeps its Gold band roster: band and AI as a champion's.)
+    return { ...rest, skill, ...(CHAMPION_NAMES.includes(n) ? { band: "champion" as const } : {}), ...(SKILL_AI[skill] !== "hard" ? { ai: SKILL_AI[skill] } : {}) };
+  };
+  const part = (n: string) => {
+    const f = `${PARTS}/${n.toLowerCase()}.json`;
+    return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Rival) : kept(n);
+  };
+  const rated = (rs: Rival[]) => rs.map((r) => ({ ...r, rating: ELO_START }));
+  const silver = rated(RIVAL_NAMES.map(part)), gold = rated(GOLD_NAMES.map(part));
+  const rivals = [...silver, ...gold].map(loadRival);
   for (const r of rivals) {
     const cs = r.inventory.filter(isCreatureDrop);
     const top = [...cs].sort((a, b) => (b.level ?? 1) - (a.level ?? 1)).slice(0, 5);
@@ -106,8 +122,8 @@ it.skipIf(mode !== "all")("writes the rivals", () => {
   }
   console.log(`placed: ${[...rivals].sort((a, b) => b.rating - a.rating).map((r) => `${r.name} (${r.band ?? "silver"}, ${r.skill}) ${r.rating}`).join(", ")}`);
   expect(rivals.flatMap(checkRival)).toEqual([]);
-  writeFileSync("lib/pvp/rivals.json", JSON.stringify(rated(silver), null, 1) + "\n");
-  writeFileSync("lib/pvp/rivals-gold.json", JSON.stringify(rated(gold), null, 1) + "\n");
+  writeFileSync("lib/pvp/rivals.json", JSON.stringify(silver, null, 1) + "\n");
+  writeFileSync("lib/pvp/rivals-gold.json", JSON.stringify(gold, null, 1) + "\n");
 }, 60 * 60 * 1000);
 
 describe("the bands", () => {
@@ -122,16 +138,17 @@ describe("the bands", () => {
     }
     expect(placementPairs(ids, 10)).toEqual(pairs);
   });
-  it("the Gold band is eight; skills are dealt apart from the bands, five of each, the clever carrying their ranked picks", () => {
-    expect(RIVALS.filter((r) => r.band === "gold").map((r) => r.name)).toEqual(GOLD_NAMES);
+  it("the Gold band is eight, two of them champions; skills as the user set them, the taught carrying their ranked picks", () => {
+    expect(RIVALS.filter((r) => r.band === "gold" || r.band === "champion").map((r) => r.name)).toEqual(GOLD_NAMES);
+    expect(RIVALS.filter((r) => r.band === "champion").map((r) => r.name)).toEqual(CHAMPION_NAMES);
     expect(RIVALS.filter((r) => !r.band).map((r) => r.name)).toEqual(RIVAL_NAMES);
     for (const r of RIVALS) expect(r.skill).toBe(SKILLS[r.name]);
-    for (const k of ["clever", "average", "poor"] as const) expect(RIVALS.filter((r) => r.skill === k)).toHaveLength(5);
-    // (Not by band: each band has more than one skill in it.)
-    for (const band of [undefined, "gold"]) expect(new Set(RIVALS.filter((r) => r.band === band).map((r) => r.skill)).size).toBeGreaterThan(1);
+    const count = (k: string) => RIVALS.filter((r) => r.skill === k).length;
+    expect([count("champion"), count("clever"), count("average"), count("steady"), count("poor")]).toEqual([2, 3, 5, 3, 2]);
     for (const r of RIVALS) {
-      expect(r.ai).toBe(r.skill === "poor" ? "normal" : undefined);
-      for (const f of Object.values(RANKED_FORMATS)) expect(r.skill === "clever" ? r.teams?.[f.id]?.length ?? 0 : f.size).toBeGreaterThanOrEqual(f.size);
+      expect(r.ai ?? "hard").toBe(SKILL_AI[r.skill!]);
+      const taught = r.skill === "clever" || r.skill === "champion";
+      for (const f of Object.values(RANKED_FORMATS)) expect(taught ? r.teams?.[f.id]?.length ?? 0 : f.size).toBeGreaterThanOrEqual(f.size);
     }
   });
   it("a clever rival's own order for a queue decides who it brings and who leads", () => {
