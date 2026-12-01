@@ -384,6 +384,20 @@ power 50%), Feast 72%, **Lick Wounds 90%** (the strongest of them, as a Common: 
   that round still lands, and it heals only itself)): heals 30% of its max HP at once and stops
   its bleeding. It costs the turn.
 
+### Attack effects on screen (✅ the user, 2026-12-02)
+
+- Every move plays an effect in the fight: the user's approved map (`lib/fx/moveFx.ts` `MOVE_FX`, tested in
+  tests/moveFx.test.ts: every move in the game is on it). A move missing from it plays its style's effect
+  (melee Smash, ranged Shot, magic Orb). The art: docs/design/art.md, "Attack effects".
+- **One at a time, in the order they happen:** a round's events already play step by step (BattleScreen
+  `playOut`); each move's step now lasts as long as its effect (`moveFxMs`, plus a short beat), so the first
+  attacker's effect finishes before the second one's starts. A move with a second effect (Vampiric Bite's
+  drain, Voltage Surge's aura) plays them back to back in its step.
+- components/BattleFx.tsx draws it over the stage, between the sprites tagged `data-fx-spot`; the target
+  flinches when the effect reaches it (a shot once it has flown: `fxHitMs`). What lies under a side (a poison
+  cloud, Blood Sacrifice's pool, Haemorrhage's blood) is drawn with the Toxic Cloud and Blood Pool loops
+  (components/GroundEffects.tsx).
+
 ### Planned
 
 - 📌 More effects: vampirism, curse/blind, fear (blocks swapping). More moves from encounters,

@@ -108,7 +108,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   cartoonish"), Blood Pool (blood under the foes, its own reds, loops) and Wash (Cleansing
   Water, Water Body, its own water). Made in PixelLab's VFX workbench (no credits) in
   pale bone so a multiply tint gives the colour; the game pack's `whole.png` and `manifest.json` (plus the
-  travelling ones' pieces) in `public/sprites/fx/<name>/`. Played on a mock fight in /lab/fx. Not in battles yet: which move plays which is drafted, awaiting the user.
+  travelling ones' pieces) in `public/sprites/fx/<name>/`. Played on a mock fight in /lab/fx; in battles since 2026-12-02 (docs/design/combat.md, "Attack effects on screen").
+  After adding or changing one: `npm run fx:clips` (writes lib/fx/clips.json from the manifests).
 
 ## The placeholder audit (2026-11-16)
 

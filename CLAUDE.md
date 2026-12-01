@@ -136,6 +136,7 @@ https://github.com/codex-creatures/codex-creatures-clean) as the copy that Verce
 | `npm run lint` | ESLint |
 | `npm run registry:rules` | after changing scan odds, rarity weights, species, weapon/armour kinds or soul stones: writes a migration with the global registry's new rules (then apply it to Supabase). A test fails until it's done |
 | `npm run props:sprites` | after adding art: refreshes the prop builder's list of pictures (lib/props/sprites.json) |
+| `npm run fx:clips` | after adding or changing an attack effect in public/sprites/fx: refreshes lib/fx/clips.json |
 | `npm run pvp:rivals` | plays the ranked ladder's fifteen simulated rivals through the game again side by side (lib/pvp/rivalSim.ts, about 40 min), places them afresh and writes lib/pvp/rivals.json and rivals-gold.json; then a migration with their new ratings; only when the user asks (every player meets these rosters) |
 | `npm run setup:google` | one-off: sets up Google sign-in (the user runs it in their own terminal: it asks for secrets) |
 | `npm run build:offline` | static export into `codex-offline/` with `Play (Windows).bat` (PowerShell server on :8123) |
@@ -167,9 +168,9 @@ kill theirs.
   - `barcodeRegistry.ts`, `scanning.ts`, `drops.ts`, `pvp/` (duels, formats, teams; ranked: `elo`, `ranked`,
     `rivals` + `rivals.json`, `rivalSim`, `rivalGuest`, `rivalMatch`, `dailyRound`, `roundWorker`), `online/` (the one Supabase module
     family: client, registry, cloud saves, friends, duel channel, ranked), `klutz.ts`, `quest.ts`,
-    `tavern.ts`, `save.ts`, `saveFile.ts`, `den3d/` (the Den: its layout, art, bag rule and place ids), `sprites/` (art registry).
+    `tavern.ts`, `save.ts`, `saveFile.ts`, `fx/` (which attack effect each move plays: `moveFx.ts`), `den3d/` (the Den: its layout, art, bag rule and place ids), `sprites/` (art registry).
 - `components/`: `GameScreen.tsx` (the fixed phone screen), `DenFrame`, `BattleScreen`,
-  `BossStage`, `WalkView3D` (the walkable dungeons' renderer, 3D; its play logic in `hooks/useWalkPlay.ts`), `WalkParts` (the stick, the campfire window, the scroll and the maps round it; the 2D view that was here as `WalkView` went on 2026-11-24), `CardGallery` (`CardFace`, the card standard),
+  `BossStage`, `BattleFx` + `FxClip` (the attack effects in a fight), `WalkView3D` (the walkable dungeons' renderer, 3D; its play logic in `hooks/useWalkPlay.ts`), `WalkParts` (the stick, the campfire window, the scroll and the maps round it; the 2D view that was here as `WalkView` went on 2026-11-24), `CardGallery` (`CardFace`, the card standard),
   `LootWindow`, `Help.tsx` (the "?" panels), and others.
 - `public/sprites/`: all art (PixelLab), with IDs in `public/sprites/PIXELLAB.md`.
 - `offline/`: the standalone copy's builder and launchers. `tests/`: Vitest, one file per system.

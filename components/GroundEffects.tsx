@@ -2,14 +2,19 @@
 // components/GroundEffects.tsx
 // What lies under a side's field (lib/combat/battle.ts: ground effects),
 // drawn on the floor beneath its creatures:
-// - the blood pool from Blood Sacrifice: a dark pool that ripples, with a drop
+// - the blood pool from Blood Sacrifice: the Blood Pool effect, with a drop
 //   for each creature it's still waiting on before it bursts (lit drops: already hit);
-// - Haemorrhage's blood: a thinner smear;
-// - a poison cloud (Choking Smog, Implode, the Hydra's breath): a green haze,
+// - Haemorrhage's blood: the Blood Pool, smaller and fainter;
+// - a poison cloud (Choking Smog, Implode, the Hydra's breath): the Toxic Cloud,
 //   with the rounds it has left;
 // - caltrops: spikes scattered on the floor.
+// (The effects: lib/fx/moveFx.ts GROUND_FX, the user's approved loops, 2026-12-02.)
 
 import type { GroundEffect } from "@/lib/combat/battle";
+import { FX_PACKS, GROUND_FX, type FxName } from "@/lib/fx/moveFx";
+import { Loop } from "./FxClip";
+
+const loopOf = (name: FxName) => ({ ...FX_PACKS[name].whole, fps: FX_PACKS[name].fps, loop: true });
 
 export default function GroundEffects({ ground, at }: { ground?: GroundEffect[]; at: React.CSSProperties }) {
   if (!ground?.length) return null;
@@ -20,10 +25,10 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
   return (
     <>
       {trops && <div aria-label="Caltrops" className="ground-caltrops" style={at} />}
-      {gore && <div aria-label={`Blood: toxic damage +${Math.round(gore.amp * 100)}%`} className="ground-gore" style={at} />}
+      {gore && <div aria-label={`Blood: toxic damage +${Math.round(gore.amp * 100)}%`} className="ground-gore" style={at}><Loop clip={loopOf(GROUND_FX.gore!)} style={{ opacity: 0.75 }} /></div>}
       {blood && (
         <div aria-label={`Blood pool: bursts in ${blood.entries - blood.count} more`} className="ground-blood" style={at}>
-          <div className="ground-blood-pool" />
+          <Loop clip={loopOf(GROUND_FX.blood!)} />
           <div className="ground-blood-drops pixel-font">
             {Array.from({ length: blood.entries }, (_, i) => <span key={i} className={i < blood.count ? "on" : undefined} />)}
           </div>
@@ -31,6 +36,7 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
       )}
       {cloud && (
         <div aria-label={`Poison cloud: ${cloud.rounds} rounds left`} className="ground-cloud" style={at}>
+          <Loop clip={loopOf(GROUND_FX.cloud!)} />
           <span className="pixel-font">☁ {cloud.rounds}</span>
         </div>
       )}

@@ -48,6 +48,8 @@ import { sizeHeight, smallerHeight } from "@/lib/creatures/sizes";
 import Glyph from "./Glyph";
 import { loadTavern } from "@/lib/tavern";
 import { trainingIds } from "@/lib/trainingPit";
+import { MOVE_FX, fxHitMs, moveFx, moveFxMs } from "@/lib/fx/moveFx";
+import BattleFx, { type FxShow } from "./BattleFx";
 
 // Fighters face each other: yours (on the left) look right, theirs look left.
 // Most art faces left, so yours is mirrored; art drawn facing right is the other way round.
@@ -80,6 +82,9 @@ export function tutorialSteps(me: Combatant): TutorialStep[] {
 }
 const tutorialLocked = (m: Match) => m.tutorial !== undefined && (m.tutorial < 0 || (m.tutorial === 0 && tutorialSteps(activeOf(m.state.sides.A))[0].allow !== null));
 const STEP_MS = { attack: 950, other: 650, phase: 4200 }; // phase: a boss's phase-change scene
+const FX_TAIL_MS = 150; // a move's step: its effect, then this beat before the next
+// A move used on itself, from its log line ("uses Meditate — …").
+const selfMove = (text: string) => text.split(" — ")[0].replace(/^uses /, "");
 const MOVE_NOTE_MS = 4000; // the last move used stays up at the top this long (the user, 2026-11-20: it went too fast)
 
 // What the screen shows about each team member (gear names etc.).
@@ -110,7 +115,7 @@ export type Fx =
       attackerIndex?: number; targetIndex?: number; evaded?: boolean; landed?: Landed;
       caption: string; move: string; style: Skill["type"] } // caption: who used it ("Foe's Moss Wolf used"); move: what, in its style's colour
   | { id: number; kind: "swap" | "sendIn" | "faint"; side: SideKey }
-  | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string }
+  | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string } // move: a move used on itself (Meditate…)
   | { id: number; kind: "lineup"; side: SideKey; text?: string };
 
 export function rarityColor(r?: Rarity) {
@@ -328,12 +333,15 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
             landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]) }
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
-            ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${e.text.split(" — ")[0].replace(/^uses /, "")}` } : {}),
+            ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
             text: e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} BURST!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
             color: e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
         : { id: ++n, kind: e.type, side: e.side });
       if (e.type === "attack") buzz(attackHaptic(e)); // (Settings → Vibration; off unless switched on)
-      await sleep(e.type === "attack" ? STEP_MS.attack : e.type === "lineup" && e.text ? STEP_MS.phase : STEP_MS.other);
+      // A move's step lasts as long as its effect (components/BattleFx.tsx), so they play one at a time.
+      const moveShow = e.type === "attack" ? moveFx(e.skill) : e.type === "effect" && e.kind === "self" ? MOVE_FX[selfMove(e.text)] : undefined;
+      const base = e.type === "attack" ? STEP_MS.attack : e.type === "lineup" && e.text ? STEP_MS.phase : STEP_MS.other;
+      await sleep(moveShow ? Math.max(base, moveFxMs(moveShow) + FX_TAIL_MS) : base);
       if (!alive.current) return;
     }
     setFx(null);
@@ -381,6 +389,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
   const [open, setOpen] = useState<"bag" | "swap" | "bounce" | "log" | "details" | "races" | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null); // the stage, where the attack effects are drawn
   const toggle = (k: NonNullable<typeof open>) => setOpen((o) => (o === k ? null : k));
   useEscape(open ? () => setOpen(null) : null);
   const match = battle.match!;
@@ -454,11 +463,15 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
 
   // In a room (one foe, or an ambush's two): the room fills the whole stage, banners float over it.
   const roomStage = !foe.boss;
+  // The move this step shows, for its effect (components/BattleFx.tsx).
+  const fxShow: FxShow | null = fx?.kind === "attack" ? { id: fx.id, side: fx.side, attacker: fx.attackerIndex, target: fx.targetIndex, move: fx.move, style: fx.style }
+    : fx?.kind === "effect" && fx.move && MOVE_FX[fx.move] ? { id: fx.id, side: fx.side, attacker: fx.index, move: fx.move, style: "magic" } : null;
 
   return (
     <div className={`battle-layout${ill ? " screen-shake" : ""}`}>
       {/* ── The stage: everything above the dock ── */}
-      <div className={`battle-stage${roomStage ? " battle-stage-room" : ""}`}>
+      <div ref={stageRef} className={`battle-stage${roomStage ? " battle-stage-room" : ""}`}>
+        <BattleFx show={fxShow} stage={stageRef} />
         {moveNote && (
           <div className="stone-panel pixel-font" title={moveNote.move ? `${moveNote.caption} ${moveNote.move}` : moveNote.caption}
             style={{ position: "absolute", top: 6, left: 8, right: 8, zIndex: 5, pointerEvents: "none", textAlign: "center", fontSize: 15, color: "#f1d9a0", padding: "6px 10px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -1042,6 +1055,8 @@ export function Fighter({ f, side, slot, mi, fx, at, maxW, col, tall, aimed, onT
   aimed?: boolean; onTap?: () => void; shrink?: number;
 }) {
     const { anim, float } = fighterFx(side, slot, fx);
+    // The target flinches (or dodges) when the move's effect reaches it: a shot once it's flown.
+    const hitDelay = fx?.kind === "attack" && (anim === "anim-hit" || anim === "anim-dodge") ? fxHitMs(moveFx({ name: fx.move, type: fx.style }).fx) : 0;
     const sprite = mi.creatureId ? fightSprite(mi.creatureId, side === "A") : undefined; // yours from behind, where drawn
     const floats = !!sprite && !!artFor(sprite)?.floats && f.hp > 0;
     return (
@@ -1052,9 +1067,9 @@ export function Fighter({ f, side, slot, mi, fx, at, maxW, col, tall, aimed, onT
         <FighterLabel f={f} side={side} mi={mi} />
         {/* (The floating text sits outside the part rebuilt each step, so it can outlast the step.) */}
         <div style={{ position: "relative", marginTop: 4, ...(sprite && (!maxW || col) ? { width: stageWidth(sprite, mi.creatureId ?? "", col, shrink) } : {}) }}>
-          <div key={`${fx?.id ?? 0}-${side}`} className={anim} style={{ opacity: f.hp <= 0 ? 0.35 : 1, filter: f.hp <= 0 ? "grayscale(1)" : undefined }}>
-            {/* One that floats hangs above its shadow, bobbing (while it's still up). */}
-            <div className={floats ? "float-bob" : undefined} style={aimed ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : undefined}>
+          <div key={`${fx?.id ?? 0}-${side}`} className={anim} style={{ opacity: f.hp <= 0 ? 0.35 : 1, filter: f.hp <= 0 ? "grayscale(1)" : undefined, ...(hitDelay ? { animationDelay: `${hitDelay}ms` } : {}) }}>
+            {/* One that floats hangs above its shadow, bobbing (while it's still up). data-fx-spot: where its attack effects land. */}
+            <div data-fx-spot={`${side}${slot}`} className={floats ? "float-bob" : undefined} style={aimed ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : undefined}>
               {sprite
                 ? <PixelSprite sprite={sprite} scale={3.6} title={f.name} style={{ ...(faceFoe(sprite, side) ? { transform: "scaleX(-1)" } : {}), ...(maxW ? { maxWidth: maxW, height: "auto" } : {}), ...(!maxW || col ? { width: "100%", height: "auto" } : {}),
                   ...(tall ? { width: `calc(${tall} * ${(smallerHeight(mi.creatureId ?? "") * fineWidth(sprite) / fineHeight(sprite)).toFixed(3)})` } : {}) }} />

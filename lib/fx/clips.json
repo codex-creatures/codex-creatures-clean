@@ -1,0 +1,566 @@
+{
+ "aura": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/aura/whole.png",
+   "w": 54,
+   "h": 93,
+   "cols": 4,
+   "frames": 13,
+   "start": 0,
+   "ox": -27,
+   "oy": -83
+  }
+ },
+ "beam": {
+  "fps": 13,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/beam/whole.png",
+   "w": 118,
+   "h": 28,
+   "cols": 3,
+   "frames": 6,
+   "start": 0,
+   "ox": -111,
+   "oy": -50
+  },
+  "impacts": [
+   {
+    "src": "/sprites/fx/beam/part-flash_burst.png",
+    "w": 26,
+    "h": 28,
+    "cols": 2,
+    "frames": 4,
+    "start": 1,
+    "ox": -19,
+    "oy": -50
+   }
+  ],
+  "line": {
+   "src": "/sprites/fx/beam/part-rest.png",
+   "w": 103,
+   "h": 18,
+   "cols": 3,
+   "frames": 6,
+   "start": 0,
+   "ox": -111,
+   "oy": -44
+  }
+ },
+ "bite": {
+  "fps": 20,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/bite/whole.png",
+   "w": 43,
+   "h": 55,
+   "cols": 4,
+   "frames": 13,
+   "start": 0,
+   "ox": -26,
+   "oy": -57
+  }
+ },
+ "blood_drip": {
+  "fps": 15,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/blood_drip/whole.png",
+   "w": 40,
+   "h": 49,
+   "cols": 5,
+   "frames": 24,
+   "start": 0,
+   "ox": -11,
+   "oy": -48
+  }
+ },
+ "blood_pool": {
+  "fps": 12,
+  "loop": true,
+  "whole": {
+   "src": "/sprites/fx/blood_pool/whole.png",
+   "w": 58,
+   "h": 31,
+   "cols": 4,
+   "frames": 16,
+   "start": 0,
+   "ox": -29,
+   "oy": -19
+  }
+ },
+ "burst": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/burst/whole.png",
+   "w": 59,
+   "h": 57,
+   "cols": 4,
+   "frames": 11,
+   "start": 0,
+   "ox": -29,
+   "oy": -61
+  }
+ },
+ "caltrops": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/caltrops/whole.png",
+   "w": 100,
+   "h": 75,
+   "cols": 4,
+   "frames": 14,
+   "start": 0,
+   "ox": -53,
+   "oy": -64
+  }
+ },
+ "claw": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/claw/whole.png",
+   "w": 43,
+   "h": 43,
+   "cols": 3,
+   "frames": 8,
+   "start": 0,
+   "ox": -24,
+   "oy": -50
+  }
+ },
+ "cloud": {
+  "fps": 12,
+  "loop": true,
+  "whole": {
+   "src": "/sprites/fx/cloud/whole.png",
+   "w": 65,
+   "h": 70,
+   "cols": 5,
+   "frames": 20,
+   "start": 0,
+   "ox": -31,
+   "oy": -56
+  }
+ },
+ "cloud_toxic": {
+  "fps": 12,
+  "loop": true,
+  "whole": {
+   "src": "/sprites/fx/cloud_toxic/whole.png",
+   "w": 65,
+   "h": 70,
+   "cols": 5,
+   "frames": 20,
+   "start": 0,
+   "ox": -31,
+   "oy": -56
+  }
+ },
+ "crack": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/crack/whole.png",
+   "w": 105,
+   "h": 82,
+   "cols": 5,
+   "frames": 17,
+   "start": 0,
+   "ox": -56,
+   "oy": -66
+  }
+ },
+ "drain": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/drain/whole.png",
+   "w": 129,
+   "h": 64,
+   "cols": 4,
+   "frames": 11,
+   "start": 1,
+   "ox": -93,
+   "oy": -65
+  }
+ },
+ "flames": {
+  "fps": 12,
+  "loop": true,
+  "whole": {
+   "src": "/sprites/fx/flames/whole.png",
+   "w": 89,
+   "h": 96,
+   "cols": 5,
+   "frames": 24,
+   "start": 0,
+   "ox": -44,
+   "oy": -93
+  }
+ },
+ "guard": {
+  "fps": 18,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/guard/whole.png",
+   "w": 55,
+   "h": 75,
+   "cols": 3,
+   "frames": 9,
+   "start": 0,
+   "ox": -69,
+   "oy": -61
+  }
+ },
+ "hex": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/hex/whole.png",
+   "w": 110,
+   "h": 97,
+   "cols": 4,
+   "frames": 11,
+   "start": 0,
+   "ox": -54,
+   "oy": -80
+  }
+ },
+ "lightning": {
+  "fps": 20,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/lightning/whole.png",
+   "w": 93,
+   "h": 138,
+   "cols": 4,
+   "frames": 14,
+   "start": 0,
+   "ox": -46,
+   "oy": -135
+  }
+ },
+ "lob": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/lob/whole.png",
+   "w": 136,
+   "h": 75,
+   "cols": 4,
+   "frames": 11,
+   "start": 0,
+   "ox": -113,
+   "oy": -87
+  },
+  "projectile": {
+   "src": "/sprites/fx/lob/part-projectile.png",
+   "w": 10,
+   "h": 10,
+   "cols": 3,
+   "frames": 6,
+   "start": 0,
+   "ox": -113,
+   "oy": -56
+  },
+  "impacts": [
+   {
+    "src": "/sprites/fx/lob/part-debris_burst.png",
+    "w": 43,
+    "h": 34,
+    "cols": 3,
+    "frames": 5,
+    "start": 6,
+    "ox": -20,
+    "oy": -46
+   },
+   {
+    "src": "/sprites/fx/lob/part-hit_star.png",
+    "w": 32,
+    "h": 30,
+    "cols": 2,
+    "frames": 4,
+    "start": 6,
+    "ox": -19,
+    "oy": -50
+   }
+  ]
+ },
+ "orb": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/orb/whole.png",
+   "w": 138,
+   "h": 34,
+   "cols": 3,
+   "frames": 7,
+   "start": 0,
+   "ox": -130,
+   "oy": -57
+  },
+  "projectile": {
+   "src": "/sprites/fx/orb/part-magic_orb.png",
+   "w": 33,
+   "h": 14,
+   "cols": 2,
+   "frames": 4,
+   "start": 0,
+   "ox": -133,
+   "oy": -58
+  },
+  "impacts": [
+   {
+    "src": "/sprites/fx/orb/part-flash_burst.png",
+    "w": 24,
+    "h": 26,
+    "cols": 2,
+    "frames": 3,
+    "start": 4,
+    "ox": -16,
+    "oy": -49
+   }
+  ]
+ },
+ "poof": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/poof/whole.png",
+   "w": 67,
+   "h": 52,
+   "cols": 3,
+   "frames": 9,
+   "start": 0,
+   "ox": -36,
+   "oy": -64
+  }
+ },
+ "scream": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/scream/whole.png",
+   "w": 113,
+   "h": 64,
+   "cols": 4,
+   "frames": 11,
+   "start": 0,
+   "ox": -81,
+   "oy": -66
+  }
+ },
+ "shimmer": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/shimmer/whole.png",
+   "w": 84,
+   "h": 67,
+   "cols": 4,
+   "frames": 12,
+   "start": 1,
+   "ox": -42,
+   "oy": -66
+  }
+ },
+ "shot": {
+  "fps": 20,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/shot/whole.png",
+   "w": 148,
+   "h": 30,
+   "cols": 3,
+   "frames": 9,
+   "start": 0,
+   "ox": -132,
+   "oy": -50
+  },
+  "projectile": {
+   "src": "/sprites/fx/shot/part-blaster_bolt.png",
+   "w": 30,
+   "h": 8,
+   "cols": 3,
+   "frames": 5,
+   "start": 0,
+   "ox": -133,
+   "oy": -41
+  },
+  "impacts": [
+   {
+    "src": "/sprites/fx/shot/part-hit_star.png",
+    "w": 32,
+    "h": 30,
+    "cols": 3,
+    "frames": 5,
+    "start": 4,
+    "ox": -21,
+    "oy": -50
+   },
+   {
+    "src": "/sprites/fx/shot/part-spark_burst.png",
+    "w": 45,
+    "h": 23,
+    "cols": 3,
+    "frames": 5,
+    "start": 4,
+    "ox": -29,
+    "oy": -46
+   }
+  ]
+ },
+ "shove": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/shove/whole.png",
+   "w": 104,
+   "h": 75,
+   "cols": 4,
+   "frames": 12,
+   "start": 0,
+   "ox": -53,
+   "oy": -70
+  }
+ },
+ "slash": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/slash/whole.png",
+   "w": 59,
+   "h": 50,
+   "cols": 3,
+   "frames": 8,
+   "start": 0,
+   "ox": -29,
+   "oy": -57
+  }
+ },
+ "smash": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/smash/whole.png",
+   "w": 46,
+   "h": 42,
+   "cols": 3,
+   "frames": 9,
+   "start": 0,
+   "ox": -22,
+   "oy": -54
+  }
+ },
+ "snare": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/snare/whole.png",
+   "w": 58,
+   "h": 52,
+   "cols": 5,
+   "frames": 22,
+   "start": 0,
+   "ox": -29,
+   "oy": -41
+  }
+ },
+ "spit": {
+  "fps": 12,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/spit/whole.png",
+   "w": 150,
+   "h": 52,
+   "cols": 3,
+   "frames": 8,
+   "start": 0,
+   "ox": -118,
+   "oy": -53
+  },
+  "projectile": {
+   "src": "/sprites/fx/spit/part-magic_orb.png",
+   "w": 19,
+   "h": 10,
+   "cols": 2,
+   "frames": 4,
+   "start": 0,
+   "ox": -121,
+   "oy": -48
+  },
+  "impacts": [
+   {
+    "src": "/sprites/fx/spit/part-blood_splat.png",
+    "w": 42,
+    "h": 52,
+    "cols": 2,
+    "frames": 4,
+    "start": 4,
+    "ox": -10,
+    "oy": -53
+   }
+  ]
+ },
+ "stab": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/stab/whole.png",
+   "w": 62,
+   "h": 35,
+   "cols": 3,
+   "frames": 7,
+   "start": 0,
+   "ox": -30,
+   "oy": -48
+  }
+ },
+ "stalactite": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/stalactite/whole.png",
+   "w": 49,
+   "h": 101,
+   "cols": 4,
+   "frames": 11,
+   "start": 0,
+   "ox": -20,
+   "oy": -120
+  }
+ },
+ "volley": {
+  "fps": 16,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/volley/whole.png",
+   "w": 75,
+   "h": 64,
+   "cols": 4,
+   "frames": 10,
+   "start": 1,
+   "ox": -47,
+   "oy": -79
+  }
+ },
+ "wash": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/wash/whole.png",
+   "w": 64,
+   "h": 67,
+   "cols": 4,
+   "frames": 12,
+   "start": 0,
+   "ox": -32,
+   "oy": -40
+  }
+ }
+}

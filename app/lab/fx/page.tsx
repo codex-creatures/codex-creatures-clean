@@ -7,6 +7,7 @@
 // move's colour would. All approved (2026-12-02); the Cloud then went darker, with its own purple for toxic. Nothing is saved.
 
 import { useEffect, useRef, useState } from "react";
+import { AtFeet, BeamLine, Flight, type Clip } from "@/components/FxClip";
 
 // How each effect plays. hit: on the target. self: on the attacker. fly: its projectile flies from the attacker
 // (lob: in an arc), then its impacts play on the target. beam: its line stretched from the attacker to the target.
@@ -51,7 +52,6 @@ const FX: { key: string; label: string; mode: Mode; covers: string }[] = [
 type Sheet = { file: string; columns: number };
 type ManifestClip = { name: string; role?: string; start_frame: number; frames: number; frame: { w: number; h: number }; offset: { x: number; y: number }; sheets: Sheet[] };
 type Manifest = { fps: number; loop: boolean; clips: ManifestClip[] };
-type Clip = { src: string; w: number; h: number; cols: number; frames: number; start: number; fps: number; ox: number; oy: number; loop: boolean };
 const toClip = (key: string, m: Manifest, c: ManifestClip): Clip => ({
   src: `/sprites/fx/${key}/${c.sheets[0].file}`, w: c.frame.w, h: c.frame.h, cols: c.sheets[0].columns, frames: c.frames,
   start: c.start_frame, fps: m.fps, ox: c.offset.x, oy: c.offset.y, loop: m.loop,
@@ -75,92 +75,6 @@ const YOURS = [{ id: "thicket_archer", name: "Thicket Archer", h: 130 }, { id: "
 
 const STAGE_W = 380, STAGE_H = 340;
 const FOE_FEET = { x: 280, y: 220 }, YOUR_FEET = { x: 100, y: 325 };
-type Pt = { x: number; y: number };
-
-// One frame of a sheet, kx by ky screen pixels per art pixel, tinted.
-function Frame({ clip, frame, kx, ky, tint, flip }: { clip: Clip; frame: number; kx: number; ky: number; tint: string | null; flip: boolean }) {
-  const col = frame % clip.cols, row = Math.floor(frame / clip.cols);
-  const rows = Math.ceil(clip.frames / clip.cols);
-  const size = `${clip.cols * clip.w * kx}px ${rows * clip.h * ky}px`, pos = `${-col * clip.w * kx}px ${-row * clip.h * ky}px`;
-  const sheet: React.CSSProperties = { position: "absolute", inset: 0, backgroundImage: `url(${clip.src})`, backgroundSize: size, backgroundPosition: pos, imageRendering: "pixelated" };
-  return (
-    <div style={{ position: "relative", width: clip.w * kx, height: clip.h * ky, transform: flip ? "scaleX(-1)" : undefined }}>
-      <div style={sheet} />
-      {tint && <div style={{ ...sheet, backgroundImage: "none", backgroundColor: tint, mixBlendMode: "multiply",
-        maskImage: `url(${clip.src})`, WebkitMaskImage: `url(${clip.src})`, maskSize: size, WebkitMaskSize: size,
-        maskPosition: pos, WebkitMaskPosition: pos, maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }} />}
-    </div>
-  );
-}
-
-// A frame counter: from the clip's own start frame, then once through (or round and round until untilMs).
-function useFrames(clip: Clip, untilMs?: number) {
-  const [frame, setFrame] = useState(-1);
-  // (Clips are rebuilt on every render, so the timer keys on what it needs, not the object.)
-  const { fps, start } = clip;
-  useEffect(() => {
-    let t: ReturnType<typeof setInterval> | undefined;
-    const delay = setTimeout(() => {
-      setFrame(0);
-      t = setInterval(() => setFrame((f) => f + 1), 1000 / fps);
-    }, (start / fps) * 1000);
-    return () => { clearTimeout(delay); if (t) clearInterval(t); };
-  }, [fps, start]);
-  const played = frame * (1000 / clip.fps);
-  const done = frame >= 0 && (untilMs ? played >= untilMs : !clip.loop && frame >= clip.frames);
-  return { frame: frame < 0 || done ? -1 : frame % clip.frames, done };
-}
-
-// A clip placed at a creature's feet (mirrored about them for a hit from the right). The art faces left like a foe, so
-// one on the user is mirrored when it's yours (it faces the foe on the right).
-function AtFeet({ clip, feet, k, tint, flip, untilMs, onFrame }: { clip: Clip; feet: Pt; k: number; tint: string | null; flip: boolean; untilMs?: number; onFrame?: (f: number) => void }) {
-  const { frame } = useFrames(clip, untilMs);
-  const cb = useRef(onFrame);
-  useEffect(() => { cb.current = onFrame; });
-  useEffect(() => { if (frame >= 0) cb.current?.(frame); }, [frame]);
-  if (frame < 0) return null;
-  const left = flip ? feet.x - (clip.ox + clip.w) * k : feet.x + clip.ox * k;
-  return <div style={{ position: "absolute", left, top: feet.y + clip.oy * k, zIndex: 3, pointerEvents: "none" }}>
-    <Frame clip={clip} frame={frame} kx={k} ky={k} tint={tint} flip={flip} />
-  </div>;
-}
-
-// A projectile flown from one point to another (arced for a lob), facing the way it goes, its own frames cycling.
-function Flight({ clip, from, to, k, tint, arc, ms, onLand }: { clip: Clip; from: Pt; to: Pt; k: number; tint: string | null; arc: number; ms: number; onLand: () => void }) {
-  const [t, setT] = useState(0);
-  const cb = useRef(onLand);
-  useEffect(() => { cb.current = onLand; });
-  useEffect(() => {
-    const start = performance.now();
-    let raf = 0, landed = false;
-    const step = (now: number) => {
-      const p = Math.min(1, (now - start) / ms);
-      setT(p);
-      if (p < 1) raf = requestAnimationFrame(step);
-      else if (!landed) { landed = true; cb.current(); }
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [ms]);
-  if (t >= 1) return null;
-  const at = (p: number) => ({ x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p - arc * 4 * p * (1 - p) });
-  const here = at(t), ahead = at(Math.min(1, t + 0.02));
-  const angle = Math.atan2(ahead.y - here.y, ahead.x - here.x);
-  const frame = Math.floor((t * ms) / (1000 / clip.fps)) % clip.frames;
-  return <div style={{ position: "absolute", left: here.x - (clip.w * k) / 2, top: here.y - (clip.h * k) / 2, zIndex: 3, transform: `rotate(${angle}rad)`, pointerEvents: "none" }}>
-    <Frame clip={clip} frame={frame} kx={k} ky={k} tint={tint} flip={false} />
-  </div>;
-}
-
-// The beam's line, stretched from the attacker to the hit point.
-function BeamLine({ clip, from, to, k, tint }: { clip: Clip; from: Pt; to: Pt; k: number; tint: string | null }) {
-  const { frame } = useFrames(clip);
-  if (frame < 0) return null;
-  const len = Math.hypot(to.x - from.x, to.y - from.y), angle = Math.atan2(to.y - from.y, to.x - from.x);
-  return <div style={{ position: "absolute", left: from.x, top: from.y - (clip.h * k) / 2, zIndex: 3, transformOrigin: `0 ${(clip.h * k) / 2}px`, transform: `rotate(${angle}rad)`, pointerEvents: "none" }}>
-    <Frame clip={clip} frame={frame} kx={len / clip.w} ky={k} tint={tint} flip={false} />
-  </div>;
-}
 
 type Shot = { id: number; key: string; mine: boolean };
 
@@ -232,6 +146,7 @@ export default function FxLab() {
         background: "radial-gradient(ellipse at 50% 80%, #3a362e, #1c1d15 70%)", border: "2px solid #0e0f0c" }}>
         {fighter("theirs")}
         {fighter("mine")}
+        <div style={{ position: "absolute", inset: 0, zIndex: 3, pointerEvents: "none" }}>
         {shot && fx && whole && (fx.mode === "hit" || fx.mode === "drain") && (
           <AtFeet key={shot.id} clip={whole} feet={target.feet} k={k} tint={tint} flip={!mine} onFrame={(f) => { if (f === 2) flinch(target.side); }} />
         )}
@@ -249,6 +164,7 @@ export default function FxLab() {
           <AtFeet key={`${shot.id}-${i}`} clip={c} feet={target.feet} k={k} tint={tint} flip={!mine}
             onFrame={fx.mode === "beam" && i === 0 ? (f) => { if (f === 0) flinch(target.side); } : undefined} />
         ))}
+        </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 8, marginTop: 12, maxWidth: 640 }}>

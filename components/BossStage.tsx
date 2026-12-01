@@ -121,7 +121,7 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
                 {dead ? `🩸 ${side.boss?.regrow ?? ""}` : "🎯"}
               </div>
               <LingeringFloat float={float(i)} id={fx?.id} top={0} />
-              <div key={reaction(i) ? `r-${fx!.id}` : "r"} className={dead ? "boss-dead" : reaction(i)} style={{ marginTop: 4 }}>
+              <div key={reaction(i) ? `r-${fx!.id}` : "r"} data-fx-spot={`B${i}`} className={dead ? "boss-dead" : reaction(i)} style={{ marginTop: 4 }}>
                 <div className={dead ? "" : idle} style={aimed ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : undefined}>
                   <PixelSprite sprite={creatureSprite(id)} scale={size(id)}
                     style={{ ...fit(id), ...(id === "cyclops_hand" && n === 1 ? { transform: "scaleX(-1)" } : {}) }} />
@@ -185,7 +185,7 @@ function HydraBody({ side, infos, fx, target, onTarget, reaction, float }: {
           );
         })}
       </div>
-      <div key={reactKey} className={allDown ? "boss-dead" : react} style={{ position: "relative", width: `calc(${HYDRA_W} * ${BOSS_DEPTH})`, marginTop: 2 }}>
+      <div key={reactKey} data-fx-spot="B" className={allDown ? "boss-dead" : react} style={{ position: "relative", width: `calc(${HYDRA_W} * ${BOSS_DEPTH})`, marginTop: 2 }}>
         <div className={allDown ? "" : "boss-breathe"}>
           <PixelSprite sprite={hydraSprite(down)} scale={3} title="The Hydra" style={{ width: "100%", height: "auto" }} />
         </div>

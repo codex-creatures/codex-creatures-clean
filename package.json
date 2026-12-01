@@ -18,6 +18,7 @@
     "setup:google": "node scripts/setup-google-login.mjs",
     "registry:rules": "node scripts/registry-rules.mjs",
     "props:sprites": "node scripts/props-sprites.mjs",
+    "fx:clips": "node scripts/fx-clips.mjs",
     "pvp:rivals": "node scripts/pvp-rivals.mjs"
   },
   "dependencies": {
