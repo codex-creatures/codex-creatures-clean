@@ -53,13 +53,30 @@ export const MINOTAUR_PARTS: Part[] = [
     weapon: { melee: 42 }, armor: { mDef: 96, rDef: 84, magDef: 72, agility: 90 } },
 ];
 
+// How much tougher than their parts above each boss fights (the user, 2026-12-02: "make the bosses much
+// harder… because how much loot they provide, that should be the true test"; a Lv 21 Pale Rider alone was
+// one-shotting the Hydra, and the Minotaur hit like a Nibble). hp multiplies every part's HP; damage, every
+// hit it lands. 🧪 to play-test: 1 and 1 is the bosses as they were. The Cyclops, the newcomers' first
+// boss, is left as it was. Sims (tests/bossSim.test.ts, a Lv 21 Legendary and two Epics in Epic gear, the
+// hard AI; 20 to 25 fights each), the party's wins at 1× / 1.25× / 1.5× / 2× both: the Hydra 92% / 48% /
+// 24% / 0%, the Minotaur (five of them) 70% / 50% / 20% / 0%. (1.5× damage alone: 60% at both.)
+export const BOSS_TOUGHER: Record<BossKind, { hp: number; damage: number }> = {
+  cyclops:  { hp: 1, damage: 1 },
+  hydra:    { hp: 1.5, damage: 1.5 },
+  minotaur: { hp: 1.5, damage: 1.5 },
+};
+
 // The parts of each boss, in team order.
 export const BOSS_PARTS_OF: Record<BossKind, Part[]> = { cyclops: CYCLOPS_PARTS, hydra: HYDRA_PARTS, minotaur: MINOTAUR_PARTS };
 
-// level: how strong it is (the Labyrinth's CYCLOPS_LEVEL; missing = REF_LEVEL).
-export function bossTeam(kind: BossKind, level?: number): Fighter[] {
+// level: how strong it is (the Labyrinth's CYCLOPS_LEVEL; missing = REF_LEVEL). tougher: BOSS_TOUGHER's (a sim's own to compare).
+export function bossTeam(kind: BossKind, level?: number, tougher = BOSS_TOUGHER[kind]): Fighter[] {
   return BOSS_PARTS_OF[kind].map((p) => {
     const f = buildFighter(CREATURE_BY_ID[p.id], p.weapon, p.armor, undefined, undefined, undefined, undefined, level);
-    return { ...f, name: p.name, stance: p.stance ?? "neutral", ...(p.weakTo ? { weakTo: p.weakTo } : {}), skills: [...CREATURE_BY_ID[p.id].skills] }; // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse)
+    const hp = Math.round(f.maxHp * tougher.hp);
+    // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse; each hit × its damage)
+    const skills = CREATURE_BY_ID[p.id].skills.map((s) => (tougher.damage === 1 || s.damage <= 0 ? s : { ...s, mult: (s.mult ?? 1) * tougher.damage }));
+    return { ...f, name: p.name, stance: p.stance ?? "neutral", ...(p.weakTo ? { weakTo: p.weakTo } : {}), skills,
+      ...(tougher.hp === 1 ? {} : { hp, maxHp: hp, hpMult: (f.hpMult ?? 1) * tougher.hp }) };
   });
 }

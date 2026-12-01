@@ -309,12 +309,16 @@ export default function DuelPage() {
   const vs = params?.vs ?? "your friend";
   const d = duel.current;
   const inDuel = view && (view.phase === "pick" || view.phase === "lead" || view.phase === "battle");
+  // A rated match lost by leaving costs rating: said before you go.
+  const rated = !!params && ((!!params.rival && isRated(params.format.id)) || !!params.pair);
   const leave = () => {
-    if (inDuel && !window.confirm("Leave the duel? You'll lose it.")) return;
+    if (inDuel && !window.confirm(rated ? "Quit the match? It counts as a loss, and your rating drops." : "Leave the duel? You'll lose it.")) return;
     router.push(home);
   };
+  // In the battle the top says only who you're fighting (the user, 2026-12-02); before it, what kind of match.
+  const fighting = view?.phase === "battle" && !!battle.match;
   const frame = (children: React.ReactNode, dock?: React.ReactNode, fill = true) => (
-    <DenFrame title={params ? `${params.rival ? (isRated(params.format.id) ? "Ranked" : "Practice") : params.pair ? "Ranked" : "Duel"} · ${params.format.name}` : "Duel"} icon={params?.rival || params?.pair ? "🏆" : "⚔️"} onBack={leave} backLabel={inDuel ? "Leave" : home === "/pvp" ? "Portal" : "Board"} fill={fill} dock={dock}>{children}</DenFrame>
+    <DenFrame title={fighting && params ? params.vs : params ? `${params.rival ? (isRated(params.format.id) ? "Ranked" : "Practice") : params.pair ? "Ranked" : "Duel"} · ${params.format.name}` : "Duel"} icon={fighting ? undefined : params?.rival || params?.pair ? "🏆" : "⚔️"} onBack={leave} backLabel={inDuel ? "Leave" : home === "/pvp" ? "Portal" : "Board"} fill={fill} dock={dock}>{children}</DenFrame>
   );
   // A ranked match's end: how your rating moved (a fixed line, so nothing jumps while it's fetched).
   const ratingLine = params?.rival || params?.pair ? (
@@ -433,6 +437,7 @@ export default function DuelPage() {
         battle={{ ...battle, act: async (a) => d?.act(a), replace: (i) => d?.replace(i) }}
         waiting={view.phase === "battle" && view.sent}
         clock={view.phase === "battle" && !view.sent ? left(view.deadline) : undefined}
+        onQuit={view.phase === "battle" ? leave : undefined}
         finishedActions={<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>{ratingLine}<button className="pixel-btn" onClick={() => router.push(home)}>{home === "/pvp" ? "Back to the portal" : "Back to the board"}</button></div>}
     />,
   );

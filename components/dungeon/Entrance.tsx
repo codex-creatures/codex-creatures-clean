@@ -9,7 +9,7 @@ import { useGameState } from "@/hooks/useGameState";
 import { TEAM_SLOTS, teamMembers } from "@/lib/teams";
 import BagPacker from "@/components/BagPacker";
 import CreaturePortrait from "@/components/CreaturePortrait";
-import { PARTY_SIZE, squadsOf, entryFee, freeRunsLeft, bagSize, bagName, bagWantsPotions, type DungeonSave, DUNGEONS, DEEP_ROUTE, type DungeonId, labyrinthOpen, LABYRINTH_SCANS, CAMP_ROUTE, CRAWLABLE, scrollOpen, bossLevel, CAMP_CHIEF_LEVEL, DUNGEON_ORDER, minotaurOpen, abyssOpen } from "@/lib/dungeon/run";
+import { PARTY_SIZE, squadsOf, entryFee, freeRunsLeft, bagSize, bagName, bagWantsPotions, type DungeonSave, DUNGEONS, DEEP_ROUTE, type DungeonId, labyrinthOpen, LABYRINTH_SCANS, CAMP_ROUTE, CRAWLABLE, scrollOpen, SPEED_SCROLL_OPEN, bossLevel, CAMP_CHIEF_LEVEL, DUNGEON_ORDER, minotaurOpen, abyssOpen } from "@/lib/dungeon/run";
 import { MINOTAUR_ART } from "@/lib/sprites/creatures";
 import { SectionTitle, loadOwnedCreatures, rarityColor, MUTED, type OwnedCreature } from "@/components/BattleScreen";
 import Help from "@/components/Help";
@@ -41,7 +41,7 @@ const MOTES: [number, number, number][] = [[12, 30, 3], [22, 62, 2], [31, 18, 2]
 function Showcase({ d, n, status, info }: { d: DungeonId; n: number; status: string; info: React.ReactNode }) {
   const s = SHOW[d], name = DUNGEONS[d].name.replace(/^The /, "the ");
   const level = d === 0 ? CAMP_CHIEF_LEVEL : bossLevel(d);
-  const shut = status === "locked" || status === "Speed Scroll only" || status === "Crawl it first";
+  const shut = status === "locked" || status === "Speed Scroll only" || status === "Crawl it first" || status === "Not open yet";
   return (
     <div className="showcase" style={{ background: `radial-gradient(ellipse 60% 55% at 50% 50%, ${s.glow}, transparent 75%), radial-gradient(ellipse at 50% 0%, ${s.sky}, #07090a 70%)` }}>
       <div className="showcase-rays" />
@@ -110,8 +110,9 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
     const last = lab.meta.history?.at(-1)?.d;
     return last !== undefined && unlocked(last) ? last : labOpen && (lab.meta.campClears ?? 0) > 0 ? 1 : 0;
   });
-  // Dungeon Crawling (the default) or Speed Scroll. (The quest's run is always walked: lib/dungeon/tutorialRun.ts.)
-  const [mode, setMode] = useState<"crawl" | "scroll">("crawl");
+  // Dungeon Crawling (the default) or Speed Scroll, while the scroll's open (SPEED_SCROLL_OPEN). (The quest's run is always walked: lib/dungeon/tutorialRun.ts.)
+  const [mode0, setMode] = useState<"crawl" | "scroll">("crawl");
+  const mode = SPEED_SCROLL_OPEN ? mode0 : "crawl";
   const dungeon: DungeonId = quest ? 1 : unlocked(picked) ? picked : 0;
   const walking = quest || mode === "crawl";
   const notBuilt = walking && !CRAWLABLE.includes(dungeon); // Dungeon Crawling isn't there yet
@@ -151,15 +152,15 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
       {!quest && (
         <div style={{ display: "grid", gap: 6, marginBottom: 10 }}>
           {/* Dungeon Crawling (the default) or Speed Scroll. */}
-          <div role="tablist" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+          {SPEED_SCROLL_OPEN && <div role="tablist" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
             {([["crawl", "🔥 Dungeon Crawling"], ["scroll", "📜 Speed Scroll"]] as const).map(([m, label]) => (
               <button key={m} role="tab" aria-selected={mode === m} className="chip" data-active={mode === m} onClick={() => setMode(m)}
                 style={{ minHeight: 44, textTransform: "none", fontSize: 14 }}>{label}</button>
             ))}
-          </div>
+          </div>}
           {/* The dungeon picked, as a showcase: its boss on its own lit backdrop (the UI overhaul, 2026-11-17). */}
           <Showcase d={dungeon} n={ROWS.indexOf(dungeon) + 1}
-            status={!unlocked(dungeon) ? "locked" : mode === "crawl" && !CRAWLABLE.includes(dungeon) ? "Speed Scroll only" : crawlFirst(dungeon) ? "Crawl it first" : priceOf(dungeon)}
+            status={!unlocked(dungeon) ? "locked" : mode === "crawl" && !CRAWLABLE.includes(dungeon) ? (SPEED_SCROLL_OPEN ? "Speed Scroll only" : "Not open yet") : crawlFirst(dungeon) ? "Crawl it first" : priceOf(dungeon)}
             info={(() => { const name = DUNGEONS[dungeon].name.replace(/^The /, ""), d = dungeon; return (
               <Help title={name} label={`About ${name}`} icon="i">
                 <ul>
@@ -169,7 +170,8 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
                   <li>Entry: <b>{priceOf(d)}</b>{d === 0 && freeRunsLeft(lab.meta) > 0 ? ` (${freeRunsLeft(lab.meta)} free run${freeRunsLeft(lab.meta) === 1 ? "" : "s"} left)` : ""}.</li>
                   {d > 0 && <li>Foes carry codex moves of their race (up to {d === 1 ? "Uncommon" : d === 2 ? "Rare" : "Epic"}).</li>}
                   <li>Beaten <b>{beaten(d)}×</b>.</li>
-                  <li>{CRAWLABLE.includes(d) ? `Dungeon Crawling: walk it yourself by torchlight. Speed Scroll: pick your way room by room on the map${scrollOpen(d, lab.meta) ? "" : ", once you've beaten it crawling"}.` : "Speed Scroll only for now: pick your way room by room on the map."}</li>
+                  {SPEED_SCROLL_OPEN ? <li>{CRAWLABLE.includes(d) ? `Dungeon Crawling: walk it yourself by torchlight. Speed Scroll: pick your way room by room on the map${scrollOpen(d, lab.meta) ? "" : ", once you've beaten it crawling"}.` : "Speed Scroll only for now: pick your way room by room on the map."}</li>
+                    : !CRAWLABLE.includes(d) && <li>Not open yet: its halls are still being dug.</li>}
                 </ul>
               </Help>
             ); })()} />
@@ -280,7 +282,7 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
         {/* Enter, with what's inside behind the "?". */}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button onClick={enter} disabled={!canPay || full.length > 0 || notBuilt || scrollShut} className="pixel-btn" style={{ flex: 1, minWidth: 0, fontSize: freeLeft > 0 ? 15 : 19, padding: "10px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{/* (smaller with the free runs left in it, so it stays one line) */}
-            {notBuilt ? "Speed Scroll only for now" : scrollShut ? "Beat it crawling first" : <>{walking ? "🔥" : DUNGEON_ICONS[dungeon]} Enter {DUNGEONS[dungeon].name.replace("The", "the")} {freeLeft > 0 ? `(free · ${freeLeft} left)` : fee === 0 ? "(free)" : `(${fee} gold)`}</>}
+            {notBuilt ? (SPEED_SCROLL_OPEN ? "Speed Scroll only for now" : "Not open yet") : scrollShut ? "Beat it crawling first" : <>{walking ? "🔥" : DUNGEON_ICONS[dungeon]} Enter {DUNGEONS[dungeon].name.replace("The", "the")} {freeLeft > 0 ? `(free · ${freeLeft} left)` : fee === 0 ? "(free)" : `(${fee} gold)`}</>}
           </button>
           <Help title="The labyrinth">
             <ul>

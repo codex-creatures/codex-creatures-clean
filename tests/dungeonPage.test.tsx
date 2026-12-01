@@ -26,6 +26,13 @@ import { createBattle } from "@/lib/combat/battle";
 
 // ── Stand-ins for what draws to a canvas, and for the battle ──────────────
 const push = vi.fn();
+// The Speed Scroll is shut in the game (run.ts SPEED_SCROLL_OPEN), but its code still plays any scroll run
+// already under way in a save: the pinned runs below open it to keep playing it through.
+const scroll = vi.hoisted(() => ({ open: true }));
+vi.mock("@/lib/dungeon/run", async (orig) => {
+  const real = await orig<typeof import("@/lib/dungeon/run")>();
+  return { ...real, get SPEED_SCROLL_OPEN() { return scroll.open; } };
+});
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: push, back: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/dungeon" }));
 vi.mock("@/components/DungeonRoomView", () => ({
   default: ({ run, open, onGo, onObject, onFight }: { run: DungeonRun; open: boolean; onGo: (id: string) => void; onObject?: () => void; onFight?: () => void }) => (
@@ -312,4 +319,16 @@ describe("people who wander, on the Labyrinth screen", () => {
     expect(props().scroll).toBe(true);
     await unmount();
   }, 60_000);
+});
+
+describe("the Speed Scroll, shut", () => {
+  it("leaves no way to pick it at the entrance: every run is walked, and a dungeon that can't be yet says it's not open", async () => {
+    scroll.open = false;
+    try {
+      seedSave(); crawledIt(); await mount();
+      expect(text()).not.toContain("Speed Scroll");
+      expect(find(/Enter the Encampment/)?.textContent).toContain("🔥");
+      await unmount();
+    } finally { scroll.open = true; }
+  });
 });

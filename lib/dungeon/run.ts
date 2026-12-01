@@ -1323,6 +1323,7 @@ export type DungeonRun = {
   illnesses?: Illness[];       // …the illnesses going on, each counting down on its own (decision 39)
   runNumber: number;           // 1 = your first ever run
   startedAt: string;
+  wonAt?: string;              // when its boss fell (ISO time, stamped by saveDungeon): where its clear time stops
   party: string[];             // creature drop ids (1 to PARTY_SIZE)
   team: string[];              // the ones that fight (up to teamSize)
   hp: Record<string, number>;  // share of max HP left, 0–1 (0 = knocked out)
@@ -1532,6 +1533,7 @@ export type DungeonMeta = {
   teamPick?: number;                 // the entrance: the team last picked (lib/teams.ts; missing = free pick)
   walkClears?: DungeonId[];          // the dungeons you've beaten by Dungeon Crawling (missing = none): scrollOpen
   history?: RunRecord[];             // the last RUN_HISTORY runs, newest last (missing = none recorded yet)
+  best?: Partial<Record<DungeonId, number>>; // each dungeon's fastest clear, in seconds (missing = none yet): the Wins leaderboards
 };
 
 // ── Run history (the user, 2026-11-21) ─────────────────────────────
@@ -1570,6 +1572,10 @@ export const CRAWLABLE: DungeonId[] = [0, 1, 2, 4];
 // Speed Scroll opens for a dungeon once you've beaten it crawling (the user, 2026-11-14), at the same
 // fee. Those that can't be crawled yet are Speed Scroll only, so always open.
 export const scrollOpen = (d: DungeonId, meta: DungeonMeta) => !CRAWLABLE.includes(d) || !!meta.walkClears?.includes(d);
+// The Speed Scroll is shut for now (the user, 2026-12-02: "I'll make it a mini game or something, but
+// don't make it possible to play"): the entrance has no toggle, so every run is walked. Its code stays,
+// so a scroll run already under way in a save still plays to its end.
+export const SPEED_SCROLL_OPEN = false;
 
 // ── The healing pool (in the Den) ──────────────────────────────────
 // Hurt creatures heal slowly in real time, on one clock for everyone: it
@@ -1654,7 +1660,7 @@ export function retireRunCodexes(run: DungeonRun): DungeonRun {
 // Never over a run from a newer version of the game: whatever this copy of the game
 // does, the stored run is kept exactly as it is, and only the rest is written.
 export function saveDungeon(save: DungeonSave) {
-  const next: DungeonSave = { ...save };
+  const next: DungeonSave = { ...save, run: stampWon(save.run) };
   delete next.held;
   const stored = (readSave()[SAVE_FIELD] as Partial<DungeonSave> | undefined)?.run;
   writeSaveField(SAVE_FIELD, unsupportedRun(stored) ? { ...next, run: stored } : next);
@@ -1665,13 +1671,26 @@ export function saveDungeon(save: DungeonSave) {
 // heal at the pool.
 export const freeHealing = (meta: DungeonMeta) => HEAL_AT_HOME || meta.clears === 0;
 
+// A clear's time runs from going in to the boss falling (the user, 2026-12-02: the Wins leaderboards show
+// each player's record), so the haul and the walk home don't count. Every save after the boss falls
+// goes through saveDungeon, which stamps the moment it first sees the run won.
+export const stampWon = (run: DungeonRun | null, now = Date.now()): DungeonRun | null =>
+  run && !run.wonAt && (run.status === "cleared" || wonAtTop(run)) ? { ...run, wonAt: new Date(now).toISOString() } : run;
+// The clear's time in seconds (a run won without a stamp: to its end).
+export const clearSeconds = (run: DungeonRun, now = Date.now()) =>
+  Math.max(1, Math.round(((run.wonAt ? Date.parse(run.wonAt) : now) - Date.parse(run.startedAt)) / 1000) || 1);
+function bestClear(meta: DungeonMeta, run: DungeonRun, now: number): DungeonMeta {
+  const d = dungeonOf(run), secs = clearSeconds(run, now), was = meta.best?.[d];
+  return was !== undefined && was <= secs ? meta : { ...meta, best: { ...meta.best, [d]: secs } };
+}
+
 // The run is over (any way): bring the hurt creatures home.
 export function endRun(save0: DungeonSave, now = Date.now()): DungeonSave {
   const run = save0.run;
   if (!run) return save0;
   // The pool catches up first (everyone left at home has been healing all along).
   const meta = soak(save0.meta, now);
-  const save = { ...save0, meta: { ...meta, history: [...(meta.history ?? []), runRecord(run, now)].slice(-RUN_HISTORY) } };
+  const save: DungeonSave = { ...save0, meta: { ...meta, history: [...(meta.history ?? []), runRecord(run, now)].slice(-RUN_HISTORY) } };
   const injuries = { ...save.meta.injuries };
   const healed = freeHealing(save.meta);
   for (const id of run.party) {
@@ -1681,6 +1700,7 @@ export function endRun(save0: DungeonSave, now = Date.now()): DungeonSave {
   const cleared = run.status === "cleared" || wonAtTop(run);
   // (Beaten walking: Speed Scroll opens for it, scrollOpen.)
   if (cleared && run.walk && !save.meta.walkClears?.includes(dungeonOf(run))) save.meta = { ...save.meta, walkClears: [...(save.meta.walkClears ?? []), dungeonOf(run)] };
+  if (cleared) save.meta = bestClear(save.meta, run, now);
   if (dungeonOf(run) === 0) {
     return { meta: { ...save.meta, injuries, campClears: (save.meta.campClears ?? 0) + (cleared ? 1 : 0) }, run: null };
   }

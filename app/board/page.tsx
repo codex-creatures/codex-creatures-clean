@@ -16,7 +16,7 @@ import DenFrame from "@/components/DenFrame";
 import { onlineClient, onlineConfig } from "@/lib/online/client";
 import { fetchBoard } from "@/lib/online/leaderboard";
 import FriendList, { useFriends } from "@/components/FriendList";
-import { BOARD_INFO, BOARD_KINDS, DUNGEON_SHORT, boardKey, perDungeon, boardValue, dungeonName, type Board, type BoardKind } from "@/lib/leaderboard";
+import { BOARD_INFO, BOARD_KINDS, DUNGEON_SHORT, boardKey, perDungeon, boardValue, clearTime, dungeonName, type Board, type BoardKind } from "@/lib/leaderboard";
 import { DUNGEON_ORDER, loadDungeon, type DungeonId } from "@/lib/dungeon/run";
 import { useGameState } from "@/hooks/useGameState";
 import { hasBookPlans } from "@/lib/tavern";
@@ -134,9 +134,11 @@ export default function QuestBoardPage() {
               view.board.top.length === 0
                 ? <p style={{ color: MUTED, fontSize: 14, textAlign: "center", marginTop: 24 }}>Nobody&apos;s on this board yet.</p>
                 : view.board.top.map((r, i) => (
-                  <div key={i} style={{ display: "grid", gridTemplateColumns: "3em 1fr auto 44px", alignItems: "center", gap: 8, minHeight: 44, borderBottom: "1px solid rgba(255,255,255,0.06)", color: r.me ? GOLD : "#d8d4c8", fontWeight: r.me ? 700 : 400 }}>
+                  <div key={i} style={{ display: "grid", gridTemplateColumns: "3em 1fr auto auto 44px", alignItems: "center", gap: 8, minHeight: 44, borderBottom: "1px solid rgba(255,255,255,0.06)", color: r.me ? GOLD : "#d8d4c8", fontWeight: r.me ? 700 : 400 }}>
                     <span className="pixel-font" style={{ fontSize: 15 }}>{MEDALS[r.rank - 1] ?? `#${r.rank}`}</span>
                     <span style={{ fontSize: 15, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={r.name}>{r.name}</span>
+                    {/* A Wins board: the player's record clear time, next to how many times they've won (its space kept elsewhere). */}
+                    <span className="pixel-font" title="Record clear time" style={{ fontSize: 13, color: "#a9a49a", visibility: kind === "wins" && r.best ? "visible" : "hidden" }}>⏱ {clearTime(r.best ?? 0)}</span>
                     <span className="pixel-font" style={{ fontSize: 15 }}>{boardValue(kind, r.value)}</span>
                     {/* Add as a friend: ✓ once added; the space stays on your own row. */}
                     {r.id && !r.me && friendIds.has(r.id)
@@ -157,7 +159,7 @@ export default function QuestBoardPage() {
 
           {/* You, wherever you are on the board (always one line, so the list never shifts; not on the quest tabs). */}
           {!quests && <div className="pixel-font" style={{ fontSize: 14, color: GOLD, minHeight: 20, visibility: board && !showFriends ? "visible" : "hidden" }}>
-            {board?.me ? `You: #${board.me.rank} · ${boardValue(kind, board.me.value)}` : "You're not on this board yet."}
+            {board?.me ? `You: #${board.me.rank} · ${boardValue(kind, board.me.value)}${kind === "wins" && board.me.best ? ` · ⏱ ${clearTime(board.me.best)}` : ""}` : "You're not on this board yet."}
           </div>}
         </div>
       </div>

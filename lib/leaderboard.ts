@@ -15,6 +15,7 @@ export type LeaderboardStats = {
   species: number;                 // creature species you've ever owned as a creature (cards don't count: ownedCreatureSpecies)
   runs: Record<string, number>;    // runs started, per dungeon
   wins: Record<string, number>;    // its final boss beaten, per dungeon
+  best: Record<string, number>;    // its fastest clear, in seconds, per dungeon (only those cleared since times were kept: DungeonMeta.best)
   playTime: number;                // seconds played (lib/playTime.ts)
   scans: number;                   // barcodes scanned (scanning one again counts too)
 };
@@ -35,15 +36,17 @@ export function leaderboardStats(progress: Record<string, unknown> | null | unde
   const inventory = Array.isArray(progress?.inventory) ? (progress.inventory as Drop[]) : [];
   const lab = progress?.labyrinth as { meta?: Record<string, unknown> } | undefined;
   const meta = lab?.meta ?? {};
-  const runs: Record<string, number> = {}, wins: Record<string, number> = {};
+  const runs: Record<string, number> = {}, wins: Record<string, number> = {}, best: Record<string, number> = {};
+  const times = meta.best && typeof meta.best === "object" ? (meta.best as Record<string, unknown>) : {};
   for (const d of DUNGEON_IDS) {
     runs[d] = count(meta[META_FIELDS[d][0]]);
     wins[d] = count(meta[META_FIELDS[d][1]]);
+    if (count(times[d]) > 0) best[d] = count(times[d]);
   }
   const scanCounts = progress?.scanCounts && typeof progress.scanCounts === "object" ? Object.values(progress.scanCounts) : [];
   const scans = scanCounts.reduce((n: number, c) => n + count(c), 0);
   const caged = Array.isArray(progress?.caged) ? (progress.caged as Drop[]) : [];
-  return { species: ownedCreatureSpecies(progress?.ownedCreatures, [...inventory, ...caged]).size, runs, wins, playTime: readPlayTime(progress ?? {}), scans };
+  return { species: ownedCreatureSpecies(progress?.ownedCreatures, [...inventory, ...caged]).size, runs, wins, best, playTime: readPlayTime(progress ?? {}), scans };
 }
 
 // ── The boards ────────────────────────────────────────────────────────
@@ -75,12 +78,19 @@ export function boardValue(kind: BoardKind, value: number): string {
   }
   return `${value}`;
 }
+// A record clear time (the Wins boards): 9:05, or 1:02:09 past an hour.
+export function clearTime(secs: number): string {
+  const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), s = Math.floor(secs % 60);
+  const ss = String(s).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${ss}` : `${m}:${ss}`;
+}
 
 // ── What the server sends ─────────────────────────────────────────────
 export const BOARD_TOP = 50; // players listed on a board (the server's limit too)
 // id: the player's account (for adding them as a friend; boards from before it have none).
-export type BoardRow = { rank: number; name: string; value: number; me: boolean; id?: string };
-export type Board = { season: number; startedAt: string; top: BoardRow[]; me: { rank: number; value: number } | null };
+// best: on a Wins board, the player's record clear time in seconds (missing: none kept yet).
+export type BoardRow = { rank: number; name: string; value: number; me: boolean; id?: string; best?: number };
+export type Board = { season: number; startedAt: string; top: BoardRow[]; me: { rank: number; value: number; best?: number } | null };
 
 const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
@@ -92,9 +102,9 @@ export function parseBoard(data: unknown): Board | null {
   for (const r of o.top.slice(0, BOARD_TOP)) {
     const x = r as Record<string, unknown> | null;
     if (!x || !isNum(x.rank) || !isNum(x.value) || typeof x.name !== "string") return null;
-    top.push({ rank: x.rank, name: x.name, value: x.value, me: x.me === true, ...(typeof x.id === "string" ? { id: x.id } : {}) });
+    top.push({ rank: x.rank, name: x.name, value: x.value, me: x.me === true, ...(typeof x.id === "string" ? { id: x.id } : {}), ...(isNum(x.best) && x.best > 0 ? { best: x.best } : {}) });
   }
   const m = o.me as Record<string, unknown> | null | undefined;
-  const me = m && isNum(m.rank) && isNum(m.value) ? { rank: m.rank, value: m.value } : null;
+  const me = m && isNum(m.rank) && isNum(m.value) ? { rank: m.rank, value: m.value, ...(isNum(m.best) && m.best > 0 ? { best: m.best } : {}) } : null;
   return { season: o.season, startedAt: o.startedAt, top, me };
 }

@@ -395,6 +395,25 @@ describe("a labyrinth run", () => {
     expect([after.length, after[RUN_HISTORY - 1].out]).toEqual([RUN_HISTORY, "won"]);
   });
 
+  it("keeps each dungeon's record clear time, from going in to the boss falling (the haul and the walk home don't count)", async () => {
+    const { stampWon } = await import("../lib/dungeon/run");
+    const meta = { runs: 4, clears: 1, injuries: {}, bag: [] };
+    const start = { ...startRun(party, party.slice(0, 3), {}, 4, Math.random, 2), startedAt: new Date(0).toISOString() };
+    // Still going: no stamp. The boss down: stamped once, at that moment.
+    expect(stampWon(start, 60_000)?.wonAt).toBeUndefined();
+    const won = stampWon({ ...start, status: "cleared" as const }, 600_000)!;
+    expect(won.wonAt).toBe(new Date(600_000).toISOString());
+    expect(stampWon(won, 900_000)?.wonAt).toBe(won.wonAt);
+    // Home ten minutes later: the record is the 600 seconds to the boss.
+    const one = endRun({ meta, run: won }, 1_200_000).meta;
+    expect(one.best).toEqual({ 2: 600 });
+    // A slower clear leaves it; a faster one beats it; another dungeon keeps its own; a loss counts for nothing.
+    expect(endRun({ meta: one, run: { ...won, wonAt: new Date(900_000).toISOString() } }).meta.best).toEqual({ 2: 600 });
+    expect(endRun({ meta: one, run: { ...won, wonAt: new Date(300_000).toISOString() } }).meta.best).toEqual({ 2: 300 });
+    expect(endRun({ meta: one, run: { ...won, dungeon: 4 as DungeonId } }).meta.best).toEqual({ 2: 600, 4: 600 });
+    expect(endRun({ meta: one, run: { ...start, status: "dead" as const } }, 60_000).meta.best).toEqual({ 2: 600 });
+  });
+
   it.runIf(HEAL_AT_HOME)("with the testing shortcut on, every run ends with everyone healed", () => {
     const run = { ...startRun(party, party.slice(0, 3), {}, 4), hp: { a: 0.5, b: 0, c: 1, d: 1, e: 1 }, status: "dead" as const };
     expect(endRun({ meta: { runs: 4, clears: 1, injuries: {}, bag: [] }, run }).meta.injuries).toEqual({});

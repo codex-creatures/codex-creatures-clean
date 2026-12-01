@@ -1,12 +1,15 @@
-// tests/bossSim.test.ts: boss win rates without and with the creatures' HP %, to tune the bosses' own
-// (BOSS_HP_PCT, lib/creatures/creatureData.ts). Slow (about 1 s a fight) and only run when asked:
-//   SIM_BOSS=minotaur SIM_N=60 SIM_M=1,1.2,1.4 npx vitest run tests/bossSim.test.ts
-// "before" takes the creatures' HP % back off; each ×m multiplies the boss's HP on top of its own HP %.
+// tests/bossSim.test.ts: boss win rates, to tune the bosses' HP % (BOSS_HP_PCT, lib/creatures/creatureData.ts)
+// and how much tougher each fights (BOSS_TOUGHER, lib/creatures/bosses.ts). Slow (about 1 s a fight) and
+// only run when asked:
+//   SIM_BOSS=minotaur SIM_N=60 SIM_T=1x1,1.5x1.5 npx vitest run tests/bossSim.test.ts
+// SIM_T: the toughness settings to try, each HPxDAMAGE (1x1 is the bosses' parts as they are, before
+// BOSS_TOUGHER). "before" takes the creatures' HP % back off. SIM_L: the party's level (missing: the boss's);
+// SIM_R: the party's rarities, comma separated (missing: the case's); SIM_G: their gear's rarity.
 // One boss at a time: three at once ran the laptop out of memory (2026-11-25).
 import { it } from "vitest";
 import { createBattle, resolveRound, sendInReplacement } from "../lib/combat/battle";
 import { chooseAiAction, chooseAiReplacement } from "../lib/combat/thinkingAi";
-import { bossTeam } from "../lib/creatures/bosses";
+import { bossTeam, BOSS_TOUGHER } from "../lib/creatures/bosses";
 type BossKind = Parameters<typeof bossTeam>[0];
 import { makeEnemy, enemyFighter, bossLevel } from "../lib/dungeon/run";
 import type { Rarity } from "../lib/types";
@@ -17,34 +20,37 @@ const CASES: { kind: BossKind; dungeon: 1 | 2 | 3 | 4; size: number; rarity: Rar
   { kind: "hydra", dungeon: 2, size: 3, rarity: ["epic", "rare"], gear: "epic" },
   { kind: "minotaur", dungeon: 4, size: 5, rarity: ["epic"], gear: "epic" },
 ];
+const LEVEL = process.env.SIM_L ? Number(process.env.SIM_L) : undefined;
+const RARITY = process.env.SIM_R?.split(",") as Rarity[] | undefined;
+const GEAR = process.env.SIM_G as Rarity | undefined;
 
-function rate(c: (typeof CASES)[number], hpPct: boolean, bossMult: number) {
-  let wins = 0;
-  const L = bossLevel(c.dungeon);
+function rate(c: (typeof CASES)[number], hpPct: boolean, tougher: { hp: number; damage: number }) {
+  let wins = 0, rounds = 0;
+  const L = bossLevel(c.dungeon), rarity = RARITY ?? c.rarity;
   for (let i = 0; i < N; i++) {
     const A = Array.from({ length: c.size }, (_, j) => {
-      const f = enemyFighter(makeEnemy(c.rarity[j % c.rarity.length], c.gear, [], Math.random, L));
+      const f = enemyFighter(makeEnemy(rarity[j % rarity.length], GEAR ?? c.gear, [], Math.random, LEVEL ?? L));
       if (!hpPct) { const hp = Math.round(f.maxHp / (1 + (f.proficiency.hp ?? 0) / 100)); f.hp = hp; f.maxHp = hp; }
       return f;
     });
-    const B = bossTeam(c.kind, L).map((f) => { const hp = Math.round(f.maxHp * bossMult); return { ...f, hp, maxHp: hp }; });
-    const s = createBattle(A, B, {}, c.kind);
-    let rounds = 0;
-    while (!s.winner && rounds++ < 400) {
+    const s = createBattle(A, bossTeam(c.kind, L, tougher), {}, c.kind);
+    let r = 0;
+    while (!s.winner && r++ < 400) {
       resolveRound(s, { A: chooseAiAction(s, "A", "hard"), B: { kind: "pass" } });
       for (const k of [...s.needsReplacement]) sendInReplacement(s, k, chooseAiReplacement(s, k, "hard"));
     }
     if (s.winner === "A") wins++;
+    rounds += s.round;
   }
-  return Math.round((100 * wins) / N);
+  return `${Math.round((100 * wins) / N)}% (${Math.round(rounds / N)} rounds)`;
 }
 
 const ONLY = process.env.SIM_BOSS;
 it.skipIf(!!ONLY)("boss sims run only when asked (SIM_BOSS)", () => {});
-const MULTS = (process.env.SIM_M ?? "1,1.15,1.3").split(",").map(Number);
+const TRY = (process.env.SIM_T ?? "1x1").split(",").map((t) => { const [hp, damage] = t.split("x").map(Number); return { hp, damage }; });
 for (const c of CASES) if (ONLY === c.kind || ONLY === "all") it("boss sim " + c.kind, () => {
   const t0 = Date.now();
-  const before = rate(c, false, 1);
-  const row = MULTS.map((m) => `×${m}: ${rate(c, true, m)}%`);
-  console.log(`SIM ${c.kind} L${bossLevel(c.dungeon)} n=${N}: before ${before}% | with HP % ${row.join("  ")} (${Math.round((Date.now() - t0) / 1000)}s)`);
+  const row = TRY.map((t) => `${t.hp}x${t.damage}: ${rate(c, true, t)}`);
+  const now = BOSS_TOUGHER[c.kind];
+  console.log(`SIM ${c.kind} L${bossLevel(c.dungeon)} party L${LEVEL ?? bossLevel(c.dungeon)} ${(RARITY ?? c.rarity).join("/")} in ${GEAR ?? c.gear} n=${N}: ${row.join("  |  ")}  (now ${now.hp}x${now.damage}; ${Math.round((Date.now() - t0) / 1000)}s)`);
 }, 3600000);

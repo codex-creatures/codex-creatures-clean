@@ -380,11 +380,12 @@ export type BagItem = { key: string; name: string; icon: string; potion?: "potio
 // Cyclops; after that you're on your own).
 // raceChart: a dock button for the race chart (Labyrinth runs, while you learn the races).
 // A duel: waiting (your choice is in, the other player's isn't), and clock
-// (seconds left to choose, shown at the end of the energy line).
-export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock }: {
+// (seconds left to choose, shown at the end of the energy line), and onQuit: a duel's Quit in the dock,
+// in place of the details (the user, 2026-12-02).
+export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock, onQuit }: {
   battle: ReturnType<typeof usePlayableBattle>; finishedActions: React.ReactNode;
   bag?: BagItem[]; onUseItem?: (key: string, activeIndex: number) => void; showEstimates?: boolean; raceChart?: boolean;
-  waiting?: boolean; clock?: number;
+  waiting?: boolean; clock?: number; onQuit?: () => void;
 }) {
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
@@ -624,7 +625,9 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
               {onUseItem && <button className={`dock-tab${drinkTip && open !== "bag" ? " tutorial-pulse" : ""}`} data-active={open === "bag"} disabled={bag.length === 0 || locked} onClick={() => toggle("bag")}>🎒 Bag{bagCount ? <span className="count">{bagCount}</span> : null}</button>}
               <button className="dock-tab" data-active={open === "log"} onClick={() => toggle("log")}>📜 Log</button>
               {raceChart && <button className={`dock-tab${tip?.chart && open !== "races" ? " tutorial-pulse" : ""}`} data-active={open === "races"} onClick={() => toggle("races")} aria-label="Race chart">▲▼</button>}
-              <button className="dock-tab" data-active={open === "details"} onClick={() => toggle("details")} aria-label="Details">ⓘ</button>
+              {onQuit
+                ? <button className="dock-tab" onClick={onQuit}>🏳️ Quit</button>
+                : <button className="dock-tab" data-active={open === "details"} onClick={() => toggle("details")} aria-label="Details">ⓘ</button>}
             </div>
           </>
         )}

@@ -116,6 +116,12 @@ account, kept entirely apart from Vouchee.
   - The game works out each player's numbers (`leaderboardStats`, lib/leaderboard.ts) and they go
     up with the cloud save, in `cloud_saves.stats`. The server's `leaderboard(board)` ranks them
     (supabase/migrations …_leaderboards.sql; the Minotaur's boards, dungeon 4, from …_leaderboard_minotaur.sql). Like the rest, not hardened against a scripted cheat.
+  - ✅ **Record clear times** (the user, 2026-12-02): each Wins board shows every player's fastest clear
+    of that dungeon (⏱ 9:05) beside their wins, and on your own line. A clear's time runs from going in
+    to the boss falling (the run's `wonAt`, stamped by `saveDungeon`), so the haul and the walk home
+    don't count. Kept per dungeon in the save (`DungeonMeta.best`, seconds; only clears since then) and
+    sent as `stats.best`; the server sends it with each row (…_leaderboard_best_time.sql). All-time, not
+    per season; the boards still rank by wins.
   - **Seasons** (resets run by the user): `select public.start_season();` in the Supabase SQL
     editor. It notes everyone's numbers then, and runs, wins, time and scans count from there. 🧪 Species
     don't reset (Claude's call: they're your collection; the user may want otherwise).
@@ -153,7 +159,9 @@ account, kept entirely apart from Vouchee.
   - 🧪 Claude's defaults, agreed by the user 2026-11-01: **30 s a move** (`TURN_SECONDS`; then a
     steady move is made for you; 20 s to send in a replacement); **no potions or battle bag**,
     gear only; **no rewards and no effect on the save** (no XP, gold or injuries; the duel goes
-    in your battle history); **leaving loses**, and so does being gone 30 s (`GONE_SECONDS`).
+    in your battle history); **leaving loses**, and so does being gone 30 s (`GONE_SECONDS`). In the
+    battle the top says only who you're fighting, and the dock's ⓘ is **🏳️ Quit** (asks first: a rated
+    match says it counts as a loss and your rating drops) (the user, 2026-12-02).
   - **How the two browsers agree** (Claude's answer to the kink below): whoever sent the invite
     is the host and their browser runs the fight with the usual rules; the other player's
     choices go to it and each round's result comes back (the guest's copy is mirrored so both
