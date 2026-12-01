@@ -133,13 +133,14 @@ export const DUNGEONS: Record<DungeonId, DungeonInfo> = {
          { upTo: Infinity, easy: ["uncommon", "rare", STEP_UP], hard: ["epic", "epic", STEP_UP], camp: ["epic", "epic", 0], miniboss: ["rare", "epic", 0.3] },
        ],
        levels: [[5, 15, 19], [10, 17, 22], [Infinity, 19, 24]], maxLevel: 26, goldScale: 3, pack: ["epic", "rare"] },
-  // Between the Hydra and the Abyss: its foes a level band up on the Hydra's, their gear
-  // halfway to the Abyss's, and in fives (squadsOf). 🧪 Claude's numbers.
+  // Between the Hydra and the Abyss: its foes Lv 15–26 (the user, 2026-12-02; Lv 11–21 till then: dens
+  // 15–23 by depth, brutes 2 and mini bosses 3 above, up to 26), their gear halfway to the Abyss's, and
+  // in fives (squadsOf). 🧪 Claude's numbers, bar the levels.
   4: { name: "The Minotaur", spec: { h: 500, rooms: 40, minRoute: DEEP_ROUTE, maxRoute: DEEP_ROUTE, large: 2 },
        foes: [
          { upTo: Infinity, easy: ["uncommon", "uncommon", STEP_UP], hard: ["epic", "rare", STEP_UP], camp: ["epic", "rare", 0], miniboss: ["rare", "epic", 0.3] },
        ],
-       levels: [[5, 11, 15], [10, 13, 18], [Infinity, 15, 20]], maxLevel: 21, goldScale: 2.5 },
+       levels: [[5, 15, 18], [10, 17, 21], [Infinity, 19, 23]], maxLevel: 26, goldScale: 2.5 },
 };
 // The creature and gear rarity for one enemy of this kind at this depth (its step-up rolled).
 export function foeAt(dungeon: DungeonId, kind: "easy" | "hard" | "camp" | "miniboss", depth: number, rng: Rng = Math.random): [Rarity, Rarity] {

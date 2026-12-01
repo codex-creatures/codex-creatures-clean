@@ -62,7 +62,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - ✅ **The Minotaur** (the user, 2026-11-21; dungeon 4, as saves held 0–3: `DUNGEON_ORDER` puts it between the
     Hydra and the Abyss): opens after your first Hydra clear (`minotaurOpen`). The first dungeon fought **5 against 5**
     (`squadsOf`: the Abyss's counts below). The Deep Labyrinth's map (crawlable: the Hydra's walked layout, then
-    Speed Scroll), foes Lv 11–21 by depth with the Hydra's rarities but a mini boss's gear Epic, foes' codexes up to
+    Speed Scroll), foes Lv 15–26 by depth (the user, 2026-12-02; Lv 11–21 till then: dens 15–18, 17–21, then 19–23 from room 11, brutes 2 and mini bosses 3 above, at most 26) with the Hydra's rarities but a mini boss's gear Epic, foes' codexes up to
     Epic (half off-race), gold ×2.5, entry 300 gold. Its boss is **the Minotaur** (below). Its runs and clears are
     `minoRuns` / `minoClears`. 🧪 The numbers are Claude's.
   - **The Abyss:** opens after your first Minotaur clear (`abyssOpen`; the user, 2026-11-21: before, after the first Deep
