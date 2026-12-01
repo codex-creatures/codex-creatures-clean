@@ -57,7 +57,8 @@ export type BossKind = "cyclops" | "hydra" | "minotaur";
 // until the heads that are down grow back. down: the heads that were down at
 // the end of last round. The Minotaur's: horns: the round it last lowered its horns.
 // fouled: rounds in a row that have ended with a bleed, venom, poison or burn on a part of it (BOSS_CLEANSE).
-export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; regrow?: number; down?: number[]; horns?: number; fouled?: number };
+// flame: the Hydra's Spitter spits fire on its next turn (after a breath).
+export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; flame?: boolean; regrow?: number; down?: number[]; horns?: number; fouled?: number };
 // 🧪 Claude's numbers, by sim (docs/design/labyrinth.md).
 export const BOSS_CLEANSE = { move: "Cleanse", after: 1, washes: ["venom", "poison", "bleed", "burn"] };
 
@@ -191,6 +192,8 @@ function hydraTurn(state: BattleState, side: BattleSide): { index: number; actio
   if (cleanses(side, me)) return [{ index: head, action: attack(BOSS_CLEANSE.move) }];
   if (breathes(state, boss)) return [{ index: head, action: attack("Toxic Breath") }];
   const [quick, heavy] = HEAD_MOVES[me.name] ?? [me.skills[0].name, me.skills[0].name];
+  // After a breath the Spitter's next turn is Flame Spit (the user, 2026-12-02): clear the cloud first and it's a weak shot.
+  if (boss.flame && me.name === "Spitter Head" && canUse(me, "Flame Spit")) { boss.flame = false; return [{ index: head, action: attack("Flame Spit") }]; }
   return [{ index: head, action: Math.random() < HYDRA.HEAVY_CHANCE ? firstAffordable(me, heavy, quick) : firstAffordable(me, quick) }];
 }
 
@@ -208,6 +211,7 @@ export function bossSelfMove(state: BattleState, key: SideKey, skillName: string
   const boss = state.sides[key].boss;
   if (boss?.kind !== "hydra" || skillName !== "Toxic Breath") return { text: "", events: [] };
   boss.cloudUntil = state.round + HYDRA.CLOUD_ROUNDS;
+  boss.flame = true; // (the Spitter sets it alight next: hydraTurn)
   // (+1: the clouds tick down at the end of this round too; the poison it gives lasts POISON_ROUNDS.)
   const cloud: GroundEffect = { kind: "cloud", move: skillName, rounds: HYDRA.CLOUD_ROUNDS + 1, tick: HYDRA.POISON_TICK, tailMin: HYDRA.POISON_ROUNDS - 1, tailMax: HYDRA.POISON_ROUNDS - 1, onEntry: true };
   return { text: ` — a poison cloud fills the lair for ${HYDRA.CLOUD_ROUNDS} rounds`, events: [], cloud };

@@ -78,7 +78,7 @@ export type MoveEffect =
   | { kind: "septic"; mult: number }                     // more damage if the target bleeds or blood lies under it
   | { kind: "execute"; below: number; bonus: number }    // more damage if the target is below this share of HP
   | { kind: "cloud"; tick: number; minRounds: number; maxRounds: number; tailMin: number; tailMax: number } // a poison cloud under the foes (see battle.ts: clouds)
-  | { kind: "ignite"; mult: number }                     // more damage if a cloud lies under the target, and the cloud burns away
+  | { kind: "ignite"; mult: number; fireproof?: true }   // more damage if a cloud lies under the target, and the cloud burns away (fireproof: not on a target that can't burn, battle.ts burnImmune)
   | { kind: "ambush"; bonus: number }                    // goes first; more damage if the target is at full HP
   | { kind: "surge"; gain: number }                      // a hit, then its magic damage is this share higher for the rest of the fight
   | { kind: "poison"; chance: number; tick: number; minRounds: number; maxRounds: number } // a chance to poison the target
@@ -335,6 +335,10 @@ export const BOSS_MOVES: Skill[] = [
   { name: "Acid Torrent",  damage: 22, energyCost: 45, type: "ranged", dmgType: "force"  },
   { name: "Hex Bolt",      damage: 12, energyCost: 25, type: "magic",  dmgType: "arcane" },
   { name: "Withering Curse", damage: 22, energyCost: 45, type: "magic", dmgType: "arcane" },
+  // The Spitter's Flame Spit (the user, 2026-12-02): the head's next turn after the breath. A weak shot,
+  // unless the cloud still lies under your side: then it goes up in flames for double, and is gone.
+  { name: "Flame Spit",    damage: 10, energyCost: 20, type: "ranged", dmgType: "force", effect: { kind: "ignite", mult: 2, fireproof: true },
+    desc: "A weak shot, but if the poison cloud still lies under your side it goes up in flames: double damage, and the cloud is gone. A creature that can't burn (Geo, Inner Fire) takes no more." },
   { name: "Toxic Breath",  damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
     desc: "A poison cloud for 3 rounds: your creature on the field, and any that come in while it hangs there, are poisoned (2.5% of max HP a round, for 20 rounds). It doesn't poison a creature that's already poisoned." },
   // The Minotaur (lib/combat/bossAi.ts MINOTAUR): a quick and a heavy blow, the
@@ -498,7 +502,7 @@ const BOSS_PARTS_RAW: CreatureTemplate[] = [
     skills: bossMoves("Snap", "Rending Bite", "Toxic Breath", "Cleanse"),
     flavour: "The right head. All teeth, and it never lets go." },
   { id: "hydra_spitter", name: "Spitter Head", rarity: "legendary", baseHp: 225, boss: true, cls: "ranged", proficiency: NO_PROF,
-    skills: bossMoves("Acid Spit", "Acid Torrent", "Toxic Breath", "Cleanse"),
+    skills: bossMoves("Acid Spit", "Acid Torrent", "Flame Spit", "Toxic Breath", "Cleanse"),
     flavour: "The left head. Its spit eats through stone." },
   { id: "hydra_hex", name: "Hex Head", rarity: "legendary", baseHp: 225, boss: true, cls: "magic", proficiency: NO_PROF,
     skills: bossMoves("Hex Bolt", "Withering Curse", "Toxic Breath", "Cleanse"),

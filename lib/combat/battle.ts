@@ -747,7 +747,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (fx?.kind === "execute" && target.hp < target.maxHp * fx.below) m *= 1 + fx.bonus;
         if (fx?.kind === "ambush" && target.hp >= target.maxHp) m *= 1 + fx.bonus;
         if (fx?.kind === "septic" && (target.statuses.some((s) => s.id === "bleed") || groundOf(foe, "blood") || groundOf(foe, "gore"))) m *= fx.mult;
-        if (fx?.kind === "ignite" && groundOf(foe, "cloud")) { m *= fx.mult; burnt = groundOf(foe, "cloud"); clearGroundLogged(state, foeKey, ["cloud"]); }
+        if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target))) { m *= fx.mult; burnt = groundOf(foe, "cloud"); clearGroundLogged(state, foeKey, ["cloud"]); }
         if (fx?.kind === "chain") m *= 1 + Math.min(fx.cap, fx.step * (streak.hits - 1));
         // Force Push: the caltrops under your team are hurled at the target (a share of its max HP, added after armour).
         if (fx?.kind === "forcepush" && groundOf(state.sides[key], "caltrops")) hurled = Math.max(1, Math.round(target.maxHp * fx.burst));

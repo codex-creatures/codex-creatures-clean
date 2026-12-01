@@ -253,6 +253,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     comes in while it hangs (a swap or a replacement), is poisoned for **2.5% of max HP a round for
     20 rounds** (50% in all). A creature that's already poisoned isn't poisoned again. Once a cloud
     has cleared, each turn has a 20% chance of another breath.
+  - ✅ **Flame Spit** (the user, 2026-12-02): after a breath, the Spitter Head's next turn is Flame Spit
+    (`flame` in the boss's state; `hydraTurn`). A weak shot (10 power), but if the cloud still lies under
+    your side it goes up in flames: **double damage**, and the cloud is gone (an ignite, as Emulate). Clear
+    the cloud first (Cleanse, Flame Body…) and it's just the weak shot. A creature that can't burn (Geo,
+    the Inner Fire stone: `burnImmune`) takes no more; Inner Fire heals from it, as from any fire move.
   - **Heads grow back** 5 rounds after one goes down; another head going down starts the count
     again. One head grows back with 75% HP, two with 50% each. All three down at once kills it.
   - 🧪 Its numbers (head HP, attack, defences, the moves' damage) are Claude's, set against the

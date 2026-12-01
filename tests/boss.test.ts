@@ -204,6 +204,7 @@ describe("the Hydra", () => {
     s.sides.B.boss!.breathAt = 1;
     resolveRound(s, { A: slash(), B: pass }); // round 1: it breathes; the cloud hangs over rounds 2–4
     s.sides.B.boss!.cloudUntil = 4;
+    s.sides.B.boss!.flame = false; // (the Spitter holds its fire: the cloud's own rounds are what's tested)
     vi.spyOn(Math, "random").mockReturnValue(0.99); // (no second breath)
     expect(s.sides.A.team[0].statuses.some((x) => x.id === "poison")).toBe(true);
     const ticks = s.sides.A.team[0].statuses.find((x) => x.id === "poison")!.rounds;
@@ -215,6 +216,29 @@ describe("the Hydra", () => {
     resolveRound(s, { A: { kind: "swap", to: 2 }, B: pass }); // round 5: it's gone
     expect(s.sides.A.team[2].statuses.some((x) => x.id === "poison")).toBe(false);
     vi.restoreAllMocks();
+  });
+
+  it("after a breath the Spitter's next turn is Flame Spit: double while the cloud lies under you (and it burns away), a weak shot once it's cleared, no more on one that can't burn", () => {
+    // The Hex Head breathes in round 1, the Fang Head bites in round 2, the Spitter spits in round 3.
+    const spit = (clear: boolean, geo = false) => {
+      const s = hydra();
+      s.sides.B.boss!.breathAt = 1; s.sides.B.boss!.next = 1;
+      if (geo) s.sides.A.team[0].races = ["geo"];
+      resolveRound(s, { A: slash(), B: pass });
+      resolveRound(s, { A: slash(), B: pass });
+      if (clear) s.sides.A.ground = (s.sides.A.ground ?? []).filter((g) => g.kind !== "cloud");
+      const from = s.log.length;
+      vi.spyOn(Math, "random").mockReturnValue(0.5); // (no precise hit, no dodge, no second breath)
+      resolveRound(s, { A: slash(), B: pass });
+      vi.restoreAllMocks();
+      const hit = s.log.slice(from).find((e) => e.type === "attack" && e.side === "B");
+      return { hit: hit?.type === "attack" ? hit : undefined, cloud: (s.sides.A.ground ?? []).some((g) => g.kind === "cloud") };
+    };
+    const lit = spit(false), weak = spit(true), geo = spit(false, true);
+    expect([lit.hit?.skill.name, lit.hit?.attackerIndex, weak.hit?.skill.name]).toEqual(["Flame Spit", 0, "Flame Spit"]);
+    expect(lit.cloud).toBe(false);
+    expect(lit.hit!.damage).toBeGreaterThanOrEqual(weak.hit!.damage * 1.8);
+    expect(geo.hit!.damage).toBe(weak.hit!.damage);
   });
 
   it("a creature sent in after a knockout breathes the cloud in too", () => {
