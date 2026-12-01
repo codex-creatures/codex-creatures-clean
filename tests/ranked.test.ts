@@ -8,7 +8,8 @@ import { ELO_K, eloUpdate } from "../lib/pvp/elo";
 import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked, parseQueue, paired, queueJoin, queuePoll, reportPair } from "../lib/online/ranked";
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
-import { RIVALS } from "../lib/pvp/rivals";
+import { RIVALS, rivalCandidates } from "../lib/pvp/rivals";
+import { FORM, formFor } from "../lib/pvp/rivalMatch";
 import type { BattleEvent } from "../lib/combat/battle";
 
 describe("the queues", () => {
@@ -33,6 +34,26 @@ describe("rated and practice (the tournament, 2026-12-02)", () => {
     expect(new Set(skills).size).toBe(5);
     for (let i = 0; i < 20; i++) expect(pickPracticeRival("gale", () => i / 20)).not.toBe("gale");
     for (const id of PRACTICE_RIVALS) expect(RIVALS.some((r) => r.id === id && r.inventory.length > 0)).toBe(true);
+  });
+});
+
+describe("the rivals' form and rosters (2026-12-02)", () => {
+  it("a rival plays a level down on an off day and up on a good one, never past Normal or Master", () => {
+    const at = (x: number) => () => x;
+    expect(formFor({ ai: "master" }, at(0))).toBe("hard");
+    expect(formFor({ ai: "master" }, at(FORM.off + 0.01))).toBe("master");
+    expect(formFor({}, at(FORM.off + 0.01))).toBe("master");
+    expect(formFor({}, at(0.99))).toBe("hard");
+    expect(formFor({ ai: "normal" }, at(0))).toBe("normal");
+    expect(formFor({ ai: "normal" }, at(FORM.off + 0.01))).toBe("hard");
+  });
+  it("the champions field a Legendary in 5v5, and an Uncommon of theirs has climbed to Epic", () => {
+    for (const r of RIVALS.filter((x) => x.skill === "champion")) {
+      const five = rivalCandidates(r, RANKED_FORMATS["5v5"]).slice(0, 5).map((c) => c.drop);
+      expect(five.some((d) => d.rarity === "legendary" && !d.ascended)).toBe(true);
+      expect(r.inventory.some((d) => d.dropType === "creature" && d.ascended === 2 && d.rarity === "epic")).toBe(true);
+    }
+    expect(RIVALS.filter((r) => r.inventory.some((d) => (d.ascended ?? 0) > 0)).length).toBe(13);
   });
 });
 

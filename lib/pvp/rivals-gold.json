@@ -1257,7 +1257,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "deep_angler",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Deep Angler",
     "desc": "A blind cave fish on crooked legs. Follow its glowing lure and you'll never find your way out.",
@@ -1290,7 +1290,8 @@
      "Vampiric Bite",
      "Ambush",
      "Bone Javelin"
-    ]
+    ],
+    "ascended": 1
    },
    {
     "id": "00cc5d0c-df01-4cd9-8f8f-62981545eb61",
@@ -2672,7 +2673,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "flame_imp",
-    "rarity": "uncommon",
+    "rarity": "epic",
     "roll": 0,
     "name": "Flame Imp",
     "desc": "A little devil of red flame with something colder burning inside. Its trident wand spits blue fire.",
@@ -2702,7 +2703,8 @@
      "Voltage Surge",
      "Implode",
      "Hobble Hex"
-    ]
+    ],
+    "ascended": 2
    },
    {
     "id": "18c9bc47-78d3-42fe-b9e4-ab357f3cbec7",
@@ -3657,20 +3659,48 @@
      "hp": 19
     },
     "createdAt": "2026-11-29T14:05:55.480Z"
+   },
+   {
+    "id": "19c782f8-60b0-4b2b-8edd-782301f87c49",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "pale_rider",
+    "rarity": "legendary",
+    "roll": 0,
+    "name": "The Pale Rider",
+    "desc": "A rider on a rotting horse, scythe in one hand and a plague in the other. Where it rides, nothing grows.",
+    "proficiency": {
+     "atk": 37,
+     "rng": 4,
+     "mag": 35,
+     "agil": 25,
+     "mdef": 17,
+     "rdef": 19,
+     "magdef": 8,
+     "hp": 28
+    },
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": "reckless",
+    "createdAt": "2026-12-02T00:00:00.000Z",
+    "level": 20,
+    "xp": 0
    }
   ],
   "equipment": {
    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33": {
-    "weaponId": "5a5cdd4d-3c67-46b0-a5d9-7e133ecef909",
-    "chestId": "46fd8740-02fd-4fc3-9ce2-b3ab3bf515b6",
     "moves": [
      "Headbutt",
      "Smash",
      "Crippling Shot",
      "Rock Toss"
-    ],
-    "legsId": "199af602-adc8-4a54-ad95-dee8580004ab",
-    "helmetId": "fca96c6a-d77f-4a98-8ace-e0896c635496"
+    ]
    },
    "dbec7f45-1056-434f-8178-8584ca18ca18": {
     "moves": [
@@ -3745,7 +3775,18 @@
     "chestId": "64beeb55-094e-4cb9-bba2-4eeab6cf3fcc"
    },
    "8de9cd11-850a-4f52-9716-6991d2983611": {},
-   "22f5c41b-8a55-4d36-ae24-0abafc9a3f01": {}
+   "22f5c41b-8a55-4d36-ae24-0abafc9a3f01": {},
+   "19c782f8-60b0-4b2b-8edd-782301f87c49": {
+    "weaponId": "5a5cdd4d-3c67-46b0-a5d9-7e133ecef909",
+    "chestId": "46fd8740-02fd-4fc3-9ce2-b3ab3bf515b6",
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ],
+    "legsId": "199af602-adc8-4a54-ad95-dee8580004ab",
+    "helmetId": "fca96c6a-d77f-4a98-8ace-e0896c635496"
+   }
   },
   "teams": {
    "3v3-rare-15-scaled": [
@@ -3762,11 +3803,12 @@
     "dc834494-e0d4-4c29-ad37-20d206db598a",
     "022d5109-4e2b-4a0f-a64c-049ffc4da58a",
     "dbec7f45-1056-434f-8178-8584ca18ca18",
-    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
+    "19c782f8-60b0-4b2b-8edd-782301f87c49",
     "eef357ef-2e52-4e38-a94d-1db140df02b3",
     "c879f5bb-ae2e-4b65-afa6-fb88bee84923",
     "22f5c41b-8a55-4d36-ae24-0abafc9a3f01",
-    "8de9cd11-850a-4f52-9716-6991d2983611"
+    "8de9cd11-850a-4f52-9716-6991d2983611",
+    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33"
    ]
   },
   "ai": "master"
@@ -3965,7 +4007,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "rotgut_fly",
-    "rarity": "uncommon",
+    "rarity": "epic",
     "roll": 0,
     "name": "Rotgut Fly",
     "desc": "A bloated fly the size of a dog. It spits what it ate last, and it ate something awful.",
@@ -3993,7 +4035,8 @@
     "learned": [
      "Flame Spit",
      "Cripple"
-    ]
+    ],
+    "ascended": 2
    },
    {
     "id": "6c4aca06-ab43-4c6f-aebb-ac66fd893e14",
@@ -4930,6 +4973,38 @@
      "hp": 23
     },
     "createdAt": "2026-11-29T14:11:56.532Z"
+   },
+   {
+    "id": "df356d12-7e33-4730-94d7-6ff9a31b168a",
+    "barcode": "",
+    "dropType": "creature",
+    "creatureId": "void_serpent",
+    "rarity": "legendary",
+    "roll": 0,
+    "name": "Void Serpent",
+    "desc": "It doesn't come from somewhere. It comes from the absence of somewhere.",
+    "proficiency": {
+     "atk": 35,
+     "rng": 4,
+     "mag": 40,
+     "agil": 29,
+     "mdef": 13,
+     "rdef": 13,
+     "magdef": 9,
+     "hp": 18
+    },
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ],
+    "moveSet": 2,
+    "styleSet": 1,
+    "pctSet": 3,
+    "soulStone": "absorbent_skin",
+    "createdAt": "2026-12-02T00:00:00.000Z",
+    "level": 20,
+    "xp": 0
    }
   ],
   "equipment": {
@@ -4970,10 +5045,6 @@
     "legsId": "715ee2c2-af2f-4a96-b7b4-7dabf36e0b19"
    },
    "166c8d0c-f850-4bf8-80b2-7b63a1832173": {
-    "weaponId": "e19768d3-c07b-49c7-8e78-dee3eb4cbe13",
-    "helmetId": "a5686d7a-a74c-456d-90cd-f03d5ccd0bda",
-    "chestId": "96b34ce6-2409-4f6f-b875-b50ca043bb83",
-    "legsId": "b3186a98-2e7d-47cc-a9cc-4dddd9a20e37",
     "moves": [
      "Power Shot",
      "Cripple",
@@ -5026,6 +5097,17 @@
      "Shot",
      "Leg Sweep"
     ]
+   },
+   "df356d12-7e33-4730-94d7-6ff9a31b168a": {
+    "weaponId": "e19768d3-c07b-49c7-8e78-dee3eb4cbe13",
+    "helmetId": "a5686d7a-a74c-456d-90cd-f03d5ccd0bda",
+    "chestId": "96b34ce6-2409-4f6f-b875-b50ca043bb83",
+    "legsId": "b3186a98-2e7d-47cc-a9cc-4dddd9a20e37",
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
    }
   },
   "teams": {
@@ -5045,11 +5127,12 @@
     "05cae88c-8fd7-416f-959f-92390eebef8c",
     "6c4aca06-ab43-4c6f-aebb-ac66fd893e14",
     "2a756718-74db-418e-b34b-fc8ae8851a85",
-    "166c8d0c-f850-4bf8-80b2-7b63a1832173",
+    "df356d12-7e33-4730-94d7-6ff9a31b168a",
     "80238d21-7078-4127-a428-965af9de7d8d",
     "89f0a10a-62f8-460a-86e1-62d35b7f376c",
     "a7d619ad-69b9-4e6a-b8b5-e48df374f480",
-    "54da548a-eb52-4813-8ec9-1d0435be84a6"
+    "54da548a-eb52-4813-8ec9-1d0435be84a6",
+    "166c8d0c-f850-4bf8-80b2-7b63a1832173"
    ]
   },
   "ai": "master"
@@ -5231,7 +5314,7 @@
     "barcode": "sim:20292805:86",
     "dropType": "creature",
     "creatureId": "dreadpox",
-    "rarity": "epic",
+    "rarity": "legendary",
     "roll": 0,
     "name": "Dreadpox",
     "desc": "A skeleton in a plague mask, shaking a dreamcatcher hung with feathers. The sickness it catches, it sends back worse.",
@@ -5264,7 +5347,8 @@
      "Emulate"
     ],
     "level": 17,
-    "xp": 389
+    "xp": 389,
+    "ascended": 1
    },
    {
     "id": "d0e58b55-0382-449e-95bf-0ee5ec301ece",
@@ -6448,7 +6532,7 @@
     "barcode": "sim:20300724:6",
     "dropType": "creature",
     "creatureId": "gravewarden",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Gravewarden",
     "desc": "A knight who never left his post, his own tombstone strapped to his arm.",
@@ -6479,7 +6563,8 @@
      "Spirit Blade"
     ],
     "level": 20,
-    "xp": 345
+    "xp": 345,
+    "ascended": 1
    },
    {
     "id": "7bfb73fb-37d2-43db-a0c8-13d68409379b",
@@ -7850,7 +7935,7 @@
     "barcode": "sim:20308643:48",
     "dropType": "creature",
     "creatureId": "veilstalker",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Veilstalker",
     "desc": "Exists partially out of phase. Attacks from angles that shouldn't exist.",
@@ -7880,7 +7965,8 @@
      "Impale"
     ],
     "level": 7,
-    "xp": 32
+    "xp": 32,
+    "ascended": 1
    },
    {
     "id": "4474d83f-e595-4c43-a469-0e468bce305f",
@@ -7919,7 +8005,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "moss_wolf",
-    "rarity": "common",
+    "rarity": "uncommon",
     "roll": 0,
     "name": "Moss Wolf",
     "desc": "Camouflaged in undergrowth. Pounces before you spot it.",
@@ -7947,7 +8033,8 @@
     "xp": 31,
     "learned": [
      "Nibble"
-    ]
+    ],
+    "ascended": 1
    },
    {
     "id": "bc899487-2d8d-40e7-8648-43d3a4563d1e",
@@ -9259,7 +9346,7 @@
     "barcode": "sim:20316562:42",
     "dropType": "creature",
     "creatureId": "the_watcher",
-    "rarity": "epic",
+    "rarity": "legendary",
     "roll": 0,
     "name": "The Watcher",
     "desc": "A Cthulhu-like eye that floats in silence. When it opens fully, something breaks.",
@@ -9292,7 +9379,8 @@
      "Smite"
     ],
     "level": 15,
-    "xp": 346
+    "xp": 346,
+    "ascended": 1
    },
    {
     "id": "b3027567-5f6f-440d-a274-6445ddc9d39c",

@@ -44,6 +44,7 @@ import { cancelInvite, openDuelChannel, sendInvite, type DuelLink } from "@/lib/
 import { Duel, firstPicks, type DuelMember, type DuelTeam, type DuelView } from "@/lib/pvp/duel";
 import { bringMax, ineligibleReason, parseFormat, TURN_SECONDS, type PvpFormat } from "@/lib/pvp/formats";
 import { RivalGuest } from "@/lib/pvp/rivalGuest";
+import { formFor } from "@/lib/pvp/rivalMatch";
 import { rivalById, rivalName, rivalTeam, type Rival } from "@/lib/pvp/rivals";
 import { reportPair, reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
 import { isRated } from "@/lib/pvp/ranked";
@@ -61,6 +62,9 @@ const GOLD = "#f1d9a0";
 // While waiting for an answer, the invite goes again this often (in case it
 // arrived before their game was listening).
 const INVITE_AGAIN_MS = 15_000;
+// When the line-ups are settled, both sides' fighters glow gold in the room this long before the battle
+// (the user, 2026-12-02: "it should show the other opponent which 5 cards you chose").
+const REVEAL_SECONDS = 3;
 // sessionStorage (per tab, never in saves): the last duel this tab joined.
 const SEEN_KEY = "codex_creatures_duel_seen";
 // The duel joined since this page loaded (React may run the joining twice in development: that's not a reload).
@@ -85,6 +89,17 @@ const memberOf = (c: OwnedCreature): DuelMember => ({
 const teamOf = (list: OwnedCreature[]): DuelTeam => ({ fighters: list.map((c) => c.fighter), info: list.map(memberOf) });
 // Why a creature can't be brought: training in the pit, or not fit for the format.
 const whyNot = (c: OwnedCreature, f: PvpFormat) => (c.away ? "In the pit" : ineligibleReason(c, f));
+// Which of a line-up went out to fight: each fighter in the battle matched to one brought (by name, health and moves).
+const keyOf = (f: { name: string; maxHp: number; skills: { name: string }[] }) => `${f.name}|${f.maxHp}|${f.skills.map((m) => m.name).join()}`;
+function chosenOf(brought: DuelTeam, fighting: { name: string; maxHp: number; skills: { name: string }[] }[]): number[] {
+  const used = new Set<number>();
+  return fighting.flatMap((f) => {
+    const i = brought.fighters.findIndex((b, j) => !used.has(j) && keyOf(b) === keyOf(f));
+    if (i < 0) return [];
+    used.add(i);
+    return [i];
+  });
+}
 
 export default function DuelPage() {
   const router = useRouter();
@@ -104,6 +119,17 @@ export default function DuelPage() {
   const rival = useRef<RivalGuest | null>(null);
   const reported = useRef(false);
   const [rating, setRating] = useState<RatingMove | null | undefined>(undefined);
+  // The line-ups as they stood in the lead room, and until when both sides' choices are shown before the battle.
+  const lineups = useRef<{ mine: DuelTeam; theirs: DuelTeam } | null>(null);
+  const [reveal, setReveal] = useState<{ until: number; mine: number[]; theirs: number[]; teams: { mine: DuelTeam; theirs: DuelTeam } } | null>(null);
+  useEffect(() => {
+    if (view?.phase === "lead") { lineups.current = { mine: view.mine, theirs: view.theirs }; return; }
+    const l = lineups.current;
+    if (!l || (view?.phase !== "battle" && view?.phase !== "over") || !view.state) return;
+    lineups.current = null; // (once)
+    setReveal({ until: Date.now() + REVEAL_SECONDS * 1000, mine: chosenOf(l.mine, view.state.sides.A.team), theirs: chosenOf(l.theirs, view.state.sides.B.team), teams: l });
+  }, [view]);
+  const revealed = reveal && now < reveal.until ? reveal : null;
 
   // Who's fit to fight in this format (in the order they're listed).
   const fit = useMemo(() => params ? owned.filter((c) => !whyNot(c, params.format)) : [], [owned, params]);
@@ -153,7 +179,7 @@ export default function DuelPage() {
         });
         duel.current = d;
         setView(d.view);
-        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m), level: r.ai });
+        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m), level: formFor(r) }); // (its form on the day)
         d.peer(true);
         rival.current.start();
       })();
@@ -386,6 +412,16 @@ export default function DuelPage() {
     );
   }
 
+  // ── 2b. Both sides' choices, glowing gold, for a moment before the battle ──
+  if (revealed && view.phase !== "over") {
+    return frame(
+      <LeadRoom mine={revealed.teams.mine} theirs={revealed.teams.theirs} vs={vs} picks={revealed.mine} size={params.format.size} reveal={revealed} />,
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1 }}>
+        <span className="pixel-font" style={{ color: GOLD, fontSize: 15 }}>To battle!</span>
+      </div>,
+    );
+  }
+
   // ── 3. The battle (and its end) ──
   // Won or lost by someone leaving: said in words (there's no battle result to show).
   if (view.phase === "over" && view.reason !== "battle") {
@@ -419,7 +455,8 @@ function BackDock({ label = "Back to the board", onClick }: { label?: string; on
 
 // Both line-ups standing in a dungeon room: theirs at the back, yours at the
 // front. Tap yours to pick who fights (numbered in order: 1 goes out first).
-function LeadRoom({ mine, theirs, vs, picks, size, onTap }: { mine: DuelTeam; theirs: DuelTeam; vs: string; picks: number[]; size: number; onTap?: (i: number) => void }) {
+// reveal: both sides' fighters, settled: they glow gold, the rest fade.
+function LeadRoom({ mine, theirs, vs, picks, size, onTap, reveal }: { mine: DuelTeam; theirs: DuelTeam; vs: string; picks: number[]; size: number; onTap?: (i: number) => void; reveal?: { mine: number[]; theirs: number[] } }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chamber = useMemo(() => createChamber({ tunnels: ["unknown"], seed: 11 }), []);
   useEffect(() => {
@@ -437,7 +474,8 @@ function LeadRoom({ mine, theirs, vs, picks, size, onTap }: { mine: DuelTeam; th
       {team.fighters.map((f, i) => {
         const id = team.info[i]?.creatureId;
         const sprite = id ? CREATURE_SPRITES[id] : undefined;
-        const at = side === "A" ? picks.indexOf(i) : -1, chosen = at >= 0;
+        const at = side === "A" ? picks.indexOf(i) : reveal ? reveal.theirs.indexOf(i) : -1, chosen = at >= 0;
+        const glow = reveal ? { boxShadow: chosen ? "0 0 10px 2px #ffd66e" : "none", border: `2px solid ${chosen ? "#ffd66e" : "transparent"}`, opacity: chosen ? 1 : 0.35, borderRadius: 4 } : {};
         const body = (
           <>
             <div style={{ height: side === "A" ? "16cqw" : "12cqw", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
@@ -451,8 +489,8 @@ function LeadRoom({ mine, theirs, vs, picks, size, onTap }: { mine: DuelTeam; th
         );
         return side === "A"
           ? <button key={i} onClick={onTap ? () => onTap(i) : undefined} disabled={!onTap} aria-label={chosen ? `${f.name}: fighting, #${at + 1}` : `Pick ${f.name}`} aria-pressed={chosen}
-              style={{ background: chosen ? "rgba(255,214,110,0.15)" : "rgba(0,0,0,0.25)", border: `2px solid ${at === 0 ? "#ffd66e" : chosen ? "#9cc8ff" : "transparent"}`, padding: 2, minHeight: 44, cursor: onTap ? "pointer" : "default", minWidth: 0, opacity: chosen || picks.length < size ? 1 : 0.55 }}>{body}</button>
-          : <div key={i} style={{ padding: 2, minWidth: 0 }}>{body}</div>;
+              style={{ background: chosen ? "rgba(255,214,110,0.15)" : "rgba(0,0,0,0.25)", border: `2px solid ${at === 0 ? "#ffd66e" : chosen ? "#9cc8ff" : "transparent"}`, padding: 2, minHeight: 44, cursor: onTap ? "pointer" : "default", minWidth: 0, opacity: chosen || picks.length < size ? 1 : 0.55, ...glow }}>{body}</button>
+          : <div key={i} style={{ padding: 2, minWidth: 0, ...glow }}>{body}</div>;
       })}
     </div>
   );
@@ -463,11 +501,11 @@ function LeadRoom({ mine, theirs, vs, picks, size, onTap }: { mine: DuelTeam; th
         style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated" }} />
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "10px 8px 12px" }}>
         <div>
-          <div className="pixel-font" style={{ fontSize: 14, color: "#ff8a80", textShadow: "0 2px 0 #000", marginBottom: 4 }}>{vs} brought</div>
+          <div className="pixel-font" style={{ fontSize: 14, color: "#ff8a80", textShadow: "0 2px 0 #000", marginBottom: 4 }}>{reveal ? `${vs} chose` : `${vs} brought`}</div>
           {row(theirs, "B")}
         </div>
         <div>
-          <div className="pixel-font" style={{ fontSize: 14, color: "#9cc8ff", textShadow: "0 2px 0 #000", marginBottom: 4 }}>{mine.fighters.length > size ? `Pick ${size} to fight (1 goes out first)` : "Yours: who goes out first?"}</div>
+          <div className="pixel-font" style={{ fontSize: 14, color: "#9cc8ff", textShadow: "0 2px 0 #000", marginBottom: 4 }}>{reveal ? "You chose" : mine.fighters.length > size ? `Pick ${size} to fight (1 goes out first)` : "Yours: who goes out first?"}</div>
           {row(mine, "A")}
         </div>
       </div>

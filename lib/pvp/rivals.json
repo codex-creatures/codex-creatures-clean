@@ -239,7 +239,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "crystal_golem",
-    "rarity": "epic",
+    "rarity": "legendary",
     "roll": 0,
     "name": "Crystal Golem",
     "desc": "Slow enough to dodge. Strong enough that it doesn't matter.",
@@ -268,7 +268,8 @@
      "Claw"
     ],
     "level": 7,
-    "xp": 32
+    "xp": 32,
+    "ascended": 1
    },
    {
     "id": "ca50f104-a196-4f22-90d7-820bc227507f",
@@ -2587,7 +2588,7 @@
     "barcode": "sim:20276962:2",
     "dropType": "creature",
     "creatureId": "bellow_toad",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Bellow Toad",
     "desc": "Its throat swells like a bellows before it spits. The glands on its back glow when it's angry, and it's always angry.",
@@ -2617,7 +2618,8 @@
      "Corrosive Soak",
      "Pounce",
      "Rabid Bite"
-    ]
+    ],
+    "ascended": 1
    },
    {
     "id": "eed7006f-0052-45f6-9a21-ccc6055e40be",
@@ -2662,7 +2664,7 @@
     "barcode": "sim:20276962:50",
     "dropType": "creature",
     "creatureId": "aurelius",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Aurelius",
     "desc": "Half man, half horse, all warrior. Carries the weight of myth.",
@@ -2693,7 +2695,8 @@
      "Razor Arrows"
     ],
     "level": 7,
-    "xp": 32
+    "xp": 32,
+    "ascended": 1
    },
    {
     "id": "67e15deb-a4fc-45e1-98b7-ac03dbd4cc77",
@@ -3810,7 +3813,7 @@
     "barcode": "sim:20284881:6",
     "dropType": "creature",
     "creatureId": "deep_angler",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Deep Angler",
     "desc": "A blind cave fish on crooked legs. Follow its glowing lure and you'll never find your way out.",
@@ -3839,7 +3842,8 @@
     "xp": 539,
     "learned": [
      "Ambush"
-    ]
+    ],
+    "ascended": 1
    },
    {
     "id": "e14aa50e-1896-49d7-a315-3e0efe1c7a77",
@@ -5160,7 +5164,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "aurelius",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Aurelius",
     "desc": "Half man, half horse, all warrior. Carries the weight of myth.",
@@ -5190,7 +5194,8 @@
      "Caltrops",
      "Bone Javelin"
     ],
-    "xp": 31
+    "xp": 31,
+    "ascended": 1
    },
    {
     "id": "74274911-ec9d-4373-98ba-34ac75a43de3",
@@ -6276,7 +6281,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "crystalback",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Crystalback",
     "desc": "Its crystalline shell refracts both blade and bolt.",
@@ -6307,7 +6312,8 @@
      "Brace",
      "Cleansing Water",
      "Impale"
-    ]
+    ],
+    "ascended": 1
    },
    {
     "id": "2c09531c-b1e6-44d2-886d-e57d317a44fb",
@@ -6387,7 +6393,7 @@
     "barcode": "",
     "dropType": "creature",
     "creatureId": "gravewarden",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Gravewarden",
     "desc": "A knight who never left his post, his own tombstone strapped to his arm.",
@@ -6416,7 +6422,8 @@
      "Leg Sweep",
      "Meditate"
     ],
-    "xp": 59
+    "xp": 59,
+    "ascended": 1
    },
    {
     "id": "f5b1ef00-72df-4bc7-a67c-30d1de5ab3d3",
@@ -7828,7 +7835,7 @@
     "barcode": "sim:20308638:35",
     "dropType": "creature",
     "creatureId": "bellow_toad",
-    "rarity": "rare",
+    "rarity": "epic",
     "roll": 0,
     "name": "Bellow Toad",
     "desc": "Its throat swells like a bellows before it spits. The glands on its back glow when it's angry, and it's always angry.",
@@ -7859,7 +7866,8 @@
      "Mega Smash"
     ],
     "level": 7,
-    "xp": 32
+    "xp": 32,
+    "ascended": 1
    },
    {
     "id": "ef6ca2e1-afd6-4959-93b1-cbd7b182b82c",
