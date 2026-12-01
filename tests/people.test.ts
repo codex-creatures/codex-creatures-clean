@@ -3,11 +3,11 @@ import { slowIt } from "./slow";
 import { seeded } from "./walkBaseline";
 import { startWalkRun, walkRoom, bookcasesIn } from "../lib/dungeon/walkRun";
 import { WALK_ROOM_MIX, WALK_MYSTERY_MIX, rollBookcases, hasFight, BOOKCASE_SCROLLS, dungeonOf, type DungeonRun } from "../lib/dungeon/run";
-import { layoutFloorplan, startProgress, EMPTY_SHAPES } from "../lib/dungeon/layout";
+import { layoutFloorplan, startProgress, roomCentre, EMPTY_SHAPES } from "../lib/dungeon/layout";
 import { shutPlan } from "../lib/dungeon/torch";
 import { roomAt } from "../lib/dungeon/walk";
 import { codexRarityOf } from "../lib/drops";
-import { PEOPLE, LOCATOR_PRICE, isPerson, hostile, locate, cutOff, stepWanderer, wandererOf, personLit, type Wanderer } from "../lib/dungeon/people";
+import { PEOPLE, LOCATOR_PRICE, WANDER_APART, isPerson, hostile, locate, cutOff, stepWanderer, wandererOf, personLit, type Wanderer } from "../lib/dungeon/people";
 import { newWalkRun } from "../lib/world/migrate";
 import { placeWalk, BOOKCASE_DOOR_GAP } from "../lib/world/place";
 import { placementsOfWalk } from "../lib/world/migrate";
@@ -33,7 +33,7 @@ describe("people who wander", () => {
     }
   });
 
-  it("a new Cyclops run: world version 9, 2 witches, a merchant and a librarian, each a room of their own off the scroll", () => {
+  it("a new Cyclops run: the current world version, 4 witches, a merchant and a librarian, each a room of their own off the scroll", () => {
     expect(RUN.walk!.v).toBe(WALK_V);
     const walk = RUN.walk!;
     expect(walk.people!.map((p) => p.kind).sort()).toEqual([...PEOPLE].sort());
@@ -53,6 +53,48 @@ describe("people who wander", () => {
     // The merchant has a locator on his cart, at 200 gold.
     const wares = room(walk.people!.find((p) => p.kind === "merchant")!.id)!.wares!;
     expect(wares.filter((w) => "tool" in w && isLocator(w.tool)).map((w) => w.price)).toEqual([LOCATOR_PRICE]);
+  });
+
+  it("4 witches wander (world version 21; 2 before)", () => {
+    expect(PEOPLE.filter((k) => k === "witch").length).toBe(4);
+  });
+
+  it("they start spread out: each in a room of their own, far from the others", () => {
+    const walk = RUN.walk!, starts = walk.people!.map((p) => p.room);
+    expect(new Set(starts).size).toBe(starts.length);
+    // Nearer one another than a quarter of the dungeon's width: at most one pair.
+    const at = walk.people!.map((p) => roomCentre(walk.layout.rooms[p.room]));
+    const close = at.flatMap((a, i) => at.slice(i + 1).filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < walk.layout.w / 4));
+    expect(close.length).toBeLessThanOrEqual(1);
+  });
+
+  it("setting off, they keep away from the others: never to the room another stands in, when there's a choice", () => {
+    expect(WANDER_APART).toBeLessThan(6);
+    // One with a choice of rooms to go to (in the first of a few runs to have one); someone else stands in the one she'd go to most.
+    let found: { run: DungeonRun; me: Wanderer } | undefined;
+    const sets = (run: DungeonRun) => {
+      const walk = run.walk!, layout = walk.layout, plan = layoutFloorplan(layout), p = startProgress(layout), live = shutPlan(plan, layout, p);
+      const room = (id: string) => walkRoom(run, id);
+      // Where one sets off to, over 30 goes, with others standing at `others`.
+      return { plan, layout, goes: (me: Wanderer, others: { x: number; y: number }[]) => Array.from({ length: 30 }, (_, s) => {
+        const w = stepWanderer(plan, live, layout, p, { ...me, wait: 0, path: [] }, 0.1, room, seeded(s + 1), others);
+        return w.path.length ? roomAt(plan, w.path[w.path.length - 1]) ?? "?" : "";
+      }).filter(Boolean) };
+    };
+    // (Stood in each calm room in turn: where they start, far apart, few rooms may be open round them.)
+    const { goes: goes0, layout: L } = sets(RUN), base = wandererOf(RUN.walk!.people![0]);
+    for (const id of Object.keys(L.rooms).sort()) {
+      if (hostile(id, room)) continue;
+      const c = roomCentre(L.rooms[id]), me = { ...base, x: Math.round(c.x), y: Math.round(c.y), at: { x: Math.round(c.x), y: Math.round(c.y) }, room: id };
+      if (new Set(goes0(me, [])).size >= 2) { found = { run: RUN, me }; break; }
+    }
+    expect(found).toBeDefined();
+    const { run, me } = found!, { goes, layout } = sets(run);
+    const centre = (id: string) => roomCentre(layout.rooms[id]);
+    const alone = goes(me, []), likeliest = [...new Set(alone)].sort((a, b) => alone.filter((x) => x === b).length - alone.filter((x) => x === a).length)[0];
+    const went = goes(me, [centre(likeliest)]);
+    expect(went.length).toBeGreaterThan(0);
+    expect(went).not.toContain(likeliest);
   });
 
   it("they wander off through the dungeon, never into a room with creatures, and stop when cut off", () => {
@@ -88,10 +130,10 @@ describe("people who wander", () => {
     // The closer one cut off: the other.
     const [close, far] = [...witches].sort((a, b) => near(a) - near(b));
     expect(locate("crystal_ball", people.map((q) => (q.id === close.id ? { ...q, stopped: true as const } : q)), walk.at, layout, live, p, room)?.id).toBe(far.id);
-    // The closer one played (won, lost or walked away from): the other; both played, none.
+    // The closer one played (won, lost or walked away from): the next; all of them played, none.
     const played = (ids: string[]) => (id: string) => { const r = room(id); return r && ids.includes(id) ? { ...r, done: true } : r; };
     expect(locate("crystal_ball", people, walk.at, layout, live, p, played([close.id]))?.id).toBe(far.id);
-    expect(locate("crystal_ball", people, walk.at, layout, live, p, played([close.id, far.id]))).toBeNull();
+    expect(locate("crystal_ball", people, walk.at, layout, live, p, played(witches.map((q) => q.id)))).toBeNull();
     const gone = people.map((q) => ({ ...q, stopped: true as const }));
     expect(locate("merchant_map", gone, walk.at, layout, live, p, room)).toBeNull();
     expect(cutOff(layout, live, p, gone[0])).toBe(true);

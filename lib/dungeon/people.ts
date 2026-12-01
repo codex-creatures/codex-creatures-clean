@@ -1,7 +1,7 @@
 // lib/dungeon/people.ts
 // People who wander (decision 39, the user, 2026-11-10; world version 9; the
-// Cyclops first): in a walkable dungeon, 2 card witches, a merchant and a
-// librarian walk about instead of having rooms of their own.
+// Cyclops first): in a walkable dungeon, card witches (4 from world version 21; 2 before), a merchant
+// and a librarian walk about instead of having rooms of their own.
 //
 // - Each is a room of the run of their own ("person~<who>", like a big room's
 //   second den: walkRun.ts), holding their game or their cart, with a mark on
@@ -9,9 +9,11 @@
 //   "into" them, so the Labyrinth screen's witch, merchant and librarian
 //   windows work on them unchanged; walking into a room puts them back.
 // - Each starts in a room with no creatures in it (any but the boss's lair;
-//   the librarian in the large library if there is one), then wanders the
-//   whole dungeon: off to one of the rooms near where they are (WANDER_NEAR),
-//   a pause there (WANDER_PAUSE), then on. They keep out of any room with
+//   the librarian in the large library if there is one), as far from the others
+//   as can be (one of the START_APART farthest), then wanders the whole dungeon:
+//   off to one of the rooms near where they are (WANDER_NEAR), the WANDER_APART
+//   of those farthest from anyone else, a pause there (WANDER_PAUSE), then on.
+//   (Spread out: the user, 2026-12-02, "they bunch up".) They keep out of any room with
 //   creatures in it, and stop when they come up to you (walkSim.ts NPC_STILL).
 // - Cut off (in a room you can no longer reach, or a tunnel that's fallen in
 //   round them), they stop for good, and a locator can't find them ("It
@@ -38,7 +40,9 @@ type Rng = () => number;
 
 export type PersonKind = "witch" | "merchant" | "librarian";
 // Who wanders, in every walkable dungeon that has them.
-export const PEOPLE: PersonKind[] = ["witch", "witch", "merchant", "librarian"];
+// (4 witches from 2026-12-02, the user: 2 in a Labyrinth twice the size it was when they started
+// wandering were hardly ever met. About what the old witch rooms came to at today's 60 rooms.)
+export const PEOPLE: PersonKind[] = ["witch", "witch", "witch", "witch", "merchant", "librarian"];
 export const PERSON = "person~";
 export const isPerson = (id: string) => id.startsWith(PERSON);
 
@@ -51,6 +55,8 @@ export type Wanderer = Person & { x: number; y: number; facing: number; path: Pt
 export const WANDER_SPEED = 0.6;                         // of a foe's pace (as the card witch walked her room)
 export const WANDER_PAUSE: [number, number] = [4, 10];   // seconds they stay in a room they've walked to
 export const WANDER_NEAR = 6;                            // they set off to one of this many rooms nearest them
+export const WANDER_APART = 3;                           // 🧪 …the ones of those farthest from anyone else who wanders
+export const START_APART = 3;                            // 🧪 each starts in one of this many rooms farthest from those placed before
 export const PERSON_LIGHT = SCONCE_RADIUS;               // 🧪 tiles: a wall torch's reach (a candle's was too small round the whole picture, the user, 2026-11-11)
 export const LOCATOR_FIND = 0.05;                        // of chests and stashes hold a locator
 export const LOCATOR_PRICE = 200;                        // the merchant's (he has one)
@@ -90,12 +96,23 @@ export function rollPeople(map: DungeonMap, layout: Layout, plan: Floorplan, roo
   const ids = Object.keys(layout.rooms).sort();
   const calm = ids.filter((id) => id !== layout.boss && !hostile(id, (k) => rooms[k]));
   const library = ids.find((id) => map.nodes[id]?.kind === "library");
+  const centre = (id: string) => roomCentre(layout.rooms[id]);
+  // Where the others start (the librarian's library first, as it's fixed), to keep away from.
+  const taken: Pt[] = library && PEOPLE.includes("librarian") ? [centre(library)] : [];
+  const apart = (): string | undefined => {
+    if (calm.length === 0) return undefined;
+    if (taken.length === 0) return calm[Math.floor(rng() * calm.length)];
+    const far = (id: string) => Math.min(...taken.map((t) => Math.hypot(centre(id).x - t.x, centre(id).y - t.y)));
+    const best = [...calm].sort((a, b) => far(b) - far(a)).slice(0, START_APART);
+    return best[Math.floor(rng() * best.length)];
+  };
   const out: Record<string, Room> = {}, people: Person[] = [];
   const seen: Record<string, number> = {};
   for (const kind of PEOPLE) {
     const n = seen[kind] = (seen[kind] ?? -1) + 1;
     const id = `${PERSON}${kind}${kind === "witch" ? n : ""}`;
-    const start = kind === "librarian" && library ? library : calm[Math.floor(rng() * calm.length)] ?? layout.start;
+    const start = kind === "librarian" && library ? library : apart() ?? layout.start;
+    if (!(kind === "librarian" && library)) taken.push(centre(start));
     const room = makeRoom(kind, rng, Infinity, dungeon, bindle);
     // (The merchant's locator takes his cart's last slot if it's full: it goes in before the materials, and waresFor
     // cuts the cart to MERCHANT_SLOTS from the end. Schematics he has that you don't want take no slot.)
@@ -143,9 +160,10 @@ export const personOf = (w: Wanderer): Person => ({ id: w.id, kind: w.kind, at: 
 
 // Someone `seconds` later: walking on to where they were going, or (there, a
 // pause over) setting off to one of the rooms nearest them with no creatures
-// in it, through rooms with none; or stopped for good, cut off.
-// plan: the whole floorplan (rooms); live: as it stands (closed tunnels are rock).
-export function stepWanderer(plan: Floorplan, live: Floorplan, layout: Layout, p: Progress, w: Wanderer, seconds: number, room: (id: string) => Room | undefined, rng: Rng = Math.random): Wanderer {
+// in it (the ones farthest from the others who wander), through rooms with none; or stopped for good, cut off.
+// plan: the whole floorplan (rooms); live: as it stands (closed tunnels are rock). others: where the
+// others who wander are.
+export function stepWanderer(plan: Floorplan, live: Floorplan, layout: Layout, p: Progress, w: Wanderer, seconds: number, room: (id: string) => Room | undefined, rng: Rng = Math.random, others: Pt[] = []): Wanderer {
   if (w.stopped) return w;
   const here = { x: Math.round(w.x), y: Math.round(w.y) };
   if (cutOff(layout, live, p, { ...w, at: here })) return { ...w, path: [], stopped: true };
@@ -156,8 +174,19 @@ export function stepWanderer(plan: Floorplan, live: Floorplan, layout: Layout, p
     const near = Object.keys(layout.rooms).filter((id) => id !== w.room && isOpen(layout, p, id) && !hostile(id, room))
       .sort((a, b) => Math.hypot(centre(a).x - w.x, centre(a).y - w.y) - Math.hypot(centre(b).x - w.x, centre(b).y - w.y))
       .slice(0, WANDER_NEAR);
-    for (let tries = 0; tries < 3 && near.length > 0; tries++) {
-      const to = near.splice(Math.floor(rng() * near.length), 1)[0];
+    // With others about: the WANDER_APART farthest from them first (one it can't get to: the next farthest),
+    // and a room someone's in only if there's nowhere else to go.
+    let free = near.length;
+    if (others.length > 0) {
+      const taken = new Set(others.map((o) => roomOfTile(plan, o)));
+      const far = (id: string) => (taken.has(id) ? -1 : Math.min(...others.map((o) => Math.hypot(centre(id).x - o.x, centre(id).y - o.y))));
+      near.sort((a, b) => far(b) - far(a));
+      free = near.filter((id) => !taken.has(id)).length;
+    }
+    for (let tries = 0; tries < (others.length > 0 ? WANDER_NEAR : 3) && near.length > 0; tries++) {
+      const window = others.length > 0 ? Math.min(WANDER_APART, Math.max(1, free)) : near.length;
+      const to = near.splice(Math.floor(rng() * Math.min(near.length, window)), 1)[0];
+      free--;
       const path = findPath(live, here, floorTile(plan, to, rng, centre(to)), can);
       if (path && path.length > 0) return { ...w, path, wait: between(rng, WANDER_PAUSE) };
     }

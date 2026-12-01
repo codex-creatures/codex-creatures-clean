@@ -46,7 +46,9 @@
 // 20: a lever on a wall in one of the first rooms (1–5 in) and the sealed room it opens, 10–14 in on the
 //    dungeon's other side, its doorways blocked till the lever's pulled (lib/dungeon/vault.ts; Room.lever,
 //    Room.vault; the user, 2026-11-28). The lever is placed (`lever:<room>`, place.ts pass 6g): new runs only.
-export const WALK_V = 20;
+// 21: 4 card witches wander instead of 2, and the people who wander start as far apart as can be
+//    (lib/dungeon/people.ts; the user, 2026-12-02): new runs only (a run's people are saved in it; where they wander to next is worked out as they go, in any run).
+export const WALK_V = 21;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

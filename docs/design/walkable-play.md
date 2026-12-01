@@ -453,9 +453,12 @@ where they start, how they wander, the locators), the rooms in `walkRun.ts` (`ad
 the walk in `lib/world/walkSim.ts`, what you tap in `walkWorld.ts thingsOf`, drawn by
 `components/WalkView3D.tsx`; tests in tests/people.test.ts and the Labyrinth page test.
 
-- **Who:** every dungeon has **2 card witches, 1 merchant and 1 librarian**, wandering. They no
-  longer take up a room of their own: each starts in any room that isn't hostile (the boss's lair
-  left out), and walks the whole dungeon, but keeps out of any room with creatures in it.
+- **Who:** every dungeon has **4 card witches** (2 before world version 21, 2026-12-02: the user
+  hardly met them once the Labyrinth had doubled to 60 rooms; 4 is about what the old witch rooms
+  came to at that size), **1 merchant and 1 librarian**, wandering. They no
+  longer take up a room of their own: each starts in a room that isn't hostile (the boss's lair
+  left out), as far from the others as can be (🧪 one of the `START_APART` = 3 rooms farthest from
+  those placed before; v21), and walks the whole dungeon, but keeps out of any room with creatures in it.
   - **As built:** each is a room of the run of their own, `person~witch0`, `person~witch1`,
     `person~merchant`, `person~librarian` (like a big room's second den), holding their game or
     their cart, with a mark on the run's map that's never on the scroll. Talking to one (walk up
@@ -463,7 +466,9 @@ the walk in `lib/world/walkSim.ts`, what you tap in `walkWorld.ts thingsOf`, dra
     work on them unchanged; walking into a room puts them back. Where each stands is saved in the
     run (`walk.people`, with the last room they were in), so they're where you left them.
   - **Wandering** (🧪 `WANDER_*` in people.ts): off to one of the 6 open rooms nearest them with no
-    creatures in it (`WANDER_NEAR`), through rooms with none, at 0.6 of a foe's pace; a pause of
+    creatures in it (`WANDER_NEAR`); of those, one of the 3 farthest from the others who wander
+    (`WANDER_APART`, 2026-12-02, so they spread out), and a room someone's in only if there's
+    nowhere else they can get to; through rooms with none, at 0.6 of a foe's pace; a pause of
     4–10 s there (`WANDER_PAUSE`), then on. They stop and face you when you come within 4 tiles
     (`NPC_STILL`), as the witch did. Nobody moves while a window's open.
   - The merchant and the librarian walk without their carts for now (their standing pictures,

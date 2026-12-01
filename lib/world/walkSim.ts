@@ -275,8 +275,9 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
     sim.npcs = sim.npcs.map((n) => (Math.hypot(n.x - sim.me.x, n.y - sim.me.y) <= NPC_STILL
       ? { ...n, path: [], facing: Math.atan2(sim.me.y - n.y, sim.me.x - n.x) } : stepNpc(live, n, dt, rng, clear)));
     // People who wander the dungeon (people.ts) stop for you the same way, picking up where they were going after.
-    sim.people = sim.people.map((w) => (!w.stopped && Math.hypot(w.x - sim.me.x, w.y - sim.me.y) <= NPC_STILL
-      ? { ...w, facing: Math.atan2(sim.me.y - w.y, sim.me.x - w.x) } : stepWanderer(plan, live, layout, p, w, dt, room, rng)));
+    // (Each keeps away from where the others are, going on: people.ts WANDER_APART.)
+    sim.people = sim.people.map((w, _, all) => (!w.stopped && Math.hypot(w.x - sim.me.x, w.y - sim.me.y) <= NPC_STILL
+      ? { ...w, facing: Math.atan2(sim.me.y - w.y, sim.me.x - w.x) } : stepWanderer(plan, live, layout, p, w, dt, room, rng, all.filter((o) => o !== w && !o.stopped))));
     const by = spottedBy(live, sim.foes, sim.me, awake);
     if (by) {
       sim.alarm = { room: by, at: now, going: new Set(), arrived: new Map(), fadeAt: null };
