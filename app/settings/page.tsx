@@ -19,7 +19,7 @@ import { markPlayed } from "@/lib/online/cloudSave";
 import { onlineConfig } from "@/lib/online/client";
 import { formatPlayTime, readPlayTime, PLAY_TIME_EVENT } from "@/lib/playTime";
 import {
-  checkSaveFile, exportSave, importSave, readBackup, restoreBackup, saveFileName, startNewGame, summarise,
+  checkSaveFile, exportSave, importAllowed, importSave, readBackup, restoreBackup, saveFileName, startNewGame, summarise,
   type SaveFile, type SaveSummary,
 } from "@/lib/saveFile";
 import { writeUiScale, UI_SCALES, UI_SCALE_EVENT } from "@/lib/uiScale";
@@ -55,6 +55,7 @@ export default function SettingsPage() {
   const [busy, setBusy] = useState(false); // loading a save: the game restarts with it
   const [played, setPlayed] = useState<number | null>(null); // time played, in seconds
   const fileInput = useRef<HTMLInputElement>(null);
+  const canLoad = importAllowed(onlineConfig.ok); // (off in the online game: lib/saveFile.ts IMPORT_ONLINE)
   const scale = useUiScale();
   function resize(step: number) {
     const i = Math.min(UI_SCALES.length - 1, Math.max(0, UI_SCALES.indexOf(scale) + step));
@@ -127,7 +128,7 @@ export default function SettingsPage() {
 
   // Yes: load it (or the backup). The page then restarts the game with it.
   function confirm() {
-    if (!pending) return;
+    if (!pending || (pending.kind !== "new" && !canLoad)) return;
     lockSaves(); // (from here, nothing still running may save the old game)
     const r = pending.kind === "import" ? importSave(window.localStorage, pending.file)
       : pending.kind === "new" ? startNewGame(window.localStorage) : restoreBackup(window.localStorage);
@@ -157,7 +158,8 @@ export default function SettingsPage() {
             <ul>
               <li>Your game is saved <b>in this browser</b>, for this address{address ? <> (<b>{address}</b>)</> : null}. Another browser, another computer, or another address (the offline copy runs at <b>localhost:8123</b>) has a save of its own.</li>
               <li><b>Export</b> puts your whole game — progress, scanned barcodes and battle history — in one file.</li>
-              <li><b>Import</b> that file anywhere to carry on from where you were.</li>
+              {canLoad ? <li><b>Import</b> that file anywhere to carry on from where you were.</li>
+                : <li><b>Import</b> and <b>Restore backup</b> are off in the online game: your account&apos;s save follows you anyway.</li>}
               <li><b>Time played</b> counts while the game is on screen. It pauses when you switch away, or after 2 minutes without a tap. Each save has its own.</li>
               <li>Clearing your browsing data deletes your save. Export first!</li>
               <li>Before an import, your current save is <b>backed up</b> automatically; <b>Restore backup</b> brings it back.</li>
@@ -175,7 +177,7 @@ export default function SettingsPage() {
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <button className="pixel-btn" disabled={busy} onClick={doExport}>⬇️ Export save</button>
-          <button className="pixel-btn" disabled={busy} onClick={() => fileInput.current?.click()}>⬆️ Import save</button>
+          <button className="pixel-btn" disabled={busy || !canLoad} onClick={() => fileInput.current?.click()}>⬆️ Import save</button>
         </div>
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={picked} style={{ display: "none" }} />
         <Link href="/start" className="pixel-btn" style={{ display: "block", textAlign: "center", marginTop: 8 }}>{onlineConfig.ok ? "🌐 Title screen" : "🗂️ Switch save / New game"}</Link>
@@ -291,7 +293,7 @@ export default function SettingsPage() {
             <p style={{ fontSize: 13, color: "#d8d4c8", margin: "6px 0" }}>
               From {when(backup.exportedAt)}, before your last import, restore or online save loaded:<br /><SummaryLine s={summarise(backup)} />
             </p>
-            <button className="pixel-btn" disabled={busy} onClick={() => { setMessage(null); setPending({ kind: "restore", summary: summarise(backup) }); }}>↩️ Restore backup</button>
+            <button className="pixel-btn" disabled={busy || !canLoad} onClick={() => { setMessage(null); setPending({ kind: "restore", summary: summarise(backup) }); }}>↩️ Restore backup</button>
           </>
         ) : (
           <p style={{ fontSize: 13, color: MUTED, margin: "6px 0 0" }}>No backup yet. One is made automatically whenever you import a save, or your online save replaces this one.</p>

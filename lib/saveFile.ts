@@ -139,6 +139,13 @@ export function summarise(file: SaveFile): SaveSummary {
 }
 
 // ── Import ────────────────────────────────────────────────────────────
+// Whether Settings lets you load a save file or the backup. Off in the online game (the user,
+// 2026-12-02, for the first tournament): loading an older save would undo a lost run or a bad
+// roll, and a save file is easy to edit. Signed in, the cloud save carries your game anyway.
+// The offline copy, with no online settings, keeps both. Turn IMPORT_ONLINE on to bring them back.
+export const IMPORT_ONLINE = false;
+export const importAllowed = (online: boolean) => !online || IMPORT_ONLINE;
+
 export type ImportResult = { ok: true; backup: SaveFile } | { ok: false; error: string };
 
 // Replace the save with this file's (check it with checkSaveFile first).

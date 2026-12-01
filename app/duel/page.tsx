@@ -41,7 +41,7 @@ import { Duel, firstPicks, type DuelMember, type DuelTeam, type DuelView } from 
 import { bringMax, ineligibleReason, parseFormat, TURN_SECONDS, type PvpFormat } from "@/lib/pvp/formats";
 import { RivalGuest } from "@/lib/pvp/rivalGuest";
 import { rivalById, rivalName, rivalTeam, type Rival } from "@/lib/pvp/rivals";
-import { reportRanked, type RatingMove } from "@/lib/online/ranked";
+import { reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
 import { startSideMatch } from "@/lib/pvp/sideMatch";
 import { sidePlayer } from "@/lib/pvp/workerPlay";
 import { PVP_TEAM_SLOTS, readPvpTeams, teamPicks } from "@/lib/pvp/teams";
@@ -131,6 +131,9 @@ export default function DuelPage() {
         if (!live) return;
         if (acc.status !== "in" || !acc.name) { setProblem("Sign in on the title screen to play ranked."); return; }
         if (fitNow.length < p.format.size) { setProblem(`You need ${p.format.size} creatures that fit ${p.format.name} (you have ${fitNow.length}).`); return; }
+        // The ladder holds the match from here: leaving it any way at all (closing the app too) loses it.
+        if (!(await startRanked(client, { rival: r.id, format: p.format.id }))) { if (live) setProblem("Couldn't reach the ladder. Try again in a moment."); return; }
+        if (!live) return;
         const d = new Duel({
           role: "host", format: p.format,
           send: (m) => rival.current?.receive(m),

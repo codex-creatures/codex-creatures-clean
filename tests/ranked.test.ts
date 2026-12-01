@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { RANKED_FORMATS, RANKED_QUEUES, rankedQueueOf } from "../lib/pvp/ranked";
 import { parseFormat } from "../lib/pvp/formats";
 import { ELO_K, eloUpdate } from "../lib/pvp/elo";
-import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked } from "../lib/online/ranked";
+import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked } from "../lib/online/ranked";
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
 import { RIVALS } from "../lib/pvp/rivals";
@@ -81,6 +81,13 @@ describe("the server module", () => {
     expect((calls[0].args.log as unknown[]).length).toBe(LOG_EVENTS_KEPT);
     expect(parseRatingMove({ before: 1 })).toBeNull();
     expect(await reportRanked(fakeClient({}).client, { rival: "blaze", format: "x", result: "win", reason: "battle", log: [] })).toBeNull();
+  });
+
+  it("opens a ranked match on the server first, and says false when it can't", async () => {
+    const { client, calls } = fakeClient({ ranked_start: true });
+    expect(await startRanked(client, { rival: "blaze", format: RANKED_FORMATS["5v5"].id })).toBe(true);
+    expect(calls[0]).toMatchObject({ fn: "ranked_start", args: { rival: "blaze", format: "5v5-legendary-25-scaled" } });
+    expect(await startRanked(fakeClient({}).client, { rival: "blaze", format: "x" })).toBe(false);
   });
 
   it("posts a round once: true when taken, false when the day was already posted", async () => {

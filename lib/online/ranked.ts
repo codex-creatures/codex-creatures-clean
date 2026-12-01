@@ -75,6 +75,18 @@ export async function fetchLadder(client: SupabaseClient): Promise<Ladder | null
 // A match's log as it's kept: the last LOG_EVENTS_KEPT events.
 export const logToKeep = (log: readonly BattleEvent[]) => (log.length > LOG_EVENTS_KEPT ? log.slice(-LOG_EVENTS_KEPT) : [...log]);
 
+// A ranked match starting (supabase/migrations/…_fair_play.sql): the server opens a ticket that
+// counts as a loss unless the result closes it, so closing the app while losing still loses.
+// false if it couldn't be reached: the match doesn't start.
+export async function startRanked(client: SupabaseClient, m: { rival: string; format: string }): Promise<boolean> {
+  try {
+    const { data, error } = await timeout(client.rpc("ranked_start", { rival: m.rival, format: m.format }));
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
 // A ranked match you played: both ratings move on the server. null if it couldn't be posted.
 export async function reportRanked(client: SupabaseClient, m: { rival: string; format: string; result: DuelResult; reason: OverReason; log: readonly BattleEvent[] }): Promise<RatingMove | null> {
   try {

@@ -99,8 +99,12 @@ account, kept entirely apart from Vouchee.
   apply the migration it writes. tests/registryRules.test.ts fails until the copy matches.
   Until it's applied, the server keeps rolling from the old copy. Labyrinth chests (`CHEST_ODDS`)
   and the altar's Random testing mode still roll on the device and register nothing.
-  - Not hardened: a player could script calls to farm fresh barcodes. Accepted for playtesting
-    (see Cheating below).
+  - ✅ **New barcodes are counted on the server too** (the user, 2026-12-02, decision 70;
+    supabase/migrations/…_fair_play.sql, `scan_allowance`): 28 free (the 25 free first scans that reach the
+    server, plus 3 to spare), then the stored scans' rule with one of headroom (10 stored, one back every 20
+    minutes). Rescans are free. Past that, `scan_barcode` refuses, the game takes it as no answer and the scan
+    waits as a sealed Code Cache until a scan is back. So winding the phone's clock on, or scripting calls, gains
+    nothing. (Starting a new game doesn't give the free ones again on the server.)
 - ✅ **Leaderboards**, the quest board's Leaderboards tab (`/board`; beside Campaign and Daily Quests, §9).
   Boards: creature species you've owned **as a creature**, shown as 12/120 (cards don't count: the user,
   2026-11-17; the altar's "Creatures discovered" still counts both). ✅ the user, 2026-11-02: one you've let go of
@@ -201,8 +205,12 @@ account, kept entirely apart from Vouchee.
     campaign's rewards, the Den's building and the witch; its gold is left out of what's shown.
     - **The rating** (lib/pvp/elo.ts): Elo, everyone from 1000, K 32, players and rivals on **one ladder on
       Supabase** (`pvp_ratings`; supabase/migrations/…_ranked.sql): the server works each match's Elo out itself
-      from the result (`ranked_result`), so a copy can't invent a rating (it can still invent a result: not hardened,
-      like the rest of PvP). **Every match is kept with its log** (`pvp_matches`, the last 2,000) for building a
+      from the result (`ranked_result`), so a copy can't invent a rating (it can still invent a result with some
+      know-how). ✅ **Each match opens a ticket first** (the user, 2026-12-02, decision 70; `ranked_start`,
+      supabase/migrations/…_fair_play.sql): the duel screen asks for it before the picks (no answer, no match), and the
+      result closes it. A ticket never closed counts as a loss (`gone`): settled when you start your next match, or once
+      it's an hour old (whenever anyone reads the ladder). So closing the app or going offline while losing still loses.
+      A result with no ticket is refused, and a win sooner than 30 s after the start counts as a loss. **Every match is kept with its log** (`pvp_matches`, the last 2,000) for building a
       better AI later (the user). The Ranked tab shows your rating, the top 50 (rivals marked), and each rival's games.
     - **Matchmaking:** **within one rank of yours** (the user, 2026-11-29: "a gold doesn't vs a bronze", but "a low elo
       silver" may meet "a mid elo gold", and an upset pays more; `MATCH_RANKS`, `inRange`), or if nobody's that
@@ -264,6 +272,9 @@ account, kept entirely apart from Vouchee.
   - **Live battles need both browsers to agree.** Solved: the host's browser runs the fight
     (see PvP above).
   - **Cheating:** saves can be edited in the browser, so teams and scores can be faked. Accepted
-    for playtesting with friends; server checks come later.
+    for playtesting with friends; server checks come later. For the first tournament (2026-12-02, decision 70):
+    the ranked tickets and the scan count above, and Settings' Import save and Restore backup off in the online game
+    (`IMPORT_ONLINE`, lib/saveFile.ts; the offline copy keeps them). supabase/tournament/ holds the fresh start
+    (`reset.sql`) and read-only checks (`audit.sql`) the user runs in the SQL editor.
   - **Saves and slots:** settled, see Cloud saves above (one online slot; the cloud wins).
   - Shared barcode lists (§2) become a real risk once the registry is global.

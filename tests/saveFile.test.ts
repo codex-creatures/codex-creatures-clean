@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  exportSave, checkSaveFile, importSave, readBackup, restoreBackup, saveFileName, startNewGame,
+  exportSave, checkSaveFile, importAllowed, importSave, IMPORT_ONLINE, readBackup, restoreBackup, saveFileName, startNewGame,
   SAVE_FILE_FORMAT, SAVE_FILE_VERSION, SAVE_PARTS, BACKUP_KEY, type KeyValueStore,
 } from "../lib/saveFile";
 
@@ -18,6 +18,14 @@ function memoryStore(init: Record<string, string> = {}, failOn?: string): KeyVal
 const progress = { gold: 120, inventory: [{ id: "c1", dropType: "creature" }, { id: "i1", dropType: "item" }], scanCounts: { "123456": 2 }, labyrinth: { meta: { runs: 3 }, run: null } };
 const registry = { "123456": { outcome: "gold", amount: 60, registeredAt: "2026-10-01T00:00:00.000Z" } };
 const battles = [{ id: "b1", winner: "A" }];
+describe("loading a save file or the backup", () => {
+  it("is off in the online game (fair play: no undoing a lost run), on in the offline copy", () => {
+    expect(IMPORT_ONLINE).toBe(false);
+    expect(importAllowed(true)).toBe(false);
+    expect(importAllowed(false)).toBe(true);
+  });
+});
+
 describe("starting a new game (Settings)", () => {
   it("empties the save, keeping the old game as the backup to restore", () => {
     const store = filled();
