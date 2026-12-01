@@ -46,7 +46,7 @@ import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carved
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, Campfire, HealingGem, Glow, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
-import { flame, torchFlame, breath, moteAt, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
+import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
 import { tileVariants, TILE_ART } from "@/lib/render3d/tiles";
 import { seeded } from "@/lib/world/walkWorld";
@@ -620,7 +620,8 @@ function Puddle({ at, sim, pitch, shine, colour }: { at: Pt; sim: WalkSim; pitch
 const DROP_COLOUR = "#cfe3ff";
 
 // Dust hanging in the air round you (ambience.ts moteAt), one art pixel each, seen only where it's lit:
-// each as bright as the light where it floats (Stone's light grid), warm, added over the picture.
+// each as bright as the light where it floats (Stone's light grid), brightest by you and fading to your
+// light's edge (moteGlow), warm, added over the picture.
 const DUST_COLOUR = new THREE.Color("#ffdcae");
 function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField | null> }) {
   const geo = useMemo(() => {
@@ -631,10 +632,10 @@ function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField
   }, []);
   useEffect(() => () => geo.dispose(), [geo]);
   useFrame(() => {
-    const f = field.current, t = performance.now() / 1000;
+    const f = field.current, t = performance.now() / 1000, reach = torchReach(sim.flareLeft);
     const pos = geo.getAttribute("position") as THREE.BufferAttribute, col = geo.getAttribute("color") as THREE.BufferAttribute;
     for (let i = 0; i < DUST.count; i++) {
-      const m = moteAt(i, t, sim.me.x, sim.me.y), b = f ? Math.min(1, lightAt(f, m.x, m.z)) * DUST.glow : 0;
+      const m = moteAt(i, t, sim.me.x, sim.me.y), b = f ? Math.min(1, lightAt(f, m.x, m.z)) * moteGlow(Math.hypot(m.x - sim.me.x, m.z - sim.me.y), reach) : 0;
       pos.setXYZ(i, m.x, m.y, m.z);
       col.setXYZ(i, DUST_COLOUR.r * b, DUST_COLOUR.g * b, DUST_COLOUR.b * b);
     }

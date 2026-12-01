@@ -442,7 +442,7 @@ The art standard itself is still to write, from samples drawn to these picks.
   odd rates and a quick gutter about every 9 s), your torch more gently (`TORCH_FLICKER`); the
   remembered dark breathes (`breath`: `uRemember` swells and fades by 12% over 7 s); dust drifts in
   the air round you, one art pixel a speck, as bright as the light it floats in (`moteAt`, Stone
-  only; 0.35 a tile, out to a lit flare's reach so a flare shows it to its edge, 2026-12-02); and a drop falls into a puddle before each of its drips (`dripAt`). Busy foes (sleeping,
+  only; 0.35 a tile, out to a lit flare's reach so a flare shows it to its edge, brightest by you and fading to your light's edge, `moteGlow`, 2026-12-02); and a drop falls into a puddle before each of its drips (`dripAt`). Busy foes (sleeping,
   rummaging: [design/walkable-play.md](../design/walkable-play.md)) are posed by squashing their
   picture, with "z"s rising over a sleeper. Nothing of it is saved or touches the walk.
 

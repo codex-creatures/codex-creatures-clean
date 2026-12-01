@@ -7,6 +7,8 @@
 // - Dust hangs in the light (moteAt): specks drifting round you, seen only where it's lit (the
 //   renderer brightens each by the light where it is).
 // - Drips (dripAt): a drop falls into a puddle just before each of its ripples.
+//   Brightest by you, fading out to the edge of your light (moteGlow), so it reads as dust in the air
+//   round you, not sparkles all over the room (the user, 2026-12-02).
 // Pure numbers, all from the clock: nothing here is saved or touches the walk. Drawn in
 // components/WalkView3D.tsx. The numbers are 🧪 (Claude's, for the user to judge).
 
@@ -19,7 +21,7 @@ export const BREATH = { period: 7, depth: 0.12 }; // 🧪 seconds a breath; how 
 // flare; seen to the flare's edge, dimmer out there as the light is), `density` specks a tile (0.7 till
 // then: too much). Unlit specks don't show, so without a flare it's only what your torch reaches.
 const DUST_REACH = TORCH_RADIUS * FLARE_REACH + 0.5, DUST_DENSITY = 0.35; // 🧪
-export const DUST = { count: Math.round(DUST_DENSITY * (2 * DUST_REACH) ** 2), reach: DUST_REACH, rise: 0.06, drift: 0.12, low: 0.15, high: 2.1, glow: 0.55 }; // 🧪
+export const DUST = { count: Math.round(DUST_DENSITY * (2 * DUST_REACH) ** 2), reach: DUST_REACH, rise: 0.06, drift: 0.12, low: 0.15, high: 2.1, glow: 0.4 }; // 🧪 glow: a speck's brightness at your feet (0.55 till 2026-12-02: too bright)
 export const DRIP = { fall: 0.45, from: 2.2 }; // 🧪 seconds a drop falls before it lands; u it falls from
 
 // A number 0–1 from a seed and a salt (the same each time).
@@ -58,6 +60,10 @@ export function moteAt(i: number, t: number, cx: number, cy: number): { x: numbe
   // (Kept on the grid round you, not round where you were: specks don't trail after you.)
   return { x: cx + wrap(ax - cx), y: DUST.low + up, z: cy + wrap(az - cy) };
 }
+
+// How bright a speck is, before the light where it floats: DUST.glow at your feet, fading to nothing at
+// `reach` (your light's: torchReach). d: how far it is from you, in tiles.
+export const moteGlow = (d: number, reach: number) => DUST.glow * Math.max(0, 1 - d / reach);
 
 // A drop over a puddle: how far it has fallen (0 at DRIP.from up, 1 on the water), `seconds` before the
 // ripple it makes; null while there's no drop in the air.

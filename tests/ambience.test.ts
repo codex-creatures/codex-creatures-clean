@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { flame, torchFlame, breath, moteAt, dripAt, FLICKER, BREATH, DUST, DRIP } from "../lib/render3d/ambience";
+import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, FLICKER, BREATH, DUST, DRIP } from "../lib/render3d/ambience";
 import { torchReach } from "../lib/dungeon/torch";
 
 describe("the dungeon's ambience", () => {
@@ -38,6 +38,14 @@ describe("the dungeon's ambience", () => {
     expect(DUST.reach).toBeGreaterThanOrEqual(torchReach(1));
     const a = moteAt(3, 10, 40, 25), b = moteAt(3, 10.1, 40, 25);
     expect(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)).toBeLessThan(0.1);
+  });
+
+  it("dust is brightest by you and fades out to your light's edge", () => {
+    expect(moteGlow(0, 5.5)).toBe(DUST.glow);
+    expect(moteGlow(2, 5.5)).toBeLessThan(moteGlow(1, 5.5));
+    expect(moteGlow(5.5, 5.5)).toBe(0);
+    expect(moteGlow(9, 5.5)).toBe(0);
+    expect(moteGlow(9, torchReach(1))).toBeGreaterThan(0); // a flare's light reaches further
   });
 
   it("a drop falls just before its ripple, and lands as it starts", () => {
