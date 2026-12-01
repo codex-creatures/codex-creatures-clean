@@ -44,7 +44,6 @@ import { cancelInvite, openDuelChannel, sendInvite, type DuelLink } from "@/lib/
 import { Duel, firstPicks, type DuelMember, type DuelTeam, type DuelView } from "@/lib/pvp/duel";
 import { bringMax, ineligibleReason, parseFormat, TURN_SECONDS, type PvpFormat } from "@/lib/pvp/formats";
 import { RivalGuest } from "@/lib/pvp/rivalGuest";
-import { formFor } from "@/lib/pvp/rivalMatch";
 import { rivalById, rivalName, rivalTeam, type Rival } from "@/lib/pvp/rivals";
 import { reportPair, reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
 import { isRated } from "@/lib/pvp/ranked";
@@ -179,7 +178,7 @@ export default function DuelPage() {
         });
         duel.current = d;
         setView(d.view);
-        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m), level: formFor(r) }); // (its form on the day)
+        rival.current = new RivalGuest({ format: p.format, team: rivalTeam(r, p.format), send: (m) => d.receive(m), level: r.ai });
         d.peer(true);
         rival.current.start();
       })();

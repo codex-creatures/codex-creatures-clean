@@ -294,10 +294,6 @@ account, kept entirely apart from Vouchee.
       the one it replaced) and an Uncommon ascended to Epic; every steady, average and clever rival had one creature of
       its 5v5 seven ascended a step (the clever two). Done once, straight into the rival files (they'd be lost if a rival
       were played through again: redo them then).
-    - ✅ **Form on the day** (the user, 2026-12-02: "the best team on paper shouldn't necessarily be the best player ...
-      some variance"; `FORM`, `formFor`, lib/pvp/rivalMatch.ts): each match a rival plays one AI level below its own
-      20% of the time (never under Normal) and one above 15% of the time (never over Master), against players and in
-      the side matches. 🧪
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

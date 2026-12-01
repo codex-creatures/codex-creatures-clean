@@ -9,7 +9,6 @@ import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, 
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
 import { RIVALS, rivalCandidates } from "../lib/pvp/rivals";
-import { FORM, formFor } from "../lib/pvp/rivalMatch";
 import type { BattleEvent } from "../lib/combat/battle";
 
 describe("the queues", () => {
@@ -37,16 +36,7 @@ describe("rated and practice (the tournament, 2026-12-02)", () => {
   });
 });
 
-describe("the rivals' form and rosters (2026-12-02)", () => {
-  it("a rival plays a level down on an off day and up on a good one, never past Normal or Master", () => {
-    const at = (x: number) => () => x;
-    expect(formFor({ ai: "master" }, at(0))).toBe("hard");
-    expect(formFor({ ai: "master" }, at(FORM.off + 0.01))).toBe("master");
-    expect(formFor({}, at(FORM.off + 0.01))).toBe("master");
-    expect(formFor({}, at(0.99))).toBe("hard");
-    expect(formFor({ ai: "normal" }, at(0))).toBe("normal");
-    expect(formFor({ ai: "normal" }, at(FORM.off + 0.01))).toBe("hard");
-  });
+describe("the rivals' rosters (2026-12-02)", () => {
   it("the champions field a Legendary in 5v5, and an Uncommon of theirs has climbed to Epic", () => {
     for (const r of RIVALS.filter((x) => x.skill === "champion")) {
       const five = rivalCandidates(r, RANKED_FORMATS["5v5"]).slice(0, 5).map((c) => c.drop);

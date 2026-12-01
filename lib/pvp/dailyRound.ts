@@ -42,7 +42,7 @@ export const roundPairs = (day: string, ids: string[]) => dailyPairs(ids, day).m
 // One of the day's battles, played out.
 export function playRoundBattle(p: { a: string; b: string; format: (typeof RANKED_FORMATS)[keyof typeof RANKED_FORMATS] }, level: AiLevel = RIVAL_PVP_AI): RoundResult | null {
   const ra = rivalById(p.a), rb = rivalById(p.b);
-  const m = ra && rb ? playRivalMatch(ra, rb, p.format, level, Math.random) : null; // (each in its form on the day)
+  const m = ra && rb ? playRivalMatch(ra, rb, p.format, level) : null;
   return m ? { a: p.a, b: p.b, format: p.format.id, winner: m.winner, log: m.state.log } : null;
 }
 
