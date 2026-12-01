@@ -1,0 +1,197 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "CC Shot",
+ "fps": 20,
+ "frame_ms": 50,
+ "frames": 10,
+ "loop": false,
+ "canvas": {
+  "w": 179,
+  "h": 71
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 135,
+  "y": 68
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 9,
+   "frame": {
+    "w": 148,
+    "h": 30
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -132,
+    "y": -50
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 10,
+   "frame": {
+    "w": 173,
+    "h": 65
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -132,
+    "y": -65
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 9,
+   "frame": {
+    "w": 148,
+    "h": 30
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -132,
+    "y": -50
+   }
+  },
+  {
+   "name": "part-blaster_bolt",
+   "title": "the blaster bolt part, in place",
+   "role": "projectile",
+   "part": "blaster_bolt",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 5,
+   "frame": {
+    "w": 30,
+    "h": 8
+   },
+   "sheets": [
+    {
+     "file": "part-blaster_bolt.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -133,
+    "y": -41
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 33.33,
+     "y": 0.67
+    },
+    {
+     "x": 66.67,
+     "y": 1.33
+    },
+    {
+     "x": 100,
+     "y": 2
+    },
+    {
+     "x": 100,
+     "y": 2
+    }
+   ]
+  },
+  {
+   "name": "part-hit_star",
+   "title": "the hit star part",
+   "role": "impact",
+   "part": "hit_star",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 5,
+   "frame": {
+    "w": 32,
+    "h": 30
+   },
+   "sheets": [
+    {
+     "file": "part-hit_star.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -21,
+    "y": -50
+   }
+  },
+  {
+   "name": "part-spark_burst",
+   "title": "the spark burst part",
+   "role": "impact",
+   "part": "spark_burst",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 5,
+   "frame": {
+    "w": 45,
+    "h": 23
+   },
+   "sheets": [
+    {
+     "file": "part-spark_burst.png",
+     "first_frame": 0,
+     "frames": 5,
+     "columns": 3,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -29,
+    "y": -46
+   }
+  }
+ ]
+}

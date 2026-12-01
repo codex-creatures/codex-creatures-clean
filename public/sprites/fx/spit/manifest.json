@@ -1,0 +1,166 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "CC Spit",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 9,
+ "loop": false,
+ "canvas": {
+  "w": 165,
+  "h": 71
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 121,
+  "y": 68
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 150,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -118,
+    "y": -53
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 9,
+   "frame": {
+    "w": 159,
+    "h": 65
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -118,
+    "y": -65
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 8,
+   "frame": {
+    "w": 150,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 8,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -118,
+    "y": -53
+   }
+  },
+  {
+   "name": "part-magic_orb",
+   "title": "the magic orb part, in place",
+   "role": "projectile",
+   "part": "magic_orb",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 4,
+   "frame": {
+    "w": 19,
+    "h": 10
+   },
+   "sheets": [
+    {
+     "file": "part-magic_orb.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -121,
+    "y": -48
+   },
+   "moves": [
+    {
+     "x": 0,
+     "y": 0
+    },
+    {
+     "x": 44.63,
+     "y": 3.5
+    },
+    {
+     "x": 89.25,
+     "y": 7
+    },
+    {
+     "x": 102,
+     "y": 8
+    }
+   ]
+  },
+  {
+   "name": "part-blood_splat",
+   "title": "the blood splat part",
+   "role": "impact",
+   "part": "blood_splat",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 4,
+   "frame": {
+    "w": 42,
+    "h": 52
+   },
+   "sheets": [
+    {
+     "file": "part-blood_splat.png",
+     "first_frame": 0,
+     "frames": 4,
+     "columns": 2,
+     "rows": 2
+    }
+   ],
+   "offset": {
+    "x": -10,
+    "y": -53
+   }
+  }
+ ]
+}

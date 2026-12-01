@@ -1,0 +1,171 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "CC Lightning",
+ "fps": 20,
+ "frame_ms": 50,
+ "frames": 14,
+ "loop": false,
+ "canvas": {
+  "w": 99,
+  "h": 144
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 49,
+  "y": 138
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 93,
+    "h": 138
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -135
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 93,
+    "h": 138
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -135
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 10,
+   "frame": {
+    "w": 12,
+    "h": 4
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -6,
+    "y": -1
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 13,
+   "frame": {
+    "w": 93,
+    "h": 138
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 13,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -135
+   }
+  },
+  {
+   "name": "part-bolt_strike",
+   "title": "the bolt strike part",
+   "part": "bolt_strike",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 14,
+   "frame": {
+    "w": 93,
+    "h": 138
+   },
+   "sheets": [
+    {
+     "file": "part-bolt_strike.png",
+     "first_frame": 0,
+     "frames": 14,
+     "columns": 4,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -46,
+    "y": -135
+   }
+  },
+  {
+   "name": "part-zap_hit",
+   "title": "the zap hit part",
+   "part": "zap_hit",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 4,
+   "frames": 9,
+   "frame": {
+    "w": 64,
+    "h": 45
+   },
+   "sheets": [
+    {
+     "file": "part-zap_hit.png",
+     "first_frame": 0,
+     "frames": 9,
+     "columns": 3,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -25,
+    "y": -51
+   }
+  }
+ ]
+}

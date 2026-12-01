@@ -1,0 +1,171 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "CC Blood Drip",
+ "fps": 15,
+ "frame_ms": 67,
+ "frames": 24,
+ "loop": false,
+ "canvas": {
+  "w": 88,
+  "h": 72
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 44,
+  "y": 68
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 24,
+   "frame": {
+    "w": 40,
+    "h": 49
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -11,
+    "y": -48
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 24,
+   "frame": {
+    "w": 82,
+    "h": 66
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -65
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 21,
+   "frame": {
+    "w": 17,
+    "h": 6
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -8,
+    "y": -5
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 24,
+   "frame": {
+    "w": 40,
+    "h": 48
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 24,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -11,
+    "y": -48
+   }
+  },
+  {
+   "name": "part-blood_splat",
+   "title": "the blood splat part",
+   "part": "blood_splat",
+   "depth": "front",
+   "loop": false,
+   "start_frame": 0,
+   "frames": 10,
+   "frame": {
+    "w": 36,
+    "h": 47
+   },
+   "sheets": [
+    {
+     "file": "part-blood_splat.png",
+     "first_frame": 0,
+     "frames": 10,
+     "columns": 4,
+     "rows": 3
+    }
+   ],
+   "offset": {
+    "x": -7,
+    "y": -48
+   }
+  },
+  {
+   "name": "part-bleed_status",
+   "title": "the bleed status part",
+   "part": "bleed_status",
+   "depth": "both",
+   "loop": false,
+   "start_frame": 3,
+   "frames": 21,
+   "frame": {
+    "w": 23,
+    "h": 35
+   },
+   "sheets": [
+    {
+     "file": "part-bleed_status.png",
+     "first_frame": 0,
+     "frames": 21,
+     "columns": 5,
+     "rows": 5
+    }
+   ],
+   "offset": {
+    "x": -11,
+    "y": -34
+   }
+  }
+ ]
+}

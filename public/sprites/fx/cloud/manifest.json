@@ -1,0 +1,171 @@
+{
+ "app": "PixelLab VFX Creator",
+ "name": "CC Cloud",
+ "fps": 12,
+ "frame_ms": 83,
+ "frames": 20,
+ "loop": true,
+ "canvas": {
+  "w": 88,
+  "h": 85
+ },
+ "anchor": {
+  "kind": "feet",
+  "x": 44,
+  "y": 68
+ },
+ "clips": [
+  {
+   "name": "whole",
+   "title": "the whole effect, no sprite",
+   "depth": "both",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 65,
+    "h": 70
+   },
+   "sheets": [
+    {
+     "file": "whole.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -31,
+    "y": -56
+   }
+  },
+  {
+   "name": "whole-with-sprite",
+   "title": "the whole effect with the sprite in it",
+   "depth": "both",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 82,
+    "h": 79
+   },
+   "sheets": [
+    {
+     "file": "whole-with-sprite.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -41,
+    "y": -65
+   }
+  },
+  {
+   "name": "behind",
+   "title": "everything behind the sprite",
+   "depth": "behind",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 65,
+    "h": 22
+   },
+   "sheets": [
+    {
+     "file": "behind.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -31,
+    "y": -19
+   }
+  },
+  {
+   "name": "front",
+   "title": "everything in front of the sprite",
+   "depth": "front",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 54,
+    "h": 70
+   },
+   "sheets": [
+    {
+     "file": "front.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -27,
+    "y": -56
+   }
+  },
+  {
+   "name": "part-poison_cloud",
+   "title": "the poison cloud part",
+   "part": "poison_cloud",
+   "depth": "both",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 65,
+    "h": 36
+   },
+   "sheets": [
+    {
+     "file": "part-poison_cloud.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -31,
+    "y": -22
+   }
+  },
+  {
+   "name": "part-poison_bubbles",
+   "title": "the poison bubbles part",
+   "part": "poison_bubbles",
+   "depth": "front",
+   "loop": true,
+   "start_frame": 0,
+   "frames": 20,
+   "frame": {
+    "w": 27,
+    "h": 39
+   },
+   "sheets": [
+    {
+     "file": "part-poison_bubbles.png",
+     "first_frame": 0,
+     "frames": 20,
+     "columns": 5,
+     "rows": 4
+    }
+   ],
+   "offset": {
+    "x": -11,
+    "y": -56
+   }
+  }
+ ]
+}

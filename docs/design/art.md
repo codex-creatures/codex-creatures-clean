@@ -95,6 +95,21 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - Rejected, so don't reopen: the mushroom/ruin room theme, the Mr. Shadows redraws (keep the old
   sprite), and the parchment / MTG / wood-and-brass card styles.
 
+- ✅ **Attack effects** (2026-12-01, all approved 2026-12-02): eighteen reusable battle effects, a shape per kind of attack, tinted per move:
+  on the target Slash, Bite, Claw Rake, Smash, Stab, Burst, Hex, Ground Crack; flying
+  from the attacker Shot (a pale streak: the first draft's literal arrow was "too literal" for the ranged moves
+  that share it), Orb, Lob (arcs), Spit; Beam (its line stretched to fit); Drain (motes from the target toward the
+  attacker); Aura (on the user); Cloud and Toxic Cloud (loop while they last; dark, in their own colours, toxic
+  purple as on the toxic move tablets). Toxic tints are purple too. Blood Drip
+  (Blood Sacrifice: blood bursts from the user and drips into a pool; its own reds; the user's pick over a cloud).
+  🧪 A second round of twelve (2026-12-02, drafts), for the moves the first set fitted worst: Stalactite, Volley
+  (Barrage), Caltrops, Shove (Force Push), Scream, Snare (Dark Seal), Guard (Brace, Crystal Armour), Lightning
+  (Voltage Surge), Shimmer (Mirage), Smoke Poof (Smoke Bomb), Flames (Flame Body, its own fire, along the outline: the first try was "too
+  cartoonish"), Blood Pool (blood under the foes, its own reds, loops) and Wash (Cleansing
+  Water, Water Body, its own water). Made in PixelLab's VFX workbench (no credits) in
+  pale bone so a multiply tint gives the colour; the game pack's `whole.png` and `manifest.json` (plus the
+  travelling ones' pieces) in `public/sprites/fx/<name>/`. Played on a mock fight in /lab/fx. Not in battles yet: which move plays which is drafted, awaiting the user.
+
 ## The placeholder audit (2026-11-16)
 
 Everything in the game still showing a stand-in (an emoji, another thing's art, a tint, a code

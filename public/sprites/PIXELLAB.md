@@ -505,3 +505,42 @@ Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outlin
 | reckless.png | 81739308-8606-44a3-adbe-8957efa69453 |
 | energized.png | 6c0c3a98-4cea-4800-8f43-945ff828c2ef |
 | spiked_plating.png | 18cca7f7-8626-4b35-93eb-d290d8b68c4b |
+
+## Attack effects (2026-12-01/02; lab only, /lab/fx; all approved 2026-12-02)
+
+Made in PixelLab's VFX workbench (no credits), built round creatures/moss_wolf.png, in pale bone colours from the dungeon palette's wax ramp so the game can tint them per move. Each folder holds the game pack's whole.png (the effect without the creature) and manifest.json (frames, fps, offsets from the target's feet, each piece's role); the travelling ones also their projectile and impact pieces (and the beam its line, part-rest.png). Re-editable on pixellab.ai under My effects.
+
+| Folder (fx/) | My effects id |
+|---|---|
+| slash/ | 2bf47039-1132-4aa0-84e3-a1d67815ab0a ("CC Slash", approved) |
+| bite/ | 3545060d-3ca8-47a4-b2d0-9b4240cc7fc8 ("CC Bite", approved) |
+| claw/ | 897d809a-7ff6-4325-96a2-f5ea92c53897 ("CC Claw Rake") |
+| smash/ | 50a9c8ad-40d1-4716-bf2b-1eba7ac3be48 ("CC Smash") |
+| stab/ | 2fb762ec-a2a1-460b-8cee-46203b6b02a2 ("CC Stab") |
+| shot/ | 014e5cb2-b935-49c1-9df8-6feb80ebdb01 ("CC Shot"; replaced "CC Arrow", which the user found too literal) |
+| orb/ | 9883f32c-2c9a-4b86-93f9-b017a238abd2 ("CC Orb") |
+| lob/ | 496c050c-d3a7-4d96-bdc1-258da9135db4 ("CC Lob") |
+| spit/ | fce460c9-9dc9-4948-af34-ddc1b29dcf18 ("CC Spit") |
+| beam/ | 0ba23ad9-cd0e-4198-a438-1cbf635ba65e ("CC Beam") |
+| burst/ | e0993b0c-b21d-4260-a43f-b9873dfecd81 ("CC Burst") |
+| drain/ | d5a7615b-d60e-455b-90c3-9dfa2721a7cd ("CC Drain") |
+| hex/ | 887b9995-0ba6-4c6f-9823-c8511a82c17c ("CC Hex") |
+| aura/ | 7b5fdbb6-5e34-4fdb-9936-5f469e192eba ("CC Aura") |
+| cloud/ | 005ee0c7-db05-4188-9256-238acb9c482a ("CC Cloud", loops; made darker 2026-12-02, its own dark smoke colours, not tinted) |
+| cloud_toxic/ | a6f204b1-a833-4459-86ca-438a2061ed0b ("CC Cloud Toxic", loops; its own dark purple: a multiply tint can't lighten dark smoke) |
+| crack/ | 2b14d818-9738-4a7a-a193-36a4a457d1ec ("CC Ground Crack") |
+| blood_drip/ | 654a79d7-03e2-48c9-8b74-41cec362b787 ("CC Blood Drip", Blood Sacrifice: a wound bursts, blood drips into a pool; its own reds) |
+| *Second round (2026-12-02), for the moves that fitted the first set worst; drafts:* | |
+| stalactite/ | 41c0b7bc-b9d0-4473-98f1-7eb71919c91d ("CC Stalactite": a hand-drawn stone spike dropping onto the back) |
+| volley/ | a5b14a0e-f5ae-42dd-bae5-4f5b840c4005 ("CC Volley", Barrage: a rain of pale streaks) |
+| caltrops/ | 1b0a6cf5-336b-413c-92ac-dcbec7ed31d2 ("CC Caltrops": hand-drawn spiked stones that scatter and stay) |
+| shove/ | 21d76882-920a-487a-8b31-ecec8682a1ca ("CC Shove", Force Push) |
+| scream/ | d9c376ef-3f23-43c2-897e-cd552f9e74bc ("CC Scream": sound waves) |
+| snare/ | ecc22509-1adf-4f77-9f92-0152a0be13bb ("CC Snare", Dark Seal: tendrils hook the legs) |
+| guard/ | 89591df9-1b18-4595-9235-1f4de2dbe1e0 ("CC Guard", Brace and Crystal Armour: a shield facing the foe) |
+| lightning/ | ab88631f-84cd-4341-9fb3-849f1406a8db ("CC Lightning", Voltage Surge) |
+| shimmer/ | c52a1097-41af-47ce-8b22-f9088bbbf8ac ("CC Shimmer", Mirage: a pale see-through veil over the creature) |
+| poof/ | 245a2874-b64d-44ca-8742-2eff0ec8b3bb ("CC Smoke Poof", Smoke Bomb; its own dark smoke) |
+| flames/ | 21d24256-1f07-41dd-9beb-57bd3a58ae91 ("CC Flames", Flame Body; its own fire; loops; redone 2026-12-02 as fire along the outline, the first was "too cartoonish") |
+| blood_pool/ | dc018141-cf3b-40b7-be24-3ab535d63e39 ("CC Blood Pool": blood lying under the foes; its own reds; loops) |
+| wash/ | 51647e58-9f68-42bb-81b3-633b6fb2f95c ("CC Wash", Cleansing Water and Water Body; its own water) |
