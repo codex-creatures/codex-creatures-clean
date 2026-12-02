@@ -781,9 +781,11 @@ function LevelTag({ level }: { level?: number }) {
 }
 
 // Klutz, at the side of the guided fight, telling you what to do (pops up with each new tip).
+// Below the move-used box (moveNote), its room always kept, so a hit's note never covers what he says.
+const MOVE_NOTE_ROOM = 44; // px: the box's top (6) and its height
 function KlutzSays({ say }: { say: string }) {
   return (
-    <div className="klutz-say" style={{ display: "flex", alignItems: "flex-end", gap: 8, marginBottom: 10 }}>
+    <div className="klutz-say" style={{ display: "flex", alignItems: "flex-end", gap: 8, marginTop: MOVE_NOTE_ROOM, marginBottom: 10 }}>
       {CREATURE_SPRITES.klutz && <div style={{ flexShrink: 0 }}><PixelSprite sprite={CREATURE_SPRITES.klutz} scale={1.4} title="Klutz" /></div>}
       <div className="tutorial-tip speech" style={{ fontSize: 15, flex: 1 }}>
         <b>Klutz:</b> &ldquo;{say}&rdquo;

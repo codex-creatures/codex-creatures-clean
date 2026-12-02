@@ -137,7 +137,9 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
   }, [currentIndex, hasPrev, hasNext, onNavigate, onClose]);
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 20 }}>
+    // (Its padding clears a phone's status bar: the backdrop covers the whole screen, the notch's strip too, so a
+    // window centred in it slid its top under the status bar, cutting off the name: the user, 2026-12-03.)
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 200, padding: 20, paddingTop: "calc(env(safe-area-inset-top, 0px) + 20px)" }}>
       {/* A fixed frame (the stone panel, like the creature window): the same
           size for every item, so flicking through them changes only what's inside. */}
       <div onClick={(e) => e.stopPropagation()} className="modal-panel stone-panel"
@@ -151,11 +153,11 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
           if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
           if (dx < 0 && hasNext) onNavigate(currentIndex + 1);
           if (dx > 0 && hasPrev) onNavigate(currentIndex - 1);
-        }} style={{ borderColor: "#12131a", boxShadow: `inset 3px 3px 0 #3a3e4b, inset -3px -3px 0 #181a21, 0 0 0 2px ${RARITY_COLORS[item.rarity].border}, 0 0 40px ${RARITY_COLORS[item.rarity].glow}`, padding: 20, width: "100%", maxWidth: 440, height: "92cqh", boxSizing: "border-box", overflowY: "auto", position: "relative" }}>
+        }} style={{ borderColor: "#12131a", boxShadow: `inset 3px 3px 0 #3a3e4b, inset -3px -3px 0 #181a21, 0 0 0 2px ${RARITY_COLORS[item.rarity].border}, 0 0 40px ${RARITY_COLORS[item.rarity].glow}`, padding: 20, width: "100%", maxWidth: 440, height: "min(92cqh, 100%)", boxSizing: "border-box", overflowY: "auto", position: "relative" }}>
 
         <button onClick={onClose} style={{ position: "absolute", top: 14, right: 14, background: "transparent", border: "none", color: "rgba(255,255,255,0.4)", fontSize: 20, cursor: "pointer", lineHeight: 1, padding: 4 }}>✕</button>
 
-        <div style={{ marginBottom: 20, paddingRight: 24 }}>
+        <div style={{ marginBottom: 20, paddingRight: 24, paddingTop: 8 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
             <RarityBadge rarity={item.rarity} />
             <span style={{ fontSize: 12, opacity: 0.45, textTransform: "capitalize" }}>{item.itemCategory === "armor" && item.armorSlot ? `armour · ${ARMOR_SLOT_INFO[item.armorSlot].name}` : item.itemCategory}</span>
@@ -164,8 +166,9 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
           {/* Its note, two lines (empty or not). */}
           <p title={item.desc} style={{ margin: "8px 0 0", fontSize: 13, opacity: 0.55, fontStyle: "italic", ...clamp(2, 1.4) }}>{item.desc}</p>
           {/* What it's good for: a weapon's damage type, or an armour piece's set
-              bonus. The same height either way (and when there's neither). */}
-          <div style={{ marginTop: 10, height: 70 }}>
+              bonus. The same height either way (and when there's neither); none for a weapon while damage
+              types are off (the user, 2026-12-03: it left a big empty gap under every weapon's note). */}
+          {(item.itemCategory !== "weapon" || damageTypesOn()) && <div style={{ marginTop: 10, height: 70 }}>
             {damageTypesOn() && item.itemCategory === "weapon" && item.itemKey && WEAPON_AFFINITY[item.itemKey] ? (
               <p style={{ margin: 0, fontSize: 13, color: DAMAGE_TYPE_INFO[WEAPON_AFFINITY[item.itemKey]].color, ...clamp(3, 1.4) }}>
                 {DAMAGE_TYPE_INFO[WEAPON_AFFINITY[item.itemKey]].icon} Strong in {DAMAGE_TYPE_INFO[WEAPON_AFFINITY[item.itemKey]].name}: {DAMAGE_TYPE_INFO[WEAPON_AFFINITY[item.itemKey]].name} moves do +{Math.round(AFFINITY_BONUS * 100)}% damage with it.
@@ -179,7 +182,7 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
                 <div style={{ opacity: 0.85, ...clamp(2, 1.4) }}>{SET_BONUS[item.armorKey].text}</div>
               </div>
             ) : null}
-          </div>
+          </div>}
           {/* Its enchantment, if any (the line keeps its place either way). */}
           <EnchantLine item={item} style={{ marginTop: 6, fontSize: 14 }} />
         </div>

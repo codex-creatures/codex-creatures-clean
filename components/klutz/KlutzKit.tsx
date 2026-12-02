@@ -31,6 +31,13 @@ export default function KlutzKit({ game, onEquip, nudge }: { game: ReturnType<ty
 
   return (
     <div className="stone-panel" style={{ marginTop: 10, display: "grid", gap: 10 }}>
+      {/* Equip first, above his stats (the user, 2026-12-03). */}
+      <button className={`pixel-btn${nudge && !away ? " tutorial-pulse" : free > 0 ? " news-glow" : ""}`} onClick={onEquip} style={{ width: "100%", minHeight: 46 }}>
+        ⚔️ {away ? "Look at his gear" : "Equip"}{free > 0 && <> · <b>{free}</b> points to spend</>}
+      </button>
+      <div style={{ fontSize: 12, color: MUTED, textAlign: "center", minHeight: 16 }}>
+        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Storehouse. Each level gives him % points to spend.</>}
+      </div>
       {/* His stats, gear on: each its value, and his own % under it. */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5 }}>
         {STATS.map((st) => (
@@ -64,13 +71,6 @@ export default function KlutzKit({ game, onEquip, nudge }: { game: ReturnType<ty
             {f.skills.map((m) => <span key={m.name} style={{ marginRight: 8, color: learned.has(m.name) ? "#ffd66e" : "#e8e2d0" }}>{learned.has(m.name) ? "📜" : ""}{m.name}</span>)}
           </span>
         </div>
-      </div>
-
-      <button className={`pixel-btn${nudge && !away ? " tutorial-pulse" : free > 0 ? " news-glow" : ""}`} onClick={onEquip} style={{ width: "100%", minHeight: 46 }}>
-        ⚔️ {away ? "Look at his gear" : "Equip"}{free > 0 && <> · <b>{free}</b> points to spend</>}
-      </button>
-      <div style={{ fontSize: 12, color: MUTED, textAlign: "center", minHeight: 16 }}>
-        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Storehouse. Each level gives him % points to spend.</>}
       </div>
     </div>
   );
