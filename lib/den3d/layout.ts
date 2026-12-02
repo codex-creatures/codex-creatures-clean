@@ -491,8 +491,10 @@ export const routeTime = (r: Route, speed: number, pause = STROLL.pause) =>
 
 // ── The camera ──
 // How far the camera may look past the Den's walls, into the dark rock round it (the user, 2026-11-19: "see
-// more black on each side, so it feels like you can really look above the places"): u either side, and above and below.
-export const LOOK_PAST = { across: 4, deep: 4 };
+// more black on each side, so it feels like you can really look above the places"): u either side, and above.
+// Not below the south rim (the user, 2026-12-02: on a phone the view sat panned to the rim, with "a constant
+// black void" under the floor); zoomed out past the Den's depth, the spare black goes above it.
+export const LOOK_PAST = { across: 4, deep: 4, below: 0 };
 // How far you can zoom (pinch, or the mouse wheel): units across the screen (the Labyrinth's 15 to start). 🧪
 export const ZOOM = { min: 8, max: 24, start: 15 };
 // The part of the Den worth looking at: from the west wall to the east one (room 1's, till the wall's
@@ -502,13 +504,14 @@ export type Area = { x0: number; x1: number; y0: number; y1: number };
 export function denArea(opened: boolean, pitch: number): Area {
   const L = LOOK_PAST;
   return { x0: ROOM1.x - 1 - L.across, x1: (opened ? ROOM2.x + ROOM2.w : DIVIDE_X) + 0.5 + L.across,
-    y0: NOOK_N - DEN_WALL / Math.tan(pitch) - 0.3 - L.deep, y1: ROOM1.y + ROOM1.h + 0.3 + L.deep };
+    y0: NOOK_N - DEN_WALL / Math.tan(pitch) - 0.3 - L.deep, y1: ROOM1.y + ROOM1.h + 0.3 + L.below };
 }
 // Where the camera looks (the floor spot in the middle of the screen), kept so the view stays on the
-// Den: `across` × `deep` floor units in view; a way wider than the Den is centred on it.
+// Den: `across` × `deep` floor units in view; a way wider than the Den is centred on it, a way deeper
+// keeps the south rim at the foot of the screen (the black goes above, never under the floor).
 export function clampView(at: Pt, across: number, deep: number, a: Area): Pt {
   const fit = (v: number, lo: number, hi: number, span: number) => (span >= hi - lo ? (lo + hi) / 2 : Math.min(hi - span / 2, Math.max(lo + span / 2, v)));
-  return { x: fit(at.x, a.x0, a.x1, across), y: fit(at.y, a.y0, a.y1, deep) };
+  return { x: fit(at.x, a.x0, a.x1, across), y: deep >= a.y1 - a.y0 ? a.y1 - deep / 2 : fit(at.y, a.y0, a.y1, deep) };
 }
 // Where the camera first looks: room 1's middle, or the whole Den's once the wall's gone (the user: "when
 // you first load up the game with it blown through, the camera is centralised").

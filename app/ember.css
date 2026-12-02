@@ -88,7 +88,7 @@
 
 /* ── The dock: a forged bar; its buttons cut into it as one row. ── */
 [data-look="ember"] .screen-dock {
-  padding: 10px 8px calc(9px + var(--safe-bottom, 0px));
+  padding: 10px 8px calc(9px + var(--dock-bottom, 0px));
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6)),
     url("/sprites/ui/ember/wood.png") 0 0 / 96px 96px repeat, #1a120c;

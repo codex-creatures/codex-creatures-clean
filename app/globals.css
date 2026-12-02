@@ -733,6 +733,8 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
      room itself (--safe-bottom, undone of the UI scale), so its background runs to the screen's edge. */
   padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   --safe-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--ui-scale, 1));
+  /* The dock's buttons sit low, only a little above the gesture bar (the user, 2026-12-02: the full clearance was a strip of "textured filler" under them). */
+  --dock-bottom: calc(var(--safe-bottom) * 0.4);
   background: #0b0c11;
 }
 @media (min-aspect-ratio: 3 / 4) {
@@ -791,7 +793,7 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
 [style*="overflow-y: auto"], [style*="overflow: auto"], [style*="overflow-x: auto"] { overscroll-behavior: contain; }
 .screen-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .screen-dock {
-  flex: none; position: relative; z-index: 5; padding: 10px 8px calc(8px + var(--safe-bottom, 0px));
+  flex: none; position: relative; z-index: 5; padding: 10px 8px calc(8px + var(--dock-bottom, 0px));
   background: linear-gradient(180deg, #1a1b22, #0e0f13); border-top: 2px solid #000;
   box-shadow: inset 0 2px 0 #8a6a3a, inset 0 3px 0 #000, inset 0 4px 0 rgba(224, 187, 114, 0.15), 0 -3px 0 rgba(0, 0, 0, 0.45);
 }

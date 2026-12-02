@@ -238,15 +238,16 @@ describe("the camera", () => {
     expect(clampView({ x: 40, y: 7 }, 15, 8, denArea(true, PITCH)).x).toBeGreaterThan(DIVIDE_X + 5);
   });
 
-  it("can look past the walls into the dark, as far as LOOK_PAST", () => {
+  it("can look past the walls into the dark, as far as LOOK_PAST, but never under the south rim", () => {
     const a = denArea(false, PITCH);
     expect(clampView({ x: -50, y: 7 }, 15, 8, a).x).toBeCloseTo(ROOM1.x - 1 - LOOK_PAST.across + 7.5);
-    expect(clampView({ x: 7, y: 99 }, 15, 8, a).y).toBeCloseTo(ROOM1.y + ROOM1.h + 0.3 + LOOK_PAST.deep - 4);
+    expect(clampView({ x: 7, y: 99 }, 15, 8, a).y).toBeCloseTo(ROOM1.y + ROOM1.h + 0.3 - 4); // (the rim at the foot of the screen: no black under the floor)
+    expect(LOOK_PAST.below).toBe(0);
   });
 
-  it("centres a view wider than the Den on it, and first looks at the middle of what's open", () => {
+  it("centres a view wider than the Den on it (a deeper one keeps the rim at the foot), and first looks at the middle of what's open", () => {
     const a = denArea(false, PITCH);
-    expect(clampView({ x: 0, y: 0 }, 60, 60, a)).toEqual({ x: (a.x0 + a.x1) / 2, y: (a.y0 + a.y1) / 2 });
+    expect(clampView({ x: 0, y: 0 }, 60, 60, a)).toEqual({ x: (a.x0 + a.x1) / 2, y: a.y1 - 30 });
     expect(firstView(true, PITCH).x).toBeCloseTo(DIVIDE_X, 0);
     expect(firstView(false, PITCH).x).toBeLessThan(DIVIDE_X);
   });

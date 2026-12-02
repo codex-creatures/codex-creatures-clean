@@ -140,7 +140,8 @@ function ExplorerBar({ level, xp }: { level: number; xp: number }) {
       <span style={lv}>Lv {level}</span>
       <div style={{ position: "relative", flex: 1, minWidth: 40, height: 16, background: "rgba(0,0,0,0.45)", border: "1px solid rgba(241,217,160,0.45)", borderRadius: 4, overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, width: `${max ? 100 : Math.min(100, (100 * xp) / need)}%`, background: "linear-gradient(#e8c66a, #b98a2e)" }} />
-        <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#fff", textShadow: "0 0 2px #000, 0 0 2px #000", whiteSpace: "nowrap" }}>
+        {/* (A hard one-pixel outline, not a soft shadow: that read as a blur on a phone; the user, 2026-12-02.) */}
+        <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: "#fff", textShadow: "1px 0 0 #000, -1px 0 0 #000, 0 1px 0 #000, 0 -1px 0 #000", whiteSpace: "nowrap" }}>
           {max ? "MAX" : `${xp.toLocaleString()} / ${need.toLocaleString()}`}
         </span>
       </div>

@@ -123,7 +123,7 @@ the old Den hung once `headUp`, lib/tavern.ts, says so.)
   skull, teal lanterns, the soul fire and its spirits), the healing pool (a ring of stones round its water and
   lily pads), the Pit (a stone frame, an iron grate) and the Sparring Pit (a low wall round sand, the dummy;
   iron spikes once it's the Training Pit), their parts cut from the approved pictures (scripts/den-parts.mjs).
-- **Looking round:** drag past the walls into the dark (`LOOK_PAST` 4 u every way); pinch or scroll to zoom
+- **Looking round:** drag past the walls into the dark (`LOOK_PAST` 4 u either side and above; not below the south rim since 2026-12-02: on a phone the view sat panned to the rim with a black band under the floor, the user's "constant black void", and a view deeper than the Den now keeps the rim at the foot of the screen); pinch or scroll to zoom
   (`ZOOM`: 8 to 24 units across, 15 to start).
 - **Options** (Settings → The Den, per device: `codex_creatures_den3d_opts_v1`, the user, 2026-11-19):
   **Names** on or off (off, only a name with a ❗ or the one Klutz's tour is showing stays); **View**: the camera's angle, 45° to 75° in 5° steps

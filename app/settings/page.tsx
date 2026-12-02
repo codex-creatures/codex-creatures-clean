@@ -47,6 +47,37 @@ function SummaryLine({ s }: { s: SaveSummary }) {
   return <span><Coin /> {s.gold} gold · 🐾 {s.creatures} creature{s.creatures === 1 ? "" : "s"} · 🎒 {s.items} item{s.items === 1 ? "" : "s"} · 🔍 {s.scans} scan{s.scans === 1 ? "" : "s"}</span>;
 }
 
+// What this device's screen reports (for finding black strips and blur on a phone the developer can't see;
+// the user, 2026-12-02): the viewport's sizes, the UI scale, the pixel ratio, the safe areas, and how far
+// the game screen and its dock reach. Numbers only, in one small panel.
+function ScreenCheck() {
+  const [line, setLine] = useState("…");
+  useEffect(() => {
+    const read = () => {
+      const px = (v: string) => Math.round(parseFloat(v) || 0);
+      const gs = document.querySelector(".game-screen"), dock = document.querySelector(".screen-dock, .screen-scroll");
+      const cs = gs ? getComputedStyle(gs) : null;
+      const scale = document.querySelector<HTMLElement>(".screen-scale")?.style.getPropertyValue("--ui-scale") || "1";
+      setLine([
+        `window ${window.innerWidth}×${window.innerHeight}`, `visual ${Math.round(window.visualViewport?.height ?? 0)}`, `screen ${window.screen.width}×${window.screen.height}`,
+        `doc ${document.documentElement.clientHeight}`, `scale ${scale}`, `dpr ${window.devicePixelRatio}`,
+        `safe top ${cs ? px(cs.paddingTop) : "?"} bottom ${cs ? px(cs.getPropertyValue("--safe-bottom").replace(/calc\(|\)|\/.*/g, "")) : "?"}`,
+        `screen bottom ${gs ? Math.round(gs.getBoundingClientRect().bottom) : "?"}`, `dock bottom ${dock ? Math.round(dock.getBoundingClientRect().bottom) : "?"}`,
+        `standalone ${window.matchMedia("(display-mode: standalone)").matches ? "yes" : "no"}`,
+      ].join(" · "));
+    };
+    read();
+    window.addEventListener("resize", read);
+    return () => window.removeEventListener("resize", read);
+  }, []);
+  return (
+    <div className="stone-panel" style={{ marginTop: 12 }}>
+      <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>📐 Screen check</div>
+      <p style={{ fontSize: 12, color: MUTED, margin: "6px 0 0", lineHeight: 1.5, wordBreak: "break-word" }}>{line}</p>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const [current, setCurrent] = useState<SaveSummary | null>(null);
   const [backup, setBackup] = useState<SaveFile | null>(null);
@@ -304,6 +335,8 @@ export default function SettingsPage() {
           </div>
         </div>
       )}
+
+      <ScreenCheck />
 
       <div className="stone-panel" style={panel}>
         <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>🛟 Backup</div>
