@@ -30,6 +30,7 @@ import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 
 const WINDOW_COLS = 3;  // the loot window: 3 wide…
 const WINDOW_ROWS = 3;  // …and 3 deep once anything's in it (1 row while empty)
+const WARN_MS = 3000;   // a warning in the middle of the screen (warn) stays this long, or till tapped
 
 // A square for each find, with two lines for its name under it (as in your Inventory).
 const TILE: React.CSSProperties = { aspectRatio: "1", width: "100%", display: "flex", alignItems: "center", justifyContent: "center" };
@@ -57,6 +58,13 @@ export default function ScanPage() {
   };
   const [shown, setShown]           = useState<Drop[]>([]); // this visit's finds, newest first (Looting)
   const [note, setNote]             = useState<React.ReactNode>(null); // sealed, storage full…
+  // A warning you mustn't miss, floating mid-screen (the user, 2026-12-03: "already calibrated" sat too low).
+  const [warn, setWarn]             = useState<{ text: React.ReactNode; n: number } | null>(null);
+  useEffect(() => {
+    if (!warn) return;
+    const t = window.setTimeout(() => setWarn((w) => (w?.n === warn.n ? null : w)), WARN_MS);
+    return () => window.clearTimeout(t);
+  }, [warn]);
   const [opening, setOpening]       = useState<Drop[] | null>(null); // stored caches being opened (Open all)
   const [revealing, setRevealing]   = useState<Drop[]>([]); // finds being unveiled, one at a time
   const [tools, setTools]           = useState(false); // the testing tools, once we know they're allowed
@@ -102,7 +110,7 @@ export default function ScanPage() {
     calibrated:        game.firstScans?.codes,
     firstUsed:         game.firstScans?.used,
     owned:             game.creaturesOwned,
-    onCalibratedAgain: () => setNote(<>🔧 That one&apos;s calibrated already. Try another barcode.</>),
+    onCalibratedAgain: () => setWarn((w) => ({ text: <>🔧 That one&apos;s calibrated already.<br />Try another barcode.</>, n: (w?.n ?? 0) + 1 })),
     onNoScans:         () => setNote(<><b style={{ color: "#ff8a80" }}>No scans left</b><br />The next one comes in {clockText(nextScanIn(game.scanCharges, Date.now()) ?? 0)}.</>),
     onSealed:          (rarity, need) => setNote(<>🔒 Something <b style={{ color: RARITY_COLORS[rarity]?.text, textTransform: "capitalize" }}>{rarity}</b> stirs in it. Come back at explorer level <b>{need}</b>.</>),
   });
@@ -306,6 +314,12 @@ export default function ScanPage() {
         </div>
       </div>
 
+      {warn && (
+        <div role="alert" onClick={() => setWarn(null)} style={{ position: "fixed", inset: 0, zIndex: 250, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
+          <div key={warn.n} className="stone-panel pixel-font klutz-say" style={{ maxWidth: 320, padding: "16px 18px", textAlign: "center", fontSize: 16, lineHeight: 1.4, color: "#ffd66e",
+            borderColor: "#ffd66e", boxShadow: "0 0 0 2px #ffd66e, 0 10px 30px rgba(0,0,0,0.8)", transformOrigin: "center" }}>{warn.text}</div>
+        </div>
+      )}
       {unveiled && (
         <ScanReveal key={unveiled.id} drop={unveiled} line={lines[unveiled.id]} isNew={fresh.get(unveiled.id)} sellValue={game.findValue(unveiled)}
           onKeep={() => doneRevealing()} onSell={() => doneRevealing(game.sellFind)} onRelease={() => doneRevealing(game.removeDrop)} />

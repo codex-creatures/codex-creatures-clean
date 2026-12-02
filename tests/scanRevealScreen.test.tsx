@@ -1,0 +1,40 @@
+// @vitest-environment happy-dom
+// The scan reveal on screen (components/ScanReveal.tsx): nothing about the find shows while the cache
+// rattles (an item's "Epic weapon" line once showed through the hidden box: the user, 2026-12-03).
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import ScanReveal from "@/components/ScanReveal";
+import { weaponDrop, armorDrop } from "@/lib/drops";
+import { ITEM_KEYS } from "@/lib/items/ceilings";
+import { ARMOR_KEYS } from "@/lib/items/armor";
+import { shakeMs } from "@/lib/scanReveal";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+let root: Root, host: HTMLDivElement;
+beforeEach(() => {
+  vi.useFakeTimers();
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  host.remove();
+  vi.useRealTimers();
+});
+
+describe("the scan reveal", () => {
+  it("gives nothing away till the cache opens", () => {
+    const finds: [ReturnType<typeof weaponDrop>, RegExp][] = [[weaponDrop(ITEM_KEYS[0], "epic"), /epic weapon/], [armorDrop(ARMOR_KEYS[0], "rare", "", undefined, "chest"), /rare chest/]];
+    for (const [drop, kind] of finds) {
+      act(() => root.render(<ScanReveal key={drop.id} drop={drop} sellValue={10} onKeep={() => {}} onSell={() => {}} onRelease={() => {}} />));
+      const text = host.textContent ?? "";
+      expect(text).toContain("The cache stirs");
+      expect(text.toLowerCase()).not.toMatch(/weapon|chest|epic|rare/);
+      act(() => { vi.advanceTimersByTime(shakeMs(drop) + 100); });
+      expect(host.textContent!.toLowerCase()).toMatch(kind);
+    }
+  });
+});

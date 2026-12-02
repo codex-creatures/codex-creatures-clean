@@ -125,9 +125,11 @@ export default function ScanReveal({ drop, line, isNew, sellValue, onKeep, onSel
         <div className={open ? "levelup-stats" : undefined} style={{ fontSize: 14, minHeight: 18, lineHeight: "18px", maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
           color: line?.startsWith("✨") ? "#ffd66e" : MUTED, fontWeight: line?.startsWith("✨") ? 700 : 400, visibility: open && line ? "visible" : "hidden" }}>{line ?? "-"}</div>
 
-        {/* What it is: gear and other things as in your bag, a creature or card by its rarity. Space kept while shaking. */}
+        {/* What it is: gear and other things as in your bag, a creature or card by its rarity. Space kept while shaking,
+            and nothing in it till it opens: hiding it wasn't enough, as a line in it that shows itself (an item's "Epic weapon")
+            shows through a hidden box, giving the find away before the reveal (the user, 2026-12-03). */}
         <div style={{ width: "100%", minHeight: 170, visibility: open ? "visible" : "hidden" }} className={open ? "levelup-stats" : undefined}>
-          {choice === "gold" ? <div style={{ fontSize: 14, color: MUTED, paddingTop: 8 }}>Tap to carry on</div>
+          {!open ? null : choice === "gold" ? <div style={{ fontSize: 14, color: MUTED, paddingTop: 8 }}>Tap to carry on</div>
             : t ? <div className="stone-panel" style={{ padding: "10px 12px", fontSize: 14, color: MUTED, textTransform: "capitalize" }}>
                 {drop.dropType !== "reward" && drop.rarity} {drop.dropType === "card" ? "creature card" : "creature"}{t.race ? ` · ${t.race}` : ""}
               </div>
