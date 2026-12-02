@@ -20,6 +20,7 @@ import { useEscape } from "@/hooks/useEscape";
 import { buzz } from "@/lib/haptics";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { findCreatureTemplate } from "@/lib/creatures/creatureData";
+import { variantName } from "@/lib/creatures/variants";
 import { revealChoice, revealTier, shakeMs, shakeStages, type NewFind, type RevealTier } from "@/lib/scanReveal";
 import type { Drop } from "@/lib/types";
 
@@ -74,6 +75,7 @@ export default function ScanReveal({ drop, line, isNew, sellValue, onKeep, onSel
   useEffect(() => { if (open) buzz(tier === "puff" ? "hit" : "levelUp"); }, [open, tier]);
 
   const look = drop.dropType === "reward" ? lookOf({ gold: drop.amount }) : lookOf({ gear: drop });
+  const variant = drop.dropType === "reward" ? undefined : drop.variant; // cursed or blessed: its name says so
   const glow = rarity ? RARITY_COLORS[rarity].text : "#ffd66e";
   const t = drop.dropType === "card" || drop.dropType === "creature" ? findCreatureTemplate(drop.creatureId, drop.name) : undefined;
   const creatureId = drop.dropType === "reward" ? undefined : drop.creatureId ?? t?.id;
@@ -106,8 +108,8 @@ export default function ScanReveal({ drop, line, isNew, sellValue, onKeep, onSel
               {isNew && <div className="pixel-font" style={{ position: "absolute", top: 0, left: "50%", zIndex: 1, translate: "-50% 0", whiteSpace: "nowrap", fontSize: 15,
                 color: "#fff", textShadow: "0 1px 3px #000" }}>New {isNew}!</div>}
               <div className="cage-out" style={{ position: "relative", width: 150, height: 170, display: "flex", alignItems: "center", justifyContent: "center", filter: `drop-shadow(0 0 14px ${glow})` }}>
-                {t && drop.dropType === "card" ? <div style={{ width: 120 }}><CardFace t={t} creatureId={creatureId ?? t.id} soulStone={drop.soulStone} mini /></div>
-                  : t ? <div style={{ position: "relative", width: 150, height: 150 }}><CreatureArt creatureId={creatureId ?? t.id} title={t.name} /></div>
+                {t && drop.dropType === "card" ? <div style={{ width: 120 }}><CardFace t={t} creatureId={creatureId ?? t.id} soulStone={drop.soulStone} variant={variant} mini /></div>
+                  : t ? <div style={{ position: "relative", width: 150, height: 150 }}><CreatureArt creatureId={creatureId ?? t.id} title={t.name} variant={variant} /></div>
                   : look.sprite ? <PixelSprite sprite={look.sprite} scale={5} style={{ width: "auto", height: "auto", maxWidth: 140, maxHeight: 140, imageRendering: "pixelated" }} />
                   : <span style={{ fontSize: 80 }}>{look.icon}</span>}
               </div>
@@ -116,7 +118,7 @@ export default function ScanReveal({ drop, line, isNew, sellValue, onKeep, onSel
         </div>
 
         <div className={`pixel-font${open ? " levelup-title" : ""}`} style={{ fontSize: 20, color: open ? glow : shakeGlow, minHeight: 26, maxWidth: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {!open ? "The cache stirs…" : choice === "gold" ? `+${drop.dropType === "reward" ? drop.amount : 0} gold!` : `${look.name}!`}
+          {!open ? "The cache stirs…" : choice === "gold" ? `+${drop.dropType === "reward" ? drop.amount : 0} gold!` : `${variantName(look.name, variant)}!`}
         </div>
 
         {/* Who got here first: one line, its space kept when there's nothing to say. */}

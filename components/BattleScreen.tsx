@@ -42,6 +42,7 @@ import BattleLog, { FOE } from "@/components/BattleLog";
 import BossStage, { BOSS_YOU_TALL } from "@/components/BossStage";
 import { hasTeams, readTeams } from "@/lib/teams";
 import PixelSprite, { PotionIcon } from "@/components/PixelSprite";
+import VariantAura, { variantFilter } from "@/components/VariantAura";
 import { CREATURE_SPRITES, fightSprite } from "@/lib/sprites/creatures";
 import { spriteWidth, type Sprite } from "@/lib/sprites/pixels";
 import { artFor, flipToFace, fineWidth, fineHeight } from "@/lib/sprites/art";
@@ -90,7 +91,8 @@ const MOVE_NOTE_MS = 4000; // the last move used stays up at the top this long (
 
 // What the screen shows about each team member (gear names etc.).
 // creatureId: for its sprite (fights saved before sprites show initials).
-export type MemberInfo = { rarity: Rarity; label: string; weaponName?: string; armorName?: string; creatureId?: string };
+// variant: cursed or blessed (lib/creatures/variants.ts), drawn round it.
+export type MemberInfo = { rarity: Rarity; label: string; weaponName?: string; armorName?: string; creatureId?: string; variant?: import("@/lib/creatures/variants").Variant };
 // gear: everything it wears (weapon and armour pieces), for the duel formats' rarity screen.
 export type OwnedCreature = MemberInfo & {
   id: string; name: string; template: CreatureTemplate; roster: boolean;
@@ -154,7 +156,7 @@ export function loadOwnedCreatures(atLevel?: number, scaleUp = true, withAway = 
     const a = pieces[1] ?? worn[0];
     list.push({
       id: d.id, name: t.name, template: t, roster: favs.has(d.id),
-      rarity: d.rarity ?? t.rarity, label: creatureTypeLabel(d.proficiency ?? t.proficiency), creatureId: t.id,
+      rarity: d.rarity ?? t.rarity, label: creatureTypeLabel(d.proficiency ?? t.proficiency), creatureId: t.id, ...(d.variant ? { variant: d.variant } : {}),
       weaponName: w?.name,
       armorName: set ? `${ARMOR_META[set].name} (full set)` : worn.length > 0 ? worn.map((p) => p.name).join(", ") : undefined,
       weaponRarity: w?.rarity, armorRarity: a?.rarity,
@@ -1095,11 +1097,13 @@ export function Fighter({ f, side, slot, mi, fx, at, maxW, col, tall, aimed, onT
         <div style={{ position: "relative", marginTop: 4, ...(sprite && (!maxW || col) ? { width: stageWidth(sprite, mi.creatureId ?? "", col, shrink) } : {}) }}>
           <div key={`${fx?.id ?? 0}-${side}`} className={anim} style={{ opacity: f.hp <= 0 ? 0.35 : 1, filter: f.hp <= 0 ? "grayscale(1)" : undefined, ...(hitDelay ? { animationDelay: `${hitDelay}ms` } : {}) }}>
             {/* One that floats hangs above its shadow, bobbing (while it's still up). data-fx-spot: where its attack effects land. */}
-            <div data-fx-spot={`${side}${slot}`} className={floats ? "float-bob" : undefined} style={aimed ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : undefined}>
+            <div data-fx-spot={`${side}${slot}`} className={floats ? "float-bob" : undefined} style={{ position: "relative", ...(aimed ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : {}) }}>
+              {sprite && f.hp > 0 && <VariantAura variant={mi.variant} layer="back" />}
               {sprite
-                ? <PixelSprite sprite={sprite} scale={3.6} title={f.name} style={{ ...(faceFoe(sprite, side) ? { transform: "scaleX(-1)" } : {}), ...(maxW ? { maxWidth: maxW, height: "auto" } : {}), ...(!maxW || col ? { width: "100%", height: "auto" } : {}),
+                ? <PixelSprite sprite={sprite} scale={3.6} title={f.name} style={{ ...(f.hp > 0 && mi.variant ? { filter: variantFilter(mi.variant) } : {}), ...(faceFoe(sprite, side) ? { transform: "scaleX(-1)" } : {}), ...(maxW ? { maxWidth: maxW, height: "auto" } : {}), ...(!maxW || col ? { width: "100%", height: "auto" } : {}),
                   ...(tall ? { width: `calc(${tall} * ${(smallerHeight(mi.creatureId ?? "") * fineWidth(sprite) / fineHeight(sprite)).toFixed(3)})` } : {}) }} />
                 : <Token name={f.name} rarity={mi.rarity} creatureId={mi.creatureId} />}
+              {sprite && f.hp > 0 && <VariantAura variant={mi.variant} layer="front" />}
             </div>
             {floats
               ? <div className="float-shadow" style={{ width: "60%", height: 8, margin: "34px auto 0" }} />

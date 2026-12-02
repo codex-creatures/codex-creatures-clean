@@ -174,7 +174,7 @@ function Rising({ creature }: { creature?: CreatureOrItemDrop }) {
     <div style={{ position: "relative", width: "78%", height: "100%" }}>
       <div style={{ position: "absolute", left: "30%", right: "30%", top: "6%", bottom: 0, background: "linear-gradient(to top, rgba(255,214,110,0.45), transparent)", filter: "blur(6px)" }} />
       <div style={{ position: "absolute", left: "10%", right: "10%", top: "4%", height: "74%" }}>
-        {creature ? <CreatureArt creatureId={creature.creatureId} title={creature.name} /> : <span style={{ fontSize: 40 }}>✨</span>}
+        {creature ? <CreatureArt creatureId={creature.creatureId} title={creature.name} variant={creature.variant} /> : <span style={{ fontSize: 40 }}>✨</span>}
       </div>
       <div style={{ position: "absolute", left: "24%", right: "24%", bottom: "4%", height: 10, borderRadius: "50%", background: "radial-gradient(ellipse, rgba(255,214,110,0.7), transparent 70%)" }} />
     </div>

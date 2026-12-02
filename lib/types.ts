@@ -35,6 +35,7 @@ export type CreatureOrItemDrop = {
   xp?: number;          // …and XP towards the next one
   ascended?: number;    // creatures: rarities climbed at the Soul Altar (lib/creatures/ascend.ts); missing = 0. Its `rarity` is its species' plus these (fixed up on load)
   soulStone?: import("./creatures/soulStones").SoulStoneKey | null; // creatures/cards: its soul stone (Rare+); null: rolled none; missing: not rolled yet (an old save)
+  variant?: import("./creatures/variants").Variant; // creatures/cards: cursed or blessed, a 1-in-1,000 look from scans (lib/creatures/variants.ts); missing: neither
   codexMove?: string;   // a codex (consumable item): the move it teaches
   stone?: import("./creatures/soulStones").SoulStoneKey; // a loose soul stone (consumable item), to set in a creature
   scroll?: "xp";        // an XP scroll (consumable item; SCROLL_XP in lib/creatures/levels.ts)

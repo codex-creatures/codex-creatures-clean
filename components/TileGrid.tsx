@@ -16,6 +16,7 @@ import { RARITY_COLORS, rarityGlow } from "@/lib/items/gameHelpers";
 import { spriteWidth } from "@/lib/sprites/pixels";
 import PixelSprite, { creatureSprite, itemSprite } from "./PixelSprite";
 import CreaturePortrait from "./CreaturePortrait";
+import VariantAura, { variantFilter } from "./VariantAura";
 import { CLASS_INFO, COMBAT_CLASSES, RACES, RACE_INFO, findCreatureTemplate } from "@/lib/creatures/creatureData";
 import { CreatureMarks, type GroupBy } from "./CreatureMarks";
 import { ICON, NAME } from "./ContainerLoot";
@@ -117,7 +118,9 @@ function Tile({ d, fav, badge, gear, sell, picked, onClick, compact, grab }: {
         background: `radial-gradient(circle, ${rarityGlow(d.rarity)} 0%, transparent 62%)`, borderRadius: 8,
         boxShadow: sell?.on || picked ?"inset 0 0 0 2px #f5c542, 0 0 12px rgba(245,197,66,0.5)" : undefined,
       }}>
-        {sprite ? <PixelSprite sprite={sprite} scale={compact ? 4 : Math.max(2, Math.floor(56 / w))} style={ICON} /> : <span style={{ fontSize: 26 }}>{goodsIcon(d) ?? (d.codexMove ? "📖" : d.scroll ? "📜" : d.potion ? "🧴" : "📦")}</span>}
+        {d.variant && <span style={{ position: "absolute", inset: "10%" }}><VariantAura variant={d.variant} layer="back" /></span>}
+        {sprite ? <PixelSprite sprite={sprite} scale={compact ? 4 : Math.max(2, Math.floor(56 / w))} style={d.variant ? { ...ICON, filter: variantFilter(d.variant) } : ICON} /> : <span style={{ fontSize: 26 }}>{goodsIcon(d) ?? (d.codexMove ? "📖" : d.scroll ? "📜" : d.potion ? "🧴" : "📦")}</span>}
+        {d.variant && <span style={{ position: "absolute", inset: "10%", pointerEvents: "none" }}><VariantAura variant={d.variant} layer="front" /></span>}
         {fav && <span style={{ position: "absolute", top: 2, left: 4, fontSize: 13, color: "#f5c542" }}>★</span>}
         {sell && sell.can && <span style={{ position: "absolute", top: 2, left: 4, fontSize: 14, color: sell.on ? "#f5c542" : MUTED }}>{sell.on ? "☑" : "☐"}</span>}
         {tpl && <span style={{ position: "absolute", top: 2, right: 2 }}><CreatureMarks race={tpl.race} races={tpl.races} cls={tpl.cls} size={10} /></span>}
@@ -147,7 +150,7 @@ function Tile({ d, fav, badge, gear, sell, picked, onClick, compact, grab }: {
 // 2026-11-27, "list them like the pit does"). pick: its place in a team being picked (1, 2…: a number in the
 // corner, lit); disabled: it can't be picked (greyed); note: one line under its name, its space kept whenever
 // given ("" for none), e.g. why it can't go.
-export type CardCreature = Pick<CreatureOrItemDrop, "name" | "rarity" | "creatureId" | "level" | "ascended">;
+export type CardCreature = Pick<CreatureOrItemDrop, "name" | "rarity" | "creatureId" | "level" | "ascended" | "variant">;
 export function CreatureCard({ d, fav = false, badge, gear, onClick, glow, inTeams, pick, disabled, note, title }: {
   d: CardCreature; fav?: boolean; badge?: string; gear?: string; onClick: () => void; glow?: boolean; inTeams?: number[];
   pick?: number; disabled?: boolean; note?: string; title?: string;
@@ -166,7 +169,7 @@ export function CreatureCard({ d, fav = false, badge, gear, onClick, glow, inTea
           {inTeams.map((i) => `T${i + 1}`).join(" ")}
         </span>
       )}
-      <CreaturePortrait creatureId={d.creatureId} title={d.name} style={{ filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.6))" }}
+      <CreaturePortrait creatureId={d.creatureId} title={d.name} variant={d.variant} style={{ filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.6))" }}
         frame={{ marginTop: 12, background: `radial-gradient(ellipse at 50% 80%, ${col.text}55, transparent 62%)` }} />
       <span className="pixel-font" style={{ fontSize: 12, lineHeight: 1, color: "#f1d9a0", textShadow: SHADOW }}>Lv {d.level ?? 1}{d.ascended ? <span style={{ color: "#ffd66e" }}> {"★".repeat(d.ascended)}</span> : null}</span>
       <span className="pixel-font" style={{ width: "100%", height: "2.3em", display: "flex", alignItems: "flex-start", justifyContent: "center", fontSize: 13, lineHeight: 1.15, textAlign: "center", color: col.text, textShadow: "0 2px 0 #000" }}>

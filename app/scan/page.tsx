@@ -383,9 +383,9 @@ function Find({ d }: { d: Drop }) {
     <div title={l.name} style={{ minWidth: 0, textAlign: "center" }}>
       <div style={{ ...TILE, position: "relative", borderRadius: 8, background: `radial-gradient(circle, ${l.glow} 0%, transparent 62%)` }}>
         {t && d.dropType === "creature" ? (
-          <CreatureArt creatureId={d.creatureId ?? t.id} title={t.name} />
+          <CreatureArt creatureId={d.creatureId ?? t.id} title={t.name} variant={d.variant} />
         ) : t && d.dropType === "card" ? (
-          <div style={{ width: "71%" }}><CardFace t={t} creatureId={d.creatureId ?? t.id} soulStone={d.soulStone} mini /></div>
+          <div style={{ width: "71%" }}><CardFace t={t} creatureId={d.creatureId ?? t.id} soulStone={d.soulStone} variant={d.variant} mini /></div>
         ) : l.sprite ? <PixelSprite sprite={l.sprite} scale={4} style={ICON} /> : <span style={{ fontSize: 30 }}>{l.icon}</span>}
       </div>
       <div style={{ ...NAME, color: l.color }}>{l.name}</div>

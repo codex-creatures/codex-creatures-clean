@@ -26,6 +26,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   scanning and rewards coming back. A barcode new to you uses one (opened, or kept sealed offline);
   rescans (gold), one too rare for you yet, and the testing "random" mode are free. Saved as
   `scanCharges` (missing: full). Shown under the altar's Scan button with a countdown.
+- ✅ **Cursed and blessed** (the user, 2026-12-03): a scanned creature or card is cursed 1 in 1,000
+  and blessed 1 in 1,000, a look only scans give: [creatures.md](creatures.md#cursed-and-blessed-the-user-2026-12-03-decision-74-libcreaturesvariantsts).
 - ✅ **A new game's first scans** (the user, 2026-11-13; lib/firstScans.ts): 35 (`FIRST_SCANS`; 50 till 2026-11-20)
   free scans with no clock, used before the stored scans (which start at 0, their clock running,
   when the last one's used). Klutz gives you his scanner, which needs calibrating: the first 10

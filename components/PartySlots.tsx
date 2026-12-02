@@ -11,13 +11,14 @@ import { creatureSprite } from "./PixelSprite";
 import { useDragDrop } from "@/hooks/useDragDrop";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { Rarity } from "@/lib/items/budgets";
+import type { Variant } from "@/lib/creatures/variants";
 
 const MUTED = "rgba(255,255,255,0.5)";
 const HOT = "#ffd66e";
 export const TEAM_SLOTS = 3;
 export const PARTY_SLOTS = 5;
 
-export type PartyMember = { id: string; name: string; rarity: Rarity; creatureId?: string; maxHp: number; hp: number }; // hp: share 0–1
+export type PartyMember = { id: string; name: string; rarity: Rarity; creatureId?: string; maxHp: number; hp: number; variant?: Variant }; // hp: share 0–1
 
 export default function PartySlots({ size = TEAM_SLOTS, team, bench, benchLabel = "Bench", onTeam }: {
   size?: number;         // how many fight (TEAM_SLOTS; the Abyss's 5)
@@ -84,7 +85,7 @@ export default function PartySlots({ size = TEAM_SLOTS, team, bench, benchLabel 
           <span style={{ position: "absolute", top: 0, left: 0, right: 0, height: 7, background: "rgba(0,0,0,0.7)" }}>
             <span style={{ display: "block", height: "100%", width: `${Math.max(0, m.hp) * 100}%`, background: m.hp > 0.5 ? "#22c55e" : m.hp > 0.25 ? "#f5c542" : "#ef4444", transition: "width 0.3s" }} />
           </span>
-          <CreatureArt creatureId={m.creatureId} title={m.name} style={{ opacity: ko ? 0.35 : 1, filter: ko ? "grayscale(1)" : undefined }} />
+          <CreatureArt creatureId={m.creatureId} title={m.name} variant={m.variant} style={{ opacity: ko ? 0.35 : 1, filter: ko ? "grayscale(1)" : undefined }} />
           {leads && !ko && <span className="pixel-font" style={{ position: "absolute", bottom: 3, left: 5, fontSize: 10, color: HOT }}>leads</span>}
           {ko && <span className="pixel-font" style={{ position: "absolute", bottom: 3, left: 0, right: 0, fontSize: 10, color: "#ff8a80", textAlign: "center" }}>knocked out</span>}
         </span>

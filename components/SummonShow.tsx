@@ -155,7 +155,7 @@ export default function SummonShow({ t, cards, result, onDone, words = SUMMON_WO
                     style={{ position: "absolute", left: -CARD_PX / 2, top: -CARD_PX * 0.7, width: CARD_PX, zIndex: Math.sin(a) > 0 ? 3 : 1,
                       transform: `translate(${Math.cos(a) * RING_R}px, ${Math.sin(a) * RING_R * RING_FLAT}px)` }}>
                     <div className="summon-place" style={{ animationDelay: `${i * 0.18}s`, filter: `drop-shadow(0 0 6px ${wind})` }}>
-                      <CardFace t={t} creatureId={k.creatureId ?? t.id} soulStone={k.soulStone} rarity={k.rarity} mini />
+                      <CardFace t={t} creatureId={k.creatureId ?? t.id} soulStone={k.soulStone} rarity={k.rarity} variant={k.variant} mini />
                     </div>
                   </div>
                 );
@@ -165,7 +165,7 @@ export default function SummonShow({ t, cards, result, onDone, words = SUMMON_WO
             <div style={{ position: "absolute", left: 0, right: 0, top: ORBIT_Y - LIFT - 95, height: 190, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <RevealBurst tier={tier} glow={glow} />
               <div className="cage-out" style={{ position: "relative", width: 150, height: 150, filter: `drop-shadow(0 0 14px ${glow})` }}>
-                <CreatureArt creatureId={result.creatureId ?? t.id} title={result.name} />
+                <CreatureArt creatureId={result.creatureId ?? t.id} title={result.name} variant={result.variant} />
               </div>
             </div>
           )}

@@ -46,7 +46,7 @@ export default function CardStack({ piles, faded }: { piles: CardPile[]; faded?:
           );
         })}
         <div style={{ position: "relative" }}>
-          <CardFace t={top.t} creatureId={top.x.creatureId ?? top.t.id} soulStone={top.x.soulStone} badge={total > 1 ? `×${total}` : undefined} />
+          <CardFace t={top.t} creatureId={top.x.creatureId ?? top.t.id} soulStone={top.x.soulStone} variant={top.x.variant} badge={total > 1 ? `×${total}` : undefined} />
         </div>
       </button>
 
@@ -69,7 +69,7 @@ export function CardsFan({ piles, title, onClose }: { piles: CardPile[]; title?:
       size={{ width: "min(180px, 46.8cqw, 28.2cqh)", height: "min(252px, 65.5cqw, 39.5cqh)" }}
       render={(i) => {
         const p = sorted[i];
-        return <CardFace t={p.t} creatureId={p.x.creatureId ?? p.t.id} soulStone={p.x.soulStone} badge={p.n > 1 ? `×${p.n}` : undefined} />;
+        return <CardFace t={p.t} creatureId={p.x.creatureId ?? p.t.id} soulStone={p.x.soulStone} variant={p.x.variant} badge={p.n > 1 ? `×${p.n}` : undefined} />;
       }} />
   );
 }

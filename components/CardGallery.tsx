@@ -13,6 +13,7 @@ import { CARDS_TO_SUMMON } from "@/lib/creatures/summon";
 import { SOUL_STONES, type SoulStoneKey } from "@/lib/creatures/soulStones";
 import { SOUL_COLOR } from "./SoulStoneTag";
 import { CreatureArt } from "./CreaturePortrait";
+import type { Variant } from "@/lib/creatures/variants";
 
 
 type Stack = { t: CreatureTemplate; cards: CreatureOrItemDrop[] };
@@ -48,8 +49,9 @@ function TradingCard({ stack, onOpen }: { stack: Stack; onOpen: () => void }) {
   const { t, cards } = stack;
   const ready = cards.length >= CARDS_TO_SUMMON;
   const stone = cards.find((c) => c.soulStone)?.soulStone;
+  const variant = cards.find((c) => c.variant)?.variant; // one cursed or blessed card shows on the stack
   return (
-    <CardFace t={t} creatureId={cards[0].creatureId ?? t.id} soulStone={stone} glow={ready} onClick={onOpen}
+    <CardFace t={t} creatureId={cards[0].creatureId ?? t.id} soulStone={stone} variant={variant} glow={ready} onClick={onOpen}
       label={`${t.name} card, ${cards.length} held`}
       badge={`×${cards.length}`}
       footer={<span style={{ color: ready ? "#ffcf6e" : undefined, fontWeight: ready ? 700 : 400 }}>{ready ? "✨ Ready to summon" : `${cards.length}/${CARDS_TO_SUMMON} to summon`}</span>} />
@@ -108,9 +110,10 @@ export const cardWell = (rc: string): React.CSSProperties => ({ background: `rad
 // the usual 5:7 shape. big: a larger name and races (a card shown on
 // its own, like the fight cards). noName: leave the name off (it's written
 // under the card already), so the sprite gets the room.
-export function CardBody({ t, creatureId, glow, showRarity, fill, big, noName, rarity, children }: {
+export function CardBody({ t, creatureId, glow, showRarity, fill, big, noName, rarity, variant, children }: {
   t: CreatureTemplate; creatureId: string; glow?: boolean; showRarity?: boolean; fill?: boolean; big?: boolean; noName?: boolean;
   rarity?: Rarity; // an ascended creature's own rarity (missing: its species')
+  variant?: Variant; // cursed or blessed (lib/creatures/variants.ts)
   children?: React.ReactNode;
 }) {
   const rc = RARITY_COLORS[rarity ?? t.rarity].text;
@@ -133,7 +136,7 @@ export function CardBody({ t, creatureId, glow, showRarity, fill, big, noName, r
         {showRarity && <div style={{ fontFamily: PIXEL, fontSize: big ? "clamp(9px, 6cqw, 14px)" : "clamp(7px, 5cqw, 11px)", marginTop: "1cqw", color: rc, textTransform: "capitalize" }}>{rarity ?? t.rarity}</div>}
       </div>}
       <div style={{ position: "relative", flex: 1, minHeight: 0, ...cardWell(rc) }}>
-        <CreatureArt creatureId={creatureId} title={t.name} />
+        <CreatureArt creatureId={creatureId} title={t.name} variant={variant} />
       </div>
       {noName ? (
         // Without the name: one race over the other, each a full-width plaque
@@ -157,9 +160,9 @@ export function CardBody({ t, creatureId, glow, showRarity, fill, big, noName, r
 // prize. badge: a corner bubble (how many you hold); footer: a line under the card.
 // mini: the small card in a loot window, where the name is written under it —
 // no name or role line, just the sprite as big as it'll go over its races.
-export function CardFace({ t, creatureId, soulStone, footer, badge, glow, onClick, label, mini, rarity }: {
+export function CardFace({ t, creatureId, soulStone, footer, badge, glow, onClick, label, mini, rarity, variant }: {
   t: CreatureTemplate; creatureId: string; soulStone?: SoulStoneKey | null; footer?: React.ReactNode; badge?: string; glow?: boolean;
-  onClick?: () => void; label?: string; mini?: boolean; rarity?: Rarity;
+  onClick?: () => void; label?: string; mini?: boolean; rarity?: Rarity; variant?: Variant;
 }) {
   const rc = RARITY_COLORS[rarity ?? t.rarity].text;
   const stone = soulStone ? SOUL_STONES[soulStone] : undefined;
@@ -168,7 +171,7 @@ export function CardFace({ t, creatureId, soulStone, footer, badge, glow, onClic
   return (
     <Tag onClick={onClick} aria-label={label ?? `${t.name} card`}
       style={{ position: "relative", display: "block", width: "100%", padding: 0, border: "none", background: "none", textAlign: "left", cursor: onClick ? "pointer" : "default", containerType: "inline-size" }}>
-      <CardBody t={t} creatureId={creatureId} glow={glow} noName={mini} rarity={rarity}>
+      <CardBody t={t} creatureId={creatureId} glow={glow} noName={mini} rarity={rarity} variant={variant}>
         {!mini && <div style={CARD_WELL}>
           <div style={{ fontFamily: PIXEL, fontSize: "clamp(8px, 6.4cqw, 12px)", color: YELLOW, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{roleOf(t)}</div>
           <div style={{ fontSize: "clamp(8px, 5.8cqw, 10px)", lineHeight: 1.2, height: "2.4em", marginTop: 1, color: stone ? SOUL_COLOR : "rgba(255,255,255,0.6)", ...clamp2 }}>

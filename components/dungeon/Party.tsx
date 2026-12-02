@@ -11,7 +11,7 @@ import { type OwnedCreature } from "@/components/BattleScreen";
 export default function Party({ run, byId, onTeam }: { run: DungeonRun; byId: (id: string) => OwnedCreature | undefined; onTeam: (team: string[]) => void }) {
   const member = (id: string): PartyMember[] => {
     const c = byId(id);
-    return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp, hp: run.hp[id] ?? 1 }] : [];
+    return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, variant: c.variant, maxHp: c.fighter.maxHp, hp: run.hp[id] ?? 1 }] : [];
   };
   const team = fightingTeam(run);
   return (

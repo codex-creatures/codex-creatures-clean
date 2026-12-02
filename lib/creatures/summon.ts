@@ -14,6 +14,7 @@ import { defaultMoveNames, findCreatureTemplate, type CreatureTemplate } from ".
 import { rollCreature, type CreatureRoll } from "./creatureRoll";
 import { soulStoneOf } from "./soulStones";
 import { MOVE_SET, PCT_SET, STYLE_SET } from "./instance";
+import { summonedVariant } from "./variants";
 
 export const REAL_CREATURE_CHANCE = 0.2;
 export const CARDS_TO_SUMMON = 3;
@@ -57,12 +58,14 @@ export function summonFromCards(cards: CreatureOrItemDrop[], keepId: string | nu
   const t = findCreatureTemplate(cards[0].creatureId, cards[0].name);
   if (!t) throw new Error("Unknown creature");
 
-  if (keepId === null) return makeCreatureDrop(t, "creature", cards[0].barcode, rollCreature(t, rng));
+  const variant = summonedVariant(cards, keepId);
+  const look = (d: CreatureOrItemDrop): CreatureOrItemDrop => (variant ? { ...d, variant } : d);
+  if (keepId === null) return look(makeCreatureDrop(t, "creature", cards[0].barcode, rollCreature(t, rng)));
   const keep = cards.find((c) => c.id === keepId);
   if (!keep) throw new Error("The chosen card isn't one of the three");
-  return makeCreatureDrop(t, "creature", keep.barcode, {
+  return look(makeCreatureDrop(t, "creature", keep.barcode, {
     proficiency: keep.proficiency ?? t.proficiency,
     moves: keep.moves ?? defaultMoveNames(t),
     soulStone: soulStoneOf(keep, t),
-  });
+  }));
 }

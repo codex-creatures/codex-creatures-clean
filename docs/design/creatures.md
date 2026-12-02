@@ -193,6 +193,24 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - 📌 More stones later: the user plans to expand the list.
 - ❓ A slave trader who buys creatures (with the Tavern's encounters): mentioned, not designed.
 
+### Cursed and blessed (✅ the user, 2026-12-03, decision 74; lib/creatures/variants.ts)
+
+- An ultra-rare look, so there's always a reason to scan: a scanned creature or card is **cursed**
+  1 in 1,000 (`VARIANT_ODDS`) and **blessed** 1 in 1,000. Exactly the creature it would have been
+  (stats, moves, soul stone): **purely for show**.
+- **Cursed**: black smoke curling up off it, souls-like, over a dark pool, with a dark shroud round its
+  outline. **Blessed**: motes of light rising and four-point sparkles twinkling round it, with a soft
+  golden glow. Drawn in code (components/VariantAura.tsx), not art, on its card, its tile, its window,
+  the scan reveal (whose title says "Cursed Moss Wolf!"), summoning, the dungeon party and the fight
+  (your own creatures). 🧪 The look itself awaits the user's eye: /lab/variants (live, saves nothing).
+- **Only from scans** (lib/scanning.ts `scanDrop`, the calibration scans too), rolled by each player
+  like a creature's %s: the registry doesn't know about it, so two players scanning one barcode roll
+  their own. Never from chests, foes, quests or summoning's fresh roll on its own.
+- **Summoning keeps it** (`summonedVariant`): the kept card's look, else any of the three cards',
+  so a cursed or blessed card is never lost by keeping another card or taking a fresh roll.
+- Saved as a creature or card's `variant` (missing: neither). Ascension keeps it.
+- Not yet shown: the 3D Den and dungeon (creatures walking), PvP opponents' teams.
+
 ## 5. Levels and XP
 
 - ✅ Levels 1–50 (`MAX_LEVEL`; the user, 2026-11-23: it was 30, which the veterans' whole teams had reached by

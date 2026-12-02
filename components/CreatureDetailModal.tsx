@@ -34,6 +34,7 @@ import { SOUL_STONES, SOUL_STONE_KEYS, setStoneCost, type SoulStoneKey } from "@
 import { SOUL_COLOR } from "./SoulStoneTag";
 import { NICK_MAX } from "@/lib/creatures/nickname";
 import PixelSprite, { creatureSprite, itemSprite, StoneIcon } from "./PixelSprite";
+import VariantAura, { variantFilter } from "./VariantAura";
 import { sizeHeight } from "@/lib/creatures/sizes";
 import { artFor } from "@/lib/sprites/art";
 import { STONE_SPRITES } from "@/lib/sprites/items";
@@ -618,8 +619,10 @@ function Pedestal({ creature, glow, border, hp }: { creature: CreatureOrItemDrop
               the widest art (Aurelius) would push the slots off the screen. (The weapon slot is the armour slots'
               size, so the creature gets the room.) */}
           {/* (Its scale sets the height, so a picture shown smaller than drawn is smoothed, not crisp: PixelSprite.) */}
+          <VariantAura variant={creature.variant} layer="back" />
           <PixelSprite sprite={sprite} scale={a ? (2 * PEDESTAL_TALL * sizeHeight(creature.creatureId ?? "")) / a.h : 5} title={creature.name}
-            style={{ position: "relative", maxWidth: "min(180px, 40cqw)", objectFit: "contain", objectPosition: "bottom" }} />
+            style={{ position: "relative", maxWidth: "min(180px, 40cqw)", objectFit: "contain", objectPosition: "bottom", filter: variantFilter(creature.variant) }} />
+          <VariantAura variant={creature.variant} layer="front" />
         </span>
       </div>
       <div style={{ width: 150, height: 14, marginTop: -6, background: "#3a3f4c", borderTop: `3px solid ${border}`, boxShadow: "inset 0 -3px 0 #23262f, 0 3px 0 rgba(0,0,0,0.5)", borderRadius: "50% / 40%" }} />

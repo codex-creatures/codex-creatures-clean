@@ -7,11 +7,13 @@ import { claimedOutcome, REGISTRY_RULES, tooRare, type Lookup } from "./barcodeR
 import { SCAN_UNLOCK } from "./creatures/levels";
 import { dropFromOutcome } from "./drops";
 import { enchanted } from "./items/enchantments";
+import { withVariant } from "./creatures/variants";
 import type { BarcodeOutcome } from "./barcodeRegistry";
 
 // A scan's drop: a Rare or better weapon or armour piece is enchanted at the
-// registry rules' odds (each player rolls their own, as with its stats).
-export const scanDrop = (outcome: BarcodeOutcome, code: string) => enchanted(dropFromOutcome(outcome, code), REGISTRY_RULES.enchant);
+// registry rules' odds (each player rolls their own, as with its stats), and a creature or card
+// is now and then cursed or blessed (lib/creatures/variants.ts: scans only).
+export const scanDrop = (outcome: BarcodeOutcome, code: string) => withVariant(enchanted(dropFromOutcome(outcome, code), REGISTRY_RULES.enchant));
 
 // A barcode you've never scanned gives this many drops (1: items stay
 // scarce — scanning a few things is rewarding enough). Each is its own
