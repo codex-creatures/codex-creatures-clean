@@ -81,7 +81,7 @@ export default function TileGrid({ items, favoriteIds, badge, gear, teams, sellM
         <div className="inv-panel" style={{ marginTop: 14 }}>
           {groupTiles(items, groupBy).filter(([, , , g]) => g.length > 0).map(([key, title, color, group], n) => (
             <section key={key} style={{ marginTop: n ? 16 : 0 }}>
-              <div className="pixel-font" style={{ fontSize: 14, color, textTransform: "capitalize", marginBottom: 8 }}>
+              <div className="pixel-font tile-group" style={{ fontSize: 14, color, textTransform: "capitalize", marginBottom: 8 }}>
                 {title} <span style={{ opacity: 0.5 }}>· {group.length}</span>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: columns, justifyContent: cols ? "center" : undefined, gap: cols ? 8 : 10 }}>
@@ -109,10 +109,10 @@ function Tile({ d, fav, badge, gear, sell, picked, onClick, compact, grab }: {
   const tpl = templateOf(d);
   const creature = d.dropType === "creature";
   return (
-    <button onClick={onClick} title={creature ? `Lv ${d.level ?? 1} ${d.name}${gear ? " (wearing gear)" : ""}` : d.name} disabled={dim} {...grab}
+    <button onClick={onClick} title={creature ? `Lv ${d.level ?? 1} ${d.name}${gear ? " (wearing gear)" : ""}` : d.name} disabled={dim} {...grab} className="tile"
       style={{ background: "none", border: "none", padding: 0, cursor: dim ? "default" : grab ? "grab" : "pointer", color: "white", minWidth: 0, opacity: dim ? 0.35 : 1, ...(grab ? { touchAction: "none" } : {}) }}>
       {/* Loose in the panel: a soft glow of its rarity under it, no frame (a gold ring when picked to sell). */}
-      <span style={{
+      <span className="tile-well" data-rarity={d.rarity} style={{
         position: "relative", aspectRatio: "1", width: "100%", display: "flex", alignItems: "center", justifyContent: "center",
         background: `radial-gradient(circle, ${rarityGlow(d.rarity)} 0%, transparent 62%)`, borderRadius: 8,
         boxShadow: sell?.on || picked ?"inset 0 0 0 2px #f5c542, 0 0 12px rgba(245,197,66,0.5)" : undefined,

@@ -51,8 +51,10 @@ export default function TrainingPage() {
   if (!hasPit(t)) {
     return (
       <DenFrame title="Pit" icon="🏋️">
-        <p style={{ color: MUTED }}>Nothing here yet.</p>
-        <Link href="/" className="pixel-btn">← Back to the Den</Link>
+        <div className="stone-panel" style={{ display: "grid", gap: 12, textAlign: "center" }}>
+          <p style={{ color: MUTED }}>Nothing here yet.</p>
+          <Link href="/" className="pixel-btn">← Back to the Den</Link>
+        </div>
       </DenFrame>
     );
   }

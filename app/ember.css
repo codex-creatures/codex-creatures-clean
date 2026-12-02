@@ -1,0 +1,290 @@
+/* ── The Ember look (Settings → Look; lib/uiLook.ts) ──────────────────────
+   The UI overhaul (the user, 2026-12-02): the same screens, restyled under
+   html[data-look="ember"], so the Classic look in globals.css is untouched and
+   either can be picked. A pixel-art dungeon crawler's chrome: forged brass on
+   dark stone, lit from the embers; one frame language for every panel; tabs cut
+   into one bar; content that fades in, in a frame that never moves.
+   Textures and frames: public/sprites/ui/ember (PixelLab drafts). */
+
+[data-look="ember"] {
+  --em-bg: #0e0c11;
+  --em-stone: #1a171d;
+  --em-stone-2: #26222b;
+  --em-stone-hi: #3a3440;
+  --em-leather: #2a1d14;
+  --em-brass: #c9973f;
+  --em-brass-hi: #f3d88a;
+  --em-brass-lo: #6b4718;
+  --em-ember: #d8632a;
+  --em-ember-hi: #ffb15c;
+  --em-text: #f3dda6;
+  --em-text-dim: #b8ab8e;
+  --em-ink: #09080b;
+  /* Every framed panel shares this: an outer ink line, a brass bevel, an inner ink line. */
+  --em-frame: 0 0 0 2px var(--em-ink), 0 0 0 4px var(--em-brass-lo), 0 0 0 5px var(--em-brass), 0 0 0 7px var(--em-ink);
+  --em-glow: 0 0 18px rgba(216, 99, 42, 0.18);
+}
+
+/* ── The screen itself: dark stone with a warm vignette. ── */
+[data-look="ember"] .game-shell { background: radial-gradient(ellipse at 50% 40%, #1a1420, #040306 72%); }
+[data-look="ember"] .game-screen {
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(216, 99, 42, 0.10), transparent 70%),
+    radial-gradient(ellipse 120% 90% at 50% 60%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
+    linear-gradient(rgba(14, 12, 17, 0.82), rgba(14, 12, 17, 0.82)),
+    url("/sprites/ui/ember/stone.png") 0 0 / 192px 192px repeat,
+    var(--em-bg);
+  image-rendering: pixelated;
+}
+[data-look="ember"] .screen-scroll { background: none; padding: 8px 8px 12px; }
+[data-look="ember"] .screen-page { color: #f1ead9; }
+
+/* Fade in as a screen, a tab or a panel appears (content moves, frames don't). */
+@keyframes em-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+[data-look="ember"] .screen-scroll > *, [data-look="ember"] .folder-page, [data-look="ember"] .em-in { animation: em-in 0.22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { [data-look="ember"] .screen-scroll > *, [data-look="ember"] .folder-page, [data-look="ember"] .em-in { animation: none; } }
+
+/* ── Header: a dark oak beam with a brass rail, the title on a plaque. ── */
+[data-look="ember"] .screen-header {
+  min-height: 54px; padding: 6px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 200, 120, 0.06), rgba(0, 0, 0, 0.35) 60%, rgba(0, 0, 0, 0.6)),
+    url("/sprites/ui/ember/wood.png") 0 0 / 96px 96px repeat, #1a120c;
+  image-rendering: pixelated;
+  border-bottom: 2px solid var(--em-ink);
+  box-shadow: inset 0 -3px 0 var(--em-brass-lo), inset 0 -4px 0 var(--em-brass), inset 0 -5px 0 var(--em-brass-hi), inset 0 1px 0 rgba(255, 220, 160, 0.12), 0 4px 0 rgba(0, 0, 0, 0.5), 0 6px 14px rgba(0, 0, 0, 0.5);
+}
+[data-look="ember"] .screen-title {
+  padding: 5px 18px; border-radius: 3px;
+  background: linear-gradient(180deg, #3a2a18, #1c130b);
+  border: 2px solid var(--em-brass-lo);
+  box-shadow: inset 0 0 0 1px var(--em-brass), inset 0 2px 0 1px rgba(243, 216, 138, 0.25), inset 0 -2px 0 1px rgba(0, 0, 0, 0.5), 0 3px 0 var(--em-ink), 0 0 14px rgba(216, 99, 42, 0.25);
+  text-shadow: 0 2px 0 #000, 0 0 10px rgba(255, 177, 92, 0.35);
+  letter-spacing: 0.05em;
+}
+[data-look="ember"] .screen-back {
+  min-height: 36px; padding: 0 12px 0 10px; border-radius: 18px 4px 4px 18px;
+  background: radial-gradient(circle at 30% 35%, #4a4150, #26222b 70%);
+  border: 2px solid var(--em-ink);
+  box-shadow: inset 0 0 0 1px var(--em-brass-lo), inset 0 2px 0 1px rgba(255, 255, 255, 0.08), inset 0 -2px 0 rgba(0, 0, 0, 0.5), 0 2px 0 var(--em-ink);
+}
+[data-look="ember"] .screen-back:active { transform: translateY(1px); }
+
+/* Under the header: gold and materials in recessed slots. */
+[data-look="ember"] .screen-wallet {
+  min-height: 36px; padding: 4px 8px; gap: 4px;
+  background: linear-gradient(180deg, #0b0a0e, #141218); border-bottom: 2px solid var(--em-ink);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), inset 0 -1px 0 var(--em-brass-lo);
+}
+[data-look="ember"] .screen-wallet > * {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 26px; padding: 0 4px;
+  background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(201, 151, 63, 0.22); border-radius: 3px;
+  box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* ── The dock: a forged bar; its buttons cut into it as one row. ── */
+[data-look="ember"] .screen-dock {
+  padding: 10px 8px 9px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6)),
+    url("/sprites/ui/ember/wood.png") 0 0 / 96px 96px repeat, #1a120c;
+  image-rendering: pixelated;
+  border-top: 2px solid var(--em-ink);
+  box-shadow: inset 0 3px 0 var(--em-brass-hi), inset 0 4px 0 var(--em-brass), inset 0 5px 0 var(--em-brass-lo), inset 0 6px 0 var(--em-ink), 0 -4px 0 rgba(0, 0, 0, 0.45), 0 -8px 16px rgba(0, 0, 0, 0.5);
+}
+[data-look="ember"] .dock-tabs { gap: 0; padding: 2px; border-radius: 4px; background: var(--em-ink); box-shadow: inset 0 0 0 1px var(--em-brass-lo), 0 2px 0 rgba(0, 0, 0, 0.5); }
+[data-look="ember"] .dock-tab {
+  min-height: 44px; border: none; border-radius: 2px; color: #d9cfb3;
+  background: linear-gradient(180deg, var(--em-stone-hi), var(--em-stone-2) 60%, var(--em-stone));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.4), inset -1px 0 0 rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 0 #000;
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-look="ember"] .dock-tab[data-active="true"] {
+  color: #fff1c8;
+  background: linear-gradient(180deg, #8a5a22, #5a3914 55%, #3e2810);
+  box-shadow: inset 0 2px 0 var(--em-brass-hi), inset 0 0 0 1px var(--em-brass-lo), inset 0 -3px 0 var(--em-ember), inset 0 -8px 12px rgba(216, 99, 42, 0.35), 0 0 12px rgba(216, 99, 42, 0.35);
+  text-shadow: 0 2px 0 #1a1004, 0 0 8px rgba(255, 177, 92, 0.5);
+}
+[data-look="ember"] .dock-tab:active:not(:disabled) { transform: none; filter: brightness(1.15); }
+
+/* ── Buttons: forged bronze with a gold edge, lit from the embers below. ── */
+[data-look="ember"] .pixel-btn {
+  border-radius: 4px; min-height: 46px; padding: 8px 8px; font-size: 14px; color: #fff0cc; letter-spacing: 0.01em;
+  background: linear-gradient(180deg, #b0763a 0%, #8a5527 45%, #6a3f1c 70%, #7d4a1f 100%);
+  border: 2px solid var(--em-ink);
+  box-shadow: inset 0 0 0 1px var(--em-brass), inset 0 3px 0 1px rgba(255, 226, 160, 0.35), inset 0 -4px 0 1px rgba(40, 20, 8, 0.6), inset 0 -10px 14px rgba(216, 99, 42, 0.25), 0 3px 0 var(--em-ink), 0 5px 10px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 0 #2a1608, 0 0 8px rgba(255, 177, 92, 0.35);
+  transition: filter 0.12s ease, transform 0.08s ease;
+}
+[data-look="ember"] .pixel-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 0 0 1px var(--em-brass), inset 0 3px 0 1px rgba(255, 226, 160, 0.2), inset 0 -2px 0 1px rgba(40, 20, 8, 0.6), 0 1px 0 var(--em-ink); }
+[data-look="ember"] .pixel-btn:disabled { opacity: 0.45; filter: saturate(0.4); }
+
+/* Tabs and choices (.chip): one carved bar; the one picked lit. */
+[data-look="ember"] .chip {
+  min-height: 42px; border-radius: 3px; color: #cfc5ab; border: 2px solid var(--em-ink);
+  background: linear-gradient(180deg, var(--em-stone-hi), var(--em-stone-2) 60%, var(--em-stone));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.45), 0 2px 0 rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 0 #000; transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-look="ember"] .chip[data-active="true"] {
+  color: #fff1c8; background: linear-gradient(180deg, #8a5a22, #5a3914 55%, #3e2810); border-color: var(--em-ink);
+  box-shadow: inset 0 2px 0 var(--em-brass-hi), inset 0 0 0 1px var(--em-brass-lo), inset 0 -3px 0 var(--em-ember), inset 0 -8px 12px rgba(216, 99, 42, 0.3), 0 2px 0 rgba(0, 0, 0, 0.5), 0 0 10px rgba(216, 99, 42, 0.3);
+}
+
+/* ── Panels: one frame language, the forged frame (public/sprites/ui/ember/frame.png, a PixelLab
+   draft: brass-plated corners on a stone border, drawn at half size) round a dark stone inside. ── */
+/* The forged frame goes on a screen's stage: loot and creature panels, the showcase, a screen's first panel,
+   and a window over the Den. Every other .stone-panel (notices, hints, a second or third panel) wears a thin
+   brass line, so the frame keeps its meaning (the verifier, 2026-12-02: "used for everything, it stops meaning anything"). */
+[data-look="ember"] .stone-panel {
+  border: 2px solid var(--em-brass-lo); outline: none; border-radius: 3px; padding: 10px 12px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 90, 0.07), transparent 60%), linear-gradient(180deg, #211d26, #16141a);
+  box-shadow: 0 0 0 1px var(--em-ink), inset 0 0 0 1px rgba(243, 216, 138, 0.14), inset 0 0 24px rgba(0, 0, 0, 0.6), 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+[data-look="ember"] .screen-scroll > .stone-panel:first-of-type, [data-look="ember"] .screen-fill .stone-panel, [data-look="ember"] .stone-panel.em-stage,
+[data-look="ember"] .inv-panel, [data-look="ember"] .showcase {
+  border: 16px solid transparent; outline: none; border-radius: 0;
+  border-image: url("/sprites/ui/ember/frame2.png") 40 / 16px / 0 round;
+  image-rendering: pixelated;
+  box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.75), 0 8px 18px rgba(0, 0, 0, 0.55);
+  background-clip: padding-box;
+}
+[data-look="ember"] .title-bar {
+  border: 2px solid var(--em-brass-lo); border-radius: 3px;
+  box-shadow: var(--em-frame), inset 0 2px 0 rgba(255, 255, 255, 0.05), 0 6px 0 rgba(0, 0, 0, 0.35); margin: 7px;
+}
+[data-look="ember"] .screen-scroll > .stone-panel:first-of-type, [data-look="ember"] .screen-fill .stone-panel, [data-look="ember"] .stone-panel.em-stage {
+  padding: 6px 8px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 90, 0.08), transparent 60%), linear-gradient(180deg, #221e27, #17151b);
+}
+[data-look="ember"] .inv-panel {
+  padding: 4px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 90, 0.08), transparent 55%), linear-gradient(180deg, #141218, #0e0d12);
+}
+[data-look="ember"] .inv-panel.inv-mine { filter: drop-shadow(0 0 8px rgba(243, 216, 138, 0.35)); }
+/* A panel inside a panel keeps a thin brass line instead of a second forged frame. */
+[data-look="ember"] :is(.stone-panel, .inv-panel, .modal-panel) :is(.stone-panel, .inv-panel) {
+  border: 2px solid var(--em-brass-lo); border-image: none; border-radius: 3px; padding: 10px;
+  box-shadow: inset 0 0 0 1px rgba(243, 216, 138, 0.14), inset 0 0 24px rgba(0, 0, 0, 0.6), 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+/* The inventory's tabs: the same cut-in bar as the dock's. */
+[data-look="ember"] .inv-tabs { margin-top: 12px; gap: 0; padding: 2px; border: none; border-radius: 4px; background: var(--em-ink); box-shadow: inset 0 0 0 1px var(--em-brass-lo), 0 2px 0 rgba(0, 0, 0, 0.5); }
+[data-look="ember"] .inv-tab {
+  border-radius: 2px; color: #d9cfb3; text-shadow: 0 2px 0 #000;
+  background: linear-gradient(180deg, var(--em-stone-hi), var(--em-stone-2) 60%, var(--em-stone));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -2px 0 rgba(0, 0, 0, 0.4), inset -1px 0 0 rgba(0, 0, 0, 0.5);
+  transition: color 0.15s ease, box-shadow 0.15s ease;
+}
+[data-look="ember"] .inv-tab + .inv-tab { border-left: none; }
+[data-look="ember"] .inv-tab[data-active="true"] {
+  color: #fff1c8; background: linear-gradient(180deg, #8a5a22, #5a3914 55%, #3e2810);
+  box-shadow: inset 0 2px 0 var(--em-brass-hi), inset 0 0 0 1px var(--em-brass-lo), inset 0 -3px 0 var(--em-ember), inset 0 -8px 12px rgba(216, 99, 42, 0.35), 0 0 12px rgba(216, 99, 42, 0.35);
+  text-shadow: 0 2px 0 #1a1004, 0 0 8px rgba(255, 177, 92, 0.5);
+}
+[data-look="ember"] .inv-slot { border-radius: 3px; border-color: var(--em-ink); background: rgba(0, 0, 0, 0.45); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), inset 0 -1px 0 rgba(255, 255, 255, 0.04), 0 1px 0 rgba(255, 255, 255, 0.04); }
+/* Pop-up windows (the creature and item windows, confirms): already the width of the screen, so a thin
+   brass frame rather than the forged one (which narrowed the creature window's badge row until it wrapped). */
+[data-look="ember"] .modal-panel {
+  border: 2px solid var(--em-brass-lo) !important; border-image: none !important; border-radius: 4px !important; padding: 14px 16px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 90, 0.08), transparent 55%), linear-gradient(180deg, #221e27, #15131a) !important;
+  box-shadow: 0 0 0 1px var(--em-ink), inset 0 0 0 1px rgba(243, 216, 138, 0.18), inset 0 0 36px rgba(0, 0, 0, 0.7), 0 16px 40px rgba(0, 0, 0, 0.8) !important;
+}
+/* Small rows that are panels (the title screen's saves): the thin frame too. */
+[data-look="ember"] .stone-panel.slot-row {
+  border: 2px solid var(--em-brass-lo); border-image: none; border-radius: 3px; padding: 8px;
+  box-shadow: 0 0 0 1px var(--em-ink), inset 0 0 0 1px rgba(243, 216, 138, 0.14), inset 0 0 24px rgba(0, 0, 0, 0.6), 0 3px 0 rgba(0, 0, 0, 0.4);
+}
+[data-look="ember"] .title-bar { background: linear-gradient(180deg, #3a2a18, #1c130b); }
+[data-look="ember"] .card-btn {
+  border-radius: 3px; border: 2px solid var(--em-ink); background: linear-gradient(180deg, #2a2530, #1b181f);
+  box-shadow: inset 0 0 0 1px rgba(201, 151, 63, 0.18), inset 3px 0 0 var(--em-brass-lo), inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+[data-look="ember"] .card-btn:active:not(:disabled) { background: #2d2733; }
+[data-look="ember"] .inv-row { border-radius: 3px; background: linear-gradient(180deg, #22202a, #17161c); border-color: var(--em-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 2px 0 rgba(0, 0, 0, 0.5); }
+[data-look="ember"] .pixel-input { border-radius: 3px; border-color: var(--em-ink); background: #0a090d; box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(201, 151, 63, 0.18); }
+[data-look="ember"] .pixel-input:focus { box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--em-brass); }
+
+/* The "?" button: a brass coin. */
+[data-look="ember"] .help-btn {
+  border-radius: 50%; width: 28px; height: 28px; color: #2b1d10;
+  background: radial-gradient(circle at 35% 30%, #f7e2a4, var(--em-brass) 55%, #9a6d26);
+  border: 2px solid #3a2810; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 0 var(--em-ink);
+}
+
+/* Folder tabs (the quest board): the same cut-in bar; the page keeps the look's frame. */
+[data-look="ember"] .folder-tab { border-radius: 6px 6px 0 0; color: #b8ab8e; background: linear-gradient(180deg, var(--em-stone-hi), var(--em-stone-2)); border-color: var(--em-ink); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06); }
+[data-look="ember"] .folder-tab[data-active="true"] { color: #fff1c8; text-shadow: 0 2px 0 #1a1004, 0 0 8px rgba(255, 177, 92, 0.4); }
+[data-look="ember"] .folder-tab[data-active="true"][data-tone="wood"] { background: linear-gradient(180deg, #5a3a1c, #432d19); box-shadow: inset 0 2px 0 var(--em-brass), inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+[data-look="ember"] .folder-tab[data-active="true"][data-tone="stone"] { background: linear-gradient(180deg, #332e3a, #24262e); box-shadow: inset 0 2px 0 var(--em-brass), inset 0 0 0 1px rgba(0, 0, 0, 0.3); }
+[data-look="ember"] .folder-page { border-color: var(--em-ink); box-shadow: 0 0 0 1px var(--em-brass-lo), 0 6px 14px rgba(0, 0, 0, 0.5); }
+
+/* The Labyrinth entrance: the party three a row inside the forged frame (its inside is a little narrower). */
+[data-look="ember"] .party-panel { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; }
+/* The Labyrinth entrance's showcase: deeper, with the boss's light spilling onto the frame. */
+[data-look="ember"] .showcase { height: 224px; }
+[data-look="ember"] .medallion { background: linear-gradient(180deg, var(--em-brass), var(--em-brass-lo)); filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)); transition: filter 0.15s ease; }
+[data-look="ember"] .medallion[data-on="true"] { background: linear-gradient(180deg, var(--em-brass-hi), var(--em-brass)); filter: drop-shadow(0 0 8px rgba(255, 177, 92, 0.6)) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6)); }
+[data-look="ember"] .medallion[data-locked="true"] { background: #2a2630; filter: none; }
+
+/* Side arrows: the same brass. */
+[data-look="ember"] .side-arrow { border-radius: 50%; background: radial-gradient(circle at 50% 35%, #7a5a30, #3a2a18 70%); box-shadow: inset 0 0 0 2px var(--em-brass), inset 0 3px 0 2px rgba(255, 226, 160, 0.3), inset 0 -3px 0 2px rgba(0, 0, 0, 0.4), 0 4px 0 var(--em-ink), 0 0 14px rgba(0, 0, 0, 0.5); }
+
+/* ── Loot and creatures (components/TileGrid.tsx) ── */
+/* Each thing sits in a recessed slot lit in its rarity's colour, with a thin line of it round the slot. */
+[data-look="ember"] .tile-well {
+  border-radius: 6px !important;
+  background:
+    radial-gradient(circle at 50% 60%, var(--em-rar, rgba(255, 255, 255, 0.12)) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-rar-line, #6b6b6b) 55%, transparent), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+[data-look="ember"] .tile-well[data-rarity="common"] { --em-rar: rgba(170, 170, 170, 0.16); --em-rar-line: #9a9a9a; }
+[data-look="ember"] .tile-well[data-rarity="uncommon"] { --em-rar: rgba(88, 214, 120, 0.22); --em-rar-line: #58d678; }
+[data-look="ember"] .tile-well[data-rarity="rare"] { --em-rar: rgba(78, 161, 255, 0.24); --em-rar-line: #4ea1ff; }
+[data-look="ember"] .tile-well[data-rarity="epic"] { --em-rar: rgba(190, 120, 255, 0.26); --em-rar-line: #b97cff; }
+[data-look="ember"] .tile-well[data-rarity="legendary"] { --em-rar: rgba(255, 200, 80, 0.28); --em-rar-line: #f5c542; }
+[data-look="ember"] .tile:active:not(:disabled) .tile-well { filter: brightness(1.2); }
+/* A group's heading (Legendary · 1): a strip with a hairline running off it. */
+[data-look="ember"] .tile-group {
+  display: flex; align-items: center; gap: 8px; letter-spacing: 0.06em; font-size: 12px !important; margin-bottom: 6px !important;
+}
+[data-look="ember"] .tile-group::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, currentColor, transparent); opacity: 0.35; }
+/* A screen's big heading (Inventory): centred between two brass rules. */
+[data-look="ember"] .inv-title { display: flex; align-items: center; gap: 10px; font-size: 18px !important; letter-spacing: 0.08em; text-shadow: 0 2px 0 #000, 0 0 10px rgba(255, 177, 92, 0.3); }
+[data-look="ember"] .inv-title::before, [data-look="ember"] .inv-title::after { content: ""; flex: 1; height: 2px; background: linear-gradient(90deg, transparent, var(--em-brass-lo)); }
+[data-look="ember"] .inv-title::after { background: linear-gradient(90deg, var(--em-brass-lo), transparent); }
+/* "Tap any item…": the look says it (few words; and the grid stays put between tabs). */
+[data-look="ember"] .inv-hint { display: none; }
+
+/* Native selects (the Pit's sort): an inset leather field with a brass chevron. */
+[data-look="ember"] .game-screen select {
+  appearance: none; -webkit-appearance: none; color: var(--em-text) !important; font-family: var(--font-pixel), monospace;
+  background: linear-gradient(180deg, #0a090d, #15121a) !important; border: 2px solid var(--em-ink) !important; border-radius: 3px !important;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(201, 151, 63, 0.25); padding-right: 26px !important;
+  background-image: linear-gradient(45deg, transparent 50%, var(--em-brass) 50%), linear-gradient(-45deg, transparent 50%, var(--em-brass) 50%), linear-gradient(180deg, #0a090d, #15121a) !important;
+  background-position: calc(100% - 14px) 55%, calc(100% - 9px) 55%, 0 0 !important; background-size: 5px 5px, 5px 5px, 100% 100% !important; background-repeat: no-repeat !important;
+}
+/* The quest board: brass buttons and a brass chapter bar on the wood. */
+[data-look="ember"] .note-go { border-radius: 3px; color: #2b1d10; background: linear-gradient(180deg, #f3d88a, #c9973f 60%, #9a6d26); border: 2px solid #4a3010; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 2px 0 rgba(0, 0, 0, 0.45); }
+[data-look="ember"] .note-pin { background: radial-gradient(circle at 35% 35%, #f7e2a4, #b8862e 60%, #5a3a10); }
+[data-look="ember"] .chapter-bar { border-radius: 2px; box-shadow: inset 0 0 0 2px #000, 0 0 0 2px var(--em-brass-lo); }
+[data-look="ember"] .chapter-bar > span { background: linear-gradient(180deg, #f3d88a, #c9973f 55%, #9a6d26); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3); }
+/* The altar's Scan Barcode button: the look's ember primary rather than indigo. */
+[data-look="ember"] .scan-btn {
+  color: #fff0cc; text-shadow: 0 2px 0 #2a1608, 0 0 10px rgba(255, 177, 92, 0.5); border-radius: 4px; border: 3px solid var(--em-ink);
+  background: linear-gradient(180deg, #c9803c 0%, #9a5a26 45%, #6e3f1a 70%, #8a4e1f 100%);
+  box-shadow: inset 0 0 0 1px var(--em-brass), inset 0 3px 0 1px rgba(255, 226, 160, 0.35), inset 0 -4px 0 1px rgba(40, 20, 8, 0.6), inset 0 -12px 16px rgba(216, 99, 42, 0.35), 0 4px 0 var(--em-ink), 0 0 22px rgba(216, 99, 42, 0.45);
+  animation: em-scan 2.4s ease-in-out infinite;
+}
+@keyframes em-scan { 0%, 100% { box-shadow: inset 0 0 0 1px var(--em-brass), inset 0 3px 0 1px rgba(255, 226, 160, 0.35), inset 0 -4px 0 1px rgba(40, 20, 8, 0.6), inset 0 -12px 16px rgba(216, 99, 42, 0.35), 0 4px 0 var(--em-ink), 0 0 16px rgba(216, 99, 42, 0.35); } 50% { box-shadow: inset 0 0 0 1px var(--em-brass-hi), inset 0 3px 0 1px rgba(255, 226, 160, 0.45), inset 0 -4px 0 1px rgba(40, 20, 8, 0.6), inset 0 -12px 16px rgba(216, 99, 42, 0.5), 0 4px 0 var(--em-ink), 0 0 30px rgba(255, 140, 60, 0.7); } }
+[data-look="ember"] .scan-btn[data-on="true"] { animation: none; background: linear-gradient(180deg, #5a2a2a 0%, #3a1a1a 100%); box-shadow: inset 0 0 0 1px #8a4a4a, 0 4px 0 var(--em-ink); }
+@media (prefers-reduced-motion: reduce) { [data-look="ember"] .scan-btn { animation: none; } }
+/* A legendary thing in its slot: a slow shimmer. */
+@keyframes em-shimmer { 0%, 100% { box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.55), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 0 6px rgba(245, 197, 66, 0.15); } 50% { box-shadow: inset 0 0 0 1px rgba(255, 230, 150, 0.9), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 0 16px rgba(245, 197, 66, 0.45); } }
+[data-look="ember"] .tile-well[data-rarity="legendary"] { animation: em-shimmer 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { [data-look="ember"] .tile-well[data-rarity="legendary"] { animation: none; } }
+/* The Scanner's discovery bars: pixel labels over inset tracks with a brass-edged fill. */
+[data-look="ember"] .disc-label { font-family: var(--font-pixel), monospace; font-size: 12px !important; opacity: 1 !important; color: var(--em-text-dim); letter-spacing: 0.04em; }
+[data-look="ember"] .disc-track { height: 12px !important; border-radius: 2px !important; background: #09080b !important; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9), 0 0 0 2px var(--em-brass-lo); }
+[data-look="ember"] .disc-fill { border-radius: 0 !important; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 0 rgba(0, 0, 0, 0.35); }

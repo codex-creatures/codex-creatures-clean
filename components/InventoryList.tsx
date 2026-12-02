@@ -183,7 +183,7 @@ export default function InventoryList({
       {/* (A title can be a whole control, like the Inventory's Items / Creatures / Klutz tabs.) */}
       <div style={{ marginTop: typeof title === "string" ? 30 : 0, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
         {typeof title === "string"
-          ? <h2 className="pixel-font" style={{ margin: 0, fontWeight: 600, color: "#f1d9a0" }}>{title}</h2>
+          ? <h2 className="pixel-font inv-title" style={{ margin: 0, fontWeight: 600, color: "#f1d9a0" }}>{title}</h2>
           : <div style={{ flex: 1 }}>{title}</div>}
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           {headerExtra}
@@ -217,16 +217,15 @@ export default function InventoryList({
       )}
 
       {/* Tabs: one segmented control. */}
-      <div role="tablist" data-tour="tabs" style={{ marginTop: 14, display: "flex", border: "2px solid #2a2d38", borderRadius: 10, overflow: "hidden", background: "#101117" }}>
-        {tabs.map((tab, i) => {
+      <div role="tablist" data-tour="tabs" className="inv-tabs">
+        {tabs.map((tab) => {
           const on = activeTab === tab;
           const glow = tab === "cards" && summonable ? RARITY_COLORS[summonable].text : undefined;
           return (
-            <button key={tab} role="tab" aria-selected={on} onClick={() => changeTab(tab)}
-              className={`pixel-font${glow ? " tab-glow" : ""}${guideGearUp && !creatureTab && tab === "creatures" ? " tutorial-pulse" : ""}`}
+            <button key={tab} role="tab" aria-selected={on} onClick={() => changeTab(tab)} data-active={on}
+              className={`pixel-font inv-tab${glow ? " tab-glow" : ""}${guideGearUp && !creatureTab && tab === "creatures" ? " tutorial-pulse" : ""}`}
               title={glow ? `You can summon a ${summonable} creature` : undefined}
-              style={{ flex: 1, minHeight: 44, padding: "6px 4px", fontSize: 14, cursor: "pointer", border: "none", ["--glow" as string]: glow,
-                borderLeft: i ? "2px solid #2a2d38" : "none", background: on ? "#3a2c16" : "transparent", color: glow ? glow : on ? "#ffe9a8" : "rgba(255,255,255,0.6)" }}>
+              style={{ ["--glow" as string]: glow, color: glow }}>
               {TAB_LABELS[tab] ?? tab.charAt(0).toUpperCase() + tab.slice(1)}{" "}
               {CAPPED_TABS.has(tab) && (tabCounts[tab] ?? 0) >= boxCap(CAPPED_TABS.get(tab)!, bigBoxes)
                 ? <span style={{ color: "#ff8a80" }} title="Full: sell some to go back into the Labyrinth">{tabCounts[tab]}/{boxCap(CAPPED_TABS.get(tab)!, bigBoxes)}</span>
@@ -236,7 +235,7 @@ export default function InventoryList({
         })}
       </div>
 
-      {!sellMode && !creatureTab && activeTab !== "cards" && <p style={{ marginTop: 8, fontSize: 12, opacity: 0.35 }}>Tap any item for its full details.</p>}
+      {!sellMode && !creatureTab && activeTab !== "cards" && <p className="inv-hint" style={{ marginTop: 8, fontSize: 12, opacity: 0.35 }}>Tap any item for its full details.</p>}
       {sellMode && <p style={{ marginTop: 8, fontSize: 12, opacity: 0.45 }}>★ Favourited pieces, and worn gear above Rare, can&apos;t be sold. A worn piece asks twice.</p>}
 
       {/* Creature cards: a binder of trading cards. */}

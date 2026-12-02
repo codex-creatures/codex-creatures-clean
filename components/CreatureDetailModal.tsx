@@ -294,11 +294,10 @@ export default function CreatureDetailModal({
         ) : (
           <>
             {/* Tabs: gear & stats, or moves */}
-            <div role="tablist" style={{ display: "flex", border: "2px solid #2a2d38", borderRadius: 10, overflow: "hidden", background: "#101117", marginBottom: 12 }}>
-              {([["gear", "🛡️ Gear & stats"], ["moves", "⚔️ Moves"]] as const).map(([k, label], i) => (
-                <button key={k} role="tab" aria-selected={tab === k} onClick={() => { setTab(k); closePicker(); }} className={`pixel-font${teach && k === "gear" && tab !== "gear" ? " tutorial-pulse" : ""}`}
-                  style={{ flex: 1, minHeight: 44, fontSize: 15, cursor: "pointer", border: "none", borderLeft: i ? "2px solid #2a2d38" : "none",
-                    background: tab === k ? "#3a2c16" : "transparent", color: tab === k ? "#ffe9a8" : "rgba(255,255,255,0.6)" }}>
+            <div role="tablist" className="inv-tabs" style={{ marginTop: 0, marginBottom: 12 }}>
+              {([["gear", "🛡️ Gear & stats"], ["moves", "⚔️ Moves"]] as const).map(([k, label]) => (
+                <button key={k} role="tab" aria-selected={tab === k} data-active={tab === k} onClick={() => { setTab(k); closePicker(); }} className={`pixel-font inv-tab${teach && k === "gear" && tab !== "gear" ? " tutorial-pulse" : ""}`}
+                  style={{ fontSize: 15 }}>
                   {label}
                 </button>
               ))}

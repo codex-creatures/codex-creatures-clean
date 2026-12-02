@@ -37,6 +37,21 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   one, and your creatures in a panel that scrolls inside itself so the screen fits. A medallion is its boss's head
   (components/DungeonHead.tsx; the Encampment's the Baby Cyclops, the Abyss's a shadow), and it stands for its
   dungeon wherever one's named in place of an emoji: Klutz's trips and where he's exploring (the user, 2026-11-27).
+- **The Ember look** (🧪 the UI overhaul, the user, 2026-12-02: the UI felt "too basic… floating boxes
+  everywhere"; it should look like a pixel-art dungeon crawler's, clean, with richer interfaces that flow,
+  and nothing moving between tabs). Built as a CSS theme, `app/ember.css`, under `html[data-look="ember"]`:
+  the same screens restyled, so Classic (everything above and below) is untouched and either can be picked in
+  Settings → Look (`lib/uiLook.ts`, per device, `codex_creatures_look_v1`; **Classic is the default until the
+  user approves Ember**, so players see nothing new unless they switch). Ember: a dark stone backdrop with a
+  warm vignette; the header and dock as oak beams with a brass rail; every big panel (`.stone-panel`,
+  `.inv-panel`, `.modal-panel`, the showcase) in one forged frame (`public/sprites/ui/ember/frame2.png`, a
+  PixelLab 9-slice: brass-plated corners on a stone border, drawn at half size; a panel inside a panel keeps a
+  thin brass line instead); tabs cut into one bar with the picked one lit by embers (`.dock-tab`, `.chip`,
+  `.inv-tab`); forged bronze main buttons; loot in recessed slots lit in their rarity (`.tile-well`); group
+  headings as strips (`.tile-group`); screens, tabs and panels fade in as they appear (`em-in`, 0.22s; off with
+  reduced motion). Textures: `stone.png`, `wood.png` (PixelLab). Classes added for it (`inv-tabs`, `inv-tab`,
+  `inv-title`, `inv-hint`, `tile`, `tile-well`, `tile-group`, `party-panel`) carry Classic's old inline styles
+  in globals.css, unchanged.
 - **The stone card standard:**
   - #23262f stone with pixel bevels and a thin rarity-coloured trim;
   - the pixel font in yellow #f1d9a0, and sunken wells for text;

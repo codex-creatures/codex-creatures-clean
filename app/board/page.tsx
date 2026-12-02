@@ -511,11 +511,12 @@ const NOTE_TASK: React.CSSProperties = { display: "-webkit-box", WebkitLineClamp
 // How crooked each note hangs, in turn (degrees).
 const TILT = [-1, 1.1, -0.5, 0.7];
 
-// A Wanted poster's picture: the chapter's boss in sepia (the Cyclops, the Hydra), else a
-// shadow of whoever it'll be (the camp's chief and the Warden are different every time).
+// A Wanted poster's picture: the chapter's boss in sepia (the Baby Cyclops, the Cyclops, the Hydra),
+// else a shadow of whoever it'll be (the Warden is different every time).
+const WANTED_ART = ["/sprites/creatures/baby_cyclops.png?v=2", "/sprites/creatures/cyclops.png", "/sprites/creatures/hydra/hydra-000.png"];
 function WantedPicture({ chapter }: { chapter: number }) {
-  const art = chapter === 1 ? "/sprites/creatures/cyclops.png" : chapter === 2 ? "/sprites/creatures/hydra/hydra-000.png" : "/sprites/rooms/dire_wolf_scene.png";
-  const shadow = chapter !== 1 && chapter !== 2;
+  const art = WANTED_ART[chapter] ?? "/sprites/creatures/aurelius.png";
+  const shadow = chapter >= WANTED_ART.length;
   return (
     <div style={{ width: 76, height: 64, display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden", boxShadow: "inset 0 0 0 2px rgba(122,90,48,0.5)", background: "radial-gradient(ellipse at 50% 80%, rgba(122,90,48,0.25), transparent 70%)" }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}

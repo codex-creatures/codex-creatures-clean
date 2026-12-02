@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./ember.css";
+import { UI_LOOK_BOOT } from "@/lib/uiLook";
 import EscapeBack from "@/components/EscapeBack";
 import Polyfills from "@/components/Polyfills";
 import GameScreen from "@/components/GameScreen";
@@ -60,8 +62,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${pixel.variable} ${digits.variable}`}>
+        {/* The look picked in Settings (lib/uiLook.ts) goes on <html> before anything paints. */}
+        <script dangerouslySetInnerHTML={{ __html: UI_LOOK_BOOT }} />
         <Polyfills />
         <EscapeBack />
         <GameScreen>{children}</GameScreen>

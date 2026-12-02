@@ -48,8 +48,10 @@ export default function TavernPage() {
   if (!t.blasted) {
     return (
       <DenFrame title="Tavern" icon="🍺">
-        <p style={{ color: MUTED }}>The way&apos;s still shut: the old wall hasn&apos;t moved.</p>
-        <Link href="/" className="pixel-btn">← Back to the Den</Link>
+        <div className="stone-panel" style={{ display: "grid", gap: 12, textAlign: "center" }}>
+          <p style={{ color: MUTED }}>The way&apos;s still shut: the old wall hasn&apos;t moved.</p>
+          <Link href="/" className="pixel-btn">← Back to the Den</Link>
+        </div>
       </DenFrame>
     );
   }

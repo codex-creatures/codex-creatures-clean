@@ -512,6 +512,11 @@ body {
   border: 2px solid #1e1d1a;
   box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.6), inset -1px -1px 0 rgba(255, 255, 255, 0.04);
 }
+/* The inventory's tabs (components/InventoryList.tsx): one segmented control. */
+.inv-tabs { margin-top: 14px; display: flex; border: 2px solid #2a2d38; border-radius: 10px; overflow: hidden; background: #101117; }
+.inv-tab { flex: 1; min-height: 44px; padding: 6px 4px; font-size: 14px; cursor: pointer; border: none; background: transparent; color: rgba(255, 255, 255, 0.6); }
+.inv-tab + .inv-tab { border-left: 2px solid #2a2d38; }
+.inv-tab[data-active="true"] { background: #3a2c16; color: #ffe9a8; }
 /* A tab with summonable cards glows in the rarest one's colour (--glow). */
 @keyframes tab-glow { 0%, 100% { box-shadow: inset 0 0 10px var(--glow); } 50% { box-shadow: inset 0 0 22px var(--glow); } }
 .tab-glow { animation: tab-glow 1.8s ease-in-out infinite; }

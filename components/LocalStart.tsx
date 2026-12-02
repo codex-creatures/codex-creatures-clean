@@ -100,7 +100,7 @@ export default function LocalStart() {
           const sum = g ? summarise(g) : null;
           const here = s.id === list.active;
           return (
-            <div key={s.id} className="stone-panel" style={{ display: "grid", gridTemplateColumns: "1fr auto auto", alignItems: "center", gap: 6, padding: 8, borderColor: here ? "#f5c542" : undefined }}>
+            <div key={s.id} className="stone-panel slot-row" style={{ display: "grid", gridTemplateColumns: "1fr auto auto", alignItems: "center", gap: 6, padding: 8, borderColor: here ? "#f5c542" : undefined }}>
               <button onClick={() => pick(s.id)} disabled={busy} style={{ background: "none", border: "none", padding: 0, textAlign: "left", color: "inherit", cursor: "pointer", minHeight: 44, minWidth: 0 }}>
                 <div className="pixel-font" style={{ ...one, fontSize: 16, color: "#f1d9a0" }}>{here ? "▶ " : ""}{s.name}</div>
                 <div style={{ ...one, fontSize: 12, color: MUTED }}>

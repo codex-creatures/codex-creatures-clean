@@ -544,3 +544,11 @@ Made in PixelLab's VFX workbench (no credits), built round creatures/moss_wolf.p
 | flames/ | 21d24256-1f07-41dd-9beb-57bd3a58ae91 ("CC Flames", Flame Body; its own fire; loops; redone 2026-12-02 as fire along the outline, the first was "too cartoonish") |
 | blood_pool/ | dc018141-cf3b-40b7-be24-3ab535d63e39 ("CC Blood Pool": blood lying under the foes; its own reds; loops) |
 | wash/ | 51647e58-9f68-42bb-81b3-633b6fb2f95c ("CC Wash", Cleansing Water and Water Body; its own water) |
+
+## UI: the Ember look (public/sprites/ui/ember, 2026-12-02)
+
+| File | PixelLab | Notes |
+|---|---|---|
+| frame2.png | ui asset 1d57c3bd-6f9d-46d1-bbe7-eb07231663e3 ("ember-frame", 256²) | the forged frame: cropped of its 12px margin, its edges made uniform (a clean 16px strip tiled between the corners; PowerShell System.Drawing). Drawn as a 9-slice: slice 40, 16px wide |
+| stone.png | image 41a67f5b-d03e-4138-8b68-f57a1a0c76f7 (96²) | the dark stone backdrop, tiled at 2× under an 82% dark wash |
+| wood.png | image 874ac792-f3de-465b-bc40-271d21a9d5cb (96²) | the header's and dock's oak |

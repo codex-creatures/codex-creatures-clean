@@ -24,6 +24,7 @@ import {
 } from "@/lib/saveFile";
 import { writeUiScale, UI_SCALES, UI_SCALE_EVENT } from "@/lib/uiScale";
 import { useUiScale } from "@/hooks/useUiScale";
+import { useUiLook, setUiLook } from "@/hooks/useUiLook";
 import { canVibrate, readHaptics, writeHaptics, buzz } from "@/lib/haptics";
 import { useLeftHanded, writeLeftHanded } from "@/lib/handedness";
 import { useDenOptions, setDenOptions } from "@/hooks/useNewDen";
@@ -57,6 +58,7 @@ export default function SettingsPage() {
   const fileInput = useRef<HTMLInputElement>(null);
   const canLoad = importAllowed(onlineConfig.ok); // (off in the online game: lib/saveFile.ts IMPORT_ONLINE)
   const scale = useUiScale();
+  const look = useUiLook(); // Classic, or the Ember overhaul (lib/uiLook.ts)
   function resize(step: number) {
     const i = Math.min(UI_SCALES.length - 1, Math.max(0, UI_SCALES.indexOf(scale) + step));
     writeUiScale(window.localStorage, UI_SCALES[i]);
@@ -199,6 +201,23 @@ export default function SettingsPage() {
           <button className="pixel-btn" onClick={() => resize(-1)} disabled={scale <= UI_SCALES[0]}>➖ Smaller</button>
           <span className="pixel-font" style={{ fontSize: 18, color: "#f1d9a0", minWidth: 64, textAlign: "center" }}>{Math.round(scale * 100)}%</span>
           <button className="pixel-btn" onClick={() => resize(1)} disabled={scale >= UI_SCALES[UI_SCALES.length - 1]}>➕ Bigger</button>
+        </div>
+      </div>
+
+      <div className="stone-panel" style={panel}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+          <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>🎨 Look</div>
+          <Help title="Look">
+            <ul>
+              <li><b>Ember</b> is the new look: richer frames, lit buttons and smoother screens. <b>Classic</b> is the game as it was.</li>
+              <li>Same game either way: nothing in your save changes.</li>
+              <li>It&apos;s for <b>this device only</b>, and isn&apos;t in exported saves.</li>
+            </ul>
+          </Help>
+        </div>
+        <div className="dock-tabs" style={{ marginTop: 8 }}>
+          <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "classic"} onClick={() => setUiLook("classic")}>Classic</button>
+          <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "ember"} onClick={() => setUiLook("ember")}>🔥 Ember</button>
         </div>
       </div>
 

@@ -412,12 +412,12 @@ function ExplorerLevel({ level, xp }: { level: number; xp: number }) {
 
 function ProgressBar({ label, current, total, pct, color }: { label: string; current: number; total: number; pct: number; color: string }) {
   return (
-    <div style={{ marginBottom: 10 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, opacity: 0.8, marginBottom: 4 }}>
+    <div className="disc-bar" style={{ marginBottom: 10 }}>
+      <div className="disc-label" style={{ display: "flex", justifyContent: "space-between", fontSize: 13, opacity: 0.8, marginBottom: 4 }}>
         <span>{label}</span><span>{current}/{total} ({pct}%)</span>
       </div>
-      <div style={{ height: 8, background: "rgba(255,255,255,0.1)", borderRadius: 999, overflow: "hidden" }}>
-        <div style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 999 }} />
+      <div className="disc-track" style={{ height: 8, background: "rgba(255,255,255,0.1)", borderRadius: 999, overflow: "hidden" }}>
+        <div className="disc-fill" style={{ height: "100%", width: `${pct}%`, background: color, borderRadius: 999 }} />
       </div>
     </div>
   );

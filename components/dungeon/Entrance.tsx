@@ -23,11 +23,12 @@ const ROWS: DungeonId[] = DUNGEON_ORDER;
 const BOSS: Record<DungeonId, string> = { 0: "the camp's chief", 1: "the Cyclops", 2: "the Hydra", 3: "the Warden and his guards", 4: "the Minotaur" };
 const roomsTo = (d: DungeonId) => (d === 0 ? CAMP_ROUTE : d === 1 ? DUNGEONS[1].spec.minRoute : DEEP_ROUTE);
 
-// Each dungeon's showcase (the UI overhaul, the user, 2026-11-17): its boss's art (the camp's chief and
-// the Warden are different every time, so a shadow) and the backdrop's light. (The medallions under it: components/DungeonHead.tsx.)
+// Each dungeon's showcase (the UI overhaul, the user, 2026-11-17): its boss's art (the Encampment's the
+// Baby Cyclops, its chief, the user, 2026-12-02: not the wolf; the Warden is different every time, so a
+// shadow) and the backdrop's light. (The medallions under it: components/DungeonHead.tsx.)
 // glow: the boss's light; sky: the cave above; motes: what drifts in the air.
 const SHOW: Record<DungeonId, { art: string; shadow?: boolean; glow: string; sky: string; ground: string; motes: string; sub: string }> = {
-  0: { art: "/sprites/rooms/dire_wolf_scene.png", shadow: true, glow: "rgba(255,150,60,0.45)", sky: "#24170c", ground: "#120b06", motes: "#ffb45e", sub: "The goblin camp" },
+  0: { art: "/sprites/creatures/baby_cyclops.png?v=2", glow: "rgba(255,150,60,0.45)", sky: "#24170c", ground: "#120b06", motes: "#ffb45e", sub: "The goblin camp" },
   1: { art: "/sprites/creatures/cyclops.png", glow: "rgba(150,180,235,0.35)", sky: "#141a24", ground: "#0b0e14", motes: "#d8e2f0", sub: "The Labyrinth" },
   2: { art: "/sprites/creatures/hydra/hydra-000.png", glow: "rgba(120,230,150,0.42)", sky: "#14261d", ground: "#0a1410", motes: "#c9ffd8", sub: "The Deep Labyrinth" },
   3: { art: "/sprites/creatures/aurelius.png", shadow: true, glow: "rgba(170,70,255,0.42)", sky: "#150d1e", ground: "#0b0710", motes: "#e0b8ff", sub: "The Abyss" },
@@ -234,7 +235,7 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
           </p>
         )}
         {owned.length > 0 && (
-          <div className="inv-panel" style={{ flex: "1 1 0", minHeight: 180, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", alignContent: "start", gap: 10, overflowY: "auto", overscrollBehavior: "contain" }}>
+          <div className="inv-panel party-panel" style={{ flex: "1 1 0", minHeight: 180, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", alignContent: "start", gap: 10, overflowY: "auto", overscrollBehavior: "contain" }}>
             {[...owned, ...away].map((c) => {
               const slot = listed.indexOf(c.id);
               const hp = lab.meta.injuries[c.id] ?? 1;
