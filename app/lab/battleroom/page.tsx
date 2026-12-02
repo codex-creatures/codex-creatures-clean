@@ -3,7 +3,8 @@
 // more like whatever the room it's in… a 4 height creature looking across the room"). A made-up run in the
 // game's 3D view, standing in a fight room with its foes held still. "Call them" sounds the room's alarm:
 // the foes come at you as in the game, the screen breaks up in a pixel dissolve (components/pixelDissolve.ts),
-// the 3D view takes one picture of the room from low down (WalkView3D's Stage3D), and the battle plays on
+// the 3D view takes one picture of the room from low down, from a spot near the fight with a clear view of it
+// (lib/render3d/battleView.ts; WalkView3D's Stage3D), and the battle plays on
 // that picture instead of the drawn chamber, coming up out of the dissolve. Nothing is saved (no battle
 // history either). Dev tool: Three.js is loaded on this page only.
 
@@ -24,6 +25,7 @@ import { buildFighter } from "@/lib/combat/loadout";
 import { rollGear } from "@/lib/items/gear";
 import { FOE_SIZE5_U } from "@/lib/world/objects";
 import { SIZE_HEIGHT } from "@/lib/creatures/sizes";
+import { battleViewpoint, VIEW_DIST } from "@/lib/render3d/battleView";
 
 const WalkView3D = dynamic(() => import("@/components/WalkView3D"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
@@ -32,7 +34,6 @@ const FADE_OUT = 0.9;   // s: the dissolve out of the dungeon (the game's fade i
 const FADE_IN = 0.4;    // s: …and the battle coming up out of it
 const SETTLE_MS = 300;  // ms: the backdrop's camera and sprites settle before the picture's taken
 const AIM_U = 0.7;      // u: the height the camera looks at, over the room's middle
-const BACK_IN = 0.3;    // u: the perspective camera stands this far inside the room's south edge, looking across it
 const SIZE4_EYE = SIZE_HEIGHT[4] * FOE_SIZE5_U * 0.85; // u: a size-4 creature's eyes (85% of its height)
 
 const TEAM_IDS = ["moss_wolf", "thicket_archer", "rust_beetle"];
@@ -59,7 +60,9 @@ function BattleRoomLab() {
   // The backdrop's camera.
   const [persp, setPersp] = useState(true);
   const [eye, setEye] = useState(SIZE4_EYE);
-  const [pitchDeg, setPitchDeg] = useState(20);
+  const [dist, setDist] = useState(VIEW_DIST);
+  const [stage, setStage] = useState<Stage3D | null>(null); // (worked out as the fight starts: where you are then)
+  const [viewNote, setViewNote] = useState("");             // …and how it went, to show
   const [hfov, setHfov] = useState(75);
   const lab = useRef<WalkLab | null>(null);
   const battle = usePlayableBattle(undefined, { history: false });
@@ -75,15 +78,18 @@ function BattleRoomLab() {
   const nextRoom = () => { setRun(roll(dungeon, seed)); setPick((p) => p + 1); restart(); };
   const again = () => { setRun(roll(dungeon, seed)); restart(); };
 
-  // The backdrop's camera, over the middle of the room the fight's in.
-  const stage = useMemo((): Stage3D | null => {
+  // The backdrop's camera: a spot near the fight (where you stand as they reach you) with a clear view of it.
+  const stageFor = (L: WalkLab): Stage3D | null => {
     if (!roomId) return null;
     const floors = plan.rooms[parentOf(roomId)] ?? [];
     if (floors.length === 0) return null;
-    const x0 = Math.min(...floors.map((r) => r.x)), x1 = Math.max(...floors.map((r) => r.x + r.w));
-    const y0 = Math.min(...floors.map((r) => r.y)), y1 = Math.max(...floors.map((r) => r.y + r.h));
-    return { x: (x0 + x1) / 2 - 0.5, z: (y0 + y1) / 2 - 0.5, back: (y1 - y0) / 2 - BACK_IN, aim: AIM_U, eye, pitch: (pitchDeg * Math.PI) / 180, hfov, persp, across: x1 - x0 + 2 };
-  }, [roomId, plan, eye, pitchDeg, hfov, persp]);
+    const at = { x: Math.round(L.sim.me.x), y: Math.round(L.sim.me.y) };
+    const v = battleViewpoint(L.sim.live, floors, L.solid(), at, dist);
+    const moved = Math.hypot(v.to.x - at.x, v.to.y - at.y);
+    setViewNote(`View: ${v.blocked === 0 ? "clear" : v.blocked < 0 ? "nowhere to stand" : `${v.blocked} blocked`}${moved ? `, looking ${moved.toFixed(1)} tiles off you` : ", looking at you"}`);
+    const far = Math.hypot(v.to.x - v.from.x, v.to.y - v.from.y);
+    return { from: v.from, to: v.to, aim: AIM_U, eye, pitch: Math.atan2(eye - AIM_U, far), hfov, persp, across: far * 2 + 2 };
+  };
   // Drawn as a backdrop: no lean, and sprites stood up for the low camera (dungeon3d.ts uprightStretch).
   const view: View3D = phase === "staging" && stage ? { ...GAME_VIEW, lean: 0, pitch: stage.pitch } : GAME_VIEW;
 
@@ -95,6 +101,7 @@ function BattleRoomLab() {
   };
   // Seen and reached: stage the room, take its picture, then the battle on it.
   const spotted = () => {
+    if (lab.current) setStage(stageFor(lab.current));
     setPhase("staging");
     window.setTimeout(() => {
       const L = lab.current;
@@ -166,9 +173,10 @@ function BattleRoomLab() {
         {row("Eye height", <>
           {[1, SIZE4_EYE, 2.6].map((v) => chip(Math.abs(eye - v) < 1e-6, v === SIZE4_EYE ? `Size 4 (${v.toFixed(1)} u)` : `${v} u`, () => setEye(v)))}
         </>)}
-        {row("Looking down", <>{[10, 20, 30].map((d) => chip(pitchDeg === d, `${d}°`, () => setPitchDeg(d)))}</>)}
+        {row("Distance from the fight", <>{[3.5, VIEW_DIST, 6].map((d) => chip(dist === d, `${d} tiles`, () => setDist(d)))}</>)}
         {persp && row("Width of view", <>{[60, 75, 90].map((d) => chip(hfov === d, `${d}°`, () => setHfov(d)))}</>)}
         <p style={{ fontSize: 12, opacity: 0.6, margin: 0 }}>Camera changes show on the next fight (Again).</p>
+        <div className="pixel-font" style={{ fontSize: 12, color: "#9fe0a8", minHeight: 16 }}>{viewNote}</div>
       </div>
       <div className="game-screen" style={{ height: "calc(100dvh - 24px)", width: "min(100%, calc((100dvh - 24px) * 9 / 16))", border: "1px solid #333" }}>
         <div className="screen-scale" style={{ position: "relative", display: "flex", flexDirection: "column" }}>

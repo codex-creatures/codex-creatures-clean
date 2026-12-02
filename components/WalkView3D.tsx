@@ -31,7 +31,7 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { isPerson, locate, personOf, PERSON_LIGHT } from "@/lib/dungeon/people";
 import type { LocatorKey } from "@/lib/items/materials";
 import type { Layout, Progress } from "@/lib/dungeon/layout";
-import { placeFloorLifeOf, type Thing } from "@/lib/world/walkWorld";
+import { placeFloorLifeOf, solidCells, type Thing } from "@/lib/world/walkWorld";
 import type { RatHole, CobWeb } from "@/lib/dungeon/decor";
 import { torchThere, soundAlarm, type WalkSim, type Frame } from "@/lib/world/walkSim";
 import { paintDissolve } from "./pixelDissolve";
@@ -106,12 +106,12 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
 // 🧪 /lab/battleroom: the fight's backdrop, the room it's in seen from low down (the user, 2026-12-02).
-// (x, z): the room's middle. Perspective: the camera stands `back` south of it (at the room's south edge), `eye`
-// up, looking north and down `pitch`, `hfov` degrees across. Flat (orthographic): it looks at (x, aim, z)
-// down `pitch` from the south, `across` units across.
-export type Stage3D = { x: number; z: number; back: number; aim: number; eye: number; pitch: number; hfov: number; persp: boolean; across: number };
+// Perspective: the camera stands at `from`, `eye` up, looking at `to` (the fight) `aim` up, `hfov` degrees
+// across (lib/render3d/battleView.ts picks the spot). Flat (orthographic): it looks at the same point from the
+// same side, down `pitch`, `across` units across. (pitch: also how the sprites stand up: uprightStretch.)
+export type Stage3D = { from: Pt; to: Pt; aim: number; eye: number; pitch: number; hfov: number; persp: boolean; across: number };
 // …and what the lab can do with a walk: sound a room's alarm (its foes come at you), and take the picture.
-export type WalkLab = { sim: WalkSim; call: (room: string) => void; snap: () => Promise<string> };
+export type WalkLab = { sim: WalkSim; call: (room: string) => void; snap: () => Promise<string>; solid: () => Set<string> };
 
 export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, stage, labRef, dissolve, ...play }: WalkPlayProps & {
   been: string[];                      // rooms you've stood in (the scroll's marks)
@@ -134,9 +134,9 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
   const takeSnap = () => { const done = snapWanted.current; snapWanted.current = null; return done; };
   useEffect(() => {
     if (!labRef) return;
-    labRef.current = { sim, call: (id) => soundAlarm(sim, id, performance.now()), snap: () => new Promise((done) => { snapWanted.current = done; }) };
+    labRef.current = { sim, call: (id) => soundAlarm(sim, id, performance.now()), snap: () => new Promise((done) => { snapWanted.current = done; }), solid: () => solidCells(W.things(), sim.fires, []) };
     return () => { labRef.current = null; };
-  }, [labRef, sim]);
+  }, [labRef, sim, W]);
   const frame = useRef<Frame | null>(null);
   // The puddles and mouse holes, from the run's seed (decor.ts placeFloorLife): worked out once, as the walk is (useWalkPlay).
   // …and which tiles show a variant of themselves (lib/render3d/tiles.ts), from the seed + 910, the same every time.
@@ -429,16 +429,17 @@ function litLights(sim: WalkSim, live: WalkSim["live"], layout: Layout, F: Frame
 // `eye` up looking down `pitch`, `hfov` degrees across; flat: the walk's own orthographic camera at the
 // pitch, `across` units across.
 function aimStage(ortho: THREE.Camera, persp: THREE.PerspectiveCamera, s: Stage3D, aspect: number, width: number) {
-  const target = new THREE.Vector3(s.x, s.aim, s.z), back = new THREE.Vector3(0, Math.sin(s.pitch), Math.cos(s.pitch));
+  const target = new THREE.Vector3(s.to.x, s.aim, s.to.y);
+  const flatBack = new THREE.Vector3(s.from.x - s.to.x, 0, s.from.y - s.to.y).normalize().multiplyScalar(Math.cos(s.pitch)).setY(Math.sin(s.pitch));
   if (s.persp) {
-    persp.position.set(s.x, s.eye, s.z + s.back);
+    persp.position.set(s.from.x, s.eye, s.from.y);
     persp.aspect = aspect;
     persp.fov = (2 * Math.atan(Math.tan((s.hfov * Math.PI) / 360) / aspect) * 180) / Math.PI;
     persp.near = 0.1; persp.far = 200;
-    persp.lookAt(persp.position.clone().sub(back)); // (north, and down the pitch)
+    persp.lookAt(target);
     persp.updateProjectionMatrix();
   } else if (ortho instanceof THREE.OrthographicCamera) {
-    ortho.position.copy(target).addScaledVector(back, 60);
+    ortho.position.copy(target).addScaledVector(flatBack, 60);
     ortho.zoom = width / s.across;
     ortho.lookAt(target);
     ortho.updateProjectionMatrix();
