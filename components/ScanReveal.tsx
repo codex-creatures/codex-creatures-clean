@@ -45,6 +45,26 @@ const SPARK_LIST = Array.from({ length: BIG_SPARKS }, (_, i) => ({
   size: 4 + Math.floor(scatter(i, 4) * 3) * 2, color: SPARK_COLORS[i % SPARK_COLORS.length],
 }));
 
+// The cache before there's anything to reveal: while the registry is asked what a new barcode holds (a moment
+// online), so the camera closing doesn't leave you looking at your window till the reveal pops up (the user,
+// 2026-12-03). The same backdrop and "?" the reveal starts on, so it carries straight on.
+export function CacheWaiting() {
+  const r = RATTLE.common;
+  return (
+    <div aria-busy="true" style={{ position: "fixed", inset: 0, zIndex: 260, background: "radial-gradient(circle at 50% 30%, #141826 0%, #040509 70%)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: `${REVEAL_TOP} 12px 12px`, overflow: "hidden" }}>
+      <div role="dialog" aria-label="A Code Cache opens" style={{ position: "relative", width: "100%", maxWidth: 400, display: "grid", gap: 10, textAlign: "center", justifyItems: "center" }}>
+        <div style={{ position: "relative", height: REVEAL_STAGE, width: "100%", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span className="reveal-rattle" style={{ "--rx": `${r.px}px`, "--rr": `${r.deg}deg`, animationDuration: `${r.s}s` } as React.CSSProperties}>
+            <span className="pixel-font" style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 110, height: 110, borderRadius: 12, fontSize: 64,
+              color: FIRST_GLOW, textShadow: `0 0 12px ${FIRST_GLOW}`, background: `radial-gradient(circle, ${FIRST_GLOW}66 0%, transparent 65%)` }}>?</span>
+          </span>
+        </div>
+        <div className="pixel-font" style={{ fontSize: 20, color: FIRST_GLOW, minHeight: 26 }}>The cache stirs…</div>
+      </div>
+    </div>
+  );
+}
+
 export default function ScanReveal({ drop, line, isNew, sellValue, onKeep, onSell, onRelease }: {
   drop: Drop;
   line?: string | null;   // who got here first (lib/scanReveal.ts findLine)

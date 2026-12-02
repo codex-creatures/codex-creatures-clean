@@ -9,7 +9,7 @@ import Link from "next/link";
 import DenFrame from "@/components/DenFrame";
 import CodeCache from "@/components/CodeCache";
 import BarcodeScanner from "@/components/BarcodeScanner";
-import ScanReveal from "@/components/ScanReveal";
+import ScanReveal, { CacheWaiting } from "@/components/ScanReveal";
 import Help, { HelpSection } from "@/components/Help";
 import PixelSprite from "@/components/PixelSprite";
 import { ICON, NAME, lookOf } from "@/components/ContainerLoot";
@@ -25,8 +25,7 @@ import { findLine, newFinds, type NewFind } from "@/lib/scanReveal";
 import { countDaily } from "@/lib/daily";
 import { countCampaign } from "@/lib/campaign";
 import { SCAN_MAX, SCAN_REGEN_MS, clockText, nextScanIn } from "@/lib/scanCharges";
-import { CALIBRATION_SCANS, FIRST_SCANS, calibrationLeft } from "@/lib/firstScans";
-import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
+import { CALIBRATION_SCANS, FIRST_SCANS } from "@/lib/firstScans";
 
 const WINDOW_COLS = 3;  // the loot window: 3 wide…
 const WINDOW_ROWS = 3;  // …and 3 deep once anything's in it (1 row while empty)
@@ -60,6 +59,7 @@ export default function ScanPage() {
   const [note, setNote]             = useState<React.ReactNode>(null); // sealed, storage full…
   // A warning you mustn't miss, floating mid-screen (the user, 2026-12-03: "already calibrated" sat too low).
   const [warn, setWarn]             = useState<{ text: React.ReactNode; n: number } | null>(null);
+  const [asking, setAsking]         = useState(false); // a new barcode's registry is being asked: the cache waits on screen (CacheWaiting)
   useEffect(() => {
     if (!warn) return;
     const t = window.setTimeout(() => setWarn((w) => (w?.n === warn.n ? null : w)), WARN_MS);
@@ -110,6 +110,7 @@ export default function ScanPage() {
     calibrated:        game.firstScans?.codes,
     firstUsed:         game.firstScans?.used,
     owned:             game.creaturesOwned,
+    onAsking:          () => { if (!storing) setAsking(true); },
     onCalibratedAgain: () => setWarn((w) => ({ text: <>🔧 That one&apos;s calibrated already.<br />Try another barcode.</>, n: (w?.n ?? 0) + 1 })),
     onNoScans:         () => setNote(<><b style={{ color: "#ff8a80" }}>No scans left</b><br />The next one comes in {clockText(nextScanIn(game.scanCharges, Date.now()) ?? 0)}.</>),
     onSealed:          (rarity, need) => setNote(<>🔒 Something <b style={{ color: RARITY_COLORS[rarity]?.text, textTransform: "capitalize" }}>{rarity}</b> stirs in it. Come back at explorer level <b>{need}</b>.</>),
@@ -141,7 +142,7 @@ export default function ScanPage() {
       return;
     }
     scanning.current = true;
-    try { await generateDrop(code); } finally { scanning.current = false; }
+    try { await generateDrop(code); } finally { scanning.current = false; setAsking(false); }
   }
 
   // Sealed Code Caches (scanned offline): once the registry answers, each
@@ -219,19 +220,6 @@ export default function ScanPage() {
         <ExplorerLevel level={game.player.level} xp={game.player.xp} />
       </div>
 
-      {/* A new game's first scans (lib/firstScans.ts): Klutz on calibrating the scanner, then on what it means. */}
-      {game.hydrated && game.firstLeft > 0 && (
-        <div className="stone-panel" style={{ marginBottom: 10, maxWidth: 520, display: "flex", gap: 10, alignItems: "center" }}>
-          {CREATURE_SPRITES.klutz && <div style={{ flexShrink: 0 }}><PixelSprite sprite={CREATURE_SPRITES.klutz} scale={1.2} title="Klutz" /></div>}
-          <div style={{ minWidth: 0 }}>
-            <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>{game.calibrating ? <>🔧 Calibrating: {CALIBRATION_SCANS - calibrationLeft(game.firstScans)}/{CALIBRATION_SCANS}</> : <>✅ Calibrated!</>}</div>
-            <p style={{ fontSize: 13, color: "#d8d4c8", margin: "4px 0 0" }}>{game.calibrating
-              ? <>&ldquo;Here, have my scanner! It needs calibrating, so it&apos;s got {CALIBRATION_SCANS} free scans on it. Until then it finds nothing past Rare. And Code Caches are 2.5× likelier than chests to give enchanted gear!&rdquo;</>
-              : <>&ldquo;Oh wow, it&apos;s calibrated! You&apos;ve still got {game.firstLeft} free scans: use them while you can. Those barcodes open for real now.&rdquo;</>}</p>
-          </div>
-        </div>
-      )}
-
       <div style={{ maxWidth: 520 }}>
         <button className="scan-btn pixel-font" data-tour="scan" data-on={scannerOn}
           onClick={() => setScannerOn((s) => !s)}>
@@ -244,7 +232,7 @@ export default function ScanPage() {
             : <span>Scans <b style={{ color: charges.left ? "#f1d9a0" : "#ff8a80" }}>{charges.left}/{SCAN_MAX}</b>{nextIn !== null && <> · next in <b style={{ color: "#f1d9a0", fontVariantNumeric: "tabular-nums" }}>{clockText(nextIn)}</b></>}</span>}
           <Help title="Scans">
             <ul>
-              {game.firstLeft > 0 && <li>Klutz&apos;s scanner comes with <b>{FIRST_SCANS}</b> free scans and no clock. The first <b>{CALIBRATION_SCANS}</b> calibrate it: they find nothing past Rare and aren&apos;t recorded, so once it&apos;s calibrated you can scan the same barcodes again for what they really hold. When the free scans are gone, stored scans start from 0.</li>}
+              {game.firstLeft > 0 && <li>Klutz&apos;s scanner comes with <b>{FIRST_SCANS}</b> free scans and no clock. The first <b>{CALIBRATION_SCANS}</b> calibrate it: they find nothing past Rare and aren&apos;t recorded, so once it&apos;s calibrated you can scan the same barcodes again for what they really hold. When the free scans are gone, stored scans start from 0. Code Caches give enchanted gear 2.5× as often as chests.</li>}
               <li>You can store up to <b>{SCAN_MAX}</b> scans. Each barcode new to you uses one.</li>
               <li>Below {SCAN_MAX}, you get one back every <b>{SCAN_REGEN_MS / 60000} minutes</b>: {SCAN_MAX} every {SCAN_MAX * SCAN_REGEN_MS / 3600000} hours. Full, you get no more, so come back and scan while you can.</li>
               <li>Rescanning a barcode you&apos;ve already opened is free, and so is one that&apos;s too rare for you yet.</li>
@@ -320,6 +308,7 @@ export default function ScanPage() {
             borderColor: "#ffd66e", boxShadow: "0 0 0 2px #ffd66e, 0 10px 30px rgba(0,0,0,0.8)", transformOrigin: "center" }}>{warn.text}</div>
         </div>
       )}
+      {asking && !unveiled && <CacheWaiting />}
       {unveiled && (
         <ScanReveal key={unveiled.id} drop={unveiled} line={lines[unveiled.id]} isNew={fresh.get(unveiled.id)} sellValue={game.findValue(unveiled)}
           onKeep={() => doneRevealing()} onSell={() => doneRevealing(game.sellFind)} onRelease={() => doneRevealing(game.removeDrop)} />

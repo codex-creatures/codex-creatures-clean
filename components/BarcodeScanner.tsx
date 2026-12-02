@@ -175,19 +175,21 @@ export default function BarcodeScanner({ onCode }: { onCode: (digits: string) =>
   return (
     <div style={{ marginTop: 8 }}>
       <div style={{ fontSize: 13, opacity: 0.6, textAlign: "center", minHeight: "2.6em" }}>{status}</div>
-      <div style={{ position: "relative", aspectRatio: String(VIEW_ASPECT), overflow: "hidden", borderRadius: 12, border: "1px solid rgba(255,255,255,0.15)", background: "#000" }}>
-        <video ref={videoRef} muted playsInline
-          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${digital})`, visibility: ready ? "visible" : "hidden" }} />
-        {/* Where to put the bars. */}
-        <div style={{ position: "absolute", left: "10%", right: "10%", top: "50%", height: 2, background: "rgba(255,80,80,0.7)", boxShadow: "0 0 6px rgba(255,80,80,0.8)" }} />
-      </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+      {/* Its buttons above the picture, so they're on screen the moment it opens, a phone's too (the user, 2026-12-03:
+          everyone must be able to switch camera and light the torch when first scanning). */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 8 }}>
         <button className="chip" style={CHIP} onClick={cycleZoom}>🔍 {zoom}×</button>
         <button className="chip" style={{ ...CHIP, visibility: cams.length > 1 ? "visible" : "hidden" }}
           onClick={() => { setReady(false); setCamId(nextCamera(cams, currentId) ?? ""); }}>
           📷 {camIndex >= 0 ? camIndex + 1 : 1}/{cams.length}
         </button>
         <button className="chip" style={{ ...CHIP, visibility: torch === null ? "hidden" : "visible" }} data-active={!!torch} onClick={toggleTorch}>🔦</button>
+      </div>
+      <div style={{ position: "relative", aspectRatio: String(VIEW_ASPECT), overflow: "hidden", borderRadius: 12, border: "1px solid rgba(255,255,255,0.15)", background: "#000" }}>
+        <video ref={videoRef} muted playsInline
+          style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${digital})`, visibility: ready ? "visible" : "hidden" }} />
+        {/* Where to put the bars. */}
+        <div style={{ position: "absolute", left: "10%", right: "10%", top: "50%", height: 2, background: "rgba(255,80,80,0.7)", boxShadow: "0 0 6px rgba(255,80,80,0.8)" }} />
       </div>
     </div>
   );

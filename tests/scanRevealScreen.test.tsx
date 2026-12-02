@@ -38,3 +38,24 @@ describe("the scan reveal", () => {
     }
   });
 });
+
+describe("waiting on the registry", () => {
+  it("the cache rattles on screen, giving nothing away", async () => {
+    const { CacheWaiting } = await import("@/components/ScanReveal");
+    act(() => root.render(<CacheWaiting />));
+    expect(host.textContent).toBe("?The cache stirs…");
+  });
+
+  it("only a new barcode, asked of the registry, starts the wait (calibrating, a rescan: none)", async () => {
+    const { useDropGeneration: dropGeneration } = await import("@/hooks/useDropGeneration");
+    const asked: string[] = [];
+    const run = (code: string, more: Partial<Parameters<typeof dropGeneration>[0]>) => dropGeneration({
+      rollMode: "deterministic", scanCounts: {}, onDrop: () => {}, onScanCountUpdate: () => {}, canScanNew: () => true,
+      onOffline: () => {}, onAsking: () => asked.push(code), ...more,
+    }).generateDrop(code);
+    await run("5012345678900", {});
+    await run("5012345678901", { calibrating: true, calibrated: [] });
+    await run("5012345678902", { scanCounts: { "5012345678902": 1 } });
+    expect(asked).toEqual(["5012345678900"]);
+  });
+});

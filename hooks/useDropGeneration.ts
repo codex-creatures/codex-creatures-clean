@@ -58,6 +58,7 @@ type UseDropGenerationArgs = {
   calibrating?: boolean;
   calibrated?: string[];
   onCalibratedAgain?: () => void;
+  onAsking?: () => void;           // a new barcode's registry is being asked (a moment online): the reveal can start waiting
   firstUsed?: number;              // first scans used so far (which calibration scan this is: its gifts)
   owned?: ReadonlySet<string>;     // species you've had as creatures (the gift creature's a new one)
 };
@@ -77,6 +78,7 @@ export function useDropGeneration({
   calibrating = false,
   calibrated = [],
   onCalibratedAgain,
+  onAsking,
   firstUsed = 0,
   owned = new Set(),
 }: UseDropGenerationArgs) {
@@ -131,6 +133,7 @@ export function useDropGeneration({
       onNoScans?.();
       return;
     }
+    onAsking?.();
     const found = await lookUpBarcode(code);
     if (!found) {
       onScanUsed?.(code);

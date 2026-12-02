@@ -32,12 +32,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   free scans with no clock, used before the stored scans (which start at 0, their clock running,
   when the last one's used). Klutz gives you his scanner, which needs calibrating: the first 10
   (a save with no game in it, a new player's or one from Settings → Start new game, gets them: until 2026-11-20 it read
-  as a save from before them and got none) (`CALIBRATION_SCANS`; 25 till the user, 2026-11-20: "that gives you 35 barcodes really, about right for your house when you start") **calibrate it** (a panel of his above the Scan button; once done he says
-  you've still got N free scans, use them while you can: no time limit, just a nudge).
+  as a save from before them and got none) (`CALIBRATION_SCANS`; 25 till the user, 2026-11-20: "that gives you 35 barcodes really, about right for your house when you start") **calibrate it** (no panel on the scan screen since the user, 2026-12-03, so the camera and its buttons fit;
+  the Scans count and its "?" say it all). Scanning a barcode already calibrated with pops a warning up mid-screen.
   Two are gifts (the user, 2026-11-20; `CALIBRATION_GIFTS`, `calibrationDrop`): one of the 2nd–6th scans is a Rare
   creature of a species you've never had as a creature (a real one, not a card), so you've two for the Encampment,
   and one of the 7th–10th a Rare weapon, always enchanted. Which scan is luck (`giftSlot`, from the first barcode
-  calibrated with), and nothing says they're coming: it should feel lucky. Klutz does say, handing the scanner over,
+  calibrated with), and nothing says they're coming: it should feel lucky. The Scans "?" says
   that Code Caches give enchanted gear 2.5× as often as chests (`SCAN_ENCHANT` 25% to `CHEST_ENCHANT` 10%, of Rare+ gear).
   The others roll on the spot at the usual odds but nothing past Rare and no soul stone, and ask no
   registry (global or local) and records nothing, so they work offline too and, once calibrated,
@@ -111,7 +111,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ **The camera** (2026-11-01, for Samsungs that never read a code and phones without a close-up
   lens): opens the main back lens (Android: the lowest "camera2 N, facing back") at 1080p with
   continuous focus, reads shop-type 1D barcodes (no QR) with the browser's own BarcodeDetector where
-  there is one (Android Chrome), else ZXing with try-harder. Under the picture: 🔍 zoom 1×/2×/3×
+  there is one (Android Chrome), else ZXing with try-harder. Above the picture (so they're on screen as it opens: the user, 2026-12-03): 🔍 zoom 1×/2×/3×
   (the lens's own zoom where it has one, else cropping), 📷 next camera, 🔦 torch where there is one.
+  While a new barcode's registry is asked, the reveal's cache already rattles (CacheWaiting), so the find never shows in the window first.
   The last lens and zoom are kept per device. Fake-scan detection is still a future project.
   Test with manual barcode entry.
