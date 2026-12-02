@@ -9,7 +9,7 @@ import { useGameState } from "@/hooks/useGameState";
 import { TEAM_SLOTS, teamMembers } from "@/lib/teams";
 import BagPacker from "@/components/BagPacker";
 import CreaturePortrait from "@/components/CreaturePortrait";
-import { PARTY_SIZE, squadsOf, entryFee, freeRunsLeft, bagSize, bagName, bagWantsPotions, type DungeonSave, DUNGEONS, DEEP_ROUTE, type DungeonId, labyrinthOpen, LABYRINTH_SCANS, CAMP_ROUTE, CRAWLABLE, scrollOpen, SPEED_SCROLL_OPEN, bossLevel, CAMP_CHIEF_LEVEL, DUNGEON_ORDER, minotaurOpen, abyssOpen } from "@/lib/dungeon/run";
+import { PARTY_SIZE, squadsOf, entryFee, freeRunsLeft, bagSize, bagName, bagWantsPotions, type DungeonSave, DUNGEONS, DEEP_ROUTE, type DungeonId, labyrinthOpen, CAMP_ROUTE, CRAWLABLE, scrollOpen, SPEED_SCROLL_OPEN, bossLevel, CAMP_CHIEF_LEVEL, DUNGEON_ORDER, minotaurOpen, abyssOpen } from "@/lib/dungeon/run";
 import { MINOTAUR_ART } from "@/lib/sprites/creatures";
 import { SectionTitle, loadOwnedCreatures, rarityColor, MUTED, type OwnedCreature } from "@/components/BattleScreen";
 import Help from "@/components/Help";
@@ -74,10 +74,10 @@ function Showcase({ d, n, status, info }: { d: DungeonId; n: number; status: str
 }
 
 // ── The entrance: choose your party ─────────────────────────────────
-// quest: Klutz's box is still to fetch (the quest's short run, walked: lib/dungeon/tutorialRun.ts). scans: barcodes scanned.
+// quest: Klutz's box is still to fetch (the quest's short run, walked: lib/dungeon/tutorialRun.ts).
 // Two tabs: the party (picked freely, or one of your teams: lib/teams.ts) and the bag to pack.
-export default function Entrance({ lab, owned, game, full, quest, scans, onBegin, onSave }: {
-  lab: DungeonSave; owned: OwnedCreature[]; game: ReturnType<typeof useGameState>; full: CappedBox[]; quest: boolean; scans: number;
+export default function Entrance({ lab, owned, game, full, quest, onBegin, onSave }: {
+  lab: DungeonSave; owned: OwnedCreature[]; game: ReturnType<typeof useGameState>; full: CappedBox[]; quest: boolean;
   onBegin: (party: string[], dungeon: DungeonId, walk?: boolean) => void; onSave: (next: DungeonSave) => void;
 }) {
   const gold = game.gold;
@@ -101,9 +101,9 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
   const team = pick === null ? null : teamMembers(game.teams, pick, ownedIds);
   // The Hydra opens once you've beaten the Cyclops.
   const deepOpen = lab.meta.clears > 0;
-  // The Labyrinth opens once you've beaten the Encampment (or scanned plenty: labyrinthOpen);
+  // The Labyrinth opens once you've beaten the Encampment (labyrinthOpen);
   // until then it's shown, locked. The Minotaur opens once you've beaten the Hydra, the Abyss once you've beaten the Minotaur.
-  const labOpen = labyrinthOpen(lab.meta, scans);
+  const labOpen = labyrinthOpen(lab.meta);
   const unlocked = (d: DungeonId) => d === 0 || (d === 1 ? labOpen : d === 2 ? deepOpen : d === 4 ? minotaurOpen(lab.meta) : abyssOpen(lab.meta));
   // It starts on the dungeon you last went into (the run history's newest, the user, 2026-11-27: it was always
   // the Cyclops); before any run's recorded, the Cyclops once the camp's beaten, else the camp.
@@ -121,7 +121,7 @@ export default function Entrance({ lab, owned, game, full, quest, scans, onBegin
   const crawlFirst = (d: DungeonId) => mode === "scroll" && !scrollOpen(d, lab.meta);
   const scrollShut = !quest && crawlFirst(dungeon);
   const beaten = (d: DungeonId) => (d === 0 ? lab.meta.campClears : d === 1 ? lab.meta.clears : d === 2 ? lab.meta.deepClears : d === 4 ? lab.meta.minoClears : lab.meta.abyssClears) ?? 0;
-  const lockedWhy = (d: DungeonId) => (d === 1 ? `Beat the Encampment first (or scan ${LABYRINTH_SCANS} barcodes)` : d === 2 ? "Beat the Cyclops first" : d === 4 ? "Beat the Hydra first" : "Beat the Minotaur first");
+  const lockedWhy = (d: DungeonId) => (d === 1 ? "Beat the Encampment first" : d === 2 ? "Beat the Cyclops first" : d === 4 ? "Beat the Hydra first" : "Beat the Minotaur first");
   const priceOf = (d: DungeonId) => { const f = entryFee(d, lab.meta, false); return d === 0 && freeRunsLeft(lab.meta) > 0 ? "FREE" : f === 0 ? "FREE" : `${f} gold`; };
   // Who goes in: the dungeon's team size (3; 5 in the Minotaur and the Abyss), picked here. A
   // bigger team sends its first ones (the rest are shown waiting).

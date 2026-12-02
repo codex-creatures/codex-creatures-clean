@@ -44,8 +44,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     then out pops the creature in its rarity's glow. Beating any labyrinth's boss opens with a
     celebration (`Triumph`: gold falling, your team cheering, rooms/finds/run number) before the
     haul (below; the user, 2026-11-01). The first 10 runs are free (`FREE_RUNS`), then 50 gold.
-    - The **Labyrinth opens** once you've beaten it, or scanned 25 barcodes (`LABYRINTH_SCANS`,
-      `labyrinthOpen`); anyone who'd beaten the Cyclops before keeps the way in. Until then the
+    - The **Labyrinth opens** once you've beaten it (`labyrinthOpen`; scanning 25 barcodes opened it too
+      until 2026-12-03, the user); anyone who'd beaten the Cyclops keeps the way in. Until then the
       entrance shows it locked.
     - Sims (an encampment sim, since removed: a lone Rare starter in the best of Klutz's box, spamming
       its race move, no scans or pickups, heading for a stash): 27% of runs reach the chief, 13% win

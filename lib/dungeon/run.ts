@@ -203,7 +203,7 @@ export const minibossAllowed = (dungeon: DungeonId, depth: number) => dungeon > 
 // - Beaten the first time, it guards CAMP_CAGES cages, each a Common or Uncommon (even odds) at
 //   Lv CAMP_CAGE_LEVELS, of no race your party has, so you've a team of 3. After that, one cage
 //   with a creature in it CAMP_REPEAT_CHANCE of the time.
-// - The Labyrinth opens once you've beaten it, or scanned LABYRINTH_SCANS barcodes.
+// - The Labyrinth opens once you've beaten it (labyrinthOpen).
 export const CAMP_ROUTE = 7;
 export const CAMP_STASH = 0.3;
 export const CAMP_CHIEF_LEVEL = 5;
@@ -224,10 +224,10 @@ export function campChief(): Enemy {
 }
 export const CAMP_CAGE_LEVELS: [number, number] = [2, 4];
 export const CAMP_REPEAT_CHANCE = 0.2;
-export const LABYRINTH_SCANS = 25;
-// (Anyone who'd already beaten the Cyclops keeps the way in.)
-export const labyrinthOpen = (meta: DungeonMeta, scans: number) =>
-  (meta.campClears ?? 0) > 0 || meta.clears > 0 || scans >= LABYRINTH_SCANS;
+// Only beating the chief opens it (the user, 2026-12-03: scanning 25 barcodes used to as well). Anyone who'd
+// beaten the Cyclops keeps the way in. (Not "anyone who's been in": the first quest's run counts as a Labyrinth run.)
+export const labyrinthOpen = (meta: DungeonMeta) =>
+  (meta.campClears ?? 0) > 0 || meta.clears > 0;
 // The Soul Altar works once the Encampment's chief has been beaten: he drops the gem that mends it (the user,
 // 2026-11-20). Till then, no summoning from cards and no ascension. (Anyone past him already has it.)
 export const altarMended = (meta: DungeonMeta) =>

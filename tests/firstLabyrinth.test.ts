@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { rollMap, routeLength, isAhead, waysOn, knownRooms, CAMP_STASH_MARKS } from "../lib/dungeon/map";
 import {
-  DUNGEONS, CAMP_ROUTE, CAMP_CHIEF_LEVEL, CAMP_CHIEF_HP, CAMP_CHIEF_CLUB, CAMP_CAGES, CAMP_CAGE_LEVELS, CAMP_REPEAT_CHANCE, LABYRINTH_SCANS,
+  DUNGEONS, CAMP_ROUTE, CAMP_CHIEF_LEVEL, CAMP_CHIEF_HP, CAMP_CHIEF_CLUB, CAMP_CAGES, CAMP_CAGE_LEVELS, CAMP_REPEAT_CHANCE,
   makeRoom, campCages, campRoomKind, labyrinthOpen, startRun, enterRoom, leaveRoom, endRun,
   type DungeonMeta, type DungeonRun,
 } from "../lib/dungeon/run";
@@ -120,11 +120,10 @@ describe("the Encampment (the first labyrinth)", () => {
     expect(after.meta.clears).toBe(0);
   });
 
-  it("the Labyrinth opens once you've beaten it, scanned LABYRINTH_SCANS barcodes, or beaten the Cyclops before", () => {
-    expect(labyrinthOpen(META, 0)).toBe(false);
-    expect(labyrinthOpen(META, LABYRINTH_SCANS - 1)).toBe(false);
-    expect(labyrinthOpen(META, LABYRINTH_SCANS)).toBe(true);
-    expect(labyrinthOpen({ ...META, campClears: 1 }, 0)).toBe(true);
-    expect(labyrinthOpen({ ...META, clears: 1 }, 0)).toBe(true);
+  it("the Labyrinth opens once you've beaten it, or beaten the Cyclops before (scans don't open it, nor the first quest's run)", () => {
+    expect(labyrinthOpen(META)).toBe(false);
+    expect(labyrinthOpen({ ...META, runs: 3 })).toBe(false);
+    expect(labyrinthOpen({ ...META, campClears: 1 })).toBe(true);
+    expect(labyrinthOpen({ ...META, clears: 1 })).toBe(true);
   });
 });
