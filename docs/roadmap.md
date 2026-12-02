@@ -59,6 +59,14 @@ interesting situations, real decisions, progression and surprises, not feel they
 
 ### 📌 Decided, not built
 
+- 📌 **Fights staged in their own room, with a pixel dissolve into them** (the user, 2026-12-02): a fight in the
+  walkable dungeons plays on a picture of the room it's in, taken by the 3D view from about a size-4 creature's eye
+  height at the room's south edge, looking across it (instead of the one drawn chamber every fight shares); the
+  screen breaks into black squares as the foes reach you (about 0.9 s) and the battle comes up out of them (about
+  0.4 s). 🧪 Sample on the live site at `/lab/battleroom`: Stage3D in components/WalkView3D.tsx, BattleView's
+  `backdrop`, components/pixelDissolve.ts. Not in the game yet: the user judges the sample first. Known so far: a
+  room's middle props (a table) can stand behind the fighters; the floor's texture streaks at the low angle (laid
+  for the overhead camera); the top of the picture is dark (no ceiling). PvP gets an arena look of its own later.
 - ✅ **PvP against simulated rivals, with a rating** (the user, 2026-11-24, decision 58; built 2026-11-24: seven
   rivals played through the game by the AI, two ranked queues at the portal, one Elo ladder of players and rivals
   on Supabase, the rivals' daily round and a rival-against-rival side match after every ranked match; it took "VS AI" out of the Pit). Still to come: rewards (the user: skip for

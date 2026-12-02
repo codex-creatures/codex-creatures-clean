@@ -50,6 +50,7 @@ export type WalkSim = {
   progress: Progress;
   known: Uint8Array; lightNow: Uint8Array; trail: Pt[]; cuts: number[];
   sconces: Sconce[]; candles: Candle[]; fires: Campfire[]; foes: Foe[]; npcs: Foe[];
+  fadeTime?: number;                 // seconds fading into a fight (missing: foes.ts FADE_TIME; /lab/battleroom tries others)
   people: Wanderer[];                // who wanders the dungeon (world version 9 on: people.ts)
   flareLeft: number;                // cells of walking left with a flare's light
   chainAt?: number;                  // (world version 16) when the boss's standing torches began to light, a pair at a time (ms)
@@ -265,7 +266,7 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
     const first = alarmed[0];
     if (first) sim.facing = facingOf(first.x - sim.me.x, first.y - sim.me.y, sim.facing);
     if (A.fadeAt === null && fightReady([...A.arrived.values()], alarmed.length, t)) A.fadeAt = now;
-    if (A.fadeAt !== null && now - A.fadeAt >= FADE_TIME * 1000) {
+    if (A.fadeAt !== null && now - A.fadeAt >= (sim.fadeTime ?? FADE_TIME) * 1000) {
       sim.fired = now;
       events.push({ type: "spotted", room: A.room, state: walkState(sim), order: arrivalOrder(sim.foes.filter((f) => f.room === A.room), A.arrived, sim.me) });
     }
