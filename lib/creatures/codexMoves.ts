@@ -52,7 +52,7 @@ export const CODEX_MOVES_2026: Skill[] = [
     "Heals 30% of the damage it does."),
   // (Up to 10 times in a row, +100%: the user, 2026-11-20; it was 5, +50%.)
   move("Nibble", "melee", "undead", 8, 20, "common", { kind: "chain", step: 0.1, cap: 1 },
-    ["moss_wolf", "dire_wolf", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "rattlebones", "shambler", "mr_shadows", "swamp_witch", "flame_imp", "deep_angler", "tunnel_wyrm", "plague_rat", "glob", "hexed_puppet", "mole_hag", "skinwing"],
+    ["moss_wolf", "dire_wolf", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "rattlebones", "shambler", "mr_shadows", "swamp_witch", "flame_imp", "deep_angler", "tunnel_wyrm", "plague_rat", "glob", "hexed_puppet", "mole_hag", "skinwing", "pale_rider"],
     "+10% each time in a row (up to 10 times: +100%). Stacks with Perfectionist."),
   utility("Crystal Armour", "divine", 40, "common", { kind: "ward", rounds: 3 },
     ["bellow_toad", "ironhide", "rust_beetle", "crystalback", "crystal_golem", "hollow_matriarch", "the_watcher", "void_serpent", "mr_shadows", "storm_phoenix", "aurelius", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "tunnel_wyrm", "pale_rider", "cinder_husk", "labyrinth_sprite"],
