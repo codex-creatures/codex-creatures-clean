@@ -725,7 +725,12 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
   position: relative; width: 100vw; height: 100%; box-sizing: border-box; overflow: hidden;
   transform: translateZ(0);  /* position: fixed inside it means "fixed to the screen" */
   display: flex; flex-direction: column;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  /* The notch and the sides are kept clear here; the bottom (a phone's home indicator or gesture bar, once
+     the game's installed to the home screen) isn't: it left a black strip under every dock (the user,
+     2026-12-02: "a constant black void at the bottom"). Instead the dock, or the last panel, carries that
+     room itself (--safe-bottom, undone of the UI scale), so its background runs to the screen's edge. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  --safe-bottom: calc(env(safe-area-inset-bottom, 0px) / var(--ui-scale, 1));
   background: #0b0c11;
 }
 @media (min-aspect-ratio: 3 / 4) {
@@ -775,13 +780,16 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
 }
 .screen-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px; overscroll-behavior: contain;
   background: radial-gradient(ellipse at 50% 0%, rgba(255, 150, 70, 0.06), transparent 55%); }
+/* With no dock under it, the scroll (or a filled screen) keeps the phone's bottom safe area clear itself. */
+.screen-scroll:last-child { padding-bottom: calc(12px + var(--safe-bottom, 0px)); }
+.screen-fill:last-child { padding-bottom: var(--safe-bottom, 0px); }
 /* Every scroll box inside a screen (set inline, as most are): a swipe that
    reaches its end stops there instead of carrying on into the page behind it
    (the user, 2026-11-20: lists inside scrolling screens felt like a fight). */
 [style*="overflow-y: auto"], [style*="overflow: auto"], [style*="overflow-x: auto"] { overscroll-behavior: contain; }
 .screen-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .screen-dock {
-  flex: none; position: relative; z-index: 5; padding: 10px 8px 8px;
+  flex: none; position: relative; z-index: 5; padding: 10px 8px calc(8px + var(--safe-bottom, 0px));
   background: linear-gradient(180deg, #1a1b22, #0e0f13); border-top: 2px solid #000;
   box-shadow: inset 0 2px 0 #8a6a3a, inset 0 3px 0 #000, inset 0 4px 0 rgba(224, 187, 114, 0.15), 0 -3px 0 rgba(0, 0, 0, 0.45);
 }

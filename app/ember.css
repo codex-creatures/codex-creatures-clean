@@ -37,6 +37,7 @@
   image-rendering: pixelated;
 }
 [data-look="ember"] .screen-scroll { background: none; padding: 8px 8px 12px; }
+[data-look="ember"] .screen-scroll:last-child { padding-bottom: calc(12px + var(--safe-bottom, 0px)); }
 [data-look="ember"] .screen-page { color: #f1ead9; }
 
 /* Fade in as a screen, a tab or a panel appears. Opacity only: a transform here (even for 0.22s) makes the
@@ -86,7 +87,7 @@
 
 /* ── The dock: a forged bar; its buttons cut into it as one row. ── */
 [data-look="ember"] .screen-dock {
-  padding: 10px 8px 9px;
+  padding: 10px 8px calc(9px + var(--safe-bottom, 0px));
   background:
     linear-gradient(180deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.6)),
     url("/sprites/ui/ember/wood.png") 0 0 / 96px 96px repeat, #1a120c;
