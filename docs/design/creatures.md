@@ -202,7 +202,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   outline. **Blessed**: motes of light rising and four-point sparkles twinkling round it, with a soft
   golden glow. Drawn in code (components/VariantAura.tsx), not art, on its card, its tile, its window,
   the scan reveal (whose title says "Cursed Moss Wolf!"), summoning, the dungeon party, the fight
-  (your own creatures) and duels (both sides: a friend's, or a rival's, line-up and fight). 🧪 The look itself awaits the user's eye: /lab/variants (live, saves nothing).
+  (your own creatures) and duels (both sides: a friend's, or a rival's, line-up and fight). The look is approved (the user, 2026-12-03); /lab/variants (live, saves nothing) shows it.
 - **Only from scans** (lib/scanning.ts `scanDrop`, the calibration scans too), rolled by each player
   like a creature's %s: the registry doesn't know about it, so two players scanning one barcode roll
   their own. Never in the Labyrinth (chests, foes, the haul), quests or summoning's fresh roll on its own.
