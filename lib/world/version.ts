@@ -48,7 +48,10 @@
 //    Room.vault; the user, 2026-11-28). The lever is placed (`lever:<room>`, place.ts pass 6g): new runs only.
 // 21: 4 card witches wander instead of 2, and the people who wander start as far apart as can be
 //    (lib/dungeon/people.ts; the user, 2026-12-02): new runs only (a run's people are saved in it; where they wander to next is worked out as they go, in any run).
-export const WALK_V = 21;
+// 22: creature packs (lib/dungeon/packs.ts; the user, 2026-11-29 and 2026-12-02): a quarter of the dens and
+//    brutes' rooms with 2+ foes hold a pack (Room.pack), its foes placed huddled (within PACK_START of the
+//    first; place.ts startsFor) instead of FOE_GAP apart: new runs only (a pack moves as one in any run that has one).
+export const WALK_V = 22;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

@@ -55,6 +55,9 @@ export const SLEEP_SHARE = 0.3;     // 🧪 of the foes that stand still, asleep
 export const RUMMAGE_SHARE = 0.3;   // 🧪 …and rummaging (after the sleepers)
 export const SLEEP_HEAR = 1.5;      // 🧪 tiles: a sleeper notices you only this close (in sight of it)
 export const GUARD_REACH = 2;        // tiles: a chest's guards patrol this close round it (the user, 2026-11-09) 🧪
+export const PACK_HUDDLE = 1.5;      // 🧪 tiles: a creature pack's members keep this close to its leader (packs.ts)
+export const PACK_START = 2;         // 🧪 tiles: …and start within this of it (lib/world/place.ts, world version 22)
+export const PACK_PAUSE: [number, number] = [4, 10]; // 🧪 seconds a pack stands huddled before it shuffles somewhere else together
 
 // facing: radians, 0 = east, π/2 = south (screen y runs down).
 // home: the room's floor, where a walker may go. path: tiles still to walk to.
@@ -62,7 +65,8 @@ export const GUARD_REACH = 2;        // tiles: a chest's guards patrol this clos
 // keeps to, when the room holds two dens (0 or 1: endOf). guard: the chest it
 // patrols round, close (GUARD_REACH), instead of wandering its room.
 // mood: what a still one is busy with (foeMoods), if anything.
-export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true; mood?: Mood };
+// pack: a creature pack's member (lib/dungeon/packs.ts): moves with its room-mates (stepPack), not by itself.
+export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true; mood?: Mood; pack?: true };
 export type Mood = "sleep" | "rummage";
 
 // A big room's second den (the user, 2026-11-06: big and long rooms can hold
@@ -211,18 +215,30 @@ export function stepFoe(fp: Floorplan, foe: Foe, seconds: number, rng: Rng = Mat
     }
     // Somewhere else in its room (its end of it; a guard, round its chest) to walk to.
     const floors = fp.rooms[parentOf(foe.room)];
-    let to: Pt = { x: foe.x, y: foe.y };
-    if (foe.guard) to = guardSpot(fp, floors, foe.guard, to, rng);
-    else for (let tries = 0; tries < 6; tries++) {
-      const r = floors[Math.floor(rng() * floors.length)];
-      to = { x: r.x + Math.floor(rng() * r.w), y: r.y + 1 + Math.floor(rng() * Math.max(1, r.h - 1)) };
-      if (foe.end === undefined || endOf(floors, to.x, to.y) === foe.end) break;
-      to = { x: Math.round(foe.x), y: Math.round(foe.y) };
-    }
-    const from = { x: Math.round(foe.x), y: Math.round(foe.y) };
-    const path = findPath(fp, from, to, (p, q) => inRects(floors, q.x, q.y) && (!clear || clear(p, q))) ?? [];
-    return { ...foe, path, wait: between(rng, PAUSE_TIME) };
+    const to = foe.guard ? guardSpot(fp, floors, foe.guard, foe, rng) : wanderSpot(floors, foe, rng);
+    return { ...foe, path: pathTo(fp, floors, foe, to, clear), wait: between(rng, PAUSE_TIME) };
   }
+  return walkOn(foe, seconds);
+}
+
+// A spot in its room for a walker to go to (its end of it, if it keeps to one).
+function wanderSpot(floors: Rect[], foe: Foe, rng: Rng): Pt {
+  let to: Pt = { x: foe.x, y: foe.y };
+  for (let tries = 0; tries < 6; tries++) {
+    const r = floors[Math.floor(rng() * floors.length)];
+    to = { x: r.x + Math.floor(rng() * r.w), y: r.y + 1 + Math.floor(rng() * Math.max(1, r.h - 1)) };
+    if (foe.end === undefined || endOf(floors, to.x, to.y) === foe.end) break;
+    to = { x: Math.round(foe.x), y: Math.round(foe.y) };
+  }
+  return to;
+}
+// The way from where a foe stands to a spot, over its room's floor (none: an empty path, it stays).
+function pathTo(fp: Floorplan, floors: Rect[], foe: Pt, to: Pt, clear?: CanStep): Pt[] {
+  const from = { x: Math.round(foe.x), y: Math.round(foe.y) };
+  return findPath(fp, from, to, (p, q) => inRects(floors, q.x, q.y) && (!clear || clear(p, q))) ?? [];
+}
+// A foe `seconds` further along its path, facing the way it goes.
+function walkOn(foe: Foe, seconds: number): Foe {
   let { x, y } = foe;
   let left = FOE_SPEED * seconds, facing = foe.facing, i = 0;
   while (i < foe.path.length && left > 0) {
@@ -234,5 +250,48 @@ export function stepFoe(fp: Floorplan, foe: Foe, seconds: number, rng: Rng = Mat
     left = 0;
   }
   return { ...foe, x, y, facing, path: foe.path.slice(i) };
+}
+
+// A creature pack `seconds` later (the user, 2026-11-29: a pack huddles, and now and then the whole
+// group shuffles to another spot together). Its first member leads. While any of them is still
+// walking, they walk; huddled, the others look about as still foes do, and once the leader has stood
+// PACK_PAUSE it picks a spot in the room as a walker would, each of the others a spot within
+// PACK_HUDDLE of it (or stays put if there's none), and they all set off.
+export function stepPack(fp: Floorplan, pack: Foe[], seconds: number, rng: Rng = Math.random, clear?: CanStep): Foe[] {
+  if (pack.length === 0) return pack;
+  if (pack.some((f) => f.path.length > 0)) return pack.map((f) => (f.path.length > 0 ? walkOn(f, seconds) : f));
+  const [lead, ...rest] = pack;
+  const wait = lead.wait - seconds;
+  if (wait > 0) {
+    return [{ ...lead, wait }, ...rest.map((f) => {
+      const w = f.wait - seconds;
+      if (w > 0) return { ...f, wait: w };
+      const others = WAYS.filter((way) => turn(way, f.facing) > 0.1);
+      return { ...f, facing: others[Math.floor(rng() * others.length)], wait: between(rng, LOOK_TIME) };
+    })];
+  }
+  const floors = fp.rooms[parentOf(lead.room)];
+  const to = wanderSpot(floors, lead, rng);
+  const taken: Pt[] = [to];
+  const beside = (f: Foe): Pt => {
+    for (let tries = 0; tries < 8; tries++) {
+      const q = { x: to.x + Math.round((rng() * 2 - 1) * PACK_HUDDLE), y: to.y + Math.round((rng() * 2 - 1) * PACK_HUDDLE) };
+      if (taken.some((t) => t.x === q.x && t.y === q.y) || !inRects(floors, q.x, q.y) || fp.tiles[q.y * fp.w + q.x] === ROCK) continue;
+      taken.push(q);
+      return q;
+    }
+    return { x: Math.round(f.x), y: Math.round(f.y) };
+  };
+  return pack.map((f, i) => ({ ...f, path: pathTo(fp, floors, f, i === 0 ? to : beside(f), clear), wait: i === 0 ? between(rng, PACK_PAUSE) : f.wait }));
+}
+
+// Every foe `seconds` later: each pack as one (stepPack, its members in the order they come), the
+// rest each by itself (stepFoe). With no packs, exactly stepFoe over the lot.
+export function stepFoes(fp: Floorplan, foes: Foe[], seconds: number, rng: Rng = Math.random, clear?: CanStep): Foe[] {
+  const packs = new Map<string, Foe[]>();
+  for (const f of foes) if (f.pack) packs.set(f.room, [...(packs.get(f.room) ?? []), f]);
+  const stepped = new Map<Foe, Foe>();
+  for (const members of packs.values()) stepPack(fp, members, seconds, rng, clear).forEach((g, i) => stepped.set(members[i], g));
+  return foes.map((f) => stepped.get(f) ?? stepFoe(fp, f, seconds, rng, clear));
 }
 

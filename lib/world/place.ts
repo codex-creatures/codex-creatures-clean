@@ -59,7 +59,7 @@ import {
   CANDLE_GROUP, CANDLE_WEIGHT, MOUNTED_LIT, PILLAR_LIT, type CandleGroup,
 } from "../dungeon/torch";
 import { CAMPFIRE_LIGHT, EMBER_LIGHT } from "../dungeon/campfire";
-import { FOE_GAP, DOOR_CLEAR, WANDER_SHARE, LOOK_TIME, WAIT_FROM_TOP, endOf, spawnOf, parentOf } from "../dungeon/foes";
+import { FOE_GAP, DOOR_CLEAR, WANDER_SHARE, LOOK_TIME, WAIT_FROM_TOP, PACK_START, endOf, spawnOf, parentOf } from "../dungeon/foes";
 import { CAGE_GAP, waitsHere, bookcaseOf, bookcasesIn, type WalkRun } from "../dungeon/walkRun";
 import { hasFight, fightContainer, type DungeonId, type Room } from "../dungeon/run";
 import type { DungeonMap } from "../dungeon/map";
@@ -74,7 +74,7 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 21;         // the world version a new run is placed at (4 witches who start apart; placed as 20: version.ts)
+export const PLACED_V = 22;         // the world version a new run is placed at (a creature pack's foes start huddled: version.ts)
 // (v12) Tables (the user, 2026-11-11): the chance a room has one (rooms of these kinds, not the
 // entrance or the boss's), and that one has a candle on it. A cards room's deck stands on a table of its own. 🧪
 export const TABLE_CHANCE = 0.25;
@@ -854,7 +854,9 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
     const cls = sizeClassOf(species, v), size = creatureSize(species, v);
     return !roomFor(o, p, size, cls ? SPAWN_CLEARANCE[cls] ?? 0 : 0);
   };
-  const startsFor = (id: string, count: number, rng: Rng, end?: 0 | 1, rule = "foe", speciesOf: (i: number) => string | undefined = () => undefined): (Pt & { facing: number; walks: boolean; wait: number })[] => {
+  // huddle (v22): a creature pack's: the rest within PACK_START of the first, a tile apart at least (spread
+  // out as any other room's if there's no room for that).
+  const startsFor = (id: string, count: number, rng: Rng, end?: 0 | 1, rule = "foe", speciesOf: (i: number) => string | undefined = () => undefined, huddle = false): (Pt & { facing: number; walks: boolean; wait: number })[] => {
     const floors = floorsOf(id), doors = fp.doors.filter((d) => d.room === parentOf(id)), ok = reach.get(parentOf(id))!;
     const spots: Pt[] = [];
     for (const r of floors) for (let y = r.y + 1; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
@@ -865,16 +867,21 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
       spots.push(p);
     }
     const out: (Pt & { facing: number; walks: boolean; wait: number })[] = [];
-    for (let gap = FOE_GAP; out.length < count && gap >= 0; gap--) {
-      const free = spots.filter((s) => out.every((f) => Math.hypot(f.x - s.x, f.y - s.y) >= Math.max(gap, 1)));
-      while (out.length < count && free.length > 0) {
-        const s = free.splice(Math.floor(rng() * free.length), 1)[0];
-        if (out.some((f) => Math.hypot(f.x - s.x, f.y - s.y) < Math.max(gap, 1))) continue;
-        if (!bodyFits(s, speciesOf(out.length))) continue;
-        const i = out.length;
-        out.push({ ...s, facing: WAYS[Math.floor(rng() * 4)], walks: i > 0 && rng() < WANDER_SHARE, wait: between(rng, LOOK_TIME) });
+    const fill = (from: number, within: number) => {
+      for (let gap = from; out.length < count && gap >= 0; gap--) {
+        const free = spots.filter((s) => out.every((f) => Math.hypot(f.x - s.x, f.y - s.y) >= Math.max(gap, 1)) && (out.length === 0 || Math.hypot(out[0].x - s.x, out[0].y - s.y) <= within));
+        while (out.length < count && free.length > 0) {
+          const s = free.splice(Math.floor(rng() * free.length), 1)[0];
+          if (out.some((f) => Math.hypot(f.x - s.x, f.y - s.y) < Math.max(gap, 1))) continue;
+          if (out.length > 0 && Math.hypot(out[0].x - s.x, out[0].y - s.y) > within) continue; // (the list was drawn up before the first was picked)
+          if (!bodyFits(s, speciesOf(out.length))) continue;
+          const i = out.length;
+          out.push({ ...s, facing: WAYS[Math.floor(rng() * 4)], walks: i > 0 && rng() < WANDER_SHARE, wait: between(rng, LOOK_TIME) });
+        }
       }
-    }
+    };
+    if (huddle) fill(1, PACK_START);
+    fill(FOE_GAP, Infinity);
     if (out.length < count) report.problems.push({ id, room: id, what: `room for ${out.length} of ${count} ${rule}s` });
     return out;
   };
@@ -897,7 +904,7 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
       continue;
     }
     const end = map.nodes[spawnOf(parentOf(id))] ? (id === parentOf(id) ? 0 : 1) : undefined;
-    startsFor(id, count, rng, end, "foe", (i) => r.enemies?.[i]?.creatureId).forEach((f, i) => {
+    startsFor(id, count, rng, end, "foe", (i) => r.enemies?.[i]?.creatureId, v >= 22 && !!r.pack).forEach((f, i) => {
       const foe: FoeStart = { ...(f.walks ? { walks: true as const } : {}), wait: f.wait, ...(end !== undefined ? { end } : {}) };
       placed.push({ id: `${id}:foe:${i}`, def: "foe", room: id, ...anchorOf(f), facing: f.facing, foe });
     });

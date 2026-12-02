@@ -178,6 +178,22 @@ so far, with an in-memory test team; nothing touches a save.)
   - **How they move** 🧪: half of them walk about their room (`WANDER_SHARE`; the first
     always stands still), 1.5 tiles a second, pausing 1–3 s at each spot. The rest face one
     of 4 ways and turn every 2–5 s.
+  - **Creature packs** 🧪 (the user, 2026-11-29; the groups the user's own, 2026-12-02;
+    `lib/dungeon/packs.ts`; world version 22): a quarter (`PACK_SHARE`) of the creature dens and
+    lurking brutes' rooms with two or more foes hold creatures that belong together (`PACKS`:
+    Forest Watch, Restless Dead, Plague Brood, Deep Diggers, Living Stone, Bright Spirits, Dust
+    Haunt, Deep Embers, Wild Herd, Night Hunters, Swamp Coven; the room's `Room.pack`, decided
+    once the run is rolled, from its seed and the room's id like the golden chest rooms, so
+    nothing else the run rolls moves: run.ts `withPack`). Each foe keeps the rarity, gear rarity
+    and level the room rolled (`foeAt`); its species is one of the pack's members at
+    that rarity, the same species twice allowed (three Shamblers), or anyone of that rarity if the
+    pack has nobody at it. The pack is one with a member at the first foe's rarity, so a
+    Labyrinth den meets packs with a Common in them. They start huddled (the rest within 2 tiles
+    of the first, `PACK_START`, a tile apart at least; place.ts `startsFor`) and move as one
+    (foes.ts `stepPack`, walkWorld.ts `packed`): they stand looking about, and every 4–10 s
+    (`PACK_PAUSE`) the whole group walks to a new spot together, each within 1.5 tiles of the
+    leader (`PACK_HUDDLE`). Never busy (they count as walkers); a pack keeping a chest guards it
+    as any other room's foes do.
   - **What they see** 🧪: 7 tiles (`SIGHT_RANGE`) in a 90° cone (`SIGHT_CONE`) the way they
     face, or 1.5 tiles (`SIGHT_NEAR`) any way. Rock blocks it; floors, doors and tunnels
     don't, so a foe can see you coming down a tunnel. A chest's guards (a mini boss's, a

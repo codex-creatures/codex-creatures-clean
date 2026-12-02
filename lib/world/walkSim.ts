@@ -17,7 +17,7 @@ import { advance, roomAt, type CanStep, type Walker } from "../dungeon/walk";
 import { facingOf, smoothHeading, turnTo, type Facing } from "../dungeon/tileArt";
 import { torchLit, rubbleOf, fallenIn, showsRubble, canIgnite, sconceInSight, fireInSight, torchReach, SCONCE_RADIUS, CANDLE_RADIUS, type Sconce, type Candle } from "../dungeon/torch";
 import { byFire, warmBy, CAMPFIRE_LIGHT, EMBER_LIGHT, type Campfire } from "../dungeon/campfire";
-import { spottedBy, stepFoe, chargePath, chargeFoe, fightReady, arrivalOrder, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../dungeon/foes";
+import { spottedBy, stepFoe, stepFoes, chargePath, chargeFoe, fightReady, arrivalOrder, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../dungeon/foes";
 import { hasFight, type Room } from "../dungeon/run";
 import type { WalkRun } from "../dungeon/walkRun";
 import { ROCK, type Floorplan, type Pt } from "../dungeon/floorplan";
@@ -270,7 +270,7 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
       events.push({ type: "spotted", room: A.room, state: walkState(sim), order: arrivalOrder(sim.foes.filter((f) => f.room === A.room), A.arrived, sim.me) });
     }
   } else if (!busy) {
-    sim.foes = sim.foes.map((f) => stepFoe(live, f, dt, rng, clear));
+    sim.foes = stepFoes(live, sim.foes, dt, rng, clear); // (a creature pack moves as one: foes.ts stepPack)
     // The witch wanders, slowly, and stops (facing you) to let you come up to her.
     sim.npcs = sim.npcs.map((n) => (Math.hypot(n.x - sim.me.x, n.y - sim.me.y) <= NPC_STILL
       ? { ...n, path: [], facing: Math.atan2(sim.me.y - n.y, sim.me.x - n.x) } : stepNpc(live, n, dt, rng, clear)));

@@ -48,6 +48,7 @@ import { LEARNABLE_MOVES } from "../creatures/creatureData";
 import type { WalkRun } from "./walkRun";
 import { unsupportedRun } from "../world/version";
 import { enchanted, CHEST_ENCHANT } from "../items/enchantments";
+import { PACK_SHARE, packsAt, packMembers } from "./packs";
 import { LADDERS, PLAN_PRICES, ladderOf, type Ladder } from "../items/plans";
 import { TOOLS, MATERIALS, SCHEMATICS, materialBundle, materialDrop, toolDrop, schematicDrop, type MaterialKey, type ToolKey, type SchematicKey } from "../items/materials";
 
@@ -925,9 +926,10 @@ export function enemyMoves(t: CreatureTemplate, moves: string[], level: number):
   return moves.includes(heavy) ? moves : [...moves, heavy];
 }
 
-export function makeEnemy(rarity: Rarity, gearRarity: Rarity, exclude: string[], rng: Rng = Math.random, level?: number): Enemy {
+// species: this one (a creature pack's member, packs.ts) instead of a random one of the rarity.
+export function makeEnemy(rarity: Rarity, gearRarity: Rarity, exclude: string[], rng: Rng = Math.random, level?: number, species?: string): Enemy {
   const pool = CREATURES_BY_RARITY[rarity].filter((c) => !exclude.includes(c.id));
-  const t = pick(pool.length > 0 ? pool : CREATURES_BY_RARITY[rarity], rng);
+  const t = (species && CREATURE_BY_ID[species]) || pick(pool.length > 0 ? pool : CREATURES_BY_RARITY[rarity], rng);
   const roll = rollCreature(t, rng);
   const g = rollGear(gearRarity, t);
   return {
@@ -1002,6 +1004,7 @@ export function gearName(p: GearPiece): string {
 export type Room = {
   kind: RoomKind;
   enemies?: Enemy[];
+  pack?: string;    // a creature pack's room (lib/dungeon/packs.ts, by its id): its foes start huddled and move about as one
   level?: AiLevel;  // how well the enemies play
   gold?: number;    // gold for winning (fights) or finding (treasure)
   fighters?: string[]; // your creatures in the fight, in battle order
@@ -1095,6 +1098,30 @@ export function makeRoom(kind: RoomKind, rng: Rng = Math.random, depth = Infinit
   return room;
 }
 
+// A creature pack's room (lib/dungeon/packs.ts; the user, 2026-11-29 and 2026-12-02): PACK_SHARE of the
+// dens and brutes' rooms with two or more foes, by `rng` (walkRun.ts: from the run's seed and the room's
+// id, once the run is rolled, so nothing else the run rolls moves). Its pack is one with a member at
+// the first foe's rarity; each foe is then made again as a member at the rarity it rolled (the same
+// species twice is fine) in gear of the rarity it rolled, at its level, with the room's gear
+// lightened, upgraded piece and drops rolled again as a den's are. Any other room comes back as it is.
+export function withPack(r: Room, dungeon: DungeonId, depth: number, rng: Rng): Room {
+  if ((r.kind !== "easy" && r.kind !== "hard") || !r.enemies || r.enemies.length < 2 || rng() >= PACK_SHARE) return r;
+  const able = packsAt(CREATURE_BY_ID[r.enemies[0].creatureId].rarity);
+  if (able.length === 0) return r;
+  const pack = pick(able, rng);
+  // (The gear rarity it rolled: its lowest piece's; an upgraded piece, upgradeAndDrop, is a rarity above.)
+  const gearRarity = (e: Enemy) => e.gear.map((p) => p.rarity).sort((a, b) => RARITIES.indexOf(a) - RARITIES.indexOf(b))[0];
+  const enemies = r.enemies.map((e) => {
+    const rarity = CREATURE_BY_ID[e.creatureId].rarity, members = packMembers(pack, rarity);
+    const made = makeEnemy(rarity, gearRarity(e) ?? rarity, [], rng, e.level, members.length > 0 ? pick(members, rng) : undefined);
+    return dungeon <= 1 ? lightenGear(made, depth, rng) : made;
+  });
+  if (r.enemies.some((e) => e.gear.some((p) => p.drops))) upgradeAndDrop(enemies, rng);
+  rollEnemyDrops(enemies, rng);
+  foeCodexes(enemies, dungeon);
+  return { ...r, enemies, pack: pack.id };
+}
+
 // ── Foes' codex moves (the user, 2026-11-13) ─────────────────────────
 // From the Labyrinth on, every foe carries a codex move of its own race (in
 // its fourth slot), up to FOE_CODEX's rarity for the dungeon; rarer ones
@@ -1176,7 +1203,8 @@ function rollRoom(kind: RoomKind, rng: Rng, depth: number, dungeon: DungeonId, b
     const e = makeEnemy(...foeAt(dungeon, k, depth, rng), others.map((e) => e.creatureId), rng, level);
     return dungeon <= 1 && k !== "miniboss" && !(dungeon === 0 && k === "camp") ? lightenGear(e, depth, rng) : e;
   };
-  // n of them, no two the same species.
+  // n of them, no two the same species. (A creature pack's room is made from one of these after the
+  // run is rolled: withPack.)
   const foes = (k: "easy" | "hard" | "camp" | "miniboss", n: number) => {
     const enemies: Enemy[] = [];
     for (let i = 0; i < n; i++) enemies.push(foe(k, enemies));

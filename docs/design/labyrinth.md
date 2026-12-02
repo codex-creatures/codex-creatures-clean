@@ -343,6 +343,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     players with a Cyclops clear by run 25: 28/60 (was 16/60); the Cyclops itself is still beaten
     only ~15% of attempts. (The shelved alternative, shrinking enemy gear by level, was tried and
     dropped as too complicated.)
+- ✅ **Creature packs** 🧪 (the user, 2026-11-29 and 2026-12-02; `lib/dungeon/packs.ts`): a quarter of
+  the dens and brutes' rooms with two or more foes hold creatures that belong together: rarities as
+  above, species from the pack (the same one twice allowed). How they stand and move in the
+  walkable Labyrinth: [walkable-play.md](walkable-play.md) §7, "Creature packs".
 - ✅ **Enemy gear drops** (the user, 2026-10-19; `ENEMY_DROP_CHANCE`): every enemy you fight has a
   20% chance to drop one of its 4 equipped items when you win, each 1 in 4: weapon, helmet, chest
   or legs (chosen when the room is made, `dropSlot`). It goes in the fight's sack. One item per

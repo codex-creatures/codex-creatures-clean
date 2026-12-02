@@ -87,6 +87,13 @@ export function guarding(foes: Foe[], layout: Layout, room: (id: string) => Room
   });
 }
 
+// A creature pack's foes (Room.pack, lib/dungeon/packs.ts) move about as one (foes.ts stepPack), so
+// each is marked as the pack's and a walker (never busy: foeMoods). Not a boss waiting, nor a chest's
+// guards (a pack keeping a chest guards it as any other room's foes do).
+export function packed(foes: Foe[], room: (id: string) => Room | undefined): Foe[] {
+  return foes.map((f) => (!f.waits && !f.guard && room(f.room)?.pack ? { ...f, pack: true as const, walks: true } : f));
+}
+
 // Where a camp's guards patrol: in front of the middle of its cages (a row along the top).
 export function cageGuardSpot(placed: Placements, id: string, r: Room): Pt | undefined {
   const at = (r.cages ?? []).map((_, i) => placed.spot(`${id}#${i}`)).filter((q): q is Pt => !!q);
