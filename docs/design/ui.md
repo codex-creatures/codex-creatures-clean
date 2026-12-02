@@ -15,6 +15,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     that, never a percentage of a flex box's height: that chain came out short on iOS when the game ran from the
     home screen, sizing the screen by its content and leaving a void under the dock. The screen's background is
     flat behind the status bar (Ember's stone and glow start inside the safe area: a glow there read as a smear).
+    The iPhone's status bar is opaque black (`statusBarStyle: "black"`, app/layout.tsx), not drawn over the game:
+    iOS 26 puts its own glass blur under the status bar of a home-screen web app that paints beneath it (the user,
+    2026-12-02: "the blur at the top… only on the game"), and a page can't turn that off.
   - **The phone's bottom safe area** (the home indicator or gesture bar, once the game's installed to the home
     screen) is carried by the dock, or by the last panel when there's no dock (`--safe-bottom`, undone of the UI
     scale), so their background runs to the screen's edge. It used to be padding on the whole screen, which left a

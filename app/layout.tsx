@@ -44,7 +44,11 @@ export const metadata: Metadata = {
   title: "Codex Creatures",
   description: "Scan barcodes to discover creatures and loot.",
   // Installable on a phone's home screen, full-screen like an app.
-  appleWebApp: { capable: true, title: "Codex Creatures", statusBarStyle: "black-translucent" },
+  // The status bar is an opaque black band above the game, not drawn over it: with "black-translucent", iOS 26
+  // lays its own glass blur under the status bar of a home-screen web app that paints beneath it, which the
+  // page can't turn off (the user, 2026-12-02: a hazy "blur at the top", in the game only). Opaque, nothing
+  // sits under the bar, so there's nothing to blur; the top safe-area inset becomes 0 and the layout follows.
+  appleWebApp: { capable: true, title: "Codex Creatures", statusBarStyle: "black" },
 };
 
 // Phone-first: edge to edge (content stays inside the notch / home-bar safe
