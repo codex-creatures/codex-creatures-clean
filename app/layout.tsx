@@ -66,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-look="ember" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${pixel.variable} ${digits.variable}`}>
         {/* The look picked in Settings (lib/uiLook.ts) goes on <html> before anything paints. */}
         <script dangerouslySetInnerHTML={{ __html: UI_LOOK_BOOT }} />

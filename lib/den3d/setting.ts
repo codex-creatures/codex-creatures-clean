@@ -14,7 +14,8 @@ export const DEN_OPTIONS_KEY = "codex_creatures_den3d_opts_v1";
 export const DEN_ANGLES = [45, 50, 55, 60, 65, 70, 75] as const;
 // (A "rubble" option, the stones left where the wall came down, went on 2026-11-19: the wall sinks away now.)
 export type DenOptions = { names: boolean; angle: number };
-export const DEN_DEFAULTS: DenOptions = { names: true, angle: 60 };
+// Names start off (the user, 2026-12-02: the places are known by sight); a ❗ or the tour still shows one.
+export const DEN_DEFAULTS: DenOptions = { names: false, angle: 60 };
 
 // Anything missing or odd falls back to its default, so a damaged value never breaks the Den.
 export function parseDenOptions(raw: string | null): DenOptions {

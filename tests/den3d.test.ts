@@ -267,7 +267,8 @@ describe("the new Den's options (Settings)", () => {
   it("fall back to their defaults when missing or damaged", () => {
     expect(parseDenOptions(null)).toEqual(DEN_DEFAULTS);
     expect(parseDenOptions("not json")).toEqual(DEN_DEFAULTS);
-    expect(parseDenOptions(JSON.stringify({ names: false, angle: 33 }))).toEqual({ ...DEN_DEFAULTS, names: false });
+    expect(parseDenOptions(JSON.stringify({ names: true, angle: 33 }))).toEqual({ ...DEN_DEFAULTS, names: true });
+    expect(DEN_DEFAULTS.names).toBe(false); // (off until turned on: the user, 2026-12-02)
     expect(parseDenOptions(JSON.stringify({ rubble: false, angle: 45 }))).toEqual({ ...DEN_DEFAULTS, angle: 45 });
   });
   it("step the angle along its list, stopping at the ends", () => {

@@ -7,6 +7,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SAVE_KEY } from "@/lib/save";
+import { DEN_OPTIONS_KEY } from "@/lib/den3d/setting";
 
 const made = { count: 0 };          // how many times the Den's scene has been made
 const push = vi.fn(), prefetch = vi.fn();
@@ -51,6 +52,7 @@ beforeEach(async () => {
   made.count = 0; push.mockClear(); prefetch.mockClear();
   localStorage.clear();
   localStorage.setItem(SAVE_KEY, JSON.stringify({ inventory: [], gold: 0 }));
+  localStorage.setItem(DEN_OPTIONS_KEY, JSON.stringify({ names: true, angle: 60 })); // (the places are tapped by their names, off by default since 2026-12-02)
   ({ default: Den3D, forgetDen } = await import("@/components/Den3D"));
 });
 afterEach(async () => { if (host?.isConnected) await leave(); forgetDen(); });

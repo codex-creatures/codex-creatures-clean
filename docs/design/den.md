@@ -137,7 +137,8 @@ the old Den hung once `headUp`, lib/tavern.ts, says so.)
   and after going into the Labyrinth; coming back from anywhere else, where you left it, zoom included. Klutz's
   tour glides it only when he shows somewhere new.
 - **No walking:** drag to look round (the view stays on what's open, and a little past it), tap a place to go in. Every place
-  has its name over it (names that would overlap move apart), with a ❗ where something's waiting; Klutz's
+  can have its name over it (Settings → The Den → Names; off by default since 2026-12-02, the user: the places are known
+  by sight; names that would overlap move apart), and a ❗ where something's waiting shows its name either way; Klutz's
   tour lights a place's name and glides the view to it (`den-<id>` marks, the old Den's ids: lib/den3d/objects.ts).
 - **Who's about:** Klutz strolls round room 1 when he's home, rests in the pool while he heals, and is gone
   while he's out (his shack's name gets his ❗ then). Visitors stroll round the whole Den once it's open

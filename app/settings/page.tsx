@@ -240,15 +240,15 @@ export default function SettingsPage() {
           <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>🎨 Look</div>
           <Help title="Look">
             <ul>
-              <li><b>Ember</b> is the new look: richer frames, lit buttons and smoother screens. <b>Classic</b> is the game as it was.</li>
+              <li><b>Ember</b> is the game's look: forged frames, lit buttons and smoother screens. <b>Classic</b> is the plainer look it had before.</li>
               <li>Same game either way: nothing in your save changes.</li>
               <li>It&apos;s for <b>this device only</b>, and isn&apos;t in exported saves.</li>
             </ul>
           </Help>
         </div>
         <div className="dock-tabs" style={{ marginTop: 8 }}>
-          <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "classic"} onClick={() => setUiLook("classic")}>Classic</button>
           <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "ember"} onClick={() => setUiLook("ember")}>🔥 Ember</button>
+          <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "classic"} onClick={() => setUiLook("classic")}>Classic</button>
         </div>
       </div>
 

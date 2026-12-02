@@ -54,8 +54,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   everywhere"; it should look like a pixel-art dungeon crawler's, clean, with richer interfaces that flow,
   and nothing moving between tabs). Built as a CSS theme, `app/ember.css`, under `html[data-look="ember"]`:
   the same screens restyled, so Classic (everything above and below) is untouched and either can be picked in
-  Settings → Look (`lib/uiLook.ts`, per device, `codex_creatures_look_v1`; **Classic is the default until the
-  user approves Ember**, so players see nothing new unless they switch). Ember: a dark stone backdrop with a
+  Settings → Look (`lib/uiLook.ts`, per device, `codex_creatures_look_v1`). **Ember is the default** since the user
+  approved it on their phone (2026-12-02, after rounds 1–2 and the phone fixes); Classic stays as the toggle. Ember: a dark stone backdrop with a
   warm vignette; the header and dock as oak beams with a brass rail; every big panel (`.stone-panel`,
   `.inv-panel`, `.modal-panel`, the showcase) in one forged frame (`public/sprites/ui/ember/frame2.png`, a
   PixelLab 9-slice: brass-plated corners on a stone border, drawn at half size). The frame means "the stage":
