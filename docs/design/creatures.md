@@ -177,7 +177,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   Trickster 53%): Spiked Plating 79%, Energized 61%, Reckless 50% (it cuts both ways), Inner Fire 48% and Absorbent
   Skin 48%. Those two need the right fight: fire moves and poison clouds for Inner Fire (91% while it also burned melee
   attackers back, taken out the same day), heals for Absorbent Skin.
-  Their pictures are drafts awaiting the user's approval (PIXELLAB.md). Spiked Plating was Bramble Armour until the user renamed it, the same day, before it went live.
+  Their pictures were approved by the user on 2026-12-03 (PIXELLAB.md). Spiked Plating was Bramble Armour until the user renamed it, the same day, before it went live.
   - **Spiked Plating**: hit by a melee attack, the attacker takes 10% of the damage back (`SPIKED_REFLECT`).
   - **Inner Fire** (the user, 2026-12-01: Flame Body's other side, not its burn back): a fire move (`FIRE_MOVES`:
     Flame Spit, Flame Burst, Ember Sling, Eruption, Erupt, Firebolt, Fireball, Sacred Flame, Emulate; Claude's list of

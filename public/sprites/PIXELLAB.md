@@ -494,7 +494,7 @@ an approved picture as the style image. Samples till the user approves them.
 | den3d/parts/stone-bricks.png, stone-blocks.png, stone-bricks-3.png, stone-runes.png | tiles pro 111e5ed2-b2a4-4e35-a5a0-f8523996f605 (16 square top-down tiles at 48 px, seed 7, segmentation, a palette of the altar drawing's stone lifted a step lighter for lit rendering): tiles 9, 2, 14 and 6 (the rest showed a light grey edge line when tiled). For the prop recipes (lib/props/recipes), 2026-11-19; bricks, blocks and runes then lifted 18% brighter for lit rendering (a level change, no repaint) |
 | den3d/parts/*.png (the rest), den3d/portal-arch.png | cut from approved pictures by scripts/den-parts.mjs (no generation): the altar's fire, skull and lantern, the pool's water, the sand, the Labyrinth's grey stone; the portal's arch is den3d/arch.png mirrored and turned green |
 
-## The second five soul stones, drafts (2026-12-01; in the game unpushed, awaiting the user's approval)
+## The second five soul stones (2026-12-01; approved by the user 2026-12-03)
 
 Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outline, detail, shading; not its colours). Copies in walk/samples/drafts/soul-<key>.png. Spiked Plating (Bramble Armour till the user renamed it) was made after the others, the same way.
 
