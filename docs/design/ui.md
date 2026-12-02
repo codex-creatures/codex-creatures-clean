@@ -45,8 +45,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   user approves Ember**, so players see nothing new unless they switch). Ember: a dark stone backdrop with a
   warm vignette; the header and dock as oak beams with a brass rail; every big panel (`.stone-panel`,
   `.inv-panel`, `.modal-panel`, the showcase) in one forged frame (`public/sprites/ui/ember/frame2.png`, a
-  PixelLab 9-slice: brass-plated corners on a stone border, drawn at half size; a panel inside a panel keeps a
-  thin brass line instead); tabs cut into one bar with the picked one lit by embers (`.dock-tab`, `.chip`,
+  PixelLab 9-slice: brass-plated corners on a stone border, drawn at half size). The frame means "the stage":
+  it goes on `.inv-panel`, the showcase, a window over the Den and a `.stone-panel` marked `em-stage` (the
+  Pit's, Klutz's portrait, a Cage cell); every other `.stone-panel` wears a thin brass line (the round-1
+  verifier: used on everything, it stopped meaning anything); tabs cut into one bar with the picked one lit by embers (`.dock-tab`, `.chip`,
   `.inv-tab`); forged bronze main buttons; loot in recessed slots lit in their rarity (`.tile-well`); group
   headings as strips (`.tile-group`); screens, tabs and panels fade in as they appear (`em-in`, 0.22s; off with
   reduced motion). Textures: `stone.png`, `wood.png` (PixelLab). Classes added for it (`inv-tabs`, `inv-tab`,

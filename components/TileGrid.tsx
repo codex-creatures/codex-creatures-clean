@@ -128,11 +128,11 @@ function Tile({ d, fav, badge, gear, sell, picked, onClick, compact, grab }: {
             <span className="pixel-font" style={{ fontSize: 13, color: "#f1d9a0", textShadow: "0 2px 0 #000, 0 0 3px #000" }}>Lv {d.level ?? 1}{d.ascended ? <span style={{ color: "#ffd66e" }}> {"★".repeat(d.ascended)}</span> : null}</span>
           </span>
         )}
-        {badge && <span style={{ position: "absolute", bottom: 2, right: 4, fontSize: 11, color: "#f5c542", maxWidth: creature ? "50%" : "90%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{badge}</span>}
+        {badge && <span className="tile-badge" style={{ position: "absolute", bottom: 2, right: 4, fontSize: 11, color: "#f5c542", maxWidth: creature ? "50%" : "90%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{badge}</span>}
         {/* A stack (materials): how many, in the corner, like a count on a game icon. */}
         {!badge && d.qty ? <span className="pixel-font" style={{ position: "absolute", bottom: 0, right: 4, fontSize: 16, color: "#f1d9a0", textShadow: "0 2px 0 #000, 0 0 3px #000" }}>{d.qty}</span> : null}
       </span>
-      {!compact && <span style={{ ...NAME, display: "-webkit-box", color: col.text }}>
+      {!compact && <span className="tile-name" style={{ ...NAME, display: "-webkit-box", color: col.text }}>
         {d.name}
       </span>}
     </button>

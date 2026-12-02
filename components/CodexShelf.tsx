@@ -118,12 +118,12 @@ export default function CodexShelf({ inventory, size, teach, onSell }: { invento
           {codexes.map((c) => {
             const rc = RARITY_COLORS[c.rarity];
             return (
-              <button key={c.id} onClick={() => pick(c.id)} title={c.name}
+              <button key={c.id} onClick={() => pick(c.id)} title={c.name} className="codex-slot" data-rarity={c.rarity}
                 style={{ minHeight: 72, padding: 4, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: "pointer",
                   background: `radial-gradient(circle, ${rarityGlow(c.rarity)}, #101117 75%)`, border: `2px solid ${rc.border}`,
                   boxShadow: "0 2px 0 rgba(0,0,0,0.5)", color: "white" }}>
                 <PixelSprite sprite={CODEX_SPRITE} scale={1.25} />
-                <span style={{ ...NAME, color: rc.text }}>{c.name.replace(/^Codex: /, "")}</span>
+                <span className="tile-name" style={{ ...NAME, color: rc.text }}>{c.name.replace(/^Codex: /, "")}</span>
               </button>
             );
           })}

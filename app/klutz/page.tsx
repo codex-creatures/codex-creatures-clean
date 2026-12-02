@@ -113,7 +113,7 @@ export default function KlutzPage() {
 
   return (
     <DenFrame title="Klutz's Den" icon={<KlutzHead size={22} />} gold={game.gold}>
-      <div className="stone-panel" style={{ display: "flex", gap: 14, alignItems: "center" }}>
+      <div className="stone-panel em-stage" style={{ display: "flex", gap: 14, alignItems: "center" }}>
         {/* Out, his bedroll's empty: just his shadow where he'd be. */}
         <div style={{ flexShrink: 0, opacity: status.kind === "away" ? 0.3 : 1, filter: status.kind === "away" ? "grayscale(1) brightness(0.4)" : undefined }}>
           <PixelSprite sprite={creatureSprite("klutz")} scale={3} />

@@ -70,7 +70,7 @@ export default function PitPage() {
           <Link href="/klutz" className="pixel-btn tutorial-pulse"><KlutzHead size={18} /> Back to Klutz</Link>
         </div>
       )}
-      <div className="stone-panel" style={{ padding: "14px 14px 22px" }}>
+      <div className="stone-panel em-stage" style={{ padding: "14px 14px 22px" }}>
       <InventoryList
         title={parts}
         perRow={4}

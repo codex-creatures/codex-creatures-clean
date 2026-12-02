@@ -95,7 +95,7 @@ export default function CagePage() {
         {caged.map((d) => {
           const t = findCreatureTemplate(d.creatureId, d.name);
           return (
-            <div key={d.id} className="stone-panel" style={{ textAlign: "center" }}>
+            <div key={d.id} className="stone-panel em-stage" style={{ textAlign: "center" }}>
               <p style={{ color: "#c8c4b8", fontSize: 14, margin: "0 0 10px" }}>Something is rattling the bars…</p>
               <div style={{ display: "flex", justifyContent: "center" }}><PixelSprite sprite={creatureSprite(d.creatureId)} scale={4} /></div>
               <div className="pixel-font" style={{ fontSize: 22, color: RARITY_COLORS[d.rarity].text, marginTop: 8 }}>{d.name}</div>

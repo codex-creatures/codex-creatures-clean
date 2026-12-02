@@ -853,7 +853,7 @@ function ItemStats({ item, worn, keys }: { item: CreatureOrItemDrop; worn?: Crea
 // Its preferred attack style(s), as one tag: "Melee", or "Melee - Magic".
 function StyleTag({ styles }: { styles: CombatClass[] }) {
   return (
-    <span title="The attack style its multipliers favour" style={{ fontSize: 14, padding: "1px 7px", border: "2px solid #2f3340", background: "#1b1d25", color: "rgba(255,255,255,0.75)" }}>
+    <span title="The attack style its multipliers favour" className="style-tag" style={{ fontSize: 14, padding: "1px 7px", border: "2px solid #2f3340", background: "#1b1d25", color: "rgba(255,255,255,0.75)" }}>
       {styles.map((c) => CLASS_INFO[c].name).join(" - ")}
     </span>
   );

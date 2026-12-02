@@ -58,11 +58,11 @@ export default function GuidePage() {
   const all = useMemo(() => new Set(CREATURE_TEMPLATES.map((t) => t.id)), []);
   const seen = reveal ? all : game.seenIds;
   return (
-    <DenFrame title="Bestiary & Rules" icon="📜">
+    <DenFrame title="Bestiary" icon="📜">
       <p style={{ color: MUTED, fontSize: 13, margin: "0 0 10px" }}>
         Everything here is read straight from the game&apos;s own numbers, so it&apos;s always current.
       </p>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div className="guide-tabs" style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
         {TABS.map(([k, label]) => <button key={k} className="chip" data-active={tab === k} onClick={() => setTab(k)}>{label}</button>)}
         <button className="chip" data-active={reveal} onClick={() => setReveal((v) => !v)} title="Show every creature, as if you'd seen them all (not saved)">👁️ Reveal all</button>
       </div>
