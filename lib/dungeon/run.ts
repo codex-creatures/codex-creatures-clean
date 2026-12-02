@@ -1105,7 +1105,7 @@ export function makeRoom(kind: RoomKind, rng: Rng = Math.random, depth = Infinit
 // species twice is fine) in gear of the rarity it rolled, at its level, with the room's gear
 // lightened, upgraded piece and drops rolled again as a den's are. Any other room comes back as it is.
 export function withPack(r: Room, dungeon: DungeonId, depth: number, rng: Rng): Room {
-  if ((r.kind !== "easy" && r.kind !== "hard") || !r.enemies || r.enemies.length < 2 || rng() >= PACK_SHARE) return r;
+  if ((r.kind !== "easy" && r.kind !== "hard") || !r.enemies || r.enemies.length < 2 || rng() >= PACK_SHARE[dungeon]) return r;
   const able = packsAt(CREATURE_BY_ID[r.enemies[0].creatureId].rarity);
   if (able.length === 0) return r;
   const pack = pick(able, rng);

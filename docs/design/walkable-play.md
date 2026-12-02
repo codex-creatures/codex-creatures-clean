@@ -179,7 +179,7 @@ so far, with an in-memory test team; nothing touches a save.)
     always stands still), 1.5 tiles a second, pausing 1–3 s at each spot. The rest face one
     of 4 ways and turn every 2–5 s.
   - **Creature packs** 🧪 (the user, 2026-11-29; the groups the user's own, 2026-12-02;
-    `lib/dungeon/packs.ts`; world version 22): a quarter (`PACK_SHARE`) of the creature dens and
+    `lib/dungeon/packs.ts`; world version 22): a share by dungeon (`PACK_SHARE`: the Encampment 15%, the Cyclops 25%, the Hydra 35%, the Minotaur 45%; the user, 2026-12-02: more the harder the dungeon) of the creature dens and
     lurking brutes' rooms with two or more foes hold creatures that belong together (`PACKS`:
     Forest Watch, Restless Dead, Plague Brood, Deep Diggers, Living Stone, Bright Spirits, Dust
     Haunt, Deep Embers, Wild Herd, Night Hunters, Swamp Coven; the room's `Room.pack`, decided

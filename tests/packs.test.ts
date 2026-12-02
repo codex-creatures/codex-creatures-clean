@@ -72,11 +72,24 @@ describe("a pack's room", () => {
     expect(wrong).toEqual([]);
   });
 
-  it(`about ${Math.round(PACK_SHARE * 100)}% of the dens with two or more foes hold a pack`, () => {
+  it(`about ${Math.round(PACK_SHARE[1] * 100)}% of the Cyclops's dens with two or more foes hold a pack`, () => {
     const share = dens.filter((r) => r.pack).length / dens.length;
     expect(dens.length).toBeGreaterThan(300);
-    expect(share).toBeGreaterThan(PACK_SHARE - 0.06);
-    expect(share).toBeLessThan(PACK_SHARE + 0.06);
+    expect(share).toBeGreaterThan(PACK_SHARE[1] - 0.06);
+    expect(share).toBeLessThan(PACK_SHARE[1] + 0.06);
+  });
+
+  it("more packs the harder the dungeon: Encampment, Cyclops, Hydra, Minotaur", () => {
+    expect(PACK_SHARE[0]).toBeLessThan(PACK_SHARE[1]);
+    expect(PACK_SHARE[1]).toBeLessThan(PACK_SHARE[2]);
+    expect(PACK_SHARE[2]).toBeLessThan(PACK_SHARE[4]);
+    // …and the pass rolls each dungeon's own share (the same den, many streams).
+    const den = dens[0];
+    for (const d of [0, 1, 2, 4] as const) {
+      let n = 0;
+      for (let s = 0; s < 2000; s++) if (withPack({ ...den, pack: undefined }, d, 9, fromText(`share:${d}:${s}`)).pack) n++;
+      expect(Math.abs(n / 2000 - PACK_SHARE[d]), `dungeon ${d}`).toBeLessThan(0.04);
+    }
   });
 
   it("every foe in a pack's room is one of its members at its own rarity (the same species twice allowed)", () => {
