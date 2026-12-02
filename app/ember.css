@@ -27,7 +27,10 @@
 
 /* ── The screen itself: dark stone with a warm vignette. ── */
 [data-look="ember"] .game-shell { background: radial-gradient(ellipse at 50% 40%, #1a1420, #040306 72%); }
-[data-look="ember"] .game-screen {
+/* The screen: flat behind the phone's status bar (a glow there read as a smear on the glass, the user,
+   2026-12-02); the stone and the warm light from above start inside the safe area. */
+[data-look="ember"] .game-screen { background: var(--em-bg); }
+[data-look="ember"] .screen-safe {
   background:
     radial-gradient(ellipse 90% 60% at 50% 0%, rgba(216, 99, 42, 0.10), transparent 70%),
     radial-gradient(ellipse 120% 90% at 50% 60%, transparent 40%, rgba(0, 0, 0, 0.55) 100%),
