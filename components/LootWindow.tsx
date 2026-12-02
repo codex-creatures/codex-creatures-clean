@@ -179,7 +179,7 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
 
   return (
     // (Centred by `top` above: the user, 2026-11-24, a double-tap's second tap missed when it slid; 2026-11-26, too high up at the top.)
-    <div ref={dragBox} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(4,5,9,0.72)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: 6, paddingTop: top }}>
+    <div className="pop" ref={dragBox} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(4,5,9,0.72)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: 6, paddingTop: top }}>
       <div ref={card} role="dialog" aria-label={name} onClick={(e) => e.stopPropagation()} className="title-bar sheet-up"
         style={{ width: "100%", maxHeight: "97cqh", overflowY: "auto", overflowX: "hidden", padding: 10, display: "grid", gap: 8, userSelect: "none", WebkitUserSelect: "none" }}>
         {/* The chest */}

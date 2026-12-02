@@ -50,8 +50,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   Pit's, Klutz's portrait, a Cage cell); every other `.stone-panel` wears a thin brass line (the round-1
   verifier: used on everything, it stopped meaning anything); tabs cut into one bar with the picked one lit by embers (`.dock-tab`, `.chip`,
   `.inv-tab`); forged bronze main buttons; loot in recessed slots lit in their rarity (`.tile-well`); group
-  headings as strips (`.tile-group`); screens, tabs and panels fade in as they appear (`em-in`, 0.22s; off with
-  reduced motion). Textures: `stone.png`, `wood.png` (PixelLab). Classes added for it (`inv-tabs`, `inv-tab`,
+  headings as strips (`.tile-group`); screens, tabs and panels fade in as they appear (`em-in`, 0.22s, opacity
+  only: a transform there made a panel the containing block of a pop-up inside it, which then sat low; off with
+  reduced motion). **Pop-ups sit in the middle of the screen** in Ember (the user, 2026-12-02: "where your thumb
+  can reach"): full-screen overlays marked `.pop` (the fight won, the loot window, the witch, a scroll's target,
+  Klutz's windows, the ascension's confirm) are centred, where Classic anchors them to the top (the fixed-structure
+  rule below still holds inside each window). Textures: `stone.png`, `wood.png` (PixelLab). Classes added for it (`inv-tabs`, `inv-tab`,
   `inv-title`, `inv-hint`, `tile`, `tile-well`, `tile-group`, `party-panel`) carry Classic's old inline styles
   in globals.css, unchanged.
 - **The stone card standard:**

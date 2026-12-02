@@ -15,7 +15,7 @@ export type ScrollReader = { id: string; name: string; level: number; creatureId
 export default function ScrollTargetPicker({ readers, onPick, onClose }: { readers: ScrollReader[]; onPick: (id: string) => void; onClose: () => void }) {
   useEscape(onClose);
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 210, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "10cqh 16px" }}>
+    <div className="pop" onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 210, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "10cqh 16px" }}>
       <div className="inv-panel" onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 420, maxHeight: "75cqh", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div className="pixel-font" style={{ flex: 1, fontSize: 18, color: "#f1d9a0" }}>📜 Who reads it? <span style={{ fontSize: 13, opacity: 0.7 }}>+{SCROLL_XP} XP</span></div>

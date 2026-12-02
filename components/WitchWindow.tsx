@@ -101,7 +101,7 @@ export default function WitchWindow({ game: w, victim, onGuess, onLeave, onClose
   const side: React.CSSProperties = { width: "min(70px, 18cqw)", alignSelf: "stretch", minHeight: 44, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, fontSize: 15, padding: 4 };
 
   const panel = (
-    <div style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(4,5,9,0.72)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "6cqh 10px 10px" }}>
+    <div className="pop" style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(4,5,9,0.72)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "6cqh 10px 10px" }}>
       <div role="dialog" aria-label="The card witch" className="title-bar sheet-up"
         style={{ width: "100%", maxWidth: 440, padding: 10, display: "grid", gap: 10, userSelect: "none", WebkitUserSelect: "none" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>

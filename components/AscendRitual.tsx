@@ -204,7 +204,7 @@ export default function AscendRitual({ game, top }: { game: Game; top?: React.Re
       {drag.ghost}
 
       {confirming && kept && (
-        <div onClick={() => setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(0,0,0,0.82)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "14cqh 16px 16px" }}>
+        <div className="pop" onClick={() => setConfirming(false)} style={{ position: "fixed", inset: 0, zIndex: 220, background: "rgba(0,0,0,0.82)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "14cqh 16px 16px" }}>
           <div role="dialog" aria-label="Give these up?" onClick={(e) => e.stopPropagation()} className="stone-panel" style={{ width: "100%", maxWidth: 420 }}>
             <h2 className="pixel-font" style={{ margin: "0 0 8px", fontSize: 18, color: GOLD }}>These are lost with them</h2>
             <div style={{ display: "grid", gap: 6, maxHeight: "40cqh", overflowY: "auto" }}>

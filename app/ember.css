@@ -39,8 +39,10 @@
 [data-look="ember"] .screen-scroll { background: none; padding: 8px 8px 12px; }
 [data-look="ember"] .screen-page { color: #f1ead9; }
 
-/* Fade in as a screen, a tab or a panel appears (content moves, frames don't). */
-@keyframes em-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Fade in as a screen, a tab or a panel appears. Opacity only: a transform here (even for 0.22s) makes the
+   panel the containing block of any pop-up inside it (position: fixed), which then sat low on the page
+   (the user, 2026-12-02: the victory screen and the creature window "too far down"). */
+@keyframes em-in { from { opacity: 0; } to { opacity: 1; } }
 [data-look="ember"] .screen-scroll > *, [data-look="ember"] .folder-page, [data-look="ember"] .em-in { animation: em-in 0.22s ease-out both; }
 @media (prefers-reduced-motion: reduce) { [data-look="ember"] .screen-scroll > *, [data-look="ember"] .folder-page, [data-look="ember"] .em-in { animation: none; } }
 
@@ -313,3 +315,8 @@
 [data-look="ember"] .tile-badge { font-family: var(--font-pixel), monospace; font-size: 10px !important; color: #2b1d10 !important; padding: 1px 5px; border-radius: 2px; bottom: 3px !important; right: 3px !important; max-width: 92% !important; background: linear-gradient(180deg, #f3d88a, #c9973f); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.6); }
 /* The Scanner's discovery bars fill in brass, whatever colour Classic gave them. */
 [data-look="ember"] .disc-fill { background: linear-gradient(180deg, #f3d88a, #c9973f 55%, #9a6d26) !important; }
+
+/* Pop-ups sit in the middle of the screen, where a thumb reaches (the user, 2026-12-02): the fight won, the
+   loot window, the witch, a scroll's target, Klutz's windows, the ascension's confirm. Classic keeps them
+   anchored to the top. */
+[data-look="ember"] .pop { align-items: center !important; padding-top: 12px !important; padding-bottom: 12px !important; }

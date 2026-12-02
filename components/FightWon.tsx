@@ -39,7 +39,7 @@ export default function FightWon({ rows, onLoot, onLeave }: { rows: WonRow[]; on
   const eased = 1 - (1 - t) ** 2;
   useEscape(onLeave);
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 250, background: "rgba(4,5,9,0.82)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12cqh 12px 12px" }}>
+    <div className="pop" style={{ position: "fixed", inset: 0, zIndex: 250, background: "rgba(4,5,9,0.82)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: "12cqh 12px 12px" }}>
       <div role="dialog" aria-label="Victory" className="stone-panel levelup-pop" style={{ width: "100%", maxWidth: 400, padding: 14, display: "grid", gap: 10 }}>
         <div className="pixel-font" style={{ fontSize: 20, color: GOLD, textAlign: "center" }}>Victory!</div>
         <div style={{ display: "grid", gap: 6 }}>
