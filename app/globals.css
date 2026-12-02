@@ -716,13 +716,15 @@ body {
    never scrolls; panels inside do. */
 html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
 .game-shell {
-  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  /* The screen is stretched to the shell's height (a flex cross-size), never a percentage of it: on an iPhone
+     running the game from its home screen, "height: 100%" came out about 60px short of the shell (the page's
+     own viewport, under the status bar, rather than the fixed shell's full screen), leaving the shell's
+     backdrop showing under the dock (the user, 2026-12-02, with a screenshot); 100dvh was short too (2026-11-17). */
+  position: fixed; inset: 0; display: flex; align-items: stretch; justify-content: center;
   background: radial-gradient(ellipse at 50% 40%, #171922, #050608 70%);
 }
 .game-screen {
-  /* The full height of the shell (fixed to the whole screen), not 100dvh: a phone opening the game from
-     its home screen can report too short a height, leaving the bottom fifth black (the user, 2026-11-17). */
-  position: relative; width: 100vw; height: 100%; box-sizing: border-box; overflow: hidden;
+  position: relative; width: 100vw; min-height: 0; box-sizing: border-box; overflow: hidden;
   transform: translateZ(0);  /* position: fixed inside it means "fixed to the screen" */
   display: flex; flex-direction: column;
   /* The notch and the sides are kept clear here; the bottom (a phone's home indicator or gesture bar, once

@@ -135,7 +135,15 @@ function DenKept(p: Den3DProps & { nav: Nav }) {
     k.box.style.cssText = SHOWN;
     k.box.removeAttribute("data-den-parked");
     host.current?.replaceChildren(k.box);
+    // The canvas is sized by measuring its box; make sure it's measured again once it's in place, and whenever
+    // the phone's viewport changes under it (a home-screen app settling after launch: the canvas was left short,
+    // a black band over the dock; the user, 2026-12-02). A window resize is what the measuring listens for.
+    const remeasure = () => window.dispatchEvent(new Event("resize"));
+    const settle = window.setTimeout(remeasure, 300);
+    window.visualViewport?.addEventListener("resize", remeasure);
     return () => {
+      window.clearTimeout(settle);
+      window.visualViewport?.removeEventListener("resize", remeasure);
       // (Where the view was, kept now, not when the parked Den next draws: the Labyrinth's page forgets it as it
       // opens, so you come home from a run to the middle of the Den, and a late "keep" would undo that.)
       k.keepView.current?.();
