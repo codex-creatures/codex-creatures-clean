@@ -1,10 +1,12 @@
 // components/pixelDissolve.ts
-// 🧪 The pixel dissolve into a fight (/lab/battleroom; the user, 2026-12-02: "some kind of fading
-// transition into the battle"): the picture breaks into a grid of black squares, each going black at its
-// own moment, the way old dungeon crawlers went into their fights. Drawn on a small canvas, one canvas
-// pixel a square, blown up sharp by CSS (image-rendering: pixelated).
+// The pixel dissolve into a fight (the user, 2026-12-02: "some kind of fading transition into the battle";
+// tried in a lab, kept when the rest of it was shelved): as a walked room's foes reach you, the dungeon breaks
+// into a grid of black squares, each going black at its own moment (foes.ts FADE_TIME), the way old dungeon
+// crawlers went into their fights, and the battle comes up out of them (DISSOLVE_IN). Drawn on a small
+// canvas, one canvas pixel a square, blown up sharp by CSS (image-rendering: pixelated).
 
 export const DISSOLVE_ACROSS = 14; // 🧪 squares across the screen (down: as many as fit, square)
+export const DISSOLVE_IN = 0.4;    // 🧪 seconds the battle takes to come up out of the squares
 
 // Each square's moment, 0 to 1: scattered, but the same every time (a hash of its place).
 function moment(i: number): number {

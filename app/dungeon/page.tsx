@@ -1410,6 +1410,7 @@ export default function DungeonPage() {
       <>
         <BattleView
           battle={battle}
+          dissolveIn={!!run.walk}
           showEstimates={lab.meta.clears === 0}
           raceChart={dungeonOf(run) <= 1}
           bag={bagForBattle(lab.meta.bag ?? [])}

@@ -59,16 +59,6 @@ interesting situations, real decisions, progression and surprises, not feel they
 
 ### 📌 Decided, not built
 
-- 📌 **Fights staged in their own room, with a pixel dissolve into them** (the user, 2026-12-02): a fight in the
-  walkable dungeons plays on a picture of the room it's in, taken by the 3D view from about a size-4 creature's eye
-  height, from a spot near the fight with a clear view of it (lib/render3d/battleView.ts: 3.5–6.5 tiles off, from
-  the south side, nothing solid on the lines to either side or 4 tiles past them, looking at clear floor up to 2.5
-  tiles off you if you're up against something; the user, 2026-12-02: the room's middle let a table fill the
-  view) instead of the one drawn chamber every fight shares; the
-  screen breaks into black squares as the foes reach you (about 0.9 s) and the battle comes up out of them (about
-  0.4 s). 🧪 Sample on the live site at `/lab/battleroom`: Stage3D in components/WalkView3D.tsx, BattleView's
-  `backdrop`, components/pixelDissolve.ts. Not in the game yet: the user judges the sample first. Known so far: the floor's texture streaks at the low angle (laid
-  for the overhead camera); the top of the picture is dark (no ceiling). PvP gets an arena look of its own later.
 - ✅ **PvP against simulated rivals, with a rating** (the user, 2026-11-24, decision 58; built 2026-11-24: seven
   rivals played through the game by the AI, two ranked queues at the portal, one Elo ladder of players and rivals
   on Supabase, the rivals' daily round and a rival-against-rival side match after every ranked match; it took "VS AI" out of the Pit). Still to come: rewards (the user: skip for
@@ -192,6 +182,12 @@ interesting situations, real decisions, progression and surprises, not feel they
 
 ### ⏸ Shelved
 
+- Fights staged in their own room (the user, 2026-12-02; a long-term idea): the battle played on a picture of the
+  walked room it's in, from a low camera near the fight, instead of the one drawn chamber. A lab (/lab/battleroom,
+  commits 95cfefb and e13c954, then taken out) showed the dungeon's things are flat pictures stood up for the
+  overhead camera, so from low down their sizes and the floor's texture come out wrong; it would need real 3D
+  assets with real heights, as the furniture has. Its pixel dissolve into the fight was kept (walkable-play.md §7).
+  PvP would get an arena look of its own.
 - The re-entry cooldown (the gold fee is the bar). [design/labyrinth.md](design/labyrinth.md)
 - The intro (Klutz drags you in, you tip him gold), until the art direction settles.
   [design/klutz.md](design/klutz.md)

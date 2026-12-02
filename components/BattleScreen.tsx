@@ -5,6 +5,7 @@
 // Fight Pit (app/battle) and the dungeon (app/dungeon).
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { paintDissolve, DISSOLVE_IN } from "./pixelDissolve";
 import { loadSave, armorPieces } from "@/hooks/useGameState";
 import { ARMOR_META, wornArmor } from "@/lib/items/armor";
 import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
@@ -382,12 +383,11 @@ export type BagItem = { key: string; name: string; icon: string; potion?: "potio
 // A duel: waiting (your choice is in, the other player's isn't), and clock
 // (seconds left to choose, shown at the end of the energy line), and onQuit: a duel's Quit in the dock,
 // in place of the details (the user, 2026-12-02).
-// backdrop: 🧪 a picture to stage a room's fight on instead of the drawn chamber (/lab/battleroom: the
-// room it's in, from the 3D view).
-export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock, onQuit, backdrop }: {
+// dissolveIn: the fight comes up out of the walked dungeon's pixel dissolve (components/pixelDissolve.ts).
+export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock, onQuit, dissolveIn }: {
   battle: ReturnType<typeof usePlayableBattle>; finishedActions: React.ReactNode;
   bag?: BagItem[]; onUseItem?: (key: string, activeIndex: number) => void; showEstimates?: boolean; raceChart?: boolean;
-  waiting?: boolean; clock?: number; onQuit?: () => void; backdrop?: string;
+  waiting?: boolean; clock?: number; onQuit?: () => void; dissolveIn?: boolean;
 }) {
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
@@ -471,7 +471,8 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
     : fx?.kind === "effect" && fx.move && MOVE_FX[fx.move] ? { id: fx.id, side: fx.side, attacker: fx.index, move: fx.move, style: "magic" } : null;
 
   return (
-    <div className={`battle-layout${ill ? " screen-shake" : ""}`}>
+    <div className={`battle-layout${ill ? " screen-shake" : ""}`} style={dissolveIn ? { position: "relative" } : undefined}>
+      {dissolveIn && <DissolveIn />}
       {/* ── The stage: everything above the dock ── */}
       <div ref={stageRef} className={`battle-stage${roomStage ? " battle-stage-room" : ""}`}>
         <BattleFx show={fxShow} stage={stageRef} />
@@ -501,7 +502,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
 
         {/* The fight, staged in a dungeon room. Two foes (an ambush) stand side by side: tap the one to hit, like the boss's hands. */}
         {!foe.boss && (
-          <Stage me={me} mySlot={you.active} myInfo={info.A[you.active]} fx={fx} backdrop={backdrop}
+          <Stage me={me} mySlot={you.active} myInfo={info.A[you.active]} fx={fx}
             foes={multi ? fieldOf(foe) : [target]} theirInfo={info.B} foeTeam={foe.team}
             target={multi ? target : undefined} onTarget={multi && !playing ? setTargetPick : undefined} myGround={you.ground} foeGround={foe.ground} />
         )}
@@ -908,6 +909,26 @@ export function Chips<T extends string>({ value, onChange, options }: { value: T
   );
 }
 
+// The squares of the walked dungeon's dissolve clearing off the fight as it opens (DISSOLVE_IN), once.
+function DissolveIn() {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    const start = performance.now();
+    let raf = 0;
+    const tick = () => {
+      const t = Math.min(1, (performance.now() - start) / (DISSOLVE_IN * 1000));
+      if (ref.current) paintDissolve(ref.current, 1 - t);
+      if (t < 1) raf = requestAnimationFrame(tick); else setDone(true);
+    };
+    if (ref.current) paintDissolve(ref.current, 1);
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  if (done) return null;
+  return <canvas ref={ref} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated", pointerEvents: "none", zIndex: 60 }} />;
+}
+
 // The fight in a dungeon room: your creature on the left, theirs on the right,
 // each with a small health bar floating above. (Opponents: a percentage only.)
 // The room fills the whole stage: the usual picture sits in the middle (the
@@ -915,11 +936,10 @@ export function Chips<T extends string>({ value, onChange, options }: { value: T
 // carry on above and below it, as far as the stage goes.
 // foes: the foe slots standing in the room (two in an ambush). target /
 // onTarget: with two, the one you're aiming at, and tapping the other.
-function Stage({ me, mySlot, myInfo, foes, foeTeam, theirInfo, fx, target, onTarget, myGround, foeGround, backdrop }: {
+function Stage({ me, mySlot, myInfo, foes, foeTeam, theirInfo, fx, target, onTarget, myGround, foeGround }: {
   me: Combatant; mySlot: number; myInfo: MemberInfo; foes: number[]; foeTeam: Combatant[]; theirInfo: MemberInfo[]; fx: Fx | null;
   myGround?: GroundEffect[]; foeGround?: GroundEffect[]; // what lies under each side (a blood pool)
   target?: number; onTarget?: (index: number) => void;
-  backdrop?: string; // 🧪 a picture of the room instead of the drawn chamber (BattleView)
 }) {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -939,24 +959,21 @@ function Stage({ me, mySlot, myInfo, foes, foeTeam, theirInfo, fx, target, onTar
   const chamber = useMemo(() => createChamber({ tunnels: ["unknown"], seed: 7, extend: { above: ext, below: ext } }), [ext]);
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx || backdrop) return;
+    if (!ctx) return;
     const start = performance.now();
     const draw = () => ctx.putImageData(chamber.render((performance.now() - start) / 1000, 0, false), 0, 0);
     draw();
     const timer = window.setInterval(draw, 1000 / 10);
     return () => window.clearInterval(timer);
-  }, [chamber, backdrop]);
+  }, [chamber]);
 
   // The usual picture, centred in the stage: the fighters stand on it.
   const picH = box.w * (CH / CW);
   const picTop = (box.h - picH) / 2;
   return (
     <div ref={boxRef} className="battle-room">
-      {backdrop
-        // eslint-disable-next-line @next/next/no-img-element -- a picture made in the browser (a data URL), not a file
-        ? <img src={backdrop} alt="" aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated", display: "block" }} />
-        : <canvas ref={canvasRef} width={CW} height={chamber.height} aria-hidden
-          style={{ position: "absolute", left: 0, width: "100%", top: picTop - ext * unit, height: picH + 2 * ext * unit, imageRendering: "pixelated", display: "block" }} />}
+      <canvas ref={canvasRef} width={CW} height={chamber.height} aria-hidden
+        style={{ position: "absolute", left: 0, width: "100%", top: picTop - ext * unit, height: picH + 2 * ext * unit, imageRendering: "pixelated", display: "block" }} />
       <div style={{ position: "absolute", left: 0, width: "100%", top: picTop, height: picH }}>
         <GroundEffects ground={myGround} at={{ left: MY_SPOT.left, bottom: `calc(${MY_SPOT.bottom} - 4%)` }} />
         <GroundEffects ground={foeGround} at={{ left: FOE_SPOT.left, bottom: `calc(${FOE_SPOT.bottom} - 4%)`, width: foes.length > 1 ? "56%" : `${34 * FOE_DEPTH}%` }} />

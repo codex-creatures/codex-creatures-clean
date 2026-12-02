@@ -254,7 +254,9 @@ history), loot into your bag, the chief's cages, the haul, retreat, losing.
   (`ALARM_LIGHT` 2.5 tiles) with a "!" over it, half a second later they all come at you
   (`CHARGE_SPEED` 4 tiles a second; round tables, chests and anything else solid, as you walk, or
   over it only if there's no other way: walkSim `foeClear`, the user, 2026-11-12; wandering foes and
-  the witch keep round them too), and it fades to black into the fight (`FADE_TIME` 0.6 s)
+  the witch keep round them too), and the screen breaks into black squares into the fight, a pixel
+  dissolve (`FADE_TIME` 0.9 s; components/pixelDissolve.ts, 14 squares across; the user, 2026-12-02: a plain
+  0.6 s fade to black till then), the battle coming up out of the squares as it opens (`DISSOLVE_IN` 0.4 s),
   once they've all reached you, or a second after the first has (`LATE_GRACE`), or 4 s after
   they saw you whatever happens (`ALARM_MAX`). You can't walk meanwhile, nor open your bag or the scroll: whichever
   was open shuts, and both buttons stay off till the fight (the user, 2026-11-24; `walkAlarm`, app/dungeon). They line up for the

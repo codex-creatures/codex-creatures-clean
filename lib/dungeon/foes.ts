@@ -142,7 +142,7 @@ export const CHARGE_SPEED = 4;    // tiles a second, coming at you
 export const ARRIVE = 1.5;        // tiles from you: it's reached you
 export const LATE_GRACE = 1;      // seconds after the first reaches you, the fight starts anyway
 export const ALARM_MAX = 4;       // …and, whatever else, this long after they saw you
-export const FADE_TIME = 0.6;     // seconds fading into the fight
+export const FADE_TIME = 0.9;     // seconds fading into the fight: a pixel dissolve (components/pixelDissolve.ts; the user, 2026-12-02: 0.6 till then, a plain fade)
 export const ALARM_LIGHT = 2.5;   // tiles a foe that's seen you lights round it
 
 // The way a foe comes at you: the shortest way to you, stopping a tile short; round anything solid

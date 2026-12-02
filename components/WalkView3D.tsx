@@ -31,9 +31,9 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { isPerson, locate, personOf, PERSON_LIGHT } from "@/lib/dungeon/people";
 import type { LocatorKey } from "@/lib/items/materials";
 import type { Layout, Progress } from "@/lib/dungeon/layout";
-import { placeFloorLifeOf, solidCells, type Thing } from "@/lib/world/walkWorld";
+import { placeFloorLifeOf, type Thing } from "@/lib/world/walkWorld";
 import type { RatHole, CobWeb } from "@/lib/dungeon/decor";
-import { torchThere, soundAlarm, type WalkSim, type Frame } from "@/lib/world/walkSim";
+import { torchThere, type WalkSim, type Frame } from "@/lib/world/walkSim";
 import { paintDissolve } from "./pixelDissolve";
 import { objectDef, artOf, FOE_U, FOE_SIZE5_U, NPC_U, BOSS_SCALE, CHIEF_SCALE } from "@/lib/world/objects";
 import { sizeHeight } from "@/lib/creatures/sizes";
@@ -105,38 +105,19 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   grey: true, lean: 0.03, fov: 20, south: "low", wall: WALL_HEIGHT, unseen: "black",
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
-// 🧪 /lab/battleroom: the fight's backdrop, the room it's in seen from low down (the user, 2026-12-02).
-// Perspective: the camera stands at `from`, `eye` up, looking at `to` (the fight) `aim` up, `hfov` degrees
-// across (lib/render3d/battleView.ts picks the spot). Flat (orthographic): it looks at the same point from the
-// same side, down `pitch`, `across` units across. (pitch: also how the sprites stand up: uprightStretch.)
-export type Stage3D = { from: Pt; to: Pt; aim: number; eye: number; pitch: number; hfov: number; persp: boolean; across: number };
-// …and what the lab can do with a walk: sound a room's alarm (its foes come at you), and take the picture.
-export type WalkLab = { sim: WalkSim; call: (room: string) => void; snap: () => Promise<string>; solid: () => Set<string> };
-
-export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, stage, labRef, dissolve, ...play }: WalkPlayProps & {
+export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, ...play }: WalkPlayProps & {
   been: string[];                      // rooms you've stood in (the scroll's marks)
   cleared: string[];                   // …and the ones finished (crossed out)
   lit?: string[]; seen?: string[];     // rooms a flare or a clairvoyance scroll showed (the run's)
   onScrollClose: () => void;
   view?: View3D;                       // the lab: another way to draw it
   onStats?: (s: Stats3D) => void;      // the lab: how it's running
-  stage?: Stage3D | null;              // /lab/battleroom: seen as a fight's backdrop (you and the foes hidden)
-  labRef?: React.MutableRefObject<WalkLab | null>; // …and its handle on the walk
-  dissolve?: boolean;                  // …the fade into a fight as a pixel dissolve (pixelDissolve.ts)
 }) {
   const W = useWalkPlay(play);
   const { sim, plan } = W, { scroll, team } = play;
   // The camera (for taps: the scene keeps it here), and the fade into a fight over the picture.
   const camera = useRef<THREE.Camera | null>(null);
-  const dark = useRef<HTMLDivElement>(null);
-  const dots = useRef<HTMLCanvasElement>(null);
-  const snapWanted = useRef<((url: string) => void) | null>(null);
-  const takeSnap = () => { const done = snapWanted.current; snapWanted.current = null; return done; };
-  useEffect(() => {
-    if (!labRef) return;
-    labRef.current = { sim, call: (id) => soundAlarm(sim, id, performance.now()), snap: () => new Promise((done) => { snapWanted.current = done; }), solid: () => solidCells(W.things(), sim.fires, []) };
-    return () => { labRef.current = null; };
-  }, [labRef, sim, W]);
+  const dark = useRef<HTMLCanvasElement>(null);
   const frame = useRef<Frame | null>(null);
   // The puddles and mouse holes, from the run's seed (decor.ts placeFloorLife): worked out once, as the walk is (useWalkPlay).
   // …and which tiles show a variant of themselves (lib/render3d/tiles.ts), from the seed + 910, the same every time.
@@ -163,9 +144,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
     following();
     const F = frame.current = W.step(now, 1 / Math.sin(view.pitch));
     const A = F.alarm;
-    const p = A && A.fadeAt !== null ? Math.min(1, (now - A.fadeAt) / ((sim.fadeTime ?? FADE_TIME) * 1000)) : 0;
-    if (dissolve) { if (dots.current) paintDissolve(dots.current, p); }
-    else if (dark.current) dark.current.style.opacity = String(p);
+    if (dark.current) paintDissolve(dark.current, A && A.fadeAt !== null ? Math.min(1, (now - A.fadeAt) / (FADE_TIME * 1000)) : 0); // (pixelDissolve.ts)
   };
 
   // A tap: the floor under it (where the ray from the camera meets the floor), as the 2D view's tapCell.
@@ -215,11 +194,10 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
           gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.info.autoReset = false; /* (counted by hand: read, then reset, each frame) */ }}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
           <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room}
-            busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} stage={stage ?? null} takeSnap={takeSnap} />
+            busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} />
         </Canvas>
       </div>
-      <div ref={dark} aria-hidden style={{ position: "absolute", inset: 0, background: "#000", opacity: 0, pointerEvents: "none", zIndex: 2 }} />
-      {dissolve && <canvas ref={dots} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated", pointerEvents: "none", zIndex: 2 }} />}
+      <canvas ref={dark} aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", imageRendering: "pixelated", pointerEvents: "none", zIndex: 2 }} />
       {!scroll && <Stick onPush={W.push} />}
       {W.warming && !scroll && <Warmth team={team} warming={W.warming} />}
       {scroll && <WalkScroll map={play.map} layout={W.layout} plan={plan} known={sim.known} trail={sim.trail} progress={W.progress} cuts={sim.cuts}
@@ -237,14 +215,12 @@ function tracked(kinds: LocatorKey[] | undefined, sim: WalkSim, layout: Layout, 
 }
 
 // ── The world, in the scene ───────────────────────────────────────────────
-function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, stage = null, takeSnap }: {
+function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life }: {
   sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void;
   things: () => Thing[]; room: (id: string) => Room | undefined; busy: boolean; frame: React.RefObject<Frame | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; onStats?: (s: Stats3D) => void; life: FloorLifeSpots;
-  stage?: Stage3D | null; takeSnap?: () => ((url: string) => void) | null;
 }) {
   const { size, setDpr } = useThree();
-  const stageCam = useMemo(() => new THREE.PerspectiveCamera(), []); // (/lab/battleroom's perspective backdrop)
   const cells = useMemo(() => dungeonCells(live), [live]);
   const floorRef = useRef<THREE.InstancedMesh>(null), wallRef = useRef<THREE.InstancedMesh>(null);
   const stretch = uprightStretch(view.pitch);
@@ -310,7 +286,6 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
     camera.near = 0.1; camera.far = 200;
     camera.lookAt(target);
     camera.updateProjectionMatrix();
-    if (stage) aimStage(camera, stageCam, stage, size.width / size.height, size.width);
     // The 3D things lean as the rock does, about the camera's centre (Props3D).
     PROP_LEAN.uLean.value = view.grey ? view.lean : 0; PROP_LEAN.uCx.value = centre.current.x;
     // Your torch, held up.
@@ -348,7 +323,6 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
       // Stone: tinted by the light where you stand, as everything else is (the user, 2026-11-14: you
       // looked pasted on, always full bright). Your own torch lights you, so you still read clearly.
       if (view.stone) (hero.current.material as THREE.MeshBasicMaterial).color.copy(stoneShade(field.current, fade.current, live.w, sim.me.x, sim.me.y));
-      hero.current.visible = !stage; // (a fight's backdrop: you're drawn by the battle)
     }
     if (now - last.current.listAt > 120) { last.current.listAt = now; redraw((n) => n + 1); }
     // How it's running.
@@ -360,10 +334,9 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
     state.gl.info.reset();
   });
 
-  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, folk: !stage };
+  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed };
   if (view.stone) return (
     <>
-      {stage && takeSnap && <StageRender persp={stage.persp ? stageCam : null} take={takeSnap} />}
       <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} />
       {/* You: tinted by the light where you stand (the world's useFrame). */}
       <mesh ref={hero} raycast={() => null}><planeGeometry /><meshBasicMaterial alphaTest={0.5} side={THREE.DoubleSide} /></mesh>
@@ -425,46 +398,14 @@ function litLights(sim: WalkSim, live: WalkSim["live"], layout: Layout, F: Frame
 // As the 2D view (lib/render/scene.ts): things you've seen (people only while lit, unless solid), a
 // pool as the healing gem (dark once used), a "!" over each cage you can open; foes while lit, or all of a room that's seen you,
 // with a "!" over each; the card witch walking about, and the people who wander; campfires and candles; rubble where a tunnel fell.
-// 🧪 /lab/battleroom: the camera for a fight's backdrop (Stage3D). Perspective: its own camera, from
-// `eye` up looking down `pitch`, `hfov` degrees across; flat: the walk's own orthographic camera at the
-// pitch, `across` units across.
-function aimStage(ortho: THREE.Camera, persp: THREE.PerspectiveCamera, s: Stage3D, aspect: number, width: number) {
-  const target = new THREE.Vector3(s.to.x, s.aim, s.to.y);
-  const flatBack = new THREE.Vector3(s.from.x - s.to.x, 0, s.from.y - s.to.y).normalize().multiplyScalar(Math.cos(s.pitch)).setY(Math.sin(s.pitch));
-  if (s.persp) {
-    persp.position.set(s.from.x, s.eye, s.from.y);
-    persp.aspect = aspect;
-    persp.fov = (2 * Math.atan(Math.tan((s.hfov * Math.PI) / 360) / aspect) * 180) / Math.PI;
-    persp.near = 0.1; persp.far = 200;
-    persp.lookAt(target);
-    persp.updateProjectionMatrix();
-  } else if (ortho instanceof THREE.OrthographicCamera) {
-    ortho.position.copy(target).addScaledVector(flatBack, 60);
-    ortho.zoom = width / s.across;
-    ortho.lookAt(target);
-    ortho.updateProjectionMatrix();
-  }
-}
-// …and drawing it: through the perspective camera (or the walk's own), and the picture taken when asked
-// (read straight after drawing, so the canvas needs no preserved buffer).
-// take: who asked for the picture, if anyone (asked once: taking it clears it).
-function StageRender({ persp, take }: { persp: THREE.PerspectiveCamera | null; take: () => ((url: string) => void) | null }) {
-  useFrame((state) => {
-    state.gl.render(state.scene, persp ?? state.camera);
-    take()?.(state.gl.domElement.toDataURL("image/png"));
-  }, 1);
-  return null;
-}
-
 // Foes, the witch and the people follow the sim every frame (the list itself is shown again now and then).
 export const FLAME_COLOUR = "#ffd27a";
 const GEM_UP = 1.3;                    // u: a "!" over the healing gem
 const SHAKE_U = 0.09;                  // u: the picture's shake as a tunnel falls in (the 2D view's 3 art pixels at 32 a unit)
 const RUBBLE = { colours: ["#5b5560", "#6f6872", "#48434d"], size: 0.22, drop: 3 }; // the 2D view's stones; fallen from `drop` u up
-// folk: the foes too (not when it's a fight's backdrop: /lab/battleroom).
-function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade, folk = true }: {
+function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade }: {
   sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed?: string[]; frame: React.RefObject<Frame | null>; things: Thing[]; closed: Uint8Array;
-  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color; folk?: boolean;
+  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color;
 }) {
   const seen = (x: number, y: number) => sim.known[Math.round(y) * live.w + Math.round(x)] === 1;
   const lightNow = (x: number, y: number) => sim.lightNow[Math.round(y) * live.w + Math.round(x)] === 1;
@@ -526,7 +467,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (t.def === "club") out.push(<group key={`glow:${t.key}`} position={[t.x, 0, t.y]}><Glow colour={CLUB_GLOW.colour} radius={CLUB_GLOW.radius} strength={CLUB_GLOW.strength} /></group>);
     if (t.flag && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={b.up * stretch + 0.25} />);
   }
-  for (const f of folk ? sim.foes : []) {
+  for (const f of sim.foes) {
     const alarmed = !!A && f.room === A.room;
     if (!lightNow(f.x, f.y) && !alarmed) continue;
     const r = room(f.room), e = r?.enemies?.[f.index];
