@@ -41,7 +41,8 @@ export const RESEND_MS = 4_000;
 export const JOIN_SECONDS = 20;
 
 // What the screen shows about each team member (the same shape as the battle screen's MemberInfo).
-export type DuelMember = { rarity: Rarity; label: string; weaponName?: string; armorName?: string; creatureId?: string };
+// variant: cursed or blessed (lib/creatures/variants.ts), so the other side sees it too.
+export type DuelMember = { rarity: Rarity; label: string; weaponName?: string; armorName?: string; creatureId?: string; variant?: import("../creatures/variants").Variant };
 export type DuelTeam = { fighters: Fighter[]; info: DuelMember[] };
 
 // The host's state of the battle without its log (sent each round with just the new log lines).

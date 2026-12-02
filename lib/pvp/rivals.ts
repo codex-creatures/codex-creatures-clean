@@ -22,6 +22,7 @@ import { RARITIES } from "../items/gear";
 import { bringMax, duelLevel, rarityAllowed, type PvpFormat } from "./formats";
 import type { DuelTeam } from "./duel";
 import type { AiLevel } from "../combat/thinkingAi";
+import type { Variant } from "../creatures/variants";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
 
@@ -60,6 +61,18 @@ export type Rival = {
 export const AI_SUFFIX = " - AI";
 export const rivalName = (r: Pick<Rival, "name">) => `${r.name}${AI_SUFFIX}`;
 
+// Two rivals have a cursed or a blessed creature, one each at most (the user, 2026-12-03; drawn at
+// random then: Dusk and Crag): their strongest creature, the one most often brought. Set here, not
+// in rivals.json, so a fresh `npm run pvp:rivals` keeps it; no other rival has one.
+export const RIVAL_VARIANTS: Record<string, Variant> = { dusk: "cursed", crag: "blessed" };
+function withRivalVariant(r: Rival): Rival {
+  const v = RIVAL_VARIANTS[r.id];
+  const best = v && r.inventory.filter(isCreatureDrop).sort((a, b) => (b.level ?? 1) - (a.level ?? 1) || RARITIES.indexOf(b.rarity as never) - RARITIES.indexOf(a.rarity as never))[0];
+  // (Any other a rival got scanning in its simulated play is taken off: only players have them.)
+  const inventory = r.inventory.map((d) => (d === best ? { ...d, variant: v } : d.variant ? { ...d, variant: undefined } : d));
+  return { ...r, inventory };
+}
+
 // (Their creatures were rolled before the 2026-11-25 species %s: moved over as a save's are.)
 // The Silver band (rivals.json) and the Gold band (rivals-gold.json, the user, 2026-11-29).
 // A rival as the file keeps it, made ready to play.
@@ -72,7 +85,7 @@ export const loadRival = (r: Rival): Rival => ({
     return c;
   }),
 });
-export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival);
+export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival).map(withRivalVariant);
 export const rivalById = (id: string) => RIVALS.find((r) => r.id === id);
 
 const SLOT_FIELD: Record<ArmorSlot, "helmetId" | "chestId" | "legsId"> = { helmet: "helmetId", chest: "chestId", legs: "legsId" };
@@ -124,7 +137,7 @@ export function rivalTeam(r: Rival, f: PvpFormat): DuelTeam {
       const worn = pieces.flatMap((p) => (p ? [p] : []));
       const set = wornArmor(pieces).set;
       return {
-        rarity: drop.rarity, label: creatureTypeLabel(drop.proficiency ?? t.proficiency), creatureId: t.id,
+        rarity: drop.rarity, label: creatureTypeLabel(drop.proficiency ?? t.proficiency), creatureId: t.id, ...(drop.variant ? { variant: drop.variant } : {}),
         ...(weapon ? { weaponName: weapon.name } : {}),
         ...(set ? { armorName: `${ARMOR_META[set].name} (full set)` } : worn.length ? { armorName: worn.map((p) => p.name).join(", ") } : {}),
       };

@@ -201,15 +201,18 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - **Cursed**: black smoke curling up off it, souls-like, over a dark pool, with a dark shroud round its
   outline. **Blessed**: motes of light rising and four-point sparkles twinkling round it, with a soft
   golden glow. Drawn in code (components/VariantAura.tsx), not art, on its card, its tile, its window,
-  the scan reveal (whose title says "Cursed Moss Wolf!"), summoning, the dungeon party and the fight
-  (your own creatures). 🧪 The look itself awaits the user's eye: /lab/variants (live, saves nothing).
+  the scan reveal (whose title says "Cursed Moss Wolf!"), summoning, the dungeon party, the fight
+  (your own creatures) and duels (both sides: a friend's, or a rival's, line-up and fight). 🧪 The look itself awaits the user's eye: /lab/variants (live, saves nothing).
 - **Only from scans** (lib/scanning.ts `scanDrop`, the calibration scans too), rolled by each player
   like a creature's %s: the registry doesn't know about it, so two players scanning one barcode roll
-  their own. Never from chests, foes, quests or summoning's fresh roll on its own.
+  their own. Never in the Labyrinth (chests, foes, the haul), quests or summoning's fresh roll on its own.
+- **Only players have them**, and two of the ranked rivals (the user, 2026-12-03; lib/pvp/rivals.ts
+  `RIVAL_VARIANTS`): Dusk's strongest creature is cursed and Crag's blessed, drawn at random, one
+  each at most. Any other a rival gets in its simulated scanning is taken off as it loads.
 - **Summoning keeps it** (`summonedVariant`): the kept card's look, else any of the three cards',
   so a cursed or blessed card is never lost by keeping another card or taking a fresh roll.
 - Saved as a creature or card's `variant` (missing: neither). Ascension keeps it.
-- Not yet shown: the 3D Den and dungeon (creatures walking), PvP opponents' teams.
+- Not yet shown: the 3D Den and dungeon (creatures walking).
 
 ## 5. Levels and XP
 

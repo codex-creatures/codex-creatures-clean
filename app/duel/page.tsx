@@ -34,6 +34,7 @@ import DenFrame from "@/components/DenFrame";
 import Help from "@/components/Help";
 import { CreatureCard } from "@/components/TileGrid";
 import PixelSprite from "@/components/PixelSprite";
+import VariantAura, { variantFilter } from "@/components/VariantAura";
 import {
   BattleView, DuelClock, Token, loadOwnedCreatures, rarityColor, usePlayableBattle, historyMembers,
   type Match, type OwnedCreature,
@@ -82,7 +83,7 @@ function readParams(): Params | null {
 }
 
 const memberOf = (c: OwnedCreature): DuelMember => ({
-  rarity: c.rarity, label: c.label, creatureId: c.creatureId,
+  rarity: c.rarity, label: c.label, creatureId: c.creatureId, ...(c.variant ? { variant: c.variant } : {}),
   ...(c.weaponName ? { weaponName: c.weaponName } : {}), ...(c.armorName ? { armorName: c.armorName } : {}),
 });
 const teamOf = (list: OwnedCreature[]): DuelTeam => ({ fighters: list.map((c) => c.fighter), info: list.map(memberOf) });
@@ -482,10 +483,12 @@ function LeadRoom({ mine, theirs, vs, picks, size, onTap, reveal }: { mine: Duel
         const glow = reveal ? { boxShadow: chosen ? "0 0 10px 2px #ffd66e" : "none", border: `2px solid ${chosen ? "#ffd66e" : "transparent"}`, opacity: chosen ? 1 : 0.35, borderRadius: 4 } : {};
         const body = (
           <>
-            <div style={{ height: side === "A" ? "16cqw" : "12cqw", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+            <div style={{ position: "relative", height: side === "A" ? "16cqw" : "12cqw", display: "flex", alignItems: "flex-end", justifyContent: "center" }}>
+              {sprite && <VariantAura variant={team.info[i]?.variant} layer="back" />}
               {sprite
-                ? <PixelSprite sprite={sprite} scale={3} title={f.name} style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", ...(flipToFace(sprite, side === "A") ? { transform: "scaleX(-1)" } : {}) }} />
+                ? <PixelSprite sprite={sprite} scale={3} title={f.name} style={{ maxWidth: "100%", maxHeight: "100%", width: "auto", height: "auto", filter: variantFilter(team.info[i]?.variant), ...(flipToFace(sprite, side === "A") ? { transform: "scaleX(-1)" } : {}) }} />
                 : <Token name={f.name} rarity={team.info[i]?.rarity ?? "common"} creatureId={id} />}
+              {sprite && <VariantAura variant={team.info[i]?.variant} layer="front" />}
             </div>
             <div style={{ fontSize: 11, color: rarityColor(team.info[i]?.rarity), textShadow: "0 1px 0 #000", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }} title={f.name}>{f.name}</div>
             <div className="pixel-font" style={{ fontSize: 11, color: at === 0 ? "#ffd66e" : chosen ? "#9cc8ff" : "transparent" }}>{at === 0 ? "▲ first" : chosen ? `#${at + 1}` : "-"}</div>

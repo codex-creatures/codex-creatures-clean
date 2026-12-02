@@ -49,3 +49,16 @@ describe("cursed and blessed creatures", () => {
     expect(variantName("Moss Wolf")).toBe("Moss Wolf");
   });
 });
+
+describe("the rivals' cursed and blessed creatures", () => {
+  it("Dusk's strongest creature is cursed and Crag's blessed; no other rival has one, one each at most", async () => {
+    const { RIVALS, rivalTeam } = await import("../lib/pvp/rivals");
+    const { PVP_FORMATS } = await import("../lib/pvp/formats");
+    const found = RIVALS.flatMap((r) => r.inventory.filter((d) => d.variant).map((d) => ({ rival: r.id, variant: d.variant, level: d.level ?? 1, top: Math.max(...r.inventory.filter((c) => c.dropType === "creature").map((c) => c.level ?? 1)) })));
+    expect(found.map(({ rival, variant }) => [rival, variant]).sort()).toEqual([["crag", "blessed"], ["dusk", "cursed"]]);
+    for (const f of found) expect(f.level).toBe(f.top);
+    // It shows in a duel when brought.
+    const dusk = RIVALS.find((r) => r.id === "dusk")!;
+    expect(Object.values(PVP_FORMATS).some((f) => rivalTeam(dusk, f).info.some((m) => m.variant === "cursed"))).toBe(true);
+  });
+});
