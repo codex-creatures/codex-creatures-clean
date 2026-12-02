@@ -19,7 +19,7 @@ export default function VariantsLab() {
   return (
     <main style={{ minHeight: "100vh", background: "#15161b", color: "#d8d4c8", padding: 16, fontFamily: "inherit" }}>
       <h1 style={{ fontSize: 20, margin: "0 0 4px" }}>Cursed and blessed</h1>
-      <p style={{ margin: "0 0 12px", opacity: 0.7, fontSize: 13 }}>1 in 1,000 each on a scanned creature or card. Pick a creature.</p>
+      <p style={{ margin: "0 0 12px", opacity: 0.7, fontSize: 13 }}>1 in 1,000 on a scanned creature or card, then half and half. Pick a creature. Top to bottom: the creature (as in the scan reveal, its window and fights), its card, and its tile in your collection.</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 16 }}>
         {CREATURES.map((c) => (
           <button key={c} onClick={() => setId(c)} style={{ minHeight: 44, padding: "0 12px", background: c === id ? "#3a3f4c" : "#23262f", color: "inherit", border: "1px solid #454a58" }}>

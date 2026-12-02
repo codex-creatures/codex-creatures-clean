@@ -195,8 +195,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 
 ### Cursed and blessed (✅ the user, 2026-12-03, decision 74; lib/creatures/variants.ts)
 
-- An ultra-rare look, so there's always a reason to scan: a scanned creature or card is **cursed**
-  1 in 1,000 (`VARIANT_ODDS`) and **blessed** 1 in 1,000. Exactly the creature it would have been
+- An ultra-rare look, so there's always a reason to scan: a scanned creature or card is one 1 in
+  1,000 (`VARIANT_CHANCE`), then half and half **cursed** or **blessed** (1 in 2,000 each). Exactly the creature it would have been
   (stats, moves, soul stone): **purely for show**.
 - **Cursed**: black smoke curling up off it, souls-like, over a dark pool, with a dark shroud round its
   outline. **Blessed**: motes of light rising and four-point sparkles twinkling round it, with a soft

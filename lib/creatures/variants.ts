@@ -12,8 +12,9 @@ import type { Drop } from "../types";
 
 export type Variant = "cursed" | "blessed";
 
-// The chance of each on a scanned creature or card (1 in 1,000 each: the user, 2026-12-03).
-export const VARIANT_ODDS: Record<Variant, number> = { cursed: 1 / 1000, blessed: 1 / 1000 };
+// The chance a scanned creature or card is either, then a coin flip which (the user, 2026-12-03:
+// "1 in 1000 roll then 50/50 which way it goes"): 1 in 2,000 for each.
+export const VARIANT_CHANCE = 1 / 1000;
 
 export const VARIANT_INFO: Record<Variant, { name: string; color: string }> = {
   cursed: { name: "Cursed", color: "#b48cff" },
@@ -23,10 +24,9 @@ export const VARIANT_INFO: Record<Variant, { name: string; color: string }> = {
 export const isVariant = (v: unknown): v is Variant => v === "cursed" || v === "blessed";
 
 export function rollVariant(rng: () => number = Math.random): Variant | undefined {
-  const r = rng();
-  if (r < VARIANT_ODDS.cursed) return "cursed";
-  if (r < VARIANT_ODDS.cursed + VARIANT_ODDS.blessed) return "blessed";
-  return undefined;
+  const r = rng(); // (one roll: its lower half of the chance is cursed, the upper blessed)
+  if (r >= VARIANT_CHANCE) return undefined;
+  return r < VARIANT_CHANCE / 2 ? "cursed" : "blessed";
 }
 
 // A scan's drop, cursed or blessed now and then if it's a creature or card.
