@@ -112,7 +112,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   fight: combat.md, the guided first fight), at the bottom of a small entrance: wall
   torches lit, an empty bookcase to search (dust), cobwebs in its top corners, a puddle, a rat running along the
   top wall into its hole, crates, pots and a skull in its corners. One corridor leads up, a torch on each wall;
-  halfway up Klutz's Club lies on the floor, glowing gold with a "!" over it. Walk up to it: it goes in your bag,
+  halfway up Klutz's Club lies on the floor, glowing gold with a "!" over it. Walking past it picks it up (no tap needed, so it can't be missed on the way to the thief): it goes in your bag,
   and the bag opens under the walk with the tutorial that teaches equipping it (tap, or drag onto a creature),
   and the equip window explains where stats come from (gear × the creature's %). The next room is the thief's:
   standing torches either side of the way up light a pair at a time, bones, pots and barrels in its corners, a

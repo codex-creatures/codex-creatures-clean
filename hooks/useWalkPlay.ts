@@ -93,6 +93,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
   // The stick: how far it's pushed each way (-1..1, screen ways), null when let go; and the thing E would use.
   const stick = useRef<Pt | null>(null);
   const [usable, setUsable] = useState<Thing | null>(null);
+  const grabbed = useRef(new Set<string>()); // things picked up by walking past (once each)
   useEffect(() => { if (P0.scroll) stick.current = null; }, [P0.scroll]); // (the stick goes with the scroll out: let go)
   // The keyboard's stick (WASD, the arrows), used when the on-screen one isn't held.
   const keys = useRef(new Set<string>());
@@ -155,6 +156,12 @@ export function useWalkPlay(P0: WalkPlayProps) {
     if (F.draw) {
       const near = usableNear(things(), sim.me, sim.known, plan.w) ?? null;
       setUsable((was) => (was?.key === near?.key && was?.open === near?.open ? was : near));
+      // (The first quest's run) Klutz's Club is picked up just by walking past it: the corridor is three
+      // tiles wide, so you can't miss it, and the thief's fight is made for a creature holding it.
+      if (near?.pickup === "club" && !busy && !sim.alarm && !grabbed.current.has(near.key)) {
+        grabbed.current.add(near.key);
+        openThing(near, state());
+      }
     }
     return F;
   };
