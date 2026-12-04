@@ -11,8 +11,13 @@ import type { BattleEvent } from "../combat/battle";
 import type { DuelResult, OverReason } from "../pvp/duel";
 
 export const RANKED_TIMEOUT_MS = 10_000;
-// A match log longer than this is cut to its last events before it's sent (the server keeps 80 KB a log).
+// A match log is cut to its last events before it's sent: at most this many, and no more than
+// LOG_BYTES_KEPT of JSON. The server's table takes 200 KB a log as Postgres measures it at the
+// insert (uncompressed, about 1.2× the JSON), and drops a log over that rather than the result:
+// before 2026-12-05 its limit was 80 KB, and a long 5v5 fight (about 240 events) went over it, so
+// the result was refused and the match later counted as a loss for leaving.
 export const LOG_EVENTS_KEPT = 400;
+export const LOG_BYTES_KEPT = 60_000;
 
 export type LadderRow = { rank: number; id: string; name: string; rating: number; games: number; ai: boolean; me: boolean };
 export type Ladder = {
@@ -72,8 +77,22 @@ export async function fetchLadder(client: SupabaseClient): Promise<Ladder | null
   }
 }
 
-// A match's log as it's kept: the last LOG_EVENTS_KEPT events.
-export const logToKeep = (log: readonly BattleEvent[]) => (log.length > LOG_EVENTS_KEPT ? log.slice(-LOG_EVENTS_KEPT) : [...log]);
+// A match's log as it's kept: the last events, at most LOG_EVENTS_KEPT of them and LOG_BYTES_KEPT of JSON
+// (the end of a fight is what settles it, so the start goes first). The "end" event is always among them.
+export function logToKeep(log: readonly BattleEvent[]): BattleEvent[] {
+  const kept = log.length > LOG_EVENTS_KEPT ? log.slice(-LOG_EVENTS_KEPT) : [...log];
+  let bytes = 2; // the brackets
+  let from = kept.length;
+  while (from > 0) {
+    const size = utf8Bytes(JSON.stringify(kept[from - 1])) + 1; // plus a comma
+    if (bytes + size > LOG_BYTES_KEPT) break;
+    bytes += size;
+    from--;
+  }
+  return from > 0 ? kept.slice(from) : kept;
+}
+
+const utf8Bytes = (s: string) => (typeof TextEncoder === "undefined" ? s.length * 2 : new TextEncoder().encode(s).length);
 
 // A ranked match starting (supabase/migrations/…_fair_play.sql): the server opens a ticket that
 // counts as a loss unless the result closes it, so closing the app while losing still loses.

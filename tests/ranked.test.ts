@@ -5,7 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { PRACTICE_RIVALS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUE, isRated, pickPracticeRival, rankedQueueOf } from "../lib/pvp/ranked";
 import { parseFormat } from "../lib/pvp/formats";
 import { ELO_K, eloUpdate } from "../lib/pvp/elo";
-import { LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked, parseQueue, paired, queueJoin, queuePoll, reportPair } from "../lib/online/ranked";
+import { LOG_BYTES_KEPT, LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked, parseQueue, paired, queueJoin, queuePoll, reportPair } from "../lib/online/ranked";
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
 import { RIVALS, rivalCandidates } from "../lib/pvp/rivals";
@@ -114,6 +114,14 @@ describe("the server module", () => {
     const log = Array.from({ length: LOG_EVENTS_KEPT + 50 }, (_, i) => ({ type: "round", round: i } as BattleEvent));
     expect(logToKeep(log)).toHaveLength(LOG_EVENTS_KEPT);
     expect(logToKeep(log.slice(0, 10))).toHaveLength(10);
+    // A long 5v5 fight's log (about 300 bytes an event, 2026-12-04's went over the server's old 80 KB) is cut to size from the start, keeping the end.
+    const fat = Array.from({ length: 300 }, (_, i) => ({ type: "pass", side: "A", name: `creature ${i} ${"x".repeat(290)}` } as BattleEvent));
+    const cut = logToKeep(fat);
+    expect(cut.length).toBeLessThan(300);
+    expect(cut.length).toBeGreaterThan(150);
+    expect(JSON.stringify(cut).length).toBeLessThanOrEqual(LOG_BYTES_KEPT);
+    expect(cut[cut.length - 1]).toEqual(fat[299]);
+    expect(logToKeep([{ type: "end", winner: "A" }])).toEqual([{ type: "end", winner: "A" }]);
     const { client, calls } = fakeClient({ ranked_result: { before: 1000, after: 1016, rival: { before: 1000, after: 984 } } });
     const move = await reportRanked(client, { rival: "blaze", format: RANKED_FORMATS["3v3"].id, result: "win", reason: "battle", log });
     expect(move).toEqual({ before: 1000, after: 1016, rival: { before: 1000, after: 984 } });

@@ -219,7 +219,9 @@ account, kept entirely apart from Vouchee.
       result closes it. A ticket never closed counts as a loss (`gone`): settled when you start your next match, or once
       it's an hour old (whenever anyone reads the ladder). So closing the app or going offline while losing still loses.
       A result with no ticket is refused, and a win sooner than 30 s after the start counts as a loss. **Every match is kept with its log** (`pvp_matches`, the last 2,000) for building a
-      better AI later (the user). The Ranked tab shows your rating, the top 50 (rivals marked), and each rival's games.
+      better AI later (the user). The game sends a log's last 400 events and at most 60 KB of them (`LOG_BYTES_KEPT`);
+      the server takes 200 KB and drops a bigger log rather than the result (2026-12-05: a long 5v5 fight's log went over
+      the old 80 KB limit, so the result was refused and the ticket counted as a loss an hour later). The Ranked tab shows your rating, the top 50 (rivals marked), and each rival's games.
     - **Matchmaking:** **within one rank of yours** (the user, 2026-11-29: "a gold doesn't vs a bronze", but "a low elo
       silver" may meet "a mid elo gold", and an upset pays more; `MATCH_RANKS`, `inRange`), or if nobody's that
       near, the nearest rank that has someone (the higher on a tie). Within that, drawn at random with nearer ratings
