@@ -42,6 +42,8 @@ import { useDragDrop } from "@/hooks/useDragDrop";
 import { doubleTapper } from "@/lib/doubleTap";
 import { Coin } from "./GoldCount";
 import Glyph from "./Glyph";
+import Help from "./Help";
+import { ENCHANTS, enchantOf, enchantText } from "@/lib/items/enchantments";
 
 const CODEX_TAG = { text: "codex", color: "#c7b8ff" };
 
@@ -260,21 +262,24 @@ export default function CreatureDetailModal({
         {/* Name plate: the name big and centred on top, its species under it when named, then its rarity, race(s)
             and style, bigger, so the race icons can be made out (the user, 2026-11-27). Clear of the ✕ on both sides. */}
         <div style={{ padding: "0 28px", marginBottom: 12, textAlign: "center" }}>
-          {/* One line (a long name ends in "…"), so flicking between creatures never moves anything below it.
+          {/* Two lines' room, the name centred in it (a long name wraps, one too long for two ends in "…"), so
+              flicking between creatures never moves anything below it, and the letters' tops aren't cut off.
               Your own creatures: tap the name to give it one of your own (it becomes a text box in the same place). */}
-          <h2 className="pixel-font" title={onRename ? "Tap to name it" : creature.name} style={{ margin: 0, fontSize: 30, fontWeight: 600, color: c.text, lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", display: "flex", alignItems: "baseline", justifyContent: "center", gap: 8 }}>
+          <h2 className="pixel-font" title={onRename ? "Tap to name it" : creature.name} style={{ margin: 0, fontSize: 30, fontWeight: 600, color: c.text, lineHeight: 1.25, height: "2.5em", display: "flex", alignItems: "center", justifyContent: "center" }}>
             {naming !== null ? (
               <input ref={nameBox} value={naming} maxLength={NICK_MAX} aria-label="Its name" className="pixel-font"
                 onChange={(e) => setNaming(e.target.value)} onBlur={keepName}
                 onKeyDown={(e) => { if (e.key === "Enter") keepName(); else if (e.key === "Escape") { e.stopPropagation(); setNaming(null); } }}
                 style={{ flex: 1, minWidth: 0, font: "inherit", color: c.text, background: "rgba(0,0,0,0.35)", border: `2px solid ${c.border}`, borderRadius: 6, padding: "0 6px", outline: "none" }} />
             ) : (
-              <span onClick={onRename ? () => setNaming(creature.nick ?? "") : undefined} role={onRename ? "button" : undefined}
-                style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", cursor: onRename ? "text" : undefined, borderBottom: onRename ? `1px dashed ${c.border}` : undefined }}>
-                {creature.name}
+              <span style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere" }}>
+                <span onClick={onRename ? () => setNaming(creature.nick ?? "") : undefined} role={onRename ? "button" : undefined}
+                  style={{ cursor: onRename ? "text" : undefined, borderBottom: onRename ? `1px dashed ${c.border}` : undefined }}>
+                  {creature.name}
+                </span>
+                {" "}<span style={{ fontSize: 18, color: "#f1d9a0", whiteSpace: "nowrap" }}>Lv {level}</span>{creature.ascended ? <span title={`Ascended ${creature.ascended} rarit${creature.ascended === 1 ? "y" : "ies"} at the Soul Altar`} style={{ fontSize: 16, color: "#ffd66e", whiteSpace: "nowrap" }}> {"★".repeat(creature.ascended)}</span> : null}
               </span>
             )}
-            <span style={{ fontSize: 18, color: "#f1d9a0", flexShrink: 0 }}>Lv {level}</span>{creature.ascended ? <span title={`Ascended ${creature.ascended} rarit${creature.ascended === 1 ? "y" : "ies"} at the Soul Altar`} style={{ fontSize: 16, color: "#ffd66e", flexShrink: 0 }}>{"★".repeat(creature.ascended)}</span> : null}
           </h2>
           {/* Named: its species, small, under the name (the line's there either way, so nothing below moves). */}
           <div style={{ fontSize: 12, color: MUTED, height: 16, lineHeight: "16px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -426,17 +431,24 @@ export default function CreatureDetailModal({
                 {/* The picked item, and the confirm bar (always there, so nothing jumps) */}
                 {options.length > 0 && (
                   // A fixed frame: name, the stat boxes, set, owner, each kept when
-                  // empty, and the button beside them, never wrapping under.
+                  // empty, and the button beside them, never wrapping under. The "i" by the name has
+                  // what the short lines can't hold: its set bonus and its enchantment in full.
                   <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center" }}>
-                    <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateRows: "20px 50px 16px 16px", rowGap: 2, fontSize: 12, lineHeight: 1.4 }}>
+                    <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateRows: "26px 50px 16px 16px 16px", rowGap: 2, fontSize: 12, lineHeight: 1.4 }}>
                       {preview ? (
                         <>
-                          <div title={preview.name} style={{ fontSize: 14, fontWeight: 700, color: rarityColor(preview.rarity), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                            {preview.name}{isCurrent && <span style={{ fontSize: 11, color: GOLD, fontWeight: 400 }}> · worn now</span>}
+                          <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                            <div title={preview.name} style={{ flex: 1, minWidth: 0, fontSize: 14, fontWeight: 700, color: rarityColor(preview.rarity), whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              {preview.name}{isCurrent && <span style={{ fontSize: 11, color: GOLD, fontWeight: 400 }}> · worn now</span>}
+                            </div>
+                            <span style={{ visibility: preview.armorKey || enchantOf(preview) ? "visible" : "hidden" }}><GearInfo item={preview} /></span>
                           </div>
                           <ItemStats item={preview} worn={current} keys={picking === "weapon" ? WEAPON_STATS : ARMOR_STATS} />
                           <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: preview.armorKey ? "visible" : "hidden" }}>
                             {preview.armorKey ? `Set: ${ARMOR_META[preview.armorKey].name} — ${SET_BONUS[preview.armorKey].name}` : "-"}
+                          </div>
+                          <div className="enchant-line" style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: enchantOf(preview) ? "visible" : "hidden" }}>
+                            ✦ {enchantOf(preview) ? ENCHANTS[enchantOf(preview)!].name : "-"}
                           </div>
                           <div style={{ fontSize: 11, color: "#f5c542", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: previewOwner ? "visible" : "hidden" }}>
                             {previewOwner ? `Worn by ${previewOwner} — equipping takes it from them.` : "-"}
@@ -854,6 +866,17 @@ function ItemStats({ item, worn, keys }: { item: CreatureOrItemDrop; worn?: Crea
 }
 
 // Its preferred attack style(s), as one tag: "Melee", or "Melee - Magic".
+// The gear picker's "i": the picked piece's set bonus and enchantment in full (its lines are one short line each).
+function GearInfo({ item }: { item: CreatureOrItemDrop }) {
+  const k = enchantOf(item);
+  return (
+    <Help title={item.name} icon="i" label={`About ${item.name}`}>
+      {item.armorKey && <p><b>Set bonus: {SET_BONUS[item.armorKey].name}</b> (wear the full {ARMOR_META[item.armorKey].name} set). {SET_BONUS[item.armorKey].text}</p>}
+      {k && <p className="enchant-line"><b>✦ {ENCHANTS[k].name}</b>: {enchantText(k, item.rarity)}</p>}
+    </Help>
+  );
+}
+
 function StyleTag({ styles }: { styles: CombatClass[] }) {
   return (
     <span title="The attack style its multipliers favour" className="style-tag" style={{ fontSize: 14, padding: "1px 7px", border: "2px solid #2f3340", background: "#1b1d25", color: "rgba(255,255,255,0.75)" }}>

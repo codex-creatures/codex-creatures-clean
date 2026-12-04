@@ -146,7 +146,7 @@ to do there (Bounty in a duel, with no gold) just does nothing.
   works straight away (in the Labyrinth) or from the next run (tavern). Stored as `bagSize`.
 - ✅ **Revival Elixir** (2026-10-25, a tool: `revival`): from the bag between rooms, or in a
   fight (the user, 2026-11-02: it takes your turn, on a knocked-out teammate, who can then be
-  swapped in), brings a knocked-out creature back with 50% HP (`REVIVE_HP`). One bag slot. 500 gold at
+  swapped in; not while you're picking who replaces a creature just knocked out: the bag closes then, and an item's only spent if the fight takes it), brings a knocked-out creature back with 50% HP (`REVIVE_HP`). One bag slot. 500 gold at
   the merchant (25% of carts); also in 20% of mini-boss chests (`MINIBOSS_REVIVAL`) and 50% of boss
   chests (`BOSS_REVIVAL`).
 - ✅ **The bookcase in stages** (the user, 2026-11-20; it stops at 50, as there aren't that many codexes yet):

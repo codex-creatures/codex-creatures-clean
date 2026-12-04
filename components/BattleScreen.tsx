@@ -17,7 +17,7 @@ import { fighterFor } from "@/lib/creatures/instance";
 import { combatSummary } from "@/lib/combat/loadout";
 import { calcDamage, combatRules, DAMAGE_VARIANCE, PRECISE_IGNORE, type CombatItem, type Fighter } from "@/lib/combat/engine";
 import { raceOfMove, raceVsAll } from "@/lib/combat/raceChart";
-import { CRIPPLE, revivable } from "@/lib/combat/battle";
+import { CRIPPLE, isValidAction, revivable } from "@/lib/combat/battle";
 import { duelLevel } from "@/lib/pvp/formats";
 import { MoveTile } from "./MoveTile";
 import { RaceNames } from "./RaceTag";
@@ -430,6 +430,14 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   // The witch's illness biting: the screen shakes.
   const ill = fx?.kind === "effect" && fx.text.includes("ILLNESS");
   const act = (a: Parameters<typeof onAct>[0]) => { setOpen(null); onAct(a); };
+  // Something from the bag: taken out only if the fight will take it. (Left open while a round played, the bag
+  // offered an Elixir on the creature just knocked out, waiting to be replaced: the round never ran, and the
+  // Elixir was gone for nothing.)
+  const takeFromBag = (key: string, index: number, a: BattleAction) => {
+    if (playing || match.state.winner || match.state.needsReplacement.length > 0 || !isValidAction(match.state, "A", a)) { setOpen(null); return; }
+    onUseItem?.(key, index);
+    act(a);
+  };
   const canSwap = swapTargets(you).length > 0 && !locked;
   // Bounce: after its hit it swaps to the teammate you pick (from the Swap panel's list).
   const bounce = me.skills.find((sk) => sk.effect?.kind === "bounce");
@@ -517,7 +525,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
         ))}
         {open === "log" && over("Battle log", <BattleLog log={match.state.log} />)}
         {open === "races" && over("Race chart", <RaceChart />)}
-        {open === "bag" && bag.length > 0 && onUseItem && over("Battle Bag", (
+        {open === "bag" && !mustReplace && bag.length > 0 && onUseItem && over("Battle Bag", (
           <>
             <div style={{ fontSize: 12, color: MUTED, marginBottom: 6 }}>Uses your turn, on your {me.name}.</div>
             <div style={{ display: "grid", gap: 6 }}>
@@ -527,18 +535,18 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
                   ? <button key={it.key} className="card-btn" disabled>{it.icon} {it.name} <span style={{ fontSize: 12, color: MUTED }}>nobody&apos;s knocked out</span></button>
                   : revivable(you).map((i) => (
                     <button key={`${it.key}-${i}`} className="card-btn" disabled={playing}
-                      onClick={() => { onUseItem(it.key, i); act({ kind: "item", item: it.name, heal: 0, revive: { index: i, share: it.revive! } }); }}>
+                      onClick={() => takeFromBag(it.key, i, { kind: "item", item: it.name, heal: 0, revive: { index: i, share: it.revive! } })}>
                       {it.icon} {it.name} on {you.team[i].name} <span style={{ fontSize: 12, color: MUTED }}>back with {Math.max(1, Math.round(you.team[i].maxHp * it.revive!))} HP</span>
                     </button>
                   ))
               ) : it.weapon ? (
                 <button key={it.key} className="card-btn" disabled={playing}
-                  onClick={() => { onUseItem(it.key, you.active); act({ kind: "weapon", name: it.name, weapon: it.weapon! }); }}>
+                  onClick={() => takeFromBag(it.key, you.active, { kind: "weapon", name: it.name, weapon: it.weapon! })}>
                   {it.icon} Swap to {it.name} <span style={{ fontSize: 12, color: MUTED }}>{it.detail}</span>
                 </button>
               ) : (
                 <button key={it.key} className="card-btn" disabled={playing || me.hp >= me.maxHp}
-                  onClick={() => { onUseItem(it.key, you.active); act({ kind: "item", item: it.name, heal: it.heal ?? 0 }); }}>
+                  onClick={() => takeFromBag(it.key, you.active, { kind: "item", item: it.name, heal: it.heal ?? 0 })}>
                   {it.potion ? <PotionIcon kind={it.potion} /> : it.icon} {it.name} ×{it.count} <span style={{ fontSize: 12, color: MUTED }}>{me.hp >= me.maxHp ? "full HP" : `+${Math.min(it.heal ?? 0, me.maxHp - me.hp)} HP`}</span>
                 </button>
               ))}

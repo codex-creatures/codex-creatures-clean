@@ -22,11 +22,13 @@ import type { RoomKind } from "@/lib/dungeon/run";
 import { drawnScale } from "@/lib/uiScale";
 import { artFor } from "@/lib/sprites/art";
 import { BURLAP_SACK, TREASURE_CHEST } from "@/lib/sprites/props";
+import { loadTavern, wantsStorehouse } from "@/lib/tavern";
 
 const R = 5.6;              // room radius (map units)
 const LARGE_R = R * 1.8;    // a large room's
 const INK = "#4a2f17";
 const RED_INK = "#9b2a1d";
+const QUEST_INK = "#11a89a"; // Klutz's storehouse, while his quest wants it: the Labyrinth Stone's teal
 const PAPER = "#e9d6a6";
 const SERIF = "Georgia, 'Times New Roman', serif";
 const VISIBLE_W = 100;      // map units across the window (the scroll is wider: drag to see the rest)
@@ -104,6 +106,7 @@ export default function DungeonMapView({ run, onEnter, onPick }: { run: DungeonR
     ...lit.map((id) => ({ ...map.nodes[id], r: litRadius(id, run.seen) })),
   ];
   const inLight = (n: MapNode) => lights.some((l) => distance(n, l) <= l.r);
+  const questOn = wantsStorehouse(loadTavern());
 
   // The scroll: parchment between two wooden rollers.
   const PAD_X = 7, TOP = -9, BOTTOM = (map.h ?? MAP_H) + 9;
@@ -339,6 +342,14 @@ export default function DungeonMapView({ run, onEnter, onPick }: { run: DungeonR
             </g>
           );
         })}
+
+        {/* Klutz's storehouse, ringed while his quest wants its Stone. */}
+        {questOn && all.filter((n) => n.dynamite).map((n) => (
+          <circle key={`q-${n.id}`} cx={n.x} cy={n.y} r={LARGE_R + 3} fill="none" stroke={QUEST_INK} strokeWidth={1.1} data-quest="storehouse">
+            <animate attributeName="r" values={`${LARGE_R + 2.4};${LARGE_R + 4};${LARGE_R + 2.4}`} dur="1.6s" repeatCount="indefinite" />
+            <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="1.6s" repeatCount="indefinite" />
+          </circle>
+        ))}
 
         {/* You. */}
         <circle cx={here.x} cy={here.y} r={(here.large ? LARGE_R : R) + 1.6} fill="none" stroke={RED_INK} strokeWidth={1.3} />

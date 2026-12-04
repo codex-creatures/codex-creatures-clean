@@ -16,6 +16,7 @@ import type { WalkRun } from "@/lib/dungeon/walkRun";
 import type { Person } from "@/lib/dungeon/people";
 import type { DungeonMap } from "@/lib/dungeon/map";
 import { fromRuns } from "@/lib/world/walkWorld";
+import { loadTavern, wantsStorehouse } from "@/lib/tavern";
 import type { WalkState, Warming } from "@/lib/world/walkSim";
 import { ROOM_ART } from "@/components/DungeonMapView";
 import { CreatureArt } from "@/components/CreaturePortrait";
@@ -24,7 +25,7 @@ import type { PartyMember } from "@/components/PartySlots";
 import { useLeftHanded } from "@/lib/handedness";
 
 // (Faded browns on the old paper: SCROLL_SHEET.)
-const INK = { edge: "#6b4f2a", floor: "#c4a874", wall: "#5e4024", trail: "#7a4a1a", cut: "#b02a1e", mark: "#e8d6a8", text: "#3a2a14", you: "#e0483e" };
+const INK = { quest: "#11a89a", edge: "#6b4f2a", floor: "#c4a874", wall: "#5e4024", trail: "#7a4a1a", cut: "#b02a1e", mark: "#e8d6a8", text: "#3a2a14", you: "#e0483e" };
 
 export type { WalkState };
 
@@ -145,9 +146,11 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
     const shut = layout.tunnels.filter((t) => t.up && fell.has(t.key))
       .map(({ rect: { x, y, w, h } }) => ({ x1: x - 1, y1: y + h / 2, x2: x + w + 1, y2: y + h / 2 }));
     const marks: ScrollMark[] = scrollMarks(map, layout, been, here, foreseen(map, layout, lit, seen));
+    // Klutz's quest on: its storehouse is ringed in the Labyrinth Stone's teal, pulsing, till the Stone's taken.
+    const quest = wantsStorehouse(loadTavern()) ? marks.filter((m) => map.nodes[m.id]?.dynamite).map((m) => m.id) : [];
     // Across: the furthest walls, with a tile of paper either side, then zoomed out (SCROLL_ROOM) for paper to spare.
     const fit = right + 3 - (left - 2), vw = fit * SCROLL_ROOM;
-    return { ink, shut, marks, people: people.map((q) => ({ ...q, at: { ...q.at } })), trail: trail.slice(), x0: left - 2 - (vw - fit) / 2, vw };
+    return { ink, shut, marks, quest, people: people.map((q) => ({ ...q, at: { ...q.at } })), trail: trail.slice(), x0: left - 2 - (vw - fit) / 2, vw };
   });
   // Opened at you (or your room).
   const box = useRef<HTMLDivElement>(null);
@@ -169,6 +172,12 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
           return (
             <g key={m.id} onClick={onPick ? () => onPick(m.id) : undefined} style={{ cursor: onPick ? "pointer" : undefined }}>
               {onPick && <circle cx={x} cy={y} r={6} fill="transparent" />}
+              {shown.quest.includes(m.id) && (
+                <circle cx={x} cy={y} r={5} fill="none" stroke={INK.quest} strokeWidth={1.1} data-quest="storehouse">
+                  <animate attributeName="r" values="4.6;6;4.6" dur="1.6s" repeatCount="indefinite" />
+                  <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="1.6s" repeatCount="indefinite" />
+                </circle>
+              )}
               <circle cx={x} cy={y} r={3.6} fill={INK.mark} stroke={m.here ? INK.you : INK.edge} strokeWidth={m.here ? 0.9 : 0.5} />
               {art
                 ? <image href={art} x={x - 2.6} y={y - 2.6} width={5.2} height={5.2} style={{ imageRendering: "pixelated" }} />

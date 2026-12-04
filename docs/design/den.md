@@ -178,7 +178,7 @@ fields optional with defaults.
    the name `dynamite`, so whoever had the dynamite has the stone). In the new Den he sets it in the old wall's
    socket and the whole wall moves away. (In the old Den, removed 2026-11-24, he used it on a rubbled doorway.)
 2. ✅ **Storehouse.** Once the quest is accepted and until you have the stone, a Labyrinth's
-   Large Room is always a Storehouse, always marked on the scroll from the start (no extra room).
+   Large Room is always a Storehouse, always marked on the scroll from the start (no extra room), ringed in pulsing teal till the stone's taken (the user, 2026-12-04).
    In the Deep (2 large rooms) only one is. The first-quest run has no large room. The stone
    lies among its crates and barrels (glowing teal). Taking it is permanent: rooms go back to normal and you
    can't get a second one. 🧪 Its usual mini-boss guard chance stays (the stone waits until the
