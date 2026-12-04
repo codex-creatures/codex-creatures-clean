@@ -74,4 +74,19 @@ describe("the thinking AI weighs entry hazards and likely swaps", () => {
     }
     expect(swaps).toBeLessThanOrEqual(1);
   });
+
+  it("sees the end of a slow tank race: it swaps out of one it's losing to a teammate that wins it, and stays in one it's winning", () => {
+    // (The user, 2026-12-05, after a ranked match: "everyone can see I'd win if we both just spam basic moves", and
+    // the rival never swapped.) Armour so heavy each hit chips about 1.4%: the race runs 70 rounds, far past the lookahead.
+    const tank = (melee: number) => big(buildFighter(CREATURE_BY_ID.moss_wolf, { melee, ranged: melee, magic: melee }, { mDef: 100, rDef: 100, magDef: 100 }, ["Strike"]));
+    const losing = () => createBattle([tank(22)], [tank(20), tank(24)]); // B's tank loses the race slowly; its teammate wins it narrowly
+    const winning = () => createBattle([tank(20)], [tank(22), tank(22)]); // B's tank is winning and its teammate's no better: no reason to take a free hit
+    let swapsLosing = 0, swapsWinning = 0;
+    for (let i = 0; i < 8; i++) {
+      if (chooseAiAction(losing(), "B", "hard").kind === "swap") swapsLosing++;
+      if (chooseAiAction(winning(), "B", "hard").kind === "swap") swapsWinning++;
+    }
+    expect(swapsLosing).toBeGreaterThanOrEqual(7);
+    expect(swapsWinning).toBeLessThanOrEqual(1);
+  });
 });

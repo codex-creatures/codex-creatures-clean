@@ -32,12 +32,12 @@ export type AiOptions = {
 };
 
 // ── Matchup reading (what the auto-battler "thinks") ───────────────
-function expectedDamage(atk: Fighter, def: Fighter): number {
+export function expectedDamage(atk: Fighter, def: Fighter): number {
   const s = chooseSkill(atk, def);
   return s ? calcDamage(s, atk, def, false).damage : 0;
 }
 
-function hitsToKo(atk: Fighter, def: Fighter): number {
+export function hitsToKo(atk: Fighter, def: Fighter): number {
   const d = expectedDamage(atk, def);
   return d <= 0 ? Infinity : Math.ceil(def.hp / d);
 }

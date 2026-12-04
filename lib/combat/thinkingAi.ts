@@ -19,8 +19,8 @@ import {
   activeOf, affordableSkills, attackTargets, cloneBattle, fieldOf, other, resolveRound, sendInReplacement, swapTargets,
   type BattleAction, type BattleState, type SideKey,
 } from "./battle";
-import { aiChooseAction, aiChooseReplacement } from "./teamBattle";
-import { OFF_RACE_USE, poisonImmune } from "./engine";
+import { aiChooseAction, aiChooseReplacement, expectedDamage } from "./teamBattle";
+import { OFF_RACE_USE, effectiveAgil, poisonImmune } from "./engine";
 
 export type AiLevel = "easy" | "normal" | "hard" | "master";
 
@@ -60,14 +60,41 @@ function candidates(state: BattleState, key: SideKey): BattleAction[] {
   return acts;
 }
 
-// How good the position is for `key`: a win/loss outweighs any HP lead.
+// How good the position is for `key`: a win/loss outweighs any HP lead. The two creatures on the
+// field have their race played to its end first (RACE_WEIGHT of it): a tank-against-tank slugfest
+// takes 40 rounds, far past the lookahead, and until 2026-12-05 the AI couldn't see it was losing
+// one (the user, after a ranked match: "everyone can see I'd win if we both just spam basic moves",
+// and the rival never swapped) because 8 rounds of chip damage weighed less than the swap penalty.
+export const RACE_WEIGHT = 1;
 function evaluate(state: BattleState, key: SideKey): number {
   if (state.winner) return state.winner === key ? 2 : state.winner === "draw" ? 0 : -2;
+  const race = raceEnd(state);
   const hp = (k: SideKey) => {
-    const team = state.sides[k].team;
-    return team.reduce((t, f) => t + f.hp / f.maxHp, 0) / team.length;
+    const side = state.sides[k], team = side.team;
+    return team.reduce((t, f, i) => t + (i === side.active && race ? race[k] : f.hp) / f.maxHp, 0) / team.length;
   };
   return hp(key) - hp(other(key));
+}
+
+// Where the race between the two active creatures ends if both keep hitting (teamBattle's reading
+// of a matchup): the loser's HP goes, the winner loses what it takes meanwhile. Not with a boss
+// (a script, not a race) or an ambush pair on the field.
+function raceEnd(state: BattleState): Record<SideKey, number> | null {
+  const A = state.sides.A, B = state.sides.B;
+  if (A.boss || B.boss || fieldOf(A).length > 1 || fieldOf(B).length > 1) return null;
+  const a = activeOf(A), b = activeOf(B);
+  if (a.hp <= 0 || b.hp <= 0) return null;
+  const dA = expectedDamage(a, b), dB = expectedDamage(b, a);
+  if (dA <= 0 && dB <= 0) return null;
+  const aNeeds = dA > 0 ? Math.ceil(b.hp / dA) : Infinity, bNeeds = dB > 0 ? Math.ceil(a.hp / dB) : Infinity;
+  const aFirst = effectiveAgil(a) >= effectiveAgil(b);
+  const aWins = aFirst ? aNeeds <= bNeeds : aNeeds < bNeeds;
+  // The loser lands one hit fewer than the winner needs if it strikes second.
+  const hitsTaken = aWins ? aNeeds - (aFirst ? 1 : 0) : bNeeds - (aFirst ? 0 : 1);
+  const end = aWins
+    ? { A: Math.max(1, a.hp - hitsTaken * dB), B: 0 }
+    : { A: 0, B: Math.max(1, b.hp - hitsTaken * dA) };
+  return { A: a.hp + (end.A - a.hp) * RACE_WEIGHT, B: b.hp + (end.B - b.hp) * RACE_WEIGHT };
 }
 
 // A cheap copy for imagined futures (no need to copy the log).

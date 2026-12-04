@@ -139,6 +139,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   last two rounds: `foeSwapChance`), since it sticks to whoever comes in; laying a hazard is worth more while the
   foe has creatures benched. Hard plays 48 futures an option (was 32: too few to tell a hazard's cost from the
   noise). Numbers: `HAZARD_SWAP_WEIGHT`, `DEBUFF_BONUS`, `HAZARD_LAY_BONUS`, `NUDGE_JITTER` in lib/combat/thinkingAi.ts 🧪.
+  Since 2026-12-05 each imagined future is scored with the race on the field played to its end first (`raceEnd`,
+  `RACE_WEIGHT`): the user watched a ranked rival's tank sit in a 40-round slugfest it was slowly losing ("everyone
+  can see I'd win if we both just spam basic moves"), because eight rounds of chip damage weighed less than the
+  swap penalty. Now it swaps to a teammate that wins the race, and still stays in one it's winning.
 - ✅ **Enemies' moves** (`enemyMoves`, `ENEMY_MOVE_LEVELS` in lib/dungeon/run.ts): its core moves,
   as yours (and now and then a rare cripple move it was born with). From Lv 5 a hybrid's empty
   fourth slot holds its second style's heavy move. (Until 2026-11-12 foes drew more of their race
