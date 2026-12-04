@@ -6,7 +6,7 @@ import { parseDenOptions, stepAngle, DEN_DEFAULTS, DEN_ANGLES } from "@/lib/den3
 import {
   denPlan, denShown, stations, strollAt, routeLoop, routeTime, strollBlocked, braziers, clampView, denArea, firstView, stationAt, denLights,
   placed, fitsFloor, floorFitter, footBox, GAP, LAMP_FOOT, FLOOR_SIZE, fitsWall, placeWall, nearestSlot, toLayout, snap, allReachable, fitMap, SNAP, LAMP_KEYS, FLOOR_START, WALL_START, SLOTS,
-  KLUTZ_LOOP, VISITOR_LOOP, STROLL, ROOM1, ROOM2, NOOK1, NOOK2, WALL_GAP, DIVIDE_X, PLAN_W, LOOK_PAST, type Station, type DenState, type Placed,
+  KLUTZ_LOOP, VISITOR_LOOP, STROLL, PIT_PACE, PIT_SAND, PIT_DUMMY, PIT_DUMMY_CLEAR, pitRoutes, ROOM1, ROOM2, NOOK1, NOOK2, WALL_GAP, DIVIDE_X, PLAN_W, LOOK_PAST, type Station, type DenState, type Placed,
 } from "@/lib/den3d/layout";
 
 const PITCH = Math.PI / 3;
@@ -228,6 +228,27 @@ describe("who strolls where", () => {
     expect(b.x).toBeCloseTo(a.x); expect(b.y).toBeCloseTo(a.y);
     expect(strollAt(0, r, STROLL.klutz).moving).toBe(false);
     expect(strollAt(STROLL.pause + 0.5, r, STROLL.klutz).moving).toBe(true);
+  });
+});
+
+describe("the pit's trainees", () => {
+  it("pace their own patch of sand, clear of the dummy, the pit's edge and each other, and mostly stand", () => {
+    const bad = new Set<string>();
+    for (let n = 1; n <= 3; n++) {
+      const routes = pitRoutes(n);
+      expect(routes.length).toBe(n);
+      // Each one's whole loop, sampled.
+      const walked = routes.map((r) => { const T = routeTime(r, PIT_PACE.speed, PIT_PACE.pause); return Array.from({ length: 240 }, (_, k) => strollAt((k * T) / 240, r, PIT_PACE.speed, PIT_PACE.pause)); });
+      walked.forEach((pts, i) => pts.forEach((p) => {
+        if (Math.abs(p.x) > PIT_SAND - 0.3 || Math.abs(p.y) > PIT_SAND - 0.5) bad.add(`${n} in: #${i} at the edge`);
+        if (Math.hypot(p.x - PIT_DUMMY.x, p.y - PIT_DUMMY.y) < PIT_DUMMY_CLEAR) bad.add(`${n} in: #${i} on the dummy`);
+        walked.forEach((q, j) => { if (j > i && q.some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 0.8)) bad.add(`${n} in: #${i} and #${j} meet`); });
+      }));
+      if (walked[0].filter((p) => !p.moving).length / 240 < 0.55) bad.add(`${n} in: pacing more than standing`);
+    }
+    expect([...bad]).toEqual([]);
+    expect(pitRoutes(5).length).toBe(3); // (never more than the pit holds)
+    expect(pitRoutes(0).length).toBe(1);
   });
 });
 

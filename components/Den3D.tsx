@@ -23,7 +23,7 @@ import { ROCK, type Floorplan, type Pt } from "@/lib/dungeon/floorplan";
 import {
   denPlan, denShown, denLit, denLights, stations, stationAt, strollAt, routeLoop, routeTime, strollBlocked, braziers, clampView, denArea, firstView,
   placed as placeAll, footBox, wallFoot, fitsFloor, fitsWall, placeWall, nearestSlot, toLayout, snap,
-  KLUTZ_LOOP, VISITOR_LOOP, STROLL, SCONCES, DEN_WALL, DIVIDE_X, ROOM1, ZOOM, DECOR, isLamp, fitMapper, SNAP, type FitMap, type Box,
+  KLUTZ_LOOP, VISITOR_LOOP, STROLL, PIT_PACE, pitRoutes, SCONCES, DEN_WALL, DIVIDE_X, ROOM1, ZOOM, DECOR, isLamp, fitMapper, SNAP, type FitMap, type Box,
   type Station, type DenState, type DenLayout, type Placed, type Route, type FloorKey, type WallKey, type SlotId,
 } from "@/lib/den3d/layout";
 import { loadDenLayout, saveDenLayout } from "@/lib/den3d/placement";
@@ -38,7 +38,8 @@ import { PROP_LEAN } from "@/components/Props3D";
 import { Place, MovingWall, SINK } from "@/components/Den3DPlaces";
 import { Decor3D } from "@/components/Decor3D";
 import { WALK_TILES, KIT_LIGHTS, WALK_STANDING_TORCH, STANDING_TORCH_U, STANDING_TORCH_FLAME } from "@/lib/sprites/walk";
-import { NPC_U } from "@/lib/world/objects";
+import { NPC_U, FOE_SIZE5_U } from "@/lib/world/objects";
+import { sizeHeight } from "@/lib/creatures/sizes";
 import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 import { artFor } from "@/lib/sprites/art";
 import { COLLECTOR, ENCHANTRESS, LIBRARIAN, MERCHANT } from "@/lib/sprites/props";
@@ -79,7 +80,7 @@ const LEAVE_MS = 4000;    // ms after a tap on a place before the Den draws agai
 
 export type Den3DProps = {
   caged?: string; klutz: KlutzMode; klutzNews: boolean; highlight?: ObjId; rubble: Rubble; onBlast?: () => void;
-  tavern: TavernQuest; pit?: { ready: boolean }; tavernNews: boolean; boardNews: boolean | "daily"; crateNews: boolean; cageNews: boolean;
+  tavern: TavernQuest; pit?: { ready: boolean; who?: string[] }; tavernNews: boolean; boardNews: boolean | "daily"; crateNews: boolean; cageNews: boolean; // pit.who: the species training in it, a slot each
   shack?: boolean;       // Klutz's place still the broken-down shack (lib/klutz.ts): drawn so till it's repaired
   altarBroken?: boolean; // the Soul Altar not yet mended (lib/dungeon/run.ts altarMended): drawn cracked and cold
   options?: DenOptions;  // (the lab's; the game's are the player's own, from Settings)
@@ -424,7 +425,7 @@ function DenLive(p: Den3DProps & { nav: Nav; shown: boolean; keepView?: { curren
       <div ref={pad} style={{ position: "absolute", inset: 0, touchAction: "none", cursor: moving ? "grabbing" : "grab" }}>
         <Canvas resize={{ offsetSize: true }} orthographic flat gl={{ antialias: false, powerPreference: "high-performance" }} frameloop={p.shown && !leaving ? "always" : "never"}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
-          <DenWorld pitch={pitch} across={across} state={state} placed={now} plan={plan} shown={shown} list={list} walkers={walkers} caged={p.caged} klutz={p.klutz}
+          <DenWorld pitch={pitch} across={across} state={state} placed={now} plan={plan} shown={shown} list={list} walkers={walkers} caged={p.caged} klutz={p.klutz} trainees={p.pit?.who ?? []}
             movingKey={moving && !moving.ok ? moving.key : null}
             foot={moving ? { box: moving.kind === "wall" ? wallFoot(moving.key as WallKey, moving.slot!) : footBox(moving.key as FloorKey, moving.at), ok: moving.ok } : null} pressedKey={moving ? null : pressed} fit={moving ? fit : null} stoneReady={p.rubble === "dynamite"}
             viewRef={view} spanRef={span} glideRef={glide} cameraRef={camera} labelsRef={labels} movedAtRef={movedAt} />
@@ -493,8 +494,8 @@ function walkerAt(walkers: Walker[], p: Pt, pitch: number): Walker | undefined {
 }
 
 // ── The scene ──
-function DenWorld({ pitch, across, state, placed, plan, shown, list, walkers, caged, klutz, movingKey, foot, pressedKey, fit, stoneReady, viewRef, spanRef, glideRef, cameraRef, labelsRef, movedAtRef }: {
-  pitch: number; across: number; state: DenState; placed: Placed; plan: Floorplan; shown: Uint8Array; list: Station[]; walkers: Walker[]; caged?: string; klutz: KlutzMode;
+function DenWorld({ pitch, across, state, placed, plan, shown, list, walkers, caged, klutz, trainees, movingKey, foot, pressedKey, fit, stoneReady, viewRef, spanRef, glideRef, cameraRef, labelsRef, movedAtRef }: {
+  pitch: number; across: number; state: DenState; placed: Placed; plan: Floorplan; shown: Uint8Array; list: Station[]; walkers: Walker[]; caged?: string; klutz: KlutzMode; trainees: string[];
   movingKey: string | null; foot: { box: Box; ok: boolean } | null; pressedKey: string | null; fit: { map: FitMap; rev: number } | null; stoneReady: boolean;
   viewRef: React.RefObject<Pt>; spanRef: React.RefObject<{ across: number; deep: number }>; glideRef: React.RefObject<{ from: Pt; to: Pt; at: number } | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; labelsRef: React.RefObject<Map<string, HTMLElement>>; movedAtRef: React.RefObject<number | null>;
@@ -519,7 +520,8 @@ function DenWorld({ pitch, across, state, placed, plan, shown, list, walkers, ca
   const ctx: Tick = { pitch, cameraRef, spanRef, glideRef, viewRef, movedAtRef, labelsRef, pix, size, opened: state.opened, centre, turn, lights, field, lastLight, v, list, walkers, stretch, klutz };
   useFrame((st) => denTick(st, ctx));
 
-  const pool = list.find((s) => s.key === "pool");
+  const pool = list.find((s) => s.key === "pool"), pit = list.find((s) => s.key === "training");
+  const inPit = trainees.filter((id) => !!CREATURE_SPRITES[id]);
   return (
     <>
       <DenRock pitch={pitch} plan={plan} seen={seen} field={field} centre={centre} />
@@ -562,6 +564,9 @@ function DenWorld({ pitch, across, state, placed, plan, shown, list, walkers, ca
         return <Upright src={art.src} x={pool.x + 0.3} y={pool.y} w={w} h={h} below={0} colour={tint(pool.x, pool.y)} />;
       })()}
       {walkers.map((w) => <DenWalker key={w.key} w={w} stretch={stretch} shade={shade} />)}
+      {/* The creatures training in the pit, each on its own patch of sand (the pit red while it's being moved, they with it). */}
+      {pit && pitRoutes(inPit.length).map((route, i) => inPit[i] && <Trainee key={`trainee:${i}:${inPit[i]}`} id={inPit[i]} pit={pit} route={route} lead={i * 11.3} stretch={stretch}
+        shade={movingKey === "training" ? () => NO.clone() : shade} />)}
       {state.opened && <MovingWall movedAt={movedAtRef} wallFace={KIT.north} />}
     </>
   );
@@ -716,11 +721,12 @@ function shadowOf(s: Station): { x: number; y: number; w: number; d: number } {
   if (s.turn) return { x: s.x + w / 2 - 0.1, y: s.y + SHADOW_FALL.y, w: 1.1, d: d + 0.3 };
   return { x: s.x + SHADOW_FALL.x, y: s.y + SHADOW_FALL.y, w: w * 1.12 + 0.25, d: d * 1.12 + 0.2 };
 }
-function Shadow({ x, y, w, d, follow }: { x: number; y: number; w: number; d: number; follow?: () => { x: number; y: number } }) {
+// `up`: how high it lies (just over the floor, or over the pit's sand).
+function Shadow({ x, y, w, d, follow, up = 0.004 }: { x: number; y: number; w: number; d: number; follow?: () => { x: number; y: number }; up?: number }) {
   const mesh = useRef<THREE.Mesh>(null);
-  useFrame(() => { if (follow && mesh.current) { const at = follow(); mesh.current.position.set(at.x + SHADOW_FALL.x * 0.5, 0.004, at.y + 0.08); } });
+  useFrame(() => { if (follow && mesh.current) { const at = follow(); mesh.current.position.set(at.x + SHADOW_FALL.x * 0.5, up, at.y + 0.08); } });
   return (
-    <mesh ref={mesh} raycast={() => null} position={[x, 0.004, y]} rotation={[-Math.PI / 2, 0, 0]} scale={[w, d, 1]} renderOrder={1}>
+    <mesh ref={mesh} raycast={() => null} position={[x, up, y]} rotation={[-Math.PI / 2, 0, 0]} scale={[w, d, 1]} renderOrder={1}>
       <planeGeometry />
       <meshBasicMaterial map={SHADOW_TEX} transparent depthWrite={false} toneMapped={false} />
     </mesh>
@@ -786,4 +792,26 @@ function DenWalker({ w, stretch, shade }: { w: Walker; stretch: number; shade: (
     return { x: at.x, y: at.y, facing: w.faces === "right" ? Math.PI - at.facing : at.facing, path: at.moving ? [at] : [] };
   };
   return <Stroller find={find} art={art} w={width} stretch={stretch} shade={shade} />;
+}
+
+// A creature training in the pit (the user, 2026-12-05): stood on the sand, now and then pacing to another spot of
+// its loop (lib/den3d/layout.ts PIT_LOOPS), its walk played if it has one (lib/sprites/creatures.ts CREATURE_WALKS),
+// its still slid along if not, as the Labyrinth's foes; facing the way it goes, its shadow with it. As tall as it
+// stands in the Labyrinth (its size), but kept within TRAINEE_MAX so the biggest still fit their patch of sand. 🧪
+const TRAINEE_MAX = { w: 1.3, h: 2 }; // u (the side patches' middles are 1.3 in from the sand's middle, 0.8 from its edge)
+const SAND_TOP = 0.03;                // the sand's thickness in the pits' recipes (feet and shadow sit on it)
+function Trainee({ id, pit, route, lead, stretch, shade }: { id: string; pit: Pt; route: Route; lead: number; stretch: number; shade: (x: number, y: number) => THREE.Color }) {
+  const art = artFor(CREATURE_SPRITES[id]);
+  if (!art) return null;
+  const h0 = FOE_SIZE5_U * sizeHeight(id), w0 = h0 * (art.w / art.h), fit = Math.min(1, TRAINEE_MAX.h / h0, TRAINEE_MAX.w / w0);
+  const h = h0 * fit * stretch, w = w0 * fit;
+  const now = () => { const a = strollAt(performance.now() / 1000 + lead, route, PIT_PACE.speed, PIT_PACE.pause); return { ...a, x: pit.x + a.x, y: pit.y + a.y }; };
+  return (
+    <>
+      <Shadow x={pit.x} y={pit.y} w={Math.min(w * 0.9, 1)} d={0.3} up={SAND_TOP + 0.004} follow={now} />
+      <Upright src={art.src} x={pit.x} y={pit.y} w={w} h={h} below={-SAND_TOP} colour={() => { const g = now(); return shade(g.x, g.y); }}
+        follow={() => { const g = now(); return { x: g.x, y: g.y, flip: (Math.cos(g.facing) > 0.1) !== (art.faces === "right"), moving: g.moving }; }}
+        walk={art.walk && { anim: art.walk, artW: art.w, artH: art.h }} />
+    </>
+  );
 }

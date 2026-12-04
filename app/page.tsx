@@ -58,7 +58,9 @@ export default function Home() {
   const klutzNews = game.hydrated && (klutzHasNews(game.quest) || (game.scanTipDue && !game.scanTipRead) || (klutzHelping(game.quest) && pointsFree(game.klutz) > 0)
     || klutzFirstStep(game.quest, game.equipment[KLUTZ_DROP_ID], !!game.klutz.expedition || !!game.klutz.trips?.length) !== null); // (till his first trip)
   const rubble = game.tavern.blasted ? "open" : canBlast(game.tavern) ? "dynamite" : "shut";
-  const pit = hasPit(game.tavern) ? { ready: game.hydrated && game.trainingStatuses(now).some((x) => x.full) } : undefined;
+  // (who: the creatures training in it, drawn on its sand.)
+  const inPit = game.hydrated ? game.trainingStatuses(now) : [];
+  const pit = hasPit(game.tavern) ? { ready: inPit.some((x) => x.full), who: inPit.flatMap((x) => (x.creature.creatureId ? [x.creature.creatureId] : [])) } : undefined;
   const tavernNews = game.hydrated && tavernVisitors(game.tavern, now).some((v) => visitorNews(game.tavern, v, now));
   // The board opens where the reward is: on the campaign only for one you can take this moment (lib/campaign.ts
   // claimReady; a codex crate with no room on the bookcase doesn't count); else on today's quests when one's to

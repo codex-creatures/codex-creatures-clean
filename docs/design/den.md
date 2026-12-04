@@ -140,6 +140,12 @@ the old Den hung once `headUp`, lib/tavern.ts, says so.)
   can have its name over it (Settings → The Den → Names; off by default since 2026-12-02, the user: the places are known
   by sight; names that would overlap move apart), and a ❗ where something's waiting shows its name either way; Klutz's
   tour lights a place's name and glides the view to it (`den-<id>` marks, the old Den's ids: lib/den3d/objects.ts).
+- **In the pit** (✅ the user, 2026-12-05): a creature training in the Sparring or Training Pit stands on its sand, as
+  tall as it stands in the Labyrinth (kept within `TRAINEE_MAX`), and now and then paces to another spot of its loop
+  (`PIT_LOOPS`, lib/den3d/layout.ts; slow and mostly stood, 🧪 `PIT_PACE`), its walk played if it has one, facing the way
+  it goes, its shadow with it. One alone has the run of the sand round the dummy; two or three keep to their own
+  patch (west, east, behind the dummy), clear of the dummy, the stones and each other. They go with the pit when it's
+  moved, and a tap on them is a tap on the pit. The lab's Den has a "Training" switch for 0 to 3.
 - **Who's about:** Klutz strolls round room 1 when he's home, rests in the pool while he heals, and is gone
   while he's out (his shack's name gets his ❗ then). Visitors stroll round the whole Den once it's open
   (`VISITOR_LOOP`); tap one for their wares.

@@ -489,6 +489,26 @@ export function strollAt(t: number, r: Route, speed: number, pause = STROLL.paus
 export const routeTime = (r: Route, speed: number, pause = STROLL.pause) =>
   r.pts.reduce((s, p, i) => { const q = r.pts[(i + 1) % r.pts.length]; return s + Math.hypot(q.x - p.x, q.y - p.y) / speed + (r.stop[i] ? pause : 0); }, 0);
 
+// ── The pit's trainees ──
+// A creature training in the Sparring or Training Pit (lib/trainingPit.ts) stands on its sand and now and then
+// paces to another spot (the user, 2026-12-05). Spots are from the pit's middle in its recipe's units (x east,
+// y south: the dummy at PIT_DUMMY, the sand PIT_SAND either way, the stones and spears along its south edge), one
+// loop a trainee, by how many are in it: one alone has the run of the sand round the dummy; two or three keep to
+// their own patch (west, east, behind the dummy), so none stands in another. Slow and mostly stood (🧪 PIT_PACE).
+export const PIT_PACE = { speed: 0.35, pause: 10 }; // u a second; s stood at each spot
+export const PIT_SAND = 2.1, PIT_DUMMY: Pt = { x: 0, y: -0.1 }, PIT_DUMMY_CLEAR = 0.6;
+export const PIT_LOOPS: Pt[][][] = [
+  [[{ x: -1.3, y: 0.9 }, { x: -1.3, y: -1.3 }, { x: 1.2, y: -1.3 }, { x: 1.3, y: 0.9 }, { x: 0, y: 1.4 }]],
+  [[{ x: -1.3, y: 0.9 }, { x: -1.3, y: -1.3 }, { x: -0.7, y: 1.4 }], [{ x: 1.3, y: 0.9 }, { x: 1.2, y: -1.3 }, { x: 0.7, y: 1.4 }]],
+  [[{ x: -1.3, y: 0.8 }, { x: -1.3, y: -0.6 }, { x: -0.8, y: 1.4 }], [{ x: 1.3, y: 0.8 }, { x: 1.3, y: -0.6 }, { x: 0.8, y: 1.4 }],
+    [{ x: 0.7, y: -1.5 }, { x: -0.7, y: -1.5 }, { x: 0, y: -1.1 }]],
+];
+// The loops for `n` in the pit (never more than it holds), each stopping at every spot.
+export function pitRoutes(n: number): Route[] {
+  const loops = PIT_LOOPS[Math.min(PIT_LOOPS.length, Math.max(1, n)) - 1];
+  return loops.map((pts) => ({ pts, stop: pts.map(() => true) }));
+}
+
 // ── The camera ──
 // How far the camera may look past the Den's walls, into the dark rock round it (the user, 2026-11-19: "see
 // more black on each side, so it feels like you can really look above the places"): u either side, and above.
