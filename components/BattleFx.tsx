@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SideKey } from "@/lib/combat/battle";
 import type { CombatClass } from "@/lib/creatures/creatureData";
-import { FLIGHT_MS, FX_MODE, FX_PACKS, FX_TINT, LOB_MS, fxMs, moveFx, type FxClip, type FxName, type FxTint } from "@/lib/fx/moveFx";
+import { FLIGHT_MS, FX_MODE, FX_PACKS, FX_TINT, LOB_MS, fxMs, moveFx, withIgnite, type FxClip, type FxName, type FxTint } from "@/lib/fx/moveFx";
 import { AtFeet, BeamLine, Flight, type Clip, type Pt } from "./FxClip";
 
 // The effects were drawn on the Moss Wolf, 65 art pixels tall: on a creature they grow with its height on
@@ -17,8 +17,8 @@ const MADE_ON_H = 65;
 const K_MIN = 0.8, K_MAX = 3.2;
 const LOB_ARC = 70; // px a lobbed rock rises
 
-// One move being shown: who used it on whom.
-export type FxShow = { id: number; side: SideKey; attacker?: number; target?: number; move: string; style: CombatClass };
+// One move being shown: who used it on whom (ignited: it set the cloud under the target alight).
+export type FxShow = { id: number; side: SideKey; attacker?: number; target?: number; move: string; style: CombatClass; ignited?: boolean };
 type Spot = { feet: Pt; mid: Pt; k: number };
 
 // Where a creature stands on the stage, in px from the stage's top left.
@@ -79,13 +79,13 @@ export default function BattleFx({ show, stage }: { show: FxShow | null; stage: 
   }, [show?.id, stage]);
   if (!show || !spots || spots.id !== show.id) return null;
 
-  const f = moveFx({ name: show.move, type: show.style });
+  const f = withIgnite(moveFx({ name: show.move, type: show.style }), show.ignited);
   const fromRight = show.side === "B";
   return (
     <div key={show.id} aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden", pointerEvents: "none", zIndex: 3 }}>
       <Effect name={f.fx} tint={f.tint} size={f.size} by={spots.by} at={spots.at} fromRight={fromRight} />
       {f.then && (
-        <Effect name={f.then.fx} tint={f.then.tint} by={spots.by} at={f.then.on === "self" ? spots.by : spots.at}
+        <Effect name={f.then.fx} tint={f.then.tint} size={f.then.size} by={f.then.on === "self" ? spots.by : spots.at} at={f.then.on === "self" ? spots.by : spots.at}
           fromRight={fromRight} delayMs={fxMs(f.fx)} />
       )}
     </div>

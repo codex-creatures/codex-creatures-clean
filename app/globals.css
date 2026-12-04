@@ -258,6 +258,11 @@ body {
 .ground-cloud span { font-size: 11px; color: #c9a8e6; text-shadow: 0 1px 0 #000; }
 .ground-caltrops { position: absolute; bottom: 9%; width: 34%; aspect-ratio: 5; transform: translateX(-50%); pointer-events: none; opacity: 0.9;
   background-image: radial-gradient(circle, #c9c5b8 0 1.5px, transparent 2px); background-size: 14px 9px; mask-image: radial-gradient(ellipse, #000 55%, transparent 72%); }
+/* The cloud set alight (Flame Spit): it flares orange as the shot lands, flickers, and burns out. */
+.boss-cloud-fire { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
+  background: radial-gradient(ellipse at 30% 75%, rgba(255,150,40,0.7), rgba(255,70,20,0.35) 45%, transparent 75%);
+  animation: boss-cloud-fire 1.8s 0.28s ease-out forwards; }
+@keyframes boss-cloud-fire { 0% { opacity: 0; } 12% { opacity: 1; } 25% { opacity: 0.7; } 38% { opacity: 1; } 55% { opacity: 0.8; } 100% { opacity: 0; } }
 .boss-cloud-tag { position: absolute; left: 6px; top: 6px; z-index: 3; padding: 2px 6px; font-size: 12px; color: #9be15d;
   background: rgba(10,8,8,0.82); border: 1px solid #9be15d; white-space: nowrap; }
 .boss-clue {
@@ -273,6 +278,7 @@ body {
   .hp-fill, .hp-trail { transition: none; }
   .boss-breathe, .boss-scuttle, .boss-float, .boss-torch, .boss-attack, .boss-hit, .boss-dodge,
   .boss-burst-left, .boss-burst-right, .boss-eye-rise, .boss-flash { animation: none; }
+  .boss-cloud-fire { animation: none; opacity: 0.6; }
   .boss-collapse { animation: none; opacity: 0; }
 }
 

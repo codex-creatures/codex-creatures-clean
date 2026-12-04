@@ -232,13 +232,19 @@ describe("the Hydra", () => {
       resolveRound(s, { A: slash(), B: pass });
       vi.restoreAllMocks();
       const hit = s.log.slice(from).find((e) => e.type === "attack" && e.side === "B");
-      return { hit: hit?.type === "attack" ? hit : undefined, cloud: (s.sides.A.ground ?? []).some((g) => g.kind === "cloud") };
+      return { hit: hit?.type === "attack" ? hit : undefined, cloud: (s.sides.A.ground ?? []).some((g) => g.kind === "cloud"), events: s.log.slice(from) };
     };
     const lit = spit(false), weak = spit(true), geo = spit(false, true);
     expect([lit.hit?.skill.name, lit.hit?.attackerIndex, weak.hit?.skill.name]).toEqual(["Flame Spit", 0, "Flame Spit"]);
     expect(lit.cloud).toBe(false);
     expect(lit.hit!.damage).toBeGreaterThanOrEqual(weak.hit!.damage * 1.8);
     expect(geo.hit!.damage).toBe(weak.hit!.damage);
+    // On screen (BattleScreen plays the log in order): the hit, marked as setting the cloud alight while it still
+    // lies there, then the cloud gone, then its fire. A shot with no cloud to light isn't marked.
+    const order = lit.events.filter((e) => (e.type === "attack" && e.side === "B") || (e.type === "ground" && e.side === "A") || (e.type === "effect" && e.kind === "burst"))
+      .map((e) => e.type === "attack" ? `hit${e.ignited ? " ignited" : ""}` : e.type === "ground" ? `ground ${e.ground.some((g) => g.kind === "cloud") ? "cloud" : "clear"}` : "fire");
+    expect(order).toEqual(["hit ignited", "ground clear", "fire"]);
+    expect([weak.hit!.ignited, geo.hit!.ignited]).toEqual([undefined, undefined]);
   });
 
   it("a creature sent in after a knockout breathes the cloud in too", () => {

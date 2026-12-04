@@ -50,7 +50,7 @@ import { sizeHeight, smallerHeight } from "@/lib/creatures/sizes";
 import Glyph from "./Glyph";
 import { loadTavern } from "@/lib/tavern";
 import { trainingIds } from "@/lib/trainingPit";
-import { MOVE_FX, fxHitMs, moveFx, moveFxMs } from "@/lib/fx/moveFx";
+import { MOVE_FX, fxHitMs, moveFx, moveFxMs, withIgnite } from "@/lib/fx/moveFx";
 import BattleFx, { type FxShow } from "./BattleFx";
 
 // Fighters face each other: yours (on the left) look right, theirs look left.
@@ -115,7 +115,7 @@ export type Match = {
 // when a side has two on the field.
 export type Fx =
   | { id: number; kind: "attack"; side: SideKey; damage: number; precise: boolean; missed: boolean; crippled: boolean;
-      attackerIndex?: number; targetIndex?: number; evaded?: boolean; landed?: Landed;
+      attackerIndex?: number; targetIndex?: number; evaded?: boolean; landed?: Landed; ignited?: boolean;
       caption: string; move: string; style: Skill["type"] } // caption: who used it ("Foe's Moss Wolf used"); move: what, in its style's colour
   | { id: number; kind: "swap" | "sendIn" | "faint"; side: SideKey }
   | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string } // move: a move used on itself (Meditate…)
@@ -331,18 +331,18 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
       setView(shown);
       setFx(e.type === "attack"
         ? { id: ++n, kind: "attack", side: e.side, damage: e.damage, precise: e.precise, missed: e.missed, crippled: e.crippled,
-            attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used`,
+            attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, ignited: e.ignited, caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used`,
             move: e.skill.name, style: e.skill.type,
             landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]) }
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
             ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
-            text: e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} BURST!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
-            color: e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
+            text: e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
+            color: e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" || (e.kind === "burst" && e.text.includes("cloud")) ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
         : { id: ++n, kind: e.type, side: e.side });
       if (e.type === "attack") buzz(attackHaptic(e)); // (Settings → Vibration; off unless switched on)
       // A move's step lasts as long as its effect (components/BattleFx.tsx), so they play one at a time.
-      const moveShow = e.type === "attack" ? moveFx(e.skill) : e.type === "effect" && e.kind === "self" ? MOVE_FX[selfMove(e.text)] : undefined;
+      const moveShow = e.type === "attack" ? withIgnite(moveFx(e.skill), e.ignited) : e.type === "effect" && e.kind === "self" ? MOVE_FX[selfMove(e.text)] : undefined;
       const base = e.type === "attack" ? STEP_MS.attack : e.type === "lineup" && e.text ? STEP_MS.phase : STEP_MS.other;
       await sleep(moveShow ? Math.max(base, moveFxMs(moveShow) + FX_TAIL_MS) : base);
       if (!alive.current) return;
@@ -429,6 +429,8 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   const locked = tutorialLocked(match) && you.active === 0;
   // The witch's illness biting: the screen shakes.
   const ill = fx?.kind === "effect" && fx.text.includes("ILLNESS");
+  // A poison cloud set alight (Flame Spit, Emulate): the hit, then the fire it lets loose (BossStage shows the lair's own).
+  const ignite = (fx?.kind === "attack" && !!fx.ignited) || (fx?.kind === "effect" && fx.text.includes("CLOUD FIRE"));
   const act = (a: Parameters<typeof onAct>[0]) => { setOpen(null); onAct(a); };
   // Something from the bag: taken out only if the fight will take it. (Left open while a round played, the bag
   // offered an Elixir on the creature just knocked out, waiting to be replaced: the round never ran, and the
@@ -477,7 +479,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   // In a room (one foe, or an ambush's two): the room fills the whole stage, banners float over it.
   const roomStage = !foe.boss;
   // The move this step shows, for its effect (components/BattleFx.tsx).
-  const fxShow: FxShow | null = fx?.kind === "attack" ? { id: fx.id, side: fx.side, attacker: fx.attackerIndex, target: fx.targetIndex, move: fx.move, style: fx.style }
+  const fxShow: FxShow | null = fx?.kind === "attack" ? { id: fx.id, side: fx.side, attacker: fx.attackerIndex, target: fx.targetIndex, move: fx.move, style: fx.style, ignited: fx.ignited }
     : fx?.kind === "effect" && fx.move && MOVE_FX[fx.move] ? { id: fx.id, side: fx.side, attacker: fx.index, move: fx.move, style: "magic" } : null;
 
   return (
@@ -496,6 +498,9 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
           <div className="stone-panel pixel-font battle-banner" style={{ color: "#d7a6ff", borderColor: "#b06cff" }}>
             🤢 Your {you.team[fx.index]?.name ?? "creature"} suffers an illness
           </div>
+        )}
+        {ignite && !foe.boss && (
+          <div className="stone-panel pixel-font battle-banner" style={{ color: "#ff9b4d", borderColor: "#ff9b4d" }}>🔥 The poison cloud bursts into flames!</div>
         )}
         {phaseText && !foe.boss && (
           <div className="stone-panel pixel-font battle-banner" style={{ color: "#ffd66e", borderColor: "#ffd66e" }}>⚠️ {phaseText}</div>
@@ -852,7 +857,7 @@ export function fighterFx(side: SideKey, slot: number, fx: Fx | null): { anim: s
     if (fx.kind === "attack" && fx.side !== side && isMe(fx.targetIndex)) {
       anim = fx.missed ? "anim-dodge" : "anim-hit";
       float = fx.missed ? { text: "MISS", color: "#bbb" }
-        : { text: `-${fx.damage}${fx.precise ? " PRECISE!" : ""}${fx.crippled ? " CRIPPLED!" : ""}`, color: fx.precise ? "#ffd84a" : fx.crippled ? "#d7a6ff" : STYLE_COLOR[fx.style],
+        : { text: `-${fx.damage}${fx.ignited ? " ×2 IGNITED!" : fx.precise ? " PRECISE!" : ""}${fx.crippled ? " CRIPPLED!" : ""}`, color: fx.ignited ? "#ff9b4d" : fx.precise ? "#ffd84a" : fx.crippled ? "#d7a6ff" : STYLE_COLOR[fx.style],
             sub: fx.landed && LANDED_TEXT[fx.landed] };
     }
     if ((fx.kind === "swap" || fx.kind === "sendIn" || fx.kind === "lineup") && fx.side === side) anim = "anim-swapin";

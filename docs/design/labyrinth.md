@@ -258,6 +258,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     your side it goes up in flames: **double damage**, and the cloud is gone (an ignite, as Emulate). Clear
     the cloud first (Cleanse, Flame Body…) and it's just the weak shot. A creature that can't burn (Geo,
     the Inner Fire stone: `burnImmune`) takes no more; Inner Fire heals from it, as from any fire move.
+    On screen (2026-12-04, the user: "make it clearer where the damage comes from"): the cloud stays
+    until the shot lands, then flames rise on the creature hit, the lair flares orange, a banner says the
+    cloud bursts into flames, the hit reads "×2 IGNITED!" and the fire that follows "CLOUD FIRE!" (the
+    attack event's `ignited`; the same for Emulate in a room fight).
   - **Heads grow back** 5 rounds after one goes down; another head going down starts the count
     again. One head grows back with 75% HP, two with 50% each. All three down at once kills it.
   - 🧪 Its numbers (head HP, attack, defences, the moves' damage) are Claude's, set against the

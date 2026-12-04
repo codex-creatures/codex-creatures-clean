@@ -65,6 +65,8 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
   const aiming = shown.filter((i) => t[i].hp > 0).length > 1; // more than one to choose from
   // The Minotaur with its horns lowered: next round it charges (bossAi.ts MINOTAUR).
   const horns = kind === "minotaur" && t.some((f) => f.hp > 0 && f.statuses.some((st) => st.id === "charged"));
+  // The Spitter's Flame Spit setting the cloud alight: the shot, then the fire it lets loose (two steps; one blaze).
+  const ignite = (fx?.kind === "attack" && !!fx.ignited) || (fx?.kind === "effect" && fx.text.includes("CLOUD FIRE"));
 
   // How a part reacts to this step: lunging, flinching, or nothing.
   const reaction = (i: number) => {
@@ -84,7 +86,8 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
       <div className="boss-torch boss-torch-left" />
       <div className="boss-torch boss-torch-right" />
       {scene === "eye" && <div key={`flash-${fx!.id}`} className="boss-flash" />}
-      {cloud > 0 && <div className="boss-cloud" />}
+      {cloud > 0 && !ignite && <div className="boss-cloud" />}
+      {ignite && <div className="boss-cloud-fire" />}
 
       <div className="boss-floor" />
       <GroundEffects ground={ground} at={{ left: "66%", width: "58%", bottom: `calc(${BOSS_BACK} - 8%)`, zIndex: 0 }} />
@@ -135,7 +138,8 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
       {/* Yours last: nearer, so in front where they overlap. */}
       {you}
 
-      {cloud > 0 && <div className="boss-cloud-tag pixel-font">☠️ Poison cloud · {cloud}</div>}
+      {cloud > 0 && !ignite && <div className="boss-cloud-tag pixel-font">☠️ Poison cloud · {cloud}</div>}
+      {ignite && <div className="boss-clue pixel-font" style={{ top: 46, fontSize: 13, color: "#ff9b4d", borderColor: "#ff9b4d" }}>🔥 The poison cloud bursts into flames! Double damage.</div>}
       {/* (The user, 2026-11-21: say plainly what the lowered horns mean. Below the move's own note at the top.) */}
       {horns && <div className="boss-clue pixel-font" style={{ top: 46, fontSize: 13 }}>🐂 The Minotaur charges up a huge swing! Next round it fells whoever stands in front of it. Choose who that is.</div>}
       {clue && <div key={`clue-${fx!.id}`} className="boss-clue pixel-font">{clue}</div>}

@@ -331,6 +331,7 @@ export type BattleEvent =
       poisoned?: StatusEffect; // Toxic Skin poisoned the attacker
       attackerIndex?: number; targetIndex?: number; crippleLoss?: number; crippleRounds?: number; hasted?: number;
       evaded?: boolean; venom?: StatusEffect; pounced?: boolean;
+      ignited?: boolean; // it set the cloud under the target alight (Flame Spit, Emulate): the screen shows it burn
       sealed?: number; soaked?: number; // rounds it can't swap out; share of defences it lost
       braced?: boolean; // the target's Brace took most of it (and is used up)
       armorFx?: string } // an armour set mechanic that kicked in on this hit
@@ -747,7 +748,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (fx?.kind === "execute" && target.hp < target.maxHp * fx.below) m *= 1 + fx.bonus;
         if (fx?.kind === "ambush" && target.hp >= target.maxHp) m *= 1 + fx.bonus;
         if (fx?.kind === "septic" && (target.statuses.some((s) => s.id === "bleed") || groundOf(foe, "blood") || groundOf(foe, "gore"))) m *= fx.mult;
-        if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target))) { m *= fx.mult; burnt = groundOf(foe, "cloud"); clearGroundLogged(state, foeKey, ["cloud"]); }
+        if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target))) { m *= fx.mult; burnt = groundOf(foe, "cloud"); } // (it burns away once the hit is logged, below)
         if (fx?.kind === "chain") m *= 1 + Math.min(fx.cap, fx.step * (streak.hits - 1));
         // Force Push: the caltrops under your team are hurled at the target (a share of its max HP, added after armour).
         if (fx?.kind === "forcepush" && groundOf(state.sides[key], "caltrops")) hurled = Math.max(1, Math.round(target.maxHp * fx.burst));
@@ -836,18 +837,20 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       // (a drain, a status, a burst, recoil…). Later parts are filled in below.
       const hit: Extract<BattleEvent, { type: "attack" }> = { type: "attack", side: key, attacker: actor.name, target: target.name, skill, damage, precise, missed, crippled, targetHpAfter: target.hp, attackerEnergyAfter: actor.energy,
         streak: { ...streak }, defenceIgnored: precise ? PRECISE_IGNORE : 0, attackerIndex: actorIdx, targetIndex: targetIdx, crippleLoss, crippleRounds: crippledFor, hasted,
-        evaded: evaded || undefined, venom, pounced: pounced || undefined, sealed, soaked, braced: brace ? true : undefined };
+        evaded: evaded || undefined, venom, pounced: pounced || undefined, ignited: burnt ? true : undefined, sealed, soaked, braced: brace ? true : undefined };
       const hitAt = state.log.length;
       state.log.push(hit);
       let burntOut = false; // (the burst below already knocked it out)
-      // Emulate: the cloud goes up in flames, one more tick of it as fire (so Toxic too).
-      if (burnt && target.hp > 0 && !fed) {
-        const fire = Math.min(target.hp - bossMinHp(state, foeKey, targetIdx), Math.max(1, Math.round(target.maxHp * burnt.tick * (burnt.boost ?? 1))));
+      // Emulate: the cloud goes up in flames, one more tick of it as fire (so Toxic too). The cloud is cleared
+      // only now, after the hit, so a fight on screen shows the cloud still there as the shot lands, then gone as its fire hits.
+      if (burnt) {
+        const fire = target.hp > 0 && !fed ? Math.min(target.hp - bossMinHp(state, foeKey, targetIdx), Math.max(1, Math.round(target.maxHp * burnt.tick * (burnt.boost ?? 1)))) : 0;
+        clearGroundLogged(state, foeKey, ["cloud"]);
         if (fire > 0) {
           target.hp -= fire;
           state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: `is caught as the cloud goes up in flames (${fire} damage)`, hp: target.hp, statuses: target.statuses.map((s) => ({ ...s })), kind: "burst", damage: fire });
-          if (target.hp <= 0) { knockedOut(state, foeKey, targetIdx); burntOut = true; }
         }
+        if (fire > 0 && target.hp <= 0) { knockedOut(state, foeKey, targetIdx); burntOut = true; }
       }
       // The 2026-11 codex moves (numbers on the moves: lib/creatures/codexMoves.ts).
       const changed: string[] = [];

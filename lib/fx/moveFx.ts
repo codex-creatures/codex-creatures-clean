@@ -35,7 +35,7 @@ export const FX_TINT: Record<FxTint, string | null> = {
 export const FX_SIZE = { small: 0.75, big: 1.25, biggest: 1.5 } as const;
 
 // then: a second effect straight after (on itself, or on the target), e.g. Vampiric Bite's drain.
-export type MoveFx = { fx: FxName; tint: FxTint; size?: number; then?: { fx: FxName; tint: FxTint; on: "self" | "target" } };
+export type MoveFx = { fx: FxName; tint: FxTint; size?: number; then?: { fx: FxName; tint: FxTint; on: "self" | "target"; size?: number } };
 const m = (fx: FxName, tint: FxTint = "plain", size?: number, then?: MoveFx["then"]): MoveFx => ({ fx, tint, ...(size ? { size } : {}), ...(then ? { then } : {}) });
 const { small, big, biggest } = FX_SIZE;
 
@@ -109,5 +109,9 @@ export function fxHitMs(name: FxName): number {
   const mode = FX_MODE[name];
   return mode === "fly" ? FLIGHT_MS : mode === "lob" ? LOB_MS : mode === "self" || mode === "ground" ? 0 : HIT_MS;
 }
+// A hit that sets a poison cloud alight (Flame Spit, Emulate: the attack event's ignited): once it lands, flames
+// rise where the target stands, so it's plain the fire (not just the shot) is what hurts.
+export const IGNITE_THEN: NonNullable<MoveFx["then"]> = { fx: "flames", tint: "own", on: "target", size: big };
+export const withIgnite = (f: MoveFx, ignited?: boolean): MoveFx => (ignited ? { ...f, then: IGNITE_THEN } : f);
 // A move's whole show: its effect and any second one after it.
 export const moveFxMs = (f: MoveFx) => fxMs(f.fx) + (f.then ? fxMs(f.then.fx) : 0);
