@@ -473,8 +473,13 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
   full for it has none to use. Drawn as a prop recipe (lib/props/recipes/vendor.json, through Decor3D `vendor`): its front a PixelLab
   drawing in the dungeon palette (public/sprites/props/vendor3d/front.png, 38 × 48, square on screen at 48 a unit as the
   bookcase's is, so it stands 0.79 × 2 × 0.5 u), its sides the shared stone tinted iron, outlined, toon lit, tinted by the
-  light where it stands; its three lamps are the game's to draw (WalkView3D `VendingMachine`), over the drawing's sockets,
-  turning purple, gold, blue once paid for, dark once sold out; a "!" over it till then. Samples: art/vendor-2026-12-06.
+  light where it stands. **Its light** is the game's to draw (WalkView3D `VendingMachine`, as flames and the altar's
+  halo are: the dungeon's light field has no colour): three glows in the glass, purple, gold and blue, sliding past each
+  other so the colours turn; a soft halo of the three spilling out in front; three pools of colour turning on the floor
+  round its foot; the three lamps by the coin slot taking turns at the colours; and the cabinet catches its own light
+  (`VENDOR.selfLit`), so in a pitch black room it shows (the user, 2026-12-06: "a pitch black room with the 3 colours
+  emitted from within the glass"). Lit from the moment you find it, paid for or not (its lure); dark for good once sold
+  out; a "!" over it till then. Samples: art/vendor-2026-12-06.
 - **Using it:** walk up and its window opens (components/dungeon/VendingWindow.tsx: one fixed shape). Put
   `VEND_ON` 50 gold in to turn it on (you need a free slot in your bag); its three things show with their prices,
   rolled when the run was made, each step of a range as likely as another (`VEND_PRICES`; the price says nothing

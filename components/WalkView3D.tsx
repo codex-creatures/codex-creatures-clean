@@ -45,7 +45,7 @@ import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
-import { Prop3D, Campfire, HealingGem, Glow, PROP_LEAN, type Tint } from "@/components/Props3D";
+import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
@@ -882,29 +882,70 @@ function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: numb
 
 // The vending machine (world version 24, lib/dungeon/vend.ts): its cabinet from its recipe (components/Decor3D.tsx
 // "vendor": lib/props/recipes/vendor.json, a PixelLab front on a box with the shared iron-tinted stone, outlined, toon lit,
-// tinted by the light where it stands), and its three lamps drawn here as flames are: on the right of its front, where the
-// drawing's sockets are (VENDOR.lamps: x across from the middle and height, u), taking turns at purple, gold and blue once
-// it's been paid for (VENDOR.turn a second), dim and still before, dark for good once it's sold out. The lamps glow: never tinted.
-export const VENDOR = { w: 0.791667, h: 2, d: 0.5, lamps: [[0.29, 1.375], [0.29, 1.21], [0.29, 1.0]] as [number, number][], lamp: [0.0625, 0.125], turn: 1.2 };
+// tinted by the light where it stands), and its light drawn here as flames and the altar's halo are (the dungeon's light
+// field has no colour, so a coloured light is additive glows in code). The user, 2026-12-06: "a pitch black room with the
+// three colours emitted from within the glass". So: three glows inside the glass (VENDOR.glass, from the drawing), purple,
+// gold and blue, sliding up and down past each other so the colours turn; a soft halo of the three spilling out in front;
+// three pools of colour on the floor turning round its foot; and the three lamps by the coin slot taking turns at the colours.
+// Lit from the moment you find it (its lure), dark for good once it's sold out. Glows are never tinted by the light.
+export const VENDOR = {
+  w: 0.791667, h: 2, d: 0.5,
+  glass: { x: -0.06, y: 1.33, w: 0.5, h: 0.92 },                     // the drawing's window, u from the middle of the foot
+  lamps: [[0.29, 1.375], [0.29, 1.21], [0.29, 1.0]] as [number, number][], lamp: [0.0625, 0.125],
+  inner: { size: [0.6, 0.48] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
+  selfLit: 0.42,                                                      // its own light on its cabinet: the tint never darker than this while it's lit
+  halo: { size: 2.4, spread: 0.3, opacity: 0.22 },                   // the spill in front
+  pool: { radius: 1.5, strength: 0.34, ring: 0.45, out: 0.4 },       // the pools on the floor, turning round the foot
+  turn: 1.2,                                                          // lamps: a step a second; glows: radians a second
+};
 export const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"]; // purple, gold, blue (the user)
+const TAU = Math.PI * 2;
 export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sold: boolean; stretch: number; colour?: () => THREE.Color }) {
-  const lamps = useRef<THREE.MeshBasicMaterial[]>([]);
+  void on; // (lit from the moment it's found, paid for or not: the lights are its lure)
+  // Its moving parts are found by name under one group each frame (no refs written while drawing).
+  const root = useRef<THREE.Group>(null);
   useFrame(() => {
-    const t = performance.now() / 1000;
-    lamps.current.forEach((m, i) => {
-      const c = new THREE.Color(VENDOR_LIGHTS[(i + Math.floor(t * VENDOR.turn)) % VENDOR_LIGHTS.length]);
-      if (sold) c.set("#15131a"); else if (!on) c.multiplyScalar(0.25);
-      m.color.copy(c);
-    });
+    const R = root.current;
+    if (!R) return;
+    const t = performance.now() / 1000, g = VENDOR.glass;
+    const mesh = (name: string) => R.getObjectByName(name) as THREE.Mesh | undefined;
+    const matOf = (m: THREE.Mesh) => m.material as THREE.MeshBasicMaterial;
+    for (let i = 0; i < 3; i++) {
+      const lamp = mesh(`lamp${i}`);
+      if (lamp) { const c = new THREE.Color(VENDOR_LIGHTS[(i + Math.floor(t * VENDOR.turn)) % VENDOR_LIGHTS.length]); if (sold) c.set("#15131a"); matOf(lamp).color.copy(c); }
+      const ph = t * VENDOR.turn + (i * TAU) / 3, sn = Math.sin(ph), k = 0.7 + 0.3 * Math.cos(ph); // (brightest as it passes the middle)
+      const a = mesh(`inner${i}`); if (a) { a.position.y = g.y + VENDOR.inner.swing * sn; matOf(a).opacity = sold ? 0 : VENDOR.inner.opacity * k; }
+      const h = mesh(`halo${i}`); if (h) { h.position.y = g.y + VENDOR.halo.spread * sn; h.position.x = g.x + VENDOR.halo.spread * Math.cos(ph) * 0.5; matOf(h).opacity = sold ? 0 : VENDOR.halo.opacity * k; }
+      const pool = R.getObjectByName(`pool${i}`);
+      if (pool) { const b = -t * VENDOR.turn * 0.5 + (i * TAU) / 3; pool.position.set(VENDOR.pool.ring * Math.cos(b), 0, VENDOR.pool.out + VENDOR.pool.ring * 0.6 * Math.sin(b)); pool.visible = !sold; }
+    }
   });
-  const [lw, lh] = VENDOR.lamp;
+  const [lw, lh] = VENDOR.lamp, front = VENDOR.d / 2;
+  // Its own light falls on it: in a dark room the cabinet and its window frame still show round the glow.
+  const floor = new THREE.Color(VENDOR.selfLit, VENDOR.selfLit, VENDOR.selfLit);
+  const cabinet = colour && !sold ? () => { const c = colour().clone(); c.r = Math.max(c.r, floor.r); c.g = Math.max(c.g, floor.g); c.b = Math.max(c.b, floor.b); return c; } : colour;
+  const glow = (name: string, w: number, h: number, c: string, z: number, opacity: number) => (
+    <mesh key={name} name={name} raycast={() => null} position={[VENDOR.glass.x, VENDOR.glass.y, z]} renderOrder={3}>
+      <planeGeometry args={[w, h]} /><meshBasicMaterial map={GLOW_TEX()} color={c} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
+    </mesh>
+  );
   return (
-    <group>
-      <Decor3D kind="vendor" stretch={stretch} colour={colour} />
+    <group ref={root}>
+      <Decor3D kind="vendor" stretch={stretch} colour={cabinet} />
       {VENDOR.lamps.map(([x, y], i) => (
-        <mesh key={i} raycast={() => null} position={[x, y, VENDOR.d / 2 + 0.012]} renderOrder={2}>
-          <planeGeometry args={[lw, lh]} /><meshBasicMaterial ref={(m) => { if (m) lamps.current[i] = m; }} color={VENDOR_LIGHTS[i]} depthWrite={false} />
+        <mesh key={i} name={`lamp${i}`} raycast={() => null} position={[x, y, front + 0.012]} renderOrder={2}>
+          <planeGeometry args={[lw, lh]} /><meshBasicMaterial color={VENDOR_LIGHTS[i]} depthWrite={false} />
         </mesh>
+      ))}
+      {/* In the glass: three colours sliding past each other. */}
+      {VENDOR_LIGHTS.map((c, i) => glow(`inner${i}`, VENDOR.inner.size[0], VENDOR.inner.size[1], c, front + 0.015, VENDOR.inner.opacity))}
+      {/* Spilling out in front. */}
+      {VENDOR_LIGHTS.map((c, i) => glow(`halo${i}`, VENDOR.halo.size, VENDOR.halo.size, c, front + 0.03, VENDOR.halo.opacity))}
+      {/* On the floor round its foot, turning. */}
+      {VENDOR_LIGHTS.map((c, i) => (
+        <group key={`p${i}`} name={`pool${i}`} position={[0, 0, VENDOR.pool.out]}>
+          <Glow colour={c} radius={VENDOR.pool.radius} strength={VENDOR.pool.strength} y={0.012 + i * 0.002} />
+        </group>
       ))}
     </group>
   );

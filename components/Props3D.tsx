@@ -269,7 +269,7 @@ function Table({ colour, outline, deck, glow }: { colour?: Tint; outline: boolea
 
 // A soft round glow on the floor (added to what's there, so it shows in the dark), as a candle's light
 // pools: full in the middle, fading out to `radius`. Gently pulsing.
-const GLOW_TEX = (() => {
+export const GLOW_TEX = (() => {
   let t: THREE.Texture | null = null;
   return () => {
     if (t) return t;

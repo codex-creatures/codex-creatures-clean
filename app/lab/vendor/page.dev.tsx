@@ -10,11 +10,11 @@ import type { VendorState } from "./VendorScene";
 
 const VendorScene = dynamic(() => import("./VendorScene"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
-const STATES: { state: VendorState; label: string }[] = [{ state: "off", label: "Lights off (unpaid)" }, { state: "on", label: "Lights on" }, { state: "sold", label: "Sold out" }];
+const STATES: { state: VendorState; label: string }[] = [{ state: "off", label: "Found (unpaid)" }, { state: "on", label: "Paid for" }, { state: "sold", label: "Sold out" }];
 
 export default function VendorLab() {
   const [state, setState] = useState<VendorState>("on");
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   const [spin, setSpin] = useState(false);
   const [reset, setReset] = useState(0);
   const btn = (on: boolean) => ({ minHeight: 44, padding: "0 12px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
@@ -28,15 +28,15 @@ export default function VendorLab() {
         {STATES.map((s) => <button key={s.state} style={btn(state === s.state)} onClick={() => setState(s.state)}>{s.label}</button>)}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 480 }}>
-        <button style={btn(dark)} onClick={() => setDark(!dark)}>Dark room {dark ? "on" : "off"}</button>
+        <button style={btn(dark)} onClick={() => setDark(!dark)}>Pitch black {dark ? "on" : "off"}</button>
         <button style={btn(spin)} onClick={() => setSpin(!spin)}>Turntable {spin ? "on" : "off"}</button>
         <button style={btn(false)} onClick={() => setReset((n) => n + 1)}>Reset view</button>
       </div>
       <p style={{ color: "#a89878", fontSize: 13, maxWidth: 480 }}>
         Its prop recipe (lib/props/recipes/vendor.json): a PixelLab front in the dungeon palette on a box with the shared
         iron-tinted stone, outlined and toon lit, 0.79 × 2 × 0.5 u; three lamps over the drawing&apos;s sockets take turns at
-        purple, gold and blue once it&apos;s paid for. &quot;Dark room&quot; tints it flat as the dungeon&apos;s torchlight would a few
-        tiles off. The other drawings are in art/vendor-2026-12-06. Drag to turn, wheel to zoom.
+        purple, gold and blue once it&apos;s paid for. Its light: three colours sliding past each other in the glass, a halo spilling out in front and three pools
+        turning on the floor, lit from the moment it&apos;s found, dark once sold out. &quot;Pitch black&quot; is a room beyond your torch. The other drawings are in art/vendor-2026-12-06. Drag to turn, wheel to zoom.
       </p>
     </div>
   );

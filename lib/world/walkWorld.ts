@@ -217,7 +217,7 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
     if (lever) out.push(thingOf({ key: `lever:${id}`, room: id, ...lever, def: "lever", state: r.pulled ? "down" : "up", open: !!r.pulled, lever: true, ...(r.pulled ? { inert: true as const } : {}) }));
     // (World version 24) The vending machine (lib/dungeon/vend.ts): tapped till it's sold out; its light's on once paid for.
     const vendor = r.vend ? placed.spot(`vendor:${id}`) : null;
-    if (vendor) out.push(thingOf({ key: `vendor:${id}`, room: id, ...vendor, def: "vendor", state: r.vend!.sold ? "sold" : r.vend!.on ? "on" : "off", open: !!r.vend!.sold, vend: true, glow: !!r.vend!.on && !r.vend!.sold, ...(r.vend!.sold ? { inert: true as const } : {}) }));
+    if (vendor) out.push(thingOf({ key: `vendor:${id}`, room: id, ...vendor, def: "vendor", state: r.vend!.sold ? "sold" : r.vend!.on ? "on" : "off", open: !!r.vend!.sold, vend: true, glow: !r.vend!.sold, ...(r.vend!.sold ? { inert: true as const } : {}) }));
     const shelf = placed.spot(`shelf:${id}`);
     if (shelf) out.push(thingOf({ key: `shelf:${id}`, room: id, ...shelf, def: "bookcase", state: shut(r.shelfSearched), open: !!r.shelfSearched, shelf: true }));
     // (World version 16) Groups of decor in its corners (in the way, nothing to use), and a storehouse's crates and barrels to search.
