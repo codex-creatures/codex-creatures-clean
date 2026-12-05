@@ -2114,8 +2114,8 @@
     "run": {
      "status": "exploring",
      "room": 0,
-     "at": null,
-     "done": false,
+     "at": "entrance",
+     "done": true,
      "opened": false,
      "sack": 0,
      "hp": {
@@ -2125,7 +2125,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "20ec1b366eb2694fdd1b867ef5dad92fb108c260"
+    "hash": "9362eb1fa62b400d7ca2e4357d3237936bb7454a"
    }
   },
   {
@@ -2144,8 +2144,8 @@
     "run": {
      "status": "exploring",
      "room": 0,
-     "at": null,
-     "done": false,
+     "at": "entrance",
+     "done": true,
      "opened": false,
      "sack": 0,
      "hp": {
@@ -2155,7 +2155,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "d58331018c36dc5f11adc125e834c4905a3c9506"
+    "hash": "b3fb5c9cc9100e06d3090249a6011e8774f0ce91"
    }
   },
   {
@@ -2174,8 +2174,8 @@
     "run": {
      "status": "exploring",
      "room": 0,
-     "at": null,
-     "done": false,
+     "at": "entrance",
+     "done": true,
      "opened": false,
      "sack": 0,
      "hp": {
@@ -2185,7 +2185,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "d58331018c36dc5f11adc125e834c4905a3c9506"
+    "hash": "b3fb5c9cc9100e06d3090249a6011e8774f0ce91"
    }
   },
   {
@@ -2204,8 +2204,8 @@
     "run": {
      "status": "retreated",
      "room": 0,
-     "at": null,
-     "done": false,
+     "at": "entrance",
+     "done": true,
      "opened": false,
      "sack": 0,
      "hp": {
@@ -2215,7 +2215,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "39ff7eeff539f989d9b6d0485f1f4759604ef25e"
+    "hash": "a12d99d0862ba4352dabd03f201fc0991f2f03ab"
    }
   },
   {
@@ -2232,7 +2232,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "17013d1089fd9c68fc0202a6896f01f12e2feb46"
+    "hash": "c9a608898ed763006125018c7aefb2bf9c887538"
    }
   }
  ]
