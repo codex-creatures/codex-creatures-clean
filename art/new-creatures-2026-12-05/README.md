@@ -30,6 +30,10 @@ more like something mythical instead of just a regular person."
 - Marksman: marksman3_A–D, fresh pixen draws (1 each): a carved mask (A), a bone skull mask (B), a beaked bird mask with
   antler twigs (C), a three-eyed mask with poison mist (D).
 
+**Round 4 (2026-12-06).** The user: "I like B but with A's head/mask. Also no pipe, just needs the blowgun."
+- marksman4_A: 3B re-headed by one `edit_image_pro_flash` text edit (6 gens); marksman4_B: the same with 3A as the reference
+  image (method=reference, 6 gens); marksman4_C/D: fresh pixen draws of the blend (1 each).
+
 Shown to the user on a private page (claude.ai/artifact/Ky66a6Ago8YcUnV5F2Qqmv) to pick one of each. Next, for the
 picks: the outline and colour check (scripts/art-check.mjs), trimming and mirroring to face left, the back view to the
 three-quarter standard, and a walk (both are two-legged).
