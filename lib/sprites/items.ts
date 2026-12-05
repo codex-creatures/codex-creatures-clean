@@ -55,7 +55,7 @@ export const GOLD_RARITY = "legendary" as const;
 export const BACKPACK_RARITY = "legendary" as const;
 export const POTION_RARITY = { potion: "rare", lesser: "common" } as const;
 
-// The vending machine's wares (lib/dungeon/vend.ts; drafts, 2026-12-06, awaiting the user's say: PIXELLAB.md): the Mystery
+// The vending machine's wares (lib/dungeon/vend.ts; approved by the user 2026-12-06: PIXELLAB.md): the Mystery
 // Box's seven trinkets (public/sprites/items/trinkets/<key>.png) and its three potions (items/vend/<key>.png).
 export const TRINKET_SPRITES: Record<TrinketKey, Sprite> = each<TrinketKey>(["horseshoe", "glasses", "rock", "hats", "sunglasses", "receipt", "nugget"], (k) => `trinkets/${k}`);
 export const VEND_POTION_SPRITES: Record<VendPotion, Sprite> = each<VendPotion>(["frenzy", "heal", "prejuice"], (k) => `vend/${k}`);

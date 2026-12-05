@@ -6,10 +6,10 @@ All Pro Flash, the dungeon palette, props/bookcase3d/front.png as the style imag
 - A–D (64 × 96, seeds 11, 22, 31, 44): the first round, drawn upright. The wrong density for a 3D face (a standing face shows
   at 24 pixels a unit of height, so a 2 u face is 48 tall), kept as designs.
 - E–G (48 × 48, seeds 31, 7, 58): round two, square on screen as the face shows, styled on C's upper part.
-- **F is in the game** as public/sprites/props/vendor3d/front.png (trimmed to 38 × 48: 0.79 u wide, 2 u tall). The user to judge;
+- **F is in the game** as public/sprites/props/vendor3d/front.png (trimmed to 38 × 48: 0.79 u wide, 2 u tall). Approved by the user 2026-12-06;
   swapping is one file and the recipe's crop.
 
 ## The wares' icons (items/)
 
 The seven trinkets and three potions, drawn as the game's item icons are (Pro Flash 64 × 64, seed 7, the Void Scythe as the
-style image). In the game as drafts (public/sprites/items/trinkets, items/vend) till the user says.
+style image). In the game (public/sprites/items/trinkets, items/vend); approved by the user 2026-12-06.

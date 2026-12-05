@@ -557,7 +557,7 @@ Made in PixelLab's VFX workbench (no credits), built round creatures/moss_wolf.p
 | stone.png | image 41a67f5b-d03e-4138-8b68-f57a1a0c76f7 (96²) | the dark stone backdrop, tiled at 2× under an 82% dark wash |
 | wood.png | image 874ac792-f3de-465b-bc40-271d21a9d5cb (96²) | the header's and dock's oak |
 
-## The vending machine (2026-12-06; the Labyrinth, world version 24; samples for the user to judge)
+## The vending machine (2026-12-06; the Labyrinth, world version 24; F approved by the user the same day)
 
 The machine's front for its prop recipe (lib/props/recipes/vendor.json; world/art-pipeline.md §6.6), drawn square on
 screen at 48 art pixels a unit as the 3D bookcase's front is (a standing face shows at 24 a unit of height under the
@@ -569,7 +569,7 @@ face, kept as designs; E–G at 48 × 48, round two, styled on C's upper part).
 |---|---|
 | props/vendor3d/front.png | job deee14d0-1850-4e2c-ae3c-7e36fbc41f5b (F, 48 × 48, seed 7; trimmed to 38 × 48). Round one: A 1cdbc477…, B 06b6524c…, C 62d54ce8…, D 79000aa2… (seeds 11, 22, 31, 44); round two: E 7a4d1f89… (seed 31), G cd228a4a… (seed 58) |
 
-## The vending machine's wares (2026-12-06; drafts in the game, awaiting the user's say)
+## The vending machine's wares (2026-12-06; approved by the user the same day)
 
 Icons for the Mystery Box's trinkets and the machine's potions (lib/dungeon/vend.ts), as the item icons are made: Pro Flash
 64 × 64, seed 7, items/void_scythe.png as the style image (outline, detail, shading; not its colours). Shown in the bag
