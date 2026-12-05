@@ -21,6 +21,15 @@ think there should be some vines around him or something. The tribesmen needs 4 
 - Marksman: marksman2_A–D, fresh pixen draws (1 each) with "his whole body shown … empty space above his head, below his
   feet" (A has grass tufts and D a grass patch to trim; all four are whole this time).
 
+**Round 3 (2026-12-06).** The user: "A for mazziki. For tribal marksman, I think we make it have a tribal mask and make it look
+more like something mythical instead of just a regular person."
+- **Mazziki = mazziki2_A** (the user's pick). art-check: outline present (20.8% dark), 48 colours, texture 1.45 (the Skinwing's
+  1.01; a reduce_colors to 40 is the usual step 1 if it reads soft). mazziki_back_1: its first back view, one
+  `edit_image_pro_flash` (seed 22, the round-2 wording from docs/design/art.md: "seen from BEHIND at a 45-degree angle …
+  a NEW standing pose"), for the user's yes or no.
+- Marksman: marksman3_A–D, fresh pixen draws (1 each): a carved mask (A), a bone skull mask (B), a beaked bird mask with
+  antler twigs (C), a three-eyed mask with poison mist (D).
+
 Shown to the user on a private page (claude.ai/artifact/Ky66a6Ago8YcUnV5F2Qqmv) to pick one of each. Next, for the
 picks: the outline and colour check (scripts/art-check.mjs), trimming and mirroring to face left, the back view to the
 three-quarter standard, and a walk (both are two-legged).

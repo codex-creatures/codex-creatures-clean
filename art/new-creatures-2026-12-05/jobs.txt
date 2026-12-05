@@ -14,3 +14,8 @@ marksman2_A 16d75517-cc2e-42e9-8839-640026a62d54
 marksman2_B 30523288-dee9-46dd-8091-e5dbdcaae9fb
 marksman2_C 9553e1f4-53ad-4fc3-9222-0c2d8b05579d
 marksman2_D c427973a-565a-4a50-b54d-4baf790a52bc
+marksman3_A ebcb6896-890d-4a90-b476-b6e10ae7b116
+marksman3_B a0bd11aa-e927-4d98-a506-10b2e61d8650
+marksman3_C e6e61fc9-aa0c-4789-8eab-28877adef7a3
+marksman3_D 91521644-f429-45d4-b3c4-f2d3e42d3f43
+mazziki_back_1 23371c68-7377-4b01-9fba-d7d826d40187
