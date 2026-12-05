@@ -22,7 +22,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import type { Pt } from "@/lib/dungeon/floorplan";
 import * as THREE from "three";
 import { roomAt } from "@/lib/dungeon/walk";
-import { torchReach, rubbleOf, showsRubble, fireInSight, TORCH_RADIUS, SCONCE_RADIUS, CANDLE_RADIUS, FALL_TIME, DUST_TIME, SHAKE_TIME, type Rubble } from "@/lib/dungeon/torch";
+import { torchReach, rubbleOf, showsRubble, fireInSight, thingLight, TORCH_RADIUS, SCONCE_RADIUS, CANDLE_RADIUS, FALL_TIME, DUST_TIME, SHAKE_TIME, type Rubble } from "@/lib/dungeon/torch";
 import { CAMPFIRE_LIGHT } from "@/lib/dungeon/campfire";
 import { ALARM_LIGHT, FADE_TIME } from "@/lib/dungeon/foes";
 import { FACINGS8, facingOf, facing8, STRIDE, type Facing8 } from "@/lib/dungeon/tileArt";
@@ -293,7 +293,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
     torch.current?.position.set(sim.me.x + 0.25, TORCH.height, sim.me.y - 0.1); // (held up beside you, not in front of your face)
     if (torch.current) torch.current.intensity = TORCH.power * torchFlame(now / 1000);
     // The nearest lit lights you've seen get the pool's real lights.
-    const lit = litLights(sim, live, layout, frame.current, closed);
+    const lit = litLights(sim, live, layout, frame.current, closed, things());
     pool.current.forEach((pl, i) => {
       if (!pl) return;
       const l = lit[i];
@@ -338,7 +338,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
   const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, sparkle };
   if (view.stone) return (
     <>
-      <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} />
+      <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} things={things} />
       {/* You: tinted by the light where you stand (the world's useFrame). */}
       <mesh ref={hero} raycast={() => null}><planeGeometry /><meshBasicMaterial alphaTest={0.5} side={THREE.DoubleSide} /></mesh>
       <FloorLife life={life} sim={sim} live={live} closed={closed} stretch={stretch} pitch={view.pitch} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} tiled={view.kit === "f"} />
@@ -377,7 +377,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
 // ALARM_LIGHT) and the people carrying a light.
 // The tunnels up drawn fallen in from where you are (dungeon3d.ts oneWayDoors): their wall torches go with them.
 const shownShut = (sim: WalkSim, live: WalkSim["live"], layout: Layout) => new Set(oneWayDoors(layout, live, sim.me, roomAt(sim.plan, sim.me)).map((d) => d.key));
-function litLights(sim: WalkSim, live: WalkSim["live"], layout: Layout, F: Frame | null, closed: Uint8Array): { x: number; y: number; r: number }[] {
+function litLights(sim: WalkSim, live: WalkSim["live"], layout: Layout, F: Frame | null, closed: Uint8Array, things: Thing[] = []): { x: number; y: number; r: number; cool?: boolean }[] {
   const gone = shownShut(sim, live, layout);
   const at = (l: { x: number; y: number }) => Math.round(l.y) * live.w + Math.round(l.x);
   const kept = (l: { x: number; y: number }) => sim.known[at(l)] === 1 && !closed[at(l)];
@@ -386,6 +386,8 @@ function litLights(sim: WalkSim, live: WalkSim["live"], layout: Layout, F: Frame
       ...sim.sconces.filter((c) => c.lit && torchThere(sim, c) && !gone.has(c.room)).map((c) => ({ x: c.x, y: c.y - (c.wall === "top" || !c.wall ? 0.4 : 0), r: SCONCE_RADIUS })),
       ...sim.candles.filter((c) => c.lit).map((c) => ({ x: c.x, y: c.y, r: CANDLE_RADIUS })),
       ...sim.fires.map((f) => ({ x: f.x, y: f.y, r: f.left > 0 ? CAMPFIRE_LIGHT : CAMPFIRE_LIGHT / 2 })),
+      // (World version 24) A vending machine's own light (cool: its colour), a lever's glowing knob (torch.ts thingLight).
+      ...things.flatMap((q) => { const r = thingLight(q); return r ? [{ x: q.x, y: q.y + (q.def === "vendor" ? 0.3 : 0), r, ...(q.def === "vendor" ? { cool: true } : {}) }] : []; }),
     ].filter(kept),
     ...[
       ...(F?.alarmed ?? []).map((f) => ({ x: f.x, y: f.y, r: ALARM_LIGHT })),
@@ -426,8 +428,17 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (witch?.()) { out.push(<Witch key={t.key} find={witch} stretch={stretch} shade={shade} />); continue; }
     // (World version 20) The lever that opens a sealed room, on the wall behind its spot; a "!" over it till it's pulled.
     if (t.def === "lever") {
-      out.push(<Mounted key={t.key} x={t.x} y={t.y - 0.5} up={LEVER.up}><Lever down={t.open} colour={shade && (() => shade(t.x, t.y))} /></Mounted>);
-      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER.up + 0.6} />);
+      const knob = t.open ? LEVER_ART.knobDown : LEVER_ART.knobUp;
+      out.push(
+        <Mounted key={t.key} x={t.x} y={t.y - 0.49} up={LEVER_ART.up}>
+          <Upright src={t.open ? LEVER_ART.down : LEVER_ART.upSrc} x={0} y={0} w={LEVER_ART.w} h={LEVER_ART.h * stretch} below={0} colour={shade && (() => shade(t.x, t.y))} />
+          {/* Its knob's glow (the drawing's knob is lit; torch.ts LEVER_RADIUS lights the floor by it). */}
+          <mesh raycast={() => null} position={[0, knob * stretch, 0.03]} renderOrder={3}>
+            <planeGeometry args={[LEVER_ART.glow, LEVER_ART.glow]} /><meshBasicMaterial map={GLOW_TEX()} color={LEVER_ART.glowColour} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        </Mounted>,
+      );
+      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER_ART.up + LEVER_ART.h * stretch + 0.3} />);
       continue;
     }
     // (World version 24) A room's vending machine (lib/dungeon/vend.ts), on its footprint; a "!" over it till it's sold out.
@@ -897,12 +908,12 @@ function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: numb
 // three pools of colour on the floor turning round its foot; and the three lamps by the coin slot taking turns at the colours.
 // Lit from the moment you find it (its lure), dark for good once it's sold out. Glows are never tinted by the light.
 export const VENDOR = {
-  w: 0.791667, h: 2, d: 0.5,
-  glass: { x: -0.06, y: 1.33, w: 0.5, h: 0.92 },                     // the drawing's window, u from the middle of the foot
-  lamps: [[0.29, 1.375], [0.29, 1.21], [0.29, 1.0]] as [number, number][], lamp: [0.0625, 0.125],
-  inner: { size: [0.6, 0.48] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
+  w: 1, h: 1.958333, d: 0.5,
+  glass: { x: -0.07, y: 1.31, w: 0.77, h: 0.96 },                    // the drawing's window, u from the middle of the foot
+  lamps: [[0.385, 1.29], [0.385, 1.1], [0.385, 0.9]] as [number, number][], lamp: [0.0625, 0.125],
+  inner: { size: [0.85, 0.5] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
   selfLit: 0.42,                                                      // its own light on its cabinet: the tint never darker than this while it's lit
-  halo: { size: 2.4, spread: 0.3, opacity: 0.22 },                   // the spill in front
+  halo: { size: 2.8, spread: 0.3, opacity: 0.2 },                    // the spill in front
   fan: { across: 2.2, reach: 2.4, strength: 0.4, apart: 0.5, sway: 0.3 }, // its light on the floor: a fan from the front edge forward, the three colours side by side, swaying
   turn: 1.2,                                                          // lamps: a step a second; glows: radians a second
 };
@@ -913,11 +924,16 @@ const TAU = Math.PI * 2;
 export const VENDOR_BEAM = { reach: 3.2, half: 0.4, spread: 0.9, dust: 0.9 };
 // How much of each colour the machine is giving off at `t` seconds (brightest as its glow passes the middle of the glass).
 const vendorMix = (t: number) => VENDOR_LIGHTS.map((_, i) => 0.7 + 0.3 * Math.cos(t * VENDOR.turn + (i * TAU) / 3));
-// The colour it's giving off just now: the three, each by how bright it is.
-export function vendorGlowNow(t: number): THREE.Color {
-  const k = vendorMix(t).map((v) => (v - 0.7) / 0.3), sum = k.reduce((a, b) => a + b, 0) || 1, out = new THREE.Color(0, 0, 0);
-  VENDOR_LIGHTS.forEach((c, i) => out.add(new THREE.Color(c).multiplyScalar(k[i] / sum)));
+// The colour it's giving off just now: the three, each by how bright it is (as 0–1 numbers, sRGB as STONE's colours are;
+// and as a Three.js colour, for the dust).
+export function vendorGlowRgb(t: number): [number, number, number] {
+  const k = vendorMix(t).map((v) => (v - 0.7) / 0.3), sum = k.reduce((a, b) => a + b, 0) || 1, out: [number, number, number] = [0, 0, 0];
+  VENDOR_LIGHTS.forEach((c, i) => { const n = parseInt(c.slice(1), 16); out[0] += ((n >> 16) / 255) * (k[i] / sum); out[1] += (((n >> 8) & 255) / 255) * (k[i] / sum); out[2] += ((n & 255) / 255) * (k[i] / sum); });
   return out;
+}
+export function vendorGlowNow(t: number): THREE.Color {
+  const [r, g, b] = vendorGlowRgb(t);
+  return new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 }
 // How much of its light reaches (x, z) on the floor, 0–1, for a machine standing at (mx, my) facing south.
 export function vendorBeamAt(x: number, z: number, mx: number, my: number): number {
@@ -996,29 +1012,12 @@ function Sparkle({ x, y }: { x: number; y: number }) {
   );
 }
 
-// The lever (world version 20, lib/dungeon/vault.ts), built in 3D from plain shapes (no art yet): an iron
-// plate on the wall, `up` u high, and its handle, tipped up till it's pulled, then down (swinging there).
-const LEVER = { up: 1.0, plate: [0.3, 0.42, 0.06], handle: [0.06, 0.4, 0.06], knob: 0.11, tilt: 0.7, swing: 6 };
-const LEVER_COLOURS = { plate: "#4a4650", handle: "#6b5a44", knob: "#b8862f" };
-function Lever({ down, colour }: { down: boolean; colour?: () => THREE.Color }) {
-  const arm = useRef<THREE.Group>(null), mats = useRef<THREE.MeshBasicMaterial[]>([]);
-  useFrame((_, dt) => {
-    const g = arm.current, to = down ? Math.PI - LEVER.tilt : LEVER.tilt;
-    if (g) g.rotation.z += (to - g.rotation.z) * Math.min(1, dt * LEVER.swing);
-    if (colour) { const c = colour(); mats.current.forEach((m, i) => m.color.set(Object.values(LEVER_COLOURS)[i]).multiply(c)); }
-  });
-  const mat = (i: number, c: string) => <meshBasicMaterial ref={(m) => { if (m) mats.current[i] = m; }} color={c} />;
-  const [pw, ph, pd] = LEVER.plate, [hw, hh, hd] = LEVER.handle;
-  return (
-    <group>
-      <mesh raycast={() => null} position={[0, 0, pd / 2]}><boxGeometry args={[pw, ph, pd]} />{mat(0, LEVER_COLOURS.plate)}</mesh>
-      <group ref={arm} position={[0, 0, pd + hd / 2]} rotation={[0, 0, LEVER.tilt]}>
-        <mesh raycast={() => null} position={[0, hh / 2, 0]}><boxGeometry args={[hw, hh, hd]} />{mat(1, LEVER_COLOURS.handle)}</mesh>
-        <mesh raycast={() => null} position={[0, hh, 0]}><boxGeometry args={[LEVER.knob, LEVER.knob, LEVER.knob]} />{mat(2, LEVER_COLOURS.knob)}</mesh>
-      </group>
-    </group>
-  );
-}
+// The lever (world version 20, lib/dungeon/vault.ts): a PixelLab drawing on the wall (public/sprites/props/lever/up.png and
+// down.png, 22 × 38 each, drawn as the game's flat pictures are: 48 a unit, stood up by the stretch), its handle up till
+// it's pulled, then down; its brass knob glows (a small additive glow over it, and the lever lights the floor by it:
+// torch.ts LEVER_RADIUS), so it's seen from across a room (the user, 2026-12-06: "it needs proper light"). Mounted
+// `up` u up the wall; the knob's height in the picture, up and down, in u before the stretch.
+const LEVER_ART = { upSrc: "/sprites/props/lever/up.png", down: "/sprites/props/lever/down.png", w: 22 / 48, h: 38 / 48, up: 0.75, knobUp: 35 / 48, knobDown: 3 / 48, glow: 0.45, glowColour: "#f4a034" };
 
 // Rubble where a tunnel fell in (the 2D view's: five stones a tile, a little into the room), falling in
 // from above as it happens; then the sim forgets the fall (as the 2D view's `settled`).
@@ -1168,9 +1167,9 @@ export function codeTexture(codes: Uint8Array, w: number, h: number): THREE.Data
 }
 
 // Two grids (values 0–1) into a grid texture's red and green.
-export function fillGrid(t: THREE.DataTexture, r: ArrayLike<number>, g: ArrayLike<number>) {
+export function fillGrid(t: THREE.DataTexture, r: ArrayLike<number>, g: ArrayLike<number>, b?: ArrayLike<number>) {
   const d = t.image.data as Uint8Array;
-  for (let i = 0; i < r.length; i++) { d[i * 4] = Math.round(r[i] * 255); d[i * 4 + 1] = Math.round(g[i] * 255); }
+  for (let i = 0; i < r.length; i++) { d[i * 4] = Math.round(r[i] * 255); d[i * 4 + 1] = Math.round(g[i] * 255); d[i * 4 + 2] = b ? Math.round(b[i] * 255) : 0; }
   t.needsUpdate = true;
 }
 
@@ -1192,11 +1191,11 @@ uniform sampler2D uMoss; uniform sampler2D uHole; uniform sampler2D uWebA; unifo
 uniform sampler2D uFaceVar; uniform sampler2D uMossVar; uniform float uMossRows; // which cells show a variant (tiles.ts)
 uniform float uFaceRows;                                                  // the face's rows under the cap
 uniform vec2 uUp; uniform vec2 uSide;                                     // texels a unit: floors and tops, faces (stone.ts texelsPerU)
-uniform sampler2D uLight; uniform vec3 uWin;                              // r: your torch, g: the others; its corner (x, z) and size (u)
+uniform sampler2D uLight; uniform vec3 uWin;                              // r: your torch, g: the flames, b: the cool lights; its corner (x, z) and size (u)
 uniform sampler2D uSeen; uniform vec2 uPlan;                              // r: the fade (blended), g: shown (exact)
 uniform float uWall; uniform float uRemember; uniform float uGain; uniform float uTop; uniform float uTopLight; uniform float uRimLight;
 uniform float uFaceFire; uniform float uFacing; uniform float uFaceFall; uniform float uBands; uniform float uMode;
-uniform vec3 uTorch; uniform vec3 uWarm; uniform vec3 uFlame;
+uniform vec3 uTorch; uniform vec3 uWarm; uniform vec3 uFlame; uniform vec3 uCool;
 varying vec3 vWorld;
 varying vec3 vNormal;
 
@@ -1247,15 +1246,15 @@ void main() {
 
   // The light where it lands, and how the surface takes it.
   vec2 lu = (q - uWin.xy) / uWin.z;
-  vec2 l = (lu.x < 0.0 || lu.y < 0.0 || lu.x > 1.0 || lu.y > 1.0) ? vec2(0.0) : texture2D(uLight, lu).rg;
+  vec3 l = (lu.x < 0.0 || lu.y < 0.0 || lu.x > 1.0 || lu.y > 1.0) ? vec3(0.0) : texture2D(uLight, lu).rgb;
   float lit;
-  if (up) lit = (l.r + l.g) * (y < 0.01 ? 1.0 : y < uWall - 0.01 ? uRimLight : uTopLight);
+  if (up) lit = (l.r + l.g + l.b) * (y < 0.01 ? 1.0 : y < uWall - 0.01 ? uRimLight : uTopLight);
   else {
     float squarely = max(dot(n, normalize(uTorch - vWorld)), 0.0);
-    lit = (l.r * mix(1.0, squarely, uFacing) + l.g * uFaceFire) * (1.0 - uFaceFall * clamp(y / uWall, 0.0, 1.0));
+    lit = (l.r * mix(1.0, squarely, uFacing) + (l.g + l.b) * uFaceFire) * (1.0 - uFaceFall * clamp(y / uWall, 0.0, 1.0));
   }
   lit *= uGain;
-  vec3 colour = (vec3(uRemember) + lit * mix(uFlame, uWarm, l.r / max(l.r + l.g, 0.0001))) * fade;
+  vec3 colour = (vec3(uRemember) + lit * (uWarm * l.r + uFlame * l.g + uCool * l.b) / max(l.r + l.g + l.b, 0.0001)) * fade;
   // Stepped: the brightness rounded to bands (dithered: where they meet, mixed in a fixed pattern).
   float I = (uRemember + lit) * fade, Q = I;
   if (uMode > 0.5) {
@@ -1266,8 +1265,8 @@ void main() {
   gl_FragColor = vec4(tex * colour * (I > 0.0 ? Q / I : 0.0), 1.0);
 }`;
 
-function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, fadeRef, life }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; view: View3D; closed: Uint8Array; frame: React.RefObject<Frame | null>;
+function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, fadeRef, life, things }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; view: View3D; closed: Uint8Array; frame: React.RefObject<Frame | null>; things: () => Thing[];
   centre: React.RefObject<{ x: number; z: number }>; fieldRef: React.RefObject<LightField | null>; fadeRef: React.RefObject<Float32Array | null>;
   life: FloorLifeSpots;
 }) {
@@ -1320,9 +1319,12 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     if (moved || now - last.current.light > 33) {
       last.current.light = now; last.current.x = sim.me.x; last.current.y = sim.me.y;
       const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft, sim.dim), power: torchFlame(now / 1000) };
-      const lights = litLights(sim, live, layout, frame.current, closed).map((l) => ({ ...l, power: STONE.fire * flame(now / 1000, flameSeed(l)) }));
+      // (A cool light doesn't flicker as a flame does: it breathes a little with the machine's turning colours.)
+      const lights = litLights(sim, live, layout, frame.current, closed, things()).map((l) => ({ ...l, power: l.cool ? STONE.fire * (0.85 + 0.15 * Math.sin(now / 400)) : STONE.fire * flame(now / 1000, flameSeed(l)) }));
       const f = fieldRef.current = lightField(live, sim.lightNow, torch, lights, sim.me.x, sim.me.y, WINDOW, fieldRef.current ?? undefined, remembered(sim, closed, rememberRef));
-      fillGrid(tex.light, f.torch, f.other);
+      fillGrid(tex.light, f.torch, f.other, f.cool);
+      COOL_NOW = vendorGlowRgb(now / 1000);
+      u.uCool.value.set(...COOL_NOW);
       u.uWin.value.set(f.x0 - 0.5, f.y0 - 0.5, f.size);
       u.uTorch.value.set(sim.me.x, STONE.torchHeight, sim.me.y);
     }
@@ -1360,12 +1362,14 @@ export function stoneUniforms() {
     uWall: { value: WALL_HEIGHT }, uRemember: { value: STONE.remember }, uGain: { value: STONE.gain }, uTop: { value: STONE.top },
     uTopLight: { value: STONE.topLight }, uRimLight: { value: STONE.rimLight }, uFaceFire: { value: STONE.faceFire },
     uFacing: { value: STONE.facing }, uFaceFall: { value: STONE.faceFall }, uBands: { value: STONE.bands }, uMode: { value: 0 },
-    uTorch: v3(), uWarm: v3(...STONE.warm), uFlame: v3(...STONE.flame),
+    uTorch: v3(), uWarm: v3(...STONE.warm), uFlame: v3(...STONE.flame), uCool: v3(1, 1, 1),
   };
 }
 
+// The cool lights' colour as it lands this frame (the vending machine's turning colours, vendorGlowRgb).
+let COOL_NOW: [number, number, number] = [1, 1, 1];
 // The light's colour where a sprite stands (Stone), as the floor under it (stone.ts shadeAt).
 function stoneShade(f: LightField | null, fade: Float32Array | null, w: number, x: number, y: number): THREE.Color {
-  const [r, g, b] = shadeAt(f, fade, w, x, y, STONE);
+  const [r, g, b] = shadeAt(f, fade, w, x, y, { ...STONE, cool: COOL_NOW });
   return new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace);
 }

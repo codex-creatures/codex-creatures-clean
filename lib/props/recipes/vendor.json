@@ -5,20 +5,20 @@
   "setting": "dungeon",
   "ref": {
     "src": "/sprites/props/vendor3d/front.png",
-    "foot": [19, 48]
+    "foot": [24, 47]
   },
   "parts": [
     {
       "id": "body",
       "kind": "box",
       "at": [0, 0, 0],
-      "size": [0.791667, 2, 0.5],
+      "size": [1, 1.958333, 0.5],
       "light": "toon",
       "outline": true,
       "faces": {
         "front": {
           "src": "/sprites/props/vendor3d/front.png",
-          "crop": [0, 0, 38, 48],
+          "crop": [0, 0, 48, 47],
           "fit": "fill"
         },
         "*": {
@@ -39,8 +39,8 @@
     {
       "id": "cap",
       "kind": "box",
-      "at": [0, 2, 0],
-      "size": [0.833333, 0.041667, 0.541667],
+      "at": [0, 1.958333, 0],
+      "size": [1.041667, 0.041667, 0.541667],
       "light": "toon",
       "outline": true,
       "faces": {
@@ -56,7 +56,7 @@
       "id": "plinth",
       "kind": "box",
       "at": [0, 0, 0],
-      "size": [0.833333, 0.041667, 0.541667],
+      "size": [1.041667, 0.041667, 0.541667],
       "light": "toon",
       "outline": true,
       "faces": {

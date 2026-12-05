@@ -108,7 +108,7 @@ too) unless said.
 | chest (and a boss's loot chest) | 3 × 2 | solid (loot: walk-over, as now) | 1 in front | 0.8 | 1.75 × 1.75 | the user's own example; fits its panel |
 | sack (stash, a fight's loot sack) | 2 × 2 | solid (loot: walk-over) | 0 | 0.6 | 1.0 × 1.04 | |
 | rickety chest (storehouse stores) | 3 × 2 | solid | 1 in front | 0.8 | 1.75 × 1.66 | |
-| vending machine (lib/dungeon/vend.ts, v24) | 2 × 1 | solid | 0 | 2 | a prop recipe (vendor.json: 0.79 × 2 × 0.5), its front PixelLab art | against the top wall; used from the floor in front |
+| vending machine (lib/dungeon/vend.ts, v24) | 2 × 1 | solid | 0 | 2 | a prop recipe (vendor.json: 1 × 1.96 × 0.5), its front PixelLab art; a cool light, 3 tiles | against the top wall; used from the floor in front |
 | deck of cards (on its table) | 3 × 2 | solid | 1 in front | 0.8 | 1.75 × 1.85 | the 3D view draws it on a table (rendering.md §4.8) |
 | table (world version 12) | 3 × 2 | solid | 1 all round | 0.83 | 1.25 × 0.83 (3D, the chest's size) | furniture, nothing to use (`inert`); `holds: "candle"`: a candle on it (`table:<room>:candle`), lit as a floor one; (v13) `deck: true`: a deck of cards on it, shown as the `card-deck` (`deck` on the thing: walking up turns it over) till it's taken |
 | healing pool | 3 × 3 | solid | 1 all round | 0.3 | 2.5 × 1.88 | one panel, as today (the user); its picture stays wider than it |

@@ -447,8 +447,10 @@ A mini quest in every walked Labyrinth run (the Cyclops's, the Hydra's, the Mino
 Encampment, not the first quest's run). lib/dungeon/vault.ts; the numbers are 🧪, Claude's.
 - **The lever** is on the top wall of a room 1–5 in (`LEVER_DEPTH`; an ordinary room: a den, a
   brute's, a chest, a stash, a pool, a campfire), placed as `lever:<room>` (place.ts pass 6g, off the
-  doors and wall torches). Drawn in 3D from plain shapes for now (components/WalkView3D.tsx `Lever`,
-  no art), with a "!" over it till it's pulled. Walk up to it and it's pulled, once: it stays down.
+  doors and wall torches). Drawn as a PixelLab picture on the wall (public/sprites/props/lever/up.png and
+  down.png, 22 × 38; WalkView3D `LEVER_ART`; since 2026-12-06, the user: nobody had noticed one), its handle up till
+  it's pulled, then down, its brass knob glowing and lighting the floor by it (torch.ts `LEVER_RADIUS` 1.5), with a "!"
+  over it till it's pulled. Walk up to it and it's pulled, once: it stays down.
 - **The sealed room** is 10–14 rooms in (`VAULT_DEPTH`), in the other half of the dungeon from the
   lever (left ↔ right), reachable from it, the furthest across that fits; it's there whether you pull
   the lever or not. Till then its doorways are rock with rubble showing (a tunnel across too:
@@ -471,8 +473,8 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
   seed and the room's id (`vend:<seed>:<room>`, walkRun.ts), so nothing else the run rolls moves. Placed against
   the room's top wall as the lever is (`vendor:<room>`, place.ts pass 6h, off the doors and wall torches); a room too
   full for it has none to use. Drawn as a prop recipe (lib/props/recipes/vendor.json, through Decor3D `vendor`): its front a PixelLab
-  drawing in the dungeon palette (public/sprites/props/vendor3d/front.png, 38 × 48, square on screen at 48 a unit as the
-  bookcase's is, so it stands 0.79 × 2 × 0.5 u), its sides the shared stone tinted iron, outlined, toon lit, tinted by the
+  drawing in the dungeon palette (public/sprites/props/vendor3d/front.png, 48 × 47, square on screen at 48 a unit as the
+  bookcase's is, so it stands 1 × 1.96 × 0.5 u: a tile wide, the user's "wider", 2026-12-06), its sides the shared stone tinted iron, outlined, toon lit, tinted by the
   light where it stands. **Its light** is the game's to draw (WalkView3D `VendingMachine`, as flames and the altar's
   halo are: the dungeon's light field has no colour): three glows in the glass, purple, gold and blue, sliding past each
   other so the colours turn; a soft halo of the three spilling out in front; three fans of colour on the floor from its
@@ -480,7 +482,11 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
   front of it (`VENDOR_BEAM`, a cone 3.2 tiles forward) lit in the colour it's giving off just then, torch or no torch
   (Motes); the three lamps by the coin slot taking turns at the colours; and the cabinet catches its own light
   (`VENDOR.selfLit`), so in a pitch black room it shows (the user, 2026-12-06: "a pitch black room with the 3 colours
-  emitted from within the glass"). Lit from the moment you find it, paid for or not (its lure); dark for good once sold
+  emitted from within the glass"). **And it lights the room:** the machine is a light in the sim (torch.ts `thingLight`,
+  `VENDOR_RADIUS` 3 tiles: the tiles round it count as lit and seen) and in the 3D light field as a **cool light**, a third
+  kind beside your torch and the flames (stone.ts `Light3D.cool`, `LightField.cool`; the rock shader's blue channel and
+  `uCool`), coloured on the floor and walls by the colour it's giving off just then (`vendorGlowRgb`), falling off with
+  distance as every light does (the user: "a bit of glow fall off with the horizontal vision"). Lit from the moment you find it, paid for or not (its lure); dark for good once sold
   out; a "!" over it till then. Samples: art/vendor-2026-12-06.
 - **Using it:** walk up and its window opens (components/dungeon/VendingWindow.tsx: one fixed shape). Put
   `VEND_ON` 50 gold in to turn it on (you need a free slot in your bag); its three things show with their prices,

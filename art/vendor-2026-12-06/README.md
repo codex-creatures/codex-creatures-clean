@@ -13,3 +13,7 @@ All Pro Flash, the dungeon palette, props/bookcase3d/front.png as the style imag
 
 The seven trinkets and three potions, drawn as the game's item icons are (Pro Flash 64 × 64, seed 7, the Void Scythe as the
 style image). In the game (public/sprites/items/trinkets, items/vend); approved by the user 2026-12-06.
+
+## Wider (the user, 2026-12-06)
+
+H-wide-seed7.png (56 × 48, F as the style image) is in the game now, trimmed to 48 × 47: a tile wide.

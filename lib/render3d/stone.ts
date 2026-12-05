@@ -56,12 +56,14 @@ export const CORE = 0.4;       // 🧪 share of a light's reach that's fully lit
 export const FALLOFF = 1.3;    // 🧪 the falloff's curve past the core (1: straight)
 export const FADE = 1.5;       // 🧪 tiles over which what you've seen fades into the unexplored black
 
-// A light: where (tile units, the sim's), how far it reaches (tiles), how bright (0–1).
-export type Light3D = { x: number; y: number; r: number; power: number };
+// A light: where (tile units, the sim's), how far it reaches (tiles), how bright (0–1). `cool`: a light of its own
+// colour (the vending machine's, lib/dungeon/vend.ts: the user, 2026-12-06, "it will still emit some light"), kept
+// apart from the flames so it can be coloured as it lands (Shading.cool, the shader's uCool).
+export type Light3D = { x: number; y: number; r: number; power: number; cool?: boolean };
 // The light grid round the camera: `size` tiles each way from tile (x0, y0), SUB samples a tile.
 // Sample (i, j) sits at x0 − 0.5 + (i + 0.5) / SUB. `torch` is your torch's light alone (lit by
 // which way a surface faces it); `other` is every other light's.
-export type LightField = { x0: number; y0: number; size: number; torch: Float32Array; other: Float32Array };
+export type LightField = { x0: number; y0: number; size: number; torch: Float32Array; other: Float32Array; cool?: Float32Array };
 
 const solid = (fp: Floorplan, x: number, y: number) => x < 0 || y < 0 || x >= fp.w || y >= fp.h || fp.tiles[y * fp.w + x] === ROCK;
 
@@ -103,8 +105,9 @@ function onLit(fp: Floorplan, on: Uint8Array, x: number, y: number): number {
 export function lightField(fp: Floorplan, lightNow: Uint8Array, torch: Light3D | null, lights: Light3D[], cx: number, cy: number, size = WINDOW, into?: LightField, othersOn = lightNow): LightField {
   const x0 = Math.round(cx) - size / 2, y0 = Math.round(cy) - size / 2, n = size * SUB;
   const out: LightField = into && into.size === size
-    ? Object.assign(into, { x0, y0 }) : { x0, y0, size, torch: new Float32Array(n * n), other: new Float32Array(n * n) };
-  if (into === out) { out.torch.fill(0); out.other.fill(0); }
+    ? Object.assign(into, { x0, y0 }) : { x0, y0, size, torch: new Float32Array(n * n), other: new Float32Array(n * n), cool: new Float32Array(n * n) };
+  if (into === out) { out.torch.fill(0); out.other.fill(0); out.cool?.fill(0); }
+  if (!out.cool) out.cool = new Float32Array(n * n);
   const add = (l: Light3D, into: Float32Array, on: Uint8Array) => {
     const i0 = Math.max(0, Math.floor((l.x - l.r - x0 + 0.5) * SUB)), i1 = Math.min(n - 1, Math.ceil((l.x + l.r - x0 + 0.5) * SUB));
     const j0 = Math.max(0, Math.floor((l.y - l.r - y0 + 0.5) * SUB)), j1 = Math.min(n - 1, Math.ceil((l.y + l.r - y0 + 0.5) * SUB));
@@ -119,7 +122,7 @@ export function lightField(fp: Floorplan, lightNow: Uint8Array, torch: Light3D |
     }
   };
   if (torch) add(torch, out.torch, lightNow);
-  for (const l of lights) add(l, out.other, othersOn);
+  for (const l of lights) add(l, l.cool ? out.cool : out.other, othersOn);
   return out;
 }
 
@@ -167,18 +170,18 @@ export function mixLights(s: LightShapes, powers: number[], into?: LightField): 
 // Your torch's light and the others' at a point, blended between the four samples round it as the
 // GPU blends the grid on the floor (so a thing walking across the floor brightens and dims smoothly
 // with it, instead of in steps a third of a tile apart).
-function sampled(f: LightField, x: number, y: number): [number, number] {
+function sampled(f: LightField, x: number, y: number): [number, number, number] {
   const n = f.size * SUB, fx = (x - f.x0 + 0.5) * SUB - 0.5, fy = (y - f.y0 + 0.5) * SUB - 0.5;
   const i = Math.floor(fx), j = Math.floor(fy), ax = fx - i, ay = fy - j;
   const get = (a: Float32Array, ii: number, jj: number) => a[Math.min(n - 1, Math.max(0, jj)) * n + Math.min(n - 1, Math.max(0, ii))];
   const mix = (a: Float32Array) => (get(a, i, j) * (1 - ax) + get(a, i + 1, j) * ax) * (1 - ay) + (get(a, i, j + 1) * (1 - ax) + get(a, i + 1, j + 1) * ax) * ay;
-  if (fx < -0.5 || fy < -0.5 || fx > n - 0.5 || fy > n - 0.5) return [0, 0];
-  return [mix(f.torch), mix(f.other)];
+  if (fx < -0.5 || fy < -0.5 || fx > n - 0.5 || fy > n - 0.5) return [0, 0, 0];
+  return [mix(f.torch), mix(f.other), f.cool ? mix(f.cool) : 0];
 }
-// The light at a point, both kinds together: for sprites standing there.
+// The light at a point, every kind together: for sprites standing there.
 export function lightAt(f: LightField, x: number, y: number): number {
-  const [t, o] = sampled(f, x, y);
-  return 1 - (1 - t) * (1 - o);
+  const [t, o, c] = sampled(f, x, y);
+  return 1 - (1 - t) * (1 - o) * (1 - c);
 }
 
 // The colour a sprite or a 3D thing standing at (x, y) is tinted, worked out as the rock's shader
@@ -188,13 +191,14 @@ export function lightAt(f: LightField, x: number, y: number): number {
 // then dimmed by `fade` (what you've seen, 0–1 a tile, a room cut off behind you already dimmed in
 // it: seenField), as the floor is. (`w`: the floorplan's width, for `fade`; without it, no fade.)
 export type Rgb = readonly [number, number, number];
-export type Shading = { remember: number; gain: number; warm: Rgb; flame: Rgb };
+// (`cool`: the colour of the cool lights as they land now; missing: the flames'.)
+export type Shading = { remember: number; gain: number; warm: Rgb; flame: Rgb; cool?: Rgb };
 export function shadeAt(f: LightField | null, fade: ArrayLike<number> | null, w: number, x: number, y: number, s: Shading): [number, number, number] {
-  let torch = 0, other = 0;
-  if (f) [torch, other] = sampled(f, x, y);
-  const lit = (torch + other) * s.gain, share = torch / Math.max(torch + other, 0.0001);
+  let torch = 0, other = 0, cool = 0;
+  if (f) [torch, other, cool] = sampled(f, x, y);
+  const sum = Math.max(torch + other + cool, 0.0001), lit = (torch + other + cool) * s.gain, coolC = s.cool ?? s.flame;
   const k = Math.round(y) * w + Math.round(x), dim = fade && k >= 0 && k < fade.length ? fade[k] : 1;
-  return [0, 1, 2].map((c) => (s.remember + lit * (s.flame[c] + (s.warm[c] - s.flame[c]) * share)) * dim) as [number, number, number];
+  return [0, 1, 2].map((c) => (s.remember + lit * ((s.warm[c] * torch + s.flame[c] * other + coolC[c] * cool) / sum)) * dim) as [number, number, number];
 }
 
 // ── What you've seen, and the fade into the unexplored ──

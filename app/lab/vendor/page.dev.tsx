@@ -34,7 +34,7 @@ export default function VendorLab() {
       </div>
       <p style={{ color: "#a89878", fontSize: 13, maxWidth: 480 }}>
         Its prop recipe (lib/props/recipes/vendor.json): a PixelLab front in the dungeon palette on a box with the shared
-        iron-tinted stone, outlined and toon lit, 0.79 × 2 × 0.5 u; three lamps over the drawing&apos;s sockets take turns at
+        iron-tinted stone, outlined and toon lit, 1 × 1.96 × 0.5 u; three lamps over the drawing&apos;s sockets take turns at
         purple, gold and blue once it&apos;s paid for. Its light: three colours sliding past each other in the glass, a halo spilling out in front and three pools
         turning on the floor, lit from the moment it&apos;s found, dark once sold out. &quot;Pitch black&quot; is a room beyond your torch. The other drawings are in art/vendor-2026-12-06. Drag to turn, wheel to zoom.
       </p>

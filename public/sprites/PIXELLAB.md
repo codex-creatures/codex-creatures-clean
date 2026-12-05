@@ -587,3 +587,11 @@ Icons for the Mystery Box's trinkets and the machine's potions (lib/dungeon/vend
 | items/vend/frenzy.png | e4859c4b-6196-4c85-865a-5710f456aeab |
 | items/vend/heal.png | b5694e8a-e42e-4462-8656-d9711aefc964 |
 | items/vend/prejuice.png | f1c2b4bc-8331-4e99-8487-b52319393961 |
+
+## The wide vending machine, and the lever (2026-12-06; the user's asks, in the game)
+
+| File | Source |
+|---|---|
+| props/vendor3d/front.png | replaced: job 0e958f98-ab9b-4c9e-9c62-44e4bbc17b3a (56 × 48, seed 7, the approved F as the style image: "wider"; trimmed to 48 × 47, so the cabinet is a tile wide). The first front (F, 38 × 48) is art/vendor-2026-12-06/F-sq-seed7.png |
+| props/lever/up.png | job 6dc69edf-acce-4d32-837c-d48ddafbb886 (40 × 40, seed 7, the dungeon palette, chest3d/side.png as the style image; cut to 22 × 38 at 9, 1) |
+| props/lever/down.png | edit_image_pro_flash job 6c0cd845-a101-4a40-8542-4d1584c6df6b of the above ("pulled down", palette correction; the same cut, so the plate stays put) |

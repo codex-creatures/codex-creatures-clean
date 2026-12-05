@@ -15,7 +15,7 @@
 import { cutOffY, enter, isOpen, type Layout, type Progress } from "../dungeon/layout";
 import { advance, roomAt, type CanStep, type Walker } from "../dungeon/walk";
 import { facingOf, smoothHeading, turnTo, type Facing } from "../dungeon/tileArt";
-import { torchLit, rubbleOf, fallenIn, showsRubble, canIgnite, sconceInSight, fireInSight, torchReach, SCONCE_RADIUS, CANDLE_RADIUS, type Sconce, type Candle } from "../dungeon/torch";
+import { torchLit, rubbleOf, fallenIn, showsRubble, canIgnite, sconceInSight, fireInSight, torchReach, thingLight, SCONCE_RADIUS, CANDLE_RADIUS, type Sconce, type Candle } from "../dungeon/torch";
 import { byFire, warmBy, CAMPFIRE_LIGHT, EMBER_LIGHT, type Campfire } from "../dungeon/campfire";
 import { spottedBy, stepFoe, stepFoes, chargePath, chargeFoe, fightReady, arrivalOrder, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../dungeon/foes";
 import { hasFight, type Room } from "../dungeon/run";
@@ -216,6 +216,13 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
   for (const c of candlesSeen) { const a = candleLight(sim, c); for (let i = 0; i < a.length; i++) if (a[i]) lightNow[i] = 1; }
   const fireSeen = sim.fires.filter((f) => fireInSight(live, f, sim.me));
   for (const f of fireSeen) { const a = fireLight(sim, f); for (let i = 0; i < a.length; i++) if (a[i]) lightNow[i] = 1; }
+  // (World version 24) Things that give off light of their own (torch.ts thingLight): a vending machine, a lever's knob.
+  for (const q of input.things()) {
+    const r = thingLight(q);
+    if (!r || !fireInSight(live, q, sim.me)) continue;
+    const a = torchLit(live, q, r);
+    for (let i = 0; i < a.length; i++) if (a[i]) lightNow[i] = 1;
+  }
   // People carry a candle's light (a witch's out once she's been played), worked out where they stand now.
   const peopleLit = sim.people.filter((w) => personLit(w.kind, room(w.id)) && fireInSight(live, w, sim.me));
   for (const w of peopleLit) { const a = torchLit(live, w, PERSON_LIGHT); for (let i = 0; i < a.length; i++) if (a[i]) lightNow[i] = 1; }
