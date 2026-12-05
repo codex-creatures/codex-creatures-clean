@@ -6,3 +6,11 @@ marksman_A 844c589b-56b4-4834-a05d-697218ff07ac
 marksman_B 3ee2fbe0-6ebc-4c01-9773-a10c5392810e
 marksman_C 95131226-685c-4cd9-ba8f-dc58c874f550
 marksman_D 8b8c66f4-7732-4db6-9e89-eb6dc8594c93
+mazziki2_A 24b1d8a1-5d02-4c0f-95de-24eb26bf391f
+mazziki2_B 3b6ff684-2ba8-4b2a-af11-3f1065b0f972
+mazziki2_C e7207b80-61d9-4c6a-83bb-491e9e5510bc
+mazziki2_D a2b729bd-5218-439d-a2ee-5a03cb79c4a0
+marksman2_A 16d75517-cc2e-42e9-8839-640026a62d54
+marksman2_B 30523288-dee9-46dd-8091-e5dbdcaae9fb
+marksman2_C 9553e1f4-53ad-4fc3-9222-0c2d8b05579d
+marksman2_D c427973a-565a-4a50-b54d-4baf790a52bc

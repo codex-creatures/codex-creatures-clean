@@ -14,6 +14,13 @@ generation each, nothing cleaned yet. Job ids in jobs.txt; the pictures in raw/.
 - Marksman A (blowpipe raised, red and green crest), B (two-hand blowgun, tall headdress), C (crouched, spiral shoulder
   guard, poison gourd), D (standing, pipe held like a staff, red sash).
 
+**Round 2 (2026-12-06).** The user: "I like the staff of A, the cape and hat and head of C but the standing pose of B. I also
+think there should be some vines around him or something. The tribesmen needs 4 new generations - all full body this time."
+- Mazziki: mazziki2_A is round 1's B re-dressed with one `edit_image_pro_flash` text edit (6 generations, seed 22, palette
+  correction: C's hat and cloak, A's crystal staff, vines); mazziki2_B/C/D are fresh pixen draws to that blend (1 each).
+- Marksman: marksman2_A–D, fresh pixen draws (1 each) with "his whole body shown … empty space above his head, below his
+  feet" (A has grass tufts and D a grass patch to trim; all four are whole this time).
+
 Shown to the user on a private page (claude.ai/artifact/Ky66a6Ago8YcUnV5F2Qqmv) to pick one of each. Next, for the
 picks: the outline and colour check (scripts/art-check.mjs), trimming and mirroring to face left, the back view to the
 three-quarter standard, and a walk (both are two-legged).
