@@ -21,7 +21,16 @@ import { DUNGEON_ORDER, loadDungeon, type DungeonId } from "@/lib/dungeon/run";
 import { useGameState } from "@/hooks/useGameState";
 import { hasBookPlans } from "@/lib/tavern";
 import Glyph from "@/components/Glyph";
-import { SchematicIcon } from "@/components/PixelSprite";
+import PixelSprite, { SchematicIcon, creatureSprite } from "@/components/PixelSprite";
+import { hydraSprite } from "@/lib/sprites/creatures";
+import type { Sprite } from "@/lib/sprites/pixels";
+
+// The leaderboards' dungeon buttons: the four dungeons the user names (2026-12-06: the Encampment, the Cyclops, the
+// Hydra, the Minotaur; not the Abyss), each wearing its creature instead of its name (five names across a phone
+// were cut to their first letters): the Encampment's Gutsnout (its chief is rolled, so its commonest beast stands
+// for it), the Cyclops, the Hydra and the Minotaur.
+const BOARD_DUNGEONS: DungeonId[] = DUNGEON_ORDER.filter((d) => d !== 3);
+const DUNGEON_ICON: Record<DungeonId, () => Sprite> = { 0: () => creatureSprite("gutsnout"), 1: () => creatureSprite("cyclops"), 2: () => hydraSprite(), 3: () => creatureSprite("the_watcher"), 4: () => creatureSprite("minotaur") };
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { CHAPTERS, CRATE_NAMES, PLANS_TAKEN_GOLD, rewardBlocked, type CampaignReward, claimNext, claimedCount, currentChapter, loadCampaign, lookedAtCampaign, nextQuest, questDone, readCampaignCtx, rewardText, rollCampaignReward, updateCampaign } from "@/lib/campaign";
 import { klutzHelping } from "@/lib/quest";
@@ -111,11 +120,11 @@ export default function QuestBoardPage() {
           {/* The leaderboards: the dungeon buttons (their space kept on the other boards, so nothing moves) and 👥 friends. */}
           {!quests && (
             <div style={{ display: "flex", gap: 6 }}>
-              <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: `repeat(${DUNGEON_ORDER.length}, 1fr)`, gap: 6, visibility: perDungeon(kind) && !showFriends ? "visible" : "hidden" }}>
-                {DUNGEON_ORDER.map((d) => (
-                  <button key={d} className="chip" data-active={dungeon === d} onClick={() => setDungeon(d)} title={dungeonName(d)}
-                    style={{ minHeight: 44, justifyContent: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {DUNGEON_SHORT[d]}
+              <div style={{ flex: 1, minWidth: 0, display: "grid", gridTemplateColumns: `repeat(${BOARD_DUNGEONS.length}, 1fr)`, gap: 6, visibility: perDungeon(kind) && !showFriends ? "visible" : "hidden" }}>
+                {BOARD_DUNGEONS.map((d) => (
+                  <button key={d} className="chip" data-active={dungeon === d} onClick={() => setDungeon(d)} title={dungeonName(d)} aria-label={DUNGEON_SHORT[d]}
+                    style={{ minHeight: 44, padding: "2px 4px", justifyContent: "center", overflow: "hidden" }}>
+                    <PixelSprite sprite={DUNGEON_ICON[d]()} scale={1} style={{ width: "auto", height: "auto", maxWidth: 40, maxHeight: 34, imageRendering: "pixelated" }} />
                   </button>
                 ))}
               </div>
