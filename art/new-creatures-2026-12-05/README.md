@@ -34,6 +34,13 @@ more like something mythical instead of just a regular person."
 - marksman4_A: 3B re-headed by one `edit_image_pro_flash` text edit (6 gens); marksman4_B: the same with 3A as the reference
   image (method=reference, 6 gens); marksman4_C/D: fresh pixen draws of the blend (1 each).
 
-Shown to the user on a private page (claude.ai/artifact/Ky66a6Ago8YcUnV5F2Qqmv) to pick one of each. Next, for the
-picks: the outline and colour check (scripts/art-check.mjs), trimming and mirroring to face left, the back view to the
-three-quarter standard, and a walk (both are two-legged).
+**Final (2026-12-06).** The user: "B" (marksman4_B). In the game:
+- `public/sprites/creatures/mazziki.png`: mazziki2_A through reduce_colors 40 (raw/mazziki2_A_40.png; texture 1.43, from
+  1.45), trimmed and mirrored by process.mjs (108×118). Back: mazziki_back_1 trimmed (94×117; the user didn't send it back).
+- `public/sprites/creatures/tribal_marksman.png`: marksman4_B trimmed and mirrored (95×121; 26 colours, texture 1.32).
+  Back: marksman_back_1 (one pro-flash edit of marksman4_B, 93×122).
+- Walks: `animate_image_pixminimax` from each still padded to 128×128 by pad.mjs (the still at [10, 6] and [16, 3]:
+  CREATURE_WALKS), 8 frames, seed 7, joined by sheet.mjs into `public/sprites/creatures/walk/<id>.png`; the frames are in
+  walk/. Both came out the same size in every frame first time.
+
+Shown to the user on a private page (claude.ai/artifact/Ky66a6Ago8YcUnV5F2Qqmv) to pick one of each.

@@ -382,7 +382,7 @@ Simmed (two identical Rare teams of three, Lv 16, Rare gear, Normal AI, the move
 power 50%), Feast 72%, **Lick Wounds 90%** (the strongest of them, as a Common: long AI fights flatter heals).
 - **Leaching Vines** (Uncommon, Geo, ranged, 20 power, 50 energy): heals 30% of the damage it does. Vampiric Bite's
   heal at 10 less energy: at 60 it came out under Vampiric Bite and was used half as often.
-- **Feast** (Uncommon, Beast, melee, 25 power, 50 energy, the usual damage for its cost): if it knocks the target
+- **Feast** (Uncommon, Beast, melee, 25 power, 60 energy since 2026-12-06 (50 before: it out-hit Vampiric Bite for less energy and carried the bigger heal; the user: "making it 60 energy so its actually used as a big finisher")): if it knocks the target
   out, it heals **30% of the fallen foe's max HP**. The greedy AI counts that heal when Feast would finish the foe.
 - **Lick Wounds** (Common, Beast, utility, 40 energy, 5-round cooldown since the sim (4 simmed at 90%; the user: the hit
   that round still lands, and it heals only itself)): heals 30% of its max HP at once and stops

@@ -45,6 +45,7 @@ export const SPECIES_ARCHETYPE: Record<string, Archetype> = {
   skinwing: "bruiser", gutsnout: "bruiser", grub_keeper: "bruiser", mole_hag: "battlemage", gloom_gnome: "arcanist",
   cinder_husk: "bruiser", troglodyte_brute: "bruiser", gravewarden: "bulwark", hexed_puppet: "battlemage",
   labyrinth_sprite: "arcanist",
+  mazziki: "warden", tribal_marksman: "spellbow", // (the user's two of 2026-12-05)
 };
 
 // The 10 new species, filling the races' empty rarities. Their %s follow
@@ -102,6 +103,13 @@ export const NEW_SPECIES_V2: NewSpecies[] = [
   // are Claude's (the Flame Imp's total, with magic and HP traded for agility).
   { id: "labyrinth_sprite", name: "Labyrinth Sprite", rarity: "uncommon", baseHp: 66, cls: "magic", proficiency: { atk: 3, rng: 3, mag: 18, agil: 26, mdef: 2, rdef: 5, magdef: 7, hp: 4 },
     flavour: "A pixie of the deep halls, quick as a candle gutters. It leads the lost further in, laughing." },
+  // The user's two of 2026-12-05 (docs/codex-moves-2026-12-draft.md; art/new-creatures-2026-12-05). The %s are
+  // Claude's: the Mazziki a Rare Warden with more magic than the Crystalback and less wall; the Tribal Marksman a
+  // Rare Spellbow, ranged first with magic behind it (the user left its rarity open; Rare was Claude's call).
+  { id: "mazziki", name: "Mazziki", rarity: "rare", baseHp: 105, cls: "magic", proficiency: { atk: 8, rng: 3, mag: 24, agil: 8, mdef: 15, rdef: 7, magdef: 16, hp: 30 },
+    flavour: "An old ape of the canopy, patient as the trees that raised it. The staff does the shouting." },
+  { id: "tribal_marksman", name: "Tribal Marksman", rarity: "rare", baseHp: 86, cls: "ranged", proficiency: { atk: 6, rng: 22, mag: 12, agil: 18, mdef: 4, rdef: 9, magdef: 6, hp: 15 },
+    flavour: "Nobody has seen the face behind the mask. Nobody who met the dart lived to ask." },
 ];
 
 // A creature's V2 moves (the user, 2026-11-12): the core moves of its main

@@ -23,3 +23,7 @@ marksman4_A aa531c8d-26c7-4d01-9827-633e5a7bdced
 marksman4_B 876306ed-dc35-4be4-9f09-119b7b7711df
 marksman4_C 722028ae-fd8d-4c36-afda-f7431958e6f9
 marksman4_D 6be788dc-a703-49a8-9135-0c1208d59004
+marksman_back_1 5aa08c4c-cd95-4a24-9815-501669705464
+mazziki2_A_40 e702720d-baf5-4a33-8ce3-8e066c131be4 (reduce_colors 40)
+mazziki_walk 505ecdba-2418-406e-bfec-2190ca00d61d (animate_image_pixminimax, 8 frames, seed 7)
+tribal_marksman_walk 0ddc8e62-1f35-4b24-a333-9b6d265311f7 (animate_image_pixminimax, 8 frames, seed 7)

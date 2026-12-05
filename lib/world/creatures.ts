@@ -34,6 +34,7 @@ export const SPECIES_SIZE: Record<string, SizeClass | CreatureSize> = {
   crystal_golem: "large", hollow_matriarch: "large", void_serpent: "large", tunnel_wyrm: "large", thunderhead: "large", pale_rider: "large", storm_phoenix: "large", aurelius: "large",
   skinwing: "small", gutsnout: "small", grub_keeper: "small", mole_hag: "small", gloom_gnome: "tiny", hexed_puppet: "small", labyrinth_sprite: "tiny",
   cinder_husk: "medium", troglodyte_brute: "medium", gravewarden: "medium",
+  mazziki: "medium", tribal_marksman: "medium", // (2026-12-05: as their look sizes give; no run from before v19 can hold them)
   baby_cyclops: "medium",
   cyclops: "huge", hydra: "huge", hydra_spitter: "huge", hydra_hex: "huge", hydra_fang: "huge", // (the hydra: one beast, each head its own fighter)
   minotaur: "huge",

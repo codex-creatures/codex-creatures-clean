@@ -6,7 +6,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 
 ## 4. Creatures
 
-- ✅ 45 scannable species (the Labyrinth Sprite, 2026-11-26, makes 45) (`CREATURE_TEMPLATES`, lib/creatures/creatureData.ts and rosterV2.ts): the 35 (7 races × one of
+- ✅ 47 scannable species (the Labyrinth Sprite, 2026-11-26, made 45; the Mazziki and the Tribal Marksman, 2026-12-05, 47) (`CREATURE_TEMPLATES`, lib/creatures/creatureData.ts and rosterV2.ts): the 35 (7 races × one of
   each rarity) and the user's 9 picks of 2026-11-26 (decision 66): Skinwing, Gutsnout, Grub Keeper (Commons), Mole Hag,
   Gloom Gnome (Uncommons), Cinder Husk, Troglodyte Brute, Gravewarden (Rares), Hexed Puppet (Epic); chosen from 50 drafts
   (art/creature-candidates, with their specs). Each has a rarity, a main **style** (`cls`: melee / ranged / magic),
@@ -53,6 +53,16 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   Imp's total, magic and HP traded for agility). Every one is born knowing **Mirage** in its fourth slot, its signature move (the user's pick, `BORN_MOVES` in
   lib/creatures/creatureRoll.ts; in place of the 10% rare-move roll). Its codexes and the
   Mythiclaw's are the user's ticks (2026-11-26).
+- ✅ **The Mazziki and the Tribal Marksman** (the user, 2026-12-05; art picked over four rounds, 2026-12-06,
+  art/new-creatures-2026-12-05): the **Mazziki**, "an orangutan type creature with a staff and wizard hat", Beast, Rare,
+  size 4, a magic Warden with more magic than the Crystalback and less wall (base HP 105; 8 / 3 / 24, agility 8,
+  defences 15 / 7 / 16, HP % 30); the **Tribal Marksman**, a masked, mythical blowgun hunter, Humanoid/Toxic, size 3,
+  a ranged Spellbow (base HP 86; 6 / 22 / 12, agility 18, defences 4 / 9 / 6, HP % 15), Rare (the user left its rarity
+  open; Claude's call). Their %s, flavour and soul stone pools (Mazziki: Absorbent Skin, Unstoppable Force, Energized;
+  Marksman: Perfectionist, Trickster, Energized) and their codexes are the user's ticks (2026-12-06, claude.ai/artifact/E6t4QwBPJHxX6YieYYC5LD; the %s and flavour Claude's, docs/codex-moves-2026-12-draft.md). Among the 2026-12 moves the
+  Mazziki reads Reckless Swing, Roar, Reflect, Sun Blaze and Brittle Snap, the Marksman Barrage, Ice Spike and Backstab
+  (and Mirage, though not Divine). Both have back views (first tries, to the
+  three-quarter standard) and 8-frame walks. 🧪 Not simmed.
 - ✅ The 35 are one per rarity per race (a dual-race creature counts under its first race); since the 2026-11-26 picks a
   race can have more than one of a rarity (by first race: Underkin 9, Beast 7, Undead 7, Humanoid 6, Geo 6, Divine 5, Toxic 4). The plan is to roughly
   double Epic and below; Geo and Divine are the next to grow (the user, 2026-11-26).

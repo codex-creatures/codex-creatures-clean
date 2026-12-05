@@ -67,6 +67,9 @@ export const POOLS: Record<string, SoulStoneKey[]> = {
   cinder_husk:      ["inner_fire"],
   troglodyte_brute: ["reckless", "revitalise", "unstoppable_force"],
   gravewarden:      ["perfectionist", "unstoppable_force"],
+  // (The user's two of 2026-12-05; the pools Claude's draft, docs/codex-moves-2026-12-draft.md.)
+  mazziki:          ["absorbent_skin", "unstoppable_force", "energized"],
+  tribal_marksman:  ["perfectionist", "trickster", "energized"],
   // Epic
   dire_wolf:        ["energized", "haunting_presence", "reckless"],
   crystal_golem:    ["revitalise", "unstoppable_force"],

@@ -1,27 +1,27 @@
 [
  {
   "tiles": "3d2f57a9",
-  "rooms": 63,
-  "kinds": "ebfa2807",
-  "scene": "8092fae1"
+  "rooms": 66,
+  "kinds": "86513339",
+  "scene": "23823e87"
  },
  {
   "tiles": "5de06589",
-  "rooms": 67,
-  "kinds": "5773ebc2",
-  "scene": "42798f5b"
+  "rooms": 70,
+  "kinds": "35dca532",
+  "scene": "f02d5e00"
  },
  {
   "tiles": "858f86bb",
   "rooms": 66,
   "kinds": "c4c02418",
-  "scene": "dc1e4e33"
+  "scene": "9ec7a76a"
  },
  {
   "tiles": "d9b6ea5b",
   "rooms": 67,
   "kinds": "11c296ed",
-  "scene": "14a2b265"
+  "scene": "3c0b1788"
  },
  {
   "tiles": "862eb5b7",
@@ -31,9 +31,9 @@
  },
  {
   "tiles": "18f64db7",
-  "rooms": 70,
-  "kinds": "6d301396",
-  "scene": "09fa30a4"
+  "rooms": 67,
+  "kinds": "e1f79e3e",
+  "scene": "4aba93a9"
  },
  {
   "tiles": "adfa0967",
@@ -43,20 +43,20 @@
  },
  {
   "tiles": "afbef8df",
-  "rooms": 67,
-  "kinds": "0d04511a",
-  "scene": "5e1314a8"
+  "rooms": 66,
+  "kinds": "99e295fa",
+  "scene": "c2ee7ba7"
  },
  {
   "tiles": "d28614e9",
   "rooms": 69,
   "kinds": "4af1fea8",
-  "scene": "3885ce82"
+  "scene": "9b567f52"
  },
  {
   "tiles": "077c889b",
-  "rooms": 65,
-  "kinds": "8850aef7",
-  "scene": "36e66ba1"
+  "rooms": 67,
+  "kinds": "0e6beff3",
+  "scene": "bde1d736"
  }
 ]

@@ -166,7 +166,13 @@ describe("new runs are placed by phase 2b's rules (world version 3)", () => {
         // (Rules before world version 11 can leave a guarded storehouse's loot spot with no way to it: a known
         // limitation, fixed by v11 and pinned in "a guarded storehouse (world version 11)" below.)
         const known = (q: string) => { const m = /no way to (r\d+):loot/.exec(q); const r = m ? walkRoom(run, m[1]) : undefined; return r?.kind === "storehouse" && !!r.guarded; };
-        bad.push(...problems(`dungeon ${d} seed ${s}`, run).filter((q) => !known(q)));
+        // (v3's rules can also leave a wide 12×4 fight room with furniture in short of a spot for its third foe four
+        // tiles from the doors (dungeon 1 seed 102's r25, once the roster grew on 2026-12-05): a known limitation of the
+        // old rules, and the run then opens as damaged; world version 23 lets the rest start nearer a door instead.)
+        const found = problems(`dungeon ${d} seed ${s}`, run);
+        const tight = (q: string) => /room for \d+ of \d+ foes$/.test(q);
+        const onlyTight = found.some(tight) && found.every((q) => tight(q) || q.endsWith("opened: damaged") || known(q));
+        bad.push(...found.filter((q) => !known(q) && !(onlyTight && (tight(q) || q.endsWith("opened: damaged")))));
       }
     }
     expect(bad).toEqual([]);

@@ -131,7 +131,7 @@ Moved here word for word from world-spec.md on 2026-11-09 (the original is in [a
 Distilled on 2026-11-09 from world-spec §8 (kept word for word in
 [archive/2026-11-09/world-spec.md](../archive/2026-11-09/world-spec.md), §8). A walkable run's
 version is `walk.v`; the newest this client understands is `WALK_V` (lib/world/version.ts, now
-**22**), and new runs are placed at `PLACED_V` (lib/world/place.ts, 22). **v3 onward, each version
+**23**), and new runs are placed at `PLACED_V` (lib/world/place.ts, 23). **v3 onward, each version
 is a new generator for new runs only: nothing migrates to it, so a run's rooms never change.** Only
 v0 → v1 → v2 are migrations.
 
@@ -160,8 +160,9 @@ v0 → v1 → v2 are migrations.
 | 20 | the user (2026-11-28) | a lever (`lever:<room>`, refused below v20; place.ts pass 6g, against its room's top wall) in a room 1–5 in, and the sealed room it opens 10–14 in on the dungeon's other side (`Room.lever`, `Room.pulled`, `Room.vault`, `Room.unsealed`; lib/dungeon/vault.ts): its doorways rock with rubble till the lever's pulled |
 | 21 | the user (2026-12-02) | 4 witches wander (was 2), and the people who wander start as far apart as can be. Placed as 20 (people aren't placed things); a run's people are saved in it, so older runs keep theirs |
 | 22 | the user (2026-11-29, 2026-12-02) | creature packs (lib/dungeon/packs.ts): a share of the dens (25% everywhere at first; by dungeon, 15% to 45%, from later the same day: not a placement rule, so no new version) and brutes' rooms with 2+ foes hold a pack (`Room.pack`, decided once the run is rolled, from its seed and the room's id like the golden chest rooms, and saved in the run); its foes start huddled, the rest within `PACK_START` of the first (place.ts `startsFor`), instead of `FOE_GAP` apart. A pack moves as one in any run that has one (not a placement rule) |
+| 23 | Claude (2026-12-06; the user to confirm) | a fight room with no room for all its foes `DOOR_CLEAR` (4) tiles from its doors lets the rest start `DOOR_CLEAR_NEAR` (2) tiles from one instead (place.ts `startsFor`, after the usual fill; a "wide" 12×4 room with three foes and furniture in, found by the placer's sweep once the Mazziki and Tribal Marksman had moved the dice): new runs only. |
 
-**Pinned, so old versions can't drift:** v3 (tests/placeV3.test.ts), v4–v21 (tests/placeV4Pinned.test.ts,
+**Pinned, so old versions can't drift:** v3 (tests/placeV3.test.ts), v4–v22 (tests/placeV4Pinned.test.ts,
 saved runs in tests/fixtures/pins/), each fixture's `tests/golden/walk/<fixture>.placed.json`, and the
 phase-0/1 goldens. **Before changing placement rules, pin the current version; new rules mean a new
 world version.**

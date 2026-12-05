@@ -237,7 +237,7 @@ export const RACE_MOVES: Skill[] = [
   { name: "Rabid Bite", damage: 15, energyCost: 70, type: "melee",  dmgType: "pierce", race: "toxic", learners: ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"], effect: { kind: "venom", tick: 0.1, minRounds: 3, maxRounds: 5 },
     desc: "Venom: the target loses 10% of its max HP at the end of each round for 3–5 rounds — even if it swaps to the bench. Toxic creatures are immune." },
   { name: "Mirage",     damage: 0,  energyCost: 40, type: "magic",  dmgType: "arcane", race: "divine", effect: { kind: "mirage", evade: 0.3, rounds: 5 }, self: true,
-    learners: ["dust_sprite", "flicker_wisp", "veilstalker", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "hexed_puppet", "mole_hag", "labyrinth_sprite"],
+    learners: ["dust_sprite", "flicker_wisp", "veilstalker", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "hexed_puppet", "mole_hag", "labyrinth_sprite", "tribal_marksman"],
     desc: "Shimmers half out of the world: a 30% chance to dodge each attack for 5 rounds." },
   { name: "Corpsify",   damage: 0,  energyCost: 30, type: "melee",  dmgType: "force",  race: "undead",       effect: { kind: "corpsify", reviveHp: 0.55 }, self: true, cooldown: 3,
     learners: ["rattlebones", "shambler", "dustwraith", "mr_shadows", "storm_phoenix", "plague_rat", "glob", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
@@ -267,7 +267,7 @@ const empower = (name: string, style: CombatClass): Skill => ({
 export const SPECIAL_MOVES: Skill[] = [
   { name: "Dark Seal", damage: 5, energyCost: 50, type: "magic", dmgType: "force", race: "undead", codexRarity: "rare", cooldown: 5,
     effect: { kind: "seal", rounds: 3, chance: 1 },
-    learners: ["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "thunderhead", "dreadpox", "pale_rider", "hexed_puppet", "labyrinth_sprite"],
+    learners: ["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "thunderhead", "dreadpox", "pale_rider", "hexed_puppet", "labyrinth_sprite", "mazziki"],
     desc: "The target can't swap out for 3 rounds, even if you swap. 5-round cooldown." },
   { name: "Meditate", damage: 0, energyCost: 0, type: "magic", dmgType: "force", codexRarity: "common", cooldown: 3, self: true,
     effect: { kind: "meditate", energy: 30 },
@@ -275,7 +275,7 @@ export const SPECIAL_MOVES: Skill[] = [
   // (Heals 30% every 5 rounds for 50 energy since 2026-11-25; it was 60% every 3 for 40, and won 88% of mirror fights as an Uncommon.)
   { name: "Healing Blessing", damage: 0, energyCost: 50, type: "magic", dmgType: "force", race: "divine", codexRarity: "uncommon", cooldown: 5, self: true,
     effect: { kind: "blessing", heal: 0.3 },
-    learners: ["ironhide", "crystalback", "crystal_golem", "flicker_wisp", "the_watcher", "aurelius", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "dire_wolf", "labyrinth_sprite"],
+    learners: ["ironhide", "crystalback", "crystal_golem", "flicker_wisp", "the_watcher", "aurelius", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "dire_wolf", "labyrinth_sprite", "mazziki"],
     desc: "Next round, once everyone has attacked, whoever you have on the field heals 30% of its max HP (stay, or swap in someone hurt). 5-round cooldown." },
   { name: "Corrosive Soak", damage: 0, energyCost: 40, type: "magic", dmgType: "force", race: "toxic", codexRarity: "rare",
     effect: { kind: "soak", cut: 0.3 },

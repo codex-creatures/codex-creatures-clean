@@ -280,9 +280,9 @@ describe("the healing moves (the user, 2026-12-01)", () => {
   const healOf = (s: ReturnType<typeof createBattle>, side: "A" | "B", text: string) =>
     s.log.flatMap((e) => (e.type === "effect" && e.side === side && e.text.includes(text) && "damage" in e ? [e.damage ?? 0] : []));
 
-  it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 5-round cooldown", () => {
+  it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 5-round cooldown; Feast 60 energy (the user, 2026-12-06)", () => {
     expect(MOVE_BY_NAME["Leaching Vines"]).toMatchObject({ type: "ranged", race: "geo", effect: { kind: "lifesteal", share: LEACHING_VINES } });
-    expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", effect: { kind: "feast", share: FEAST_HEAL } });
+    expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", damage: 25, energyCost: 60, effect: { kind: "feast", share: FEAST_HEAL } });
     expect(MOVE_BY_NAME["Lick Wounds"]).toMatchObject({ race: "beast", codexRarity: "common", cooldown: 5, self: true, damage: 0, effect: { kind: "lick", heal: LICK_HEAL } });
     expect([LEACHING_VINES, FEAST_HEAL, LICK_HEAL]).toEqual([0.3, 0.3, 0.3]);
   });

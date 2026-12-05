@@ -74,7 +74,10 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 22;         // the world version a new run is placed at (a creature pack's foes start huddled: version.ts)
+export const PLACED_V = 23;         // the world version a new run is placed at (foes short of room start nearer the doors: version.ts)
+// (v23) A room with no room for all its foes DOOR_CLEAR tiles from its doors lets the rest start this near one instead.
+export const DOOR_RELAX_V = 23;
+export const DOOR_CLEAR_NEAR = 2;
 // (v12) Tables (the user, 2026-11-11): the chance a room has one (rooms of these kinds, not the
 // entrance or the boss's), and that one has a candle on it. A cards room's deck stands on a table of its own. 🧪
 export const TABLE_CHANCE = 0.25;
@@ -859,13 +862,16 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   const startsFor = (id: string, count: number, rng: Rng, end?: 0 | 1, rule = "foe", speciesOf: (i: number) => string | undefined = () => undefined, huddle = false): (Pt & { facing: number; walks: boolean; wait: number })[] => {
     const floors = floorsOf(id), doors = fp.doors.filter((d) => d.room === parentOf(id)), ok = reach.get(parentOf(id))!;
     const spots: Pt[] = [];
-    for (const r of floors) for (let y = r.y + 1; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
-      const p = { x, y };
-      if (spots.some((s) => s.x === x && s.y === y) || canStand(o, p, undefined, claims) || !ok.has(panelKey(p))) continue;
-      if (end !== undefined && endOf(floors, x, y) !== end) continue;
-      if (doors.some((d) => Math.hypot(d.x - x, d.y - y) < DOOR_CLEAR)) continue;
-      spots.push(p);
-    }
+    const gather = (clear: number) => {
+      for (const r of floors) for (let y = r.y + 1; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
+        const p = { x, y };
+        if (spots.some((s) => s.x === x && s.y === y) || canStand(o, p, undefined, claims) || !ok.has(panelKey(p))) continue;
+        if (end !== undefined && endOf(floors, x, y) !== end) continue;
+        if (doors.some((d) => Math.hypot(d.x - x, d.y - y) < clear)) continue;
+        spots.push(p);
+      }
+    };
+    gather(DOOR_CLEAR);
     const out: (Pt & { facing: number; walks: boolean; wait: number })[] = [];
     const fill = (from: number, within: number) => {
       for (let gap = from; out.length < count && gap >= 0; gap--) {
@@ -882,6 +888,8 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
     };
     if (huddle) fill(1, PACK_START);
     fill(FOE_GAP, Infinity);
+    // (v23) Still short (a wide room with furniture in): the rest may start nearer the doors.
+    if (out.length < count && v >= DOOR_RELAX_V) { gather(DOOR_CLEAR_NEAR); fill(FOE_GAP, Infinity); }
     if (out.length < count) report.problems.push({ id, room: id, what: `room for ${out.length} of ${count} ${rule}s` });
     return out;
   };

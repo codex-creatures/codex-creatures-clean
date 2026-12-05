@@ -16,8 +16,8 @@ afterEach(() => vi.restoreAllMocks());
 describe("the third codex batch: who and what", () => {
   it("each has the user's learners, race, style and rarity", () => {
     const want: Record<string, [string, string, string, number]> = {
-      "Flame Spit": ["ranged", "geo", "common", 14], "Cursed Claw": ["melee", "undead", "uncommon", 11], Claw: ["melee", "beast", "common", 22], // (+ the Labyrinth Sprite, 2026-11-26)
-      Bounce: ["melee", "beast", "rare", 15], Stalactite: ["ranged", "underkin", "epic", 9], Curse: ["magic", "undead", "legendary", 6], // (with the new creatures, the user's ticks, 2026-11-26)
+      "Flame Spit": ["ranged", "geo", "common", 15], "Cursed Claw": ["melee", "undead", "uncommon", 11], Claw: ["melee", "beast", "common", 23], // (+ the Labyrinth Sprite, 2026-11-26)
+      Bounce: ["melee", "beast", "rare", 16], Stalactite: ["ranged", "underkin", "epic", 9], Curse: ["magic", "undead", "legendary", 7], // (with the new creatures, the user's ticks, 2026-11-26) // (+ the Mazziki and the Tribal Marksman, the user's ticks, 2026-12-06: Flame Spit, Claw, Bounce, Curse)
     };
     for (const [name, [type, race, rarity, n]] of Object.entries(want)) {
       const m = MOVE_BY_NAME[name];

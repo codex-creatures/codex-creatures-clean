@@ -43,6 +43,8 @@ the PNG here.
 | creatures/hexed_puppet.png | edit_image_pro_flash 54cf04de-84a8-4d7d-b7e3-9524eba3d90e (a whole marionette cross) of pixen cc79a273-a6d2-476f-ad22-1e19d5242628 |
 | creatures/dire_wolf.png | the Mythiclaw, the user's pick (2026-11-26; the Dire Wolf's art moved to rooms/dire_wolf_scene.png): a clean redraw, pixflux img2img 8bfef652-beb5-4b22-a3d5-7323626b6f0b (keep 200) plus a 1px outline in code (finals/mythiclaw_crisp_A.png), of their pick cleaned by reduce_colors acc458c9-723d-46d1-8f78-ae445f1eb536 (40 colours) and a 1px #1a1418 outline added in code (it had lost its outline in the edits); of edit_image_pro_flash dc199782-3504-41c5-b438-1f37f8f5f58a (heavy claws, by the user's reference image) of 73ddf64f-9ba9-473c-bf27-38dfdc6278c9 (thin glowing horn) of 0cdac18a-04e7-4dae-99ae-5bf7e993f0c3 (the reference's look) of the rearing edit ea24f831-e781-43a5-8db0-5b98067ff58f of pixen 2b5c7fd7-f338-461e-8b08-ac3a2933bdab; art/new-creatures-2026-11-26/finals/second-look/mythiclaw_C.png |
 | creatures/labyrinth_sprite.png | edit_image_pro_flash c5ece9ed-93db-4bfb-ac56-76ac7a1ec93c (white-gold glowing eyes) of pixen 399499dc-a679-4dc3-8a3d-d87dc22c41ad; option C, the user's pick (2026-11-26) |
+| creatures/mazziki.png | the Mazziki (the user's design, 2026-12-05; art/new-creatures-2026-12-05): edit_image_pro_flash 24b1d8a1-5d02-4c0f-95de-24eb26bf391f of pixen 187bc181-83c4-4ed6-bdb1-ef83e803f780 (round 1 B re-dressed: C's hat and cloak, A's staff, vines), reduce_colors to 40 (e702720d-baf5-4a33-8ce3-8e066c131be4), trimmed and mirrored |
+| creatures/tribal_marksman.png | the Tribal Marksman (the user's design, 2026-12-05): edit_image_pro_flash 876306ed-dc35-4be4-9f09-119b7b7711df (reference: round 3 A's mask) of pixen a0bd11aa-e927-4d98-a506-10b2e61d8650 (round 3 B); trimmed and mirrored |
 | creatures/deep_angler.png | gallery:aa6e8bcd-c214-4545-8890-8c9f9b18fcb7 (raw generation; trimmed + mirrored here) |
 | creatures/tunnel_wyrm.png | gallery:6b352516-6423-470d-8f0c-1b50394f10a9 (raw generation; trimmed + mirrored here) |
 | creatures/thunderhead.png | gallery:7903642a-e4f1-49e8-892f-9f8df1cbc2cb (raw generation; trimmed + mirrored here) |
@@ -210,6 +212,8 @@ the other 33 redone 2026-11-27 with a sheet for each of what shows from behind
 | creatures/back/hollow_matriarch.png | f665790b-0180-49f9-90a1-bd7709d53007 |
 | creatures/back/klutz.png | 5181b43c-fff7-4cb6-8d2c-f6ef4104f9e6 (round 4, inpaint: eyes no longer show) |
 | creatures/back/labyrinth_sprite.png | ddfb1390-3596-4f72-9f67-13db04475a21 (round 6, edit of 880dac20: wing roots over the back) |
+| creatures/back/mazziki.png | 23371c68-7377-4b01-9fba-d7d826d40187 (first try, 2026-12-06) |
+| creatures/back/tribal_marksman.png | 5aa08c4c-cd95-4a24-9815-501669705464 (first try, 2026-12-06) |
 | creatures/back/leafblade_scout.png | 69ecb32c-0c09-43d5-aab6-5483a9a9def5 (round 2) |
 | creatures/back/mole_hag.png | e94f9635-3862-4b56-ad9f-9729c1dd3930 |
 | creatures/back/moss_wolf.png | 9649c8f7-4ad4-4cd6-b7ad-537848290e5f (fix of c2) |

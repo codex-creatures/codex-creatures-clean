@@ -69,6 +69,9 @@ export const SPECIES_RACES: Record<string, RaceV2[]> = {
   gravewarden:      ["humanoid"],
   hexed_puppet:     ["undead"],
   labyrinth_sprite: ["divine"],             // the user's, 2026-11-26
+  // The user's two of 2026-12-05.
+  mazziki:          ["beast"],
+  tribal_marksman:  ["humanoid", "toxic"],
 };
 
 // A race for each of today's moves (the live rules' "drafted" mode). Moves

@@ -51,7 +51,10 @@
 // 22: creature packs (lib/dungeon/packs.ts; the user, 2026-11-29 and 2026-12-02): a quarter of the dens and
 //    brutes' rooms with 2+ foes hold a pack (Room.pack), its foes placed huddled (within PACK_START of the
 //    first; place.ts startsFor) instead of FOE_GAP apart: new runs only (a pack moves as one in any run that has one).
-export const WALK_V = 22;
+// 23: a fight room too tight for all its foes DOOR_CLEAR tiles from its doors (a "wide" 12×4 room with three and
+//    some furniture: the placer's sweep, 2026-12-06, once two more species had moved the dice) lets the rest start
+//    nearer its doors (DOOR_CLEAR_NEAR; place.ts startsFor): new runs only.
+export const WALK_V = 23;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 
