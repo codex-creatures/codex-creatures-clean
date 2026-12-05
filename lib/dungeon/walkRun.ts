@@ -18,6 +18,7 @@
 
 import { seeded } from "../creatures/soulStones";
 import { addVault } from "./vault";
+import { addVendors } from "./vend";
 import { goldenChestRoom, withMoney, withPack, makeRoom, leaveRoom, wonAtTop, rollBookcases, type Cage, type DungeonId, type DungeonRun, type Room } from "./run";
 import { rollPeople, locatorFinds, CAMPFIRE_STASH, type Person } from "./people";
 import type { LocatorKey } from "../items/materials";
@@ -81,7 +82,7 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
   if (wander) addWanderersRooms(map, rooms, rng);
   for (const n of Object.values(map.nodes)) if (n.dynamite && rooms[n.id]) rooms[n.id] = { ...rooms[n.id], dynamite: true };
   if (dungeon === 0) rooms[map.boss] = { ...rooms[map.boss], cages };
-  const start = rooms[map.start] ?? null; // (the entrance holds nothing, unless it's treasure)
+  let start: Room | null = rooms[map.start] ?? null; // (the entrance holds nothing, unless it's treasure, or a vending machine: below)
   delete rooms[map.start];
   // Second dens, each a room of its own (with no tunnels: you walk into it in its parent).
   for (const r of Object.values(layout.rooms).sort((a, b) => (a.id < b.id ? -1 : 1))) {
@@ -101,6 +102,10 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
   }
   const withVault = vault ? addVault(map, layout, rooms, seed, dungeon) : rooms;
   if (withVault !== rooms) Object.assign(rooms, withVault);
+  // Vending machines (lib/dungeon/vend.ts; world version 24), the same way: VEND_CHANCE of rooms, the entrance VEND_START.
+  const vended = addVendors(map, rooms, start, seed, seeded);
+  Object.assign(rooms, vended.rooms);
+  start = vended.start;
   const fires = placeCampfires(layoutFloorplan(layout), map, (id) => roomCentre(layout.rooms[id]), rng, dungeon === 0 ? CAMPFIRE_CHANCE : 0);
   const people = wander ? rollPeople(map, layout, layoutFloorplan(layout), rooms, rng, dungeon, bindle) : null;
   if (people) Object.assign(rooms, people.rooms);

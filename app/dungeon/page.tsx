@@ -46,6 +46,8 @@ import type { ItemKey } from "@/lib/items/ceilings";
 import type { ArmorKey } from "@/lib/items/armor";
 import { planFinds } from "@/lib/items/plans";
 import { vaultDrops, vaultSide } from "@/lib/dungeon/vault";
+import { VEND_ON, TRINKETS, VEND_POTIONS, vendLit, vendSell, ritual, drinkVend, trinketDrop, trinketOf, canLeave, hasTrinket, sackGold, torchDim, partyHats, nuggetDistance, nuggetLine, vendMods, ritualFallen, ritualDonors } from "@/lib/dungeon/vend";
+import VendingWindow from "@/components/dungeon/VendingWindow";
 import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, enemyFighter, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack } from "@/lib/dungeon/run";
 import { countDaily } from "@/lib/daily";
 import { noteItemUsed, noteWin, updateChallenge, usedItemOn } from "@/lib/challenge";
@@ -110,6 +112,9 @@ export default function DungeonPage() {
   const [leaving, setLeaving] = useState(false);          // anything else that just happened (e.g. Second Wind)
   // The creature cards for the fight you've walked into (tap the creatures; see EncounterCards).
   const [cardsOpen, setCardsOpen] = useState(false);
+  // (World version 24) A room's vending machine, opened up (lib/dungeon/vend.ts); and the Party Hats' confetti over the next level-up show.
+  const [vendOpen, setVendOpen] = useState(false);
+  const [confetti, setConfetti] = useState(false);
   // A weapon or armour piece you just found, opened up (to compare and swap).
   const [viewGear, setViewGear] = useState<CreatureOrItemDrop | null>(null);
   // Gear about to go on a creature: compare first (EquipPreview), then equip.
@@ -184,7 +189,9 @@ export default function DungeonPage() {
     if (isPotionEntry(entry)) item = { room: here(cur.run), potion: entry };
     else {
       const it = itemOf(entry, cur.meta);
-      if (it) item = { room: here(cur.run), drop: it };
+      // (A vending machine's trinket: the rock can't be put down; the rest vanish rather than lie on the floor.)
+      if (!canLeave(trinketOf(it))) return;
+      if (it && !trinketOf(it)) item = { room: here(cur.run), drop: it };
       if (it && gearIdOf(entry)) game.removeDrop(it.id);
       const l = lootIdOf(entry);
       if (l) delete loot[l];
@@ -226,7 +233,7 @@ export default function DungeonPage() {
     const all: FloorItem[] = [...(cur.run.floor ?? []), ...(cur.run.pending ?? []).map((x) => ({ room: "", drop: x }))];
     const sack = cur.run.current?.sack ?? [];
     const free = [...all.flatMap((f) => (f.drop && roomless(f.drop) ? [f.drop] : [])),
-      ...sack.flatMap((x) => ("gold" in x ? [goldOnly(x.gold)] : "gear" in x && roomless(x.gear) ? [x.gear] : []))];
+      ...sack.flatMap((x) => ("gold" in x ? [goldOnly(sackGold(cur.meta, x.gold))] : "gear" in x && roomless(x.gear) ? [x.gear] : []))];
     for (const d of free) {
       if (d.dropType === "reward") game.addGold(d.amount);
       else game.addDrop({ ...d, dropType: "card" } as Drop);
@@ -658,8 +665,9 @@ export default function DungeonPage() {
   // …and take something out: potions and gear need a slot in your bag, gold doesn't.
   function takeFromSack(index: number) {
     const cur = loadDungeon();
-    const item = cur.run?.current?.sack?.[index];
-    if (!cur.run?.current || !item) return;
+    const item0 = cur.run?.current?.sack?.[index];
+    if (!cur.run?.current || !item0) return;
+    const item: SackItem = "gold" in item0 ? { gold: sackGold(cur.meta, item0.gold) } : item0; // (the Lucky Horseshoe: more gold out of a sack)
     const full = (cur.meta.bag ?? []).length >= bagSize(cur.meta);
     if ("backpack" in item) {
       // The rugged backpack: more room in your bag from now on.
@@ -1014,6 +1022,13 @@ export default function DungeonPage() {
       setShake((s) => s + 1);
       setNotes([`🤢 Your ${byId(hurt)?.name ?? "creature"} suffers an illness: −${Math.round(ILLNESS_DAMAGE * 100)}% HP.`]);
     }
+    // The Golden Nugget (lib/dungeon/vend.ts): hotter or colder to a golden chest, each room you walk into.
+    const after = loadDungeon();
+    if (after.run && hasTrinket(after.meta, "nugget")) {
+      const d = nuggetDistance(after.run.map, id, (q) => walkRoom(after.run!, q));
+      setNotes((n) => [...n, nuggetLine(d, after.run!.vend?.nugget)]);
+      updateRun((r) => ({ ...r, vend: { ...(r.vend ?? {}), nugget: d ?? undefined } }));
+    }
     setWalkPanel(walkWorthPanel(loadDungeon().run?.current ?? null));
   }
   // Seen by a room's foes (or into the chief's camp): that room's fight. Its loot will lie where you stood.
@@ -1056,6 +1071,46 @@ export default function DungeonPage() {
     if (c?.deck && !c.deckTaken) openDeck(true);
   }
   // (World version 14) Walked up to a bookcase against the wall: searched once; now and then a codex is tucked in it.
+  // (World version 24) Walked up to a room's vending machine (lib/dungeon/vend.ts): its window opens over the room.
+  function walkVend(id: string, st: WalkState) {
+    battle.clear();
+    updateRun((r) => walkTo(walkKeep(r, st), id));
+    if (loadDungeon().run?.current?.vend) setVendOpen(true);
+  }
+  // Coins in: it lights up (you need a free slot in your bag, and the gold).
+  function vendOn() {
+    const cur = loadDungeon(), v = cur.run?.current?.vend;
+    if (!cur.run?.current || !v || v.on || v.sold || cur.meta.bag.length >= bagSize(cur.meta) || !game.spendGold(VEND_ON)) return;
+    updateRun((r) => (r.current?.vend ? { ...r, spent: (r.spent ?? 0) + VEND_ON, current: { ...r.current, vend: { ...r.current.vend, on: true } } } : r));
+  }
+  // Bought one of its three things: the light goes off. The ritual: `pick` says who comes back and who pays.
+  function vendBuy(what: "ritual" | "box" | "potion", pick?: { revive: string; donor: string }) {
+    const cur = loadDungeon(), v = cur.run?.current?.vend;
+    if (!cur.run?.current || !v || !vendLit(v)) return;
+    if (what === "box" && cur.meta.bag.length >= bagSize(cur.meta)) return;
+    if (what === "ritual" && (!pick || !ritualFallen(cur.run).includes(pick.revive) || !ritualDonors(cur.run).includes(pick.donor))) return;
+    if (!game.spendGold(v[what])) return;
+    let note = "";
+    if (what === "box") {
+      const d = trinketDrop(v.prize), meta = stowDrop(cur.meta, d);
+      if (meta) update({ ...loadDungeon(), meta });
+      note = `🎁 The box holds… ${TRINKETS[v.prize].icon} ${TRINKETS[v.prize].name}! ${TRINKETS[v.prize].desc}`;
+    } else if (what === "ritual" && pick) {
+      note = `💀 ${byId(pick.revive)?.name ?? "Your creature"} rises, whole again, but hits softer this run. ${byId(pick.donor)?.name ?? "Another"} pays in blood.`;
+    } else {
+      const p = VEND_POTIONS[v.kind];
+      note = `${p.icon} You drink the ${p.name}. ${p.desc}`;
+    }
+    updateRun((r) => {
+      if (!r.current?.vend) return r;
+      let n: DungeonRun = { ...r, spent: (r.spent ?? 0) + v[what], current: { ...r.current, vend: vendSell(r.current.vend, what) } };
+      if (what === "ritual" && pick) n = ritual(n, pick.revive, pick.donor, byId(pick.donor)?.fighter.maxHp ?? 1);
+      if (what === "potion") n = drinkVend(n, v.kind);
+      return n;
+    });
+    setNotes([note]);
+    setVendOpen(false);
+  }
   // (World version 20) Pulled the lever on a room's wall (lib/dungeon/vault.ts): it stays down, the sealed room it
   // opens is unsealed (its doorways clear) and shown on the scroll, and a line says which way it lies.
   function walkLever(id: string, st: WalkState) {
@@ -1159,7 +1214,11 @@ export default function DungeonPage() {
     const mine = own.map((id) => byId(id)!);
     // The thief: Klutz talks you through it from the side.
     const tutorial = room.quest === "thief";
-    const fighters = mine.map((c) => c.fighter);
+    // (The vending machine's run-long effects, lib/dungeon/vend.ts vendMods: a reanimated creature hits softer, Frenzy, the
+    // Magnified Glasses; Extreme Prejuice doubles the race chart for the foes too.)
+    const vendMeta = loadDungeon().meta;
+    const fighters = mine.map((c, i) => ({ ...c.fighter, ...vendMods(r, vendMeta, own[i]) }));
+    const foeMods = vendMods(r, vendMeta, undefined);
     const ids = own;
     const info: MemberInfo[] = room.boss
       ? BOSS_PARTS_OF[room.boss].map((p) => ({ rarity: CREATURE_BY_ID[p.id].rarity, label: p.label, weaponName: p.weaponName, armorName: p.armorName, creatureId: p.id }))
@@ -1172,7 +1231,7 @@ export default function DungeonPage() {
     updateRun((x) => ({ ...x, current: { ...x.current!, fighters: ids } }));
     if (room.enemies) game.markSeen(room.enemies.map((e) => e.creatureId));
     battle.start(
-      { A: fighters, B: room.boss ? bossTeam(room.boss, bossLevel(dungeonOf(r))) : fightEnemies(room).map(enemyFighter) },
+      { A: fighters, B: (room.boss ? bossTeam(room.boss, bossLevel(dungeonOf(r))) : fightEnemies(room).map(enemyFighter)).map((f) => ({ ...f, ...foeMods })) },
       { A: mine, B: info },
       room.level ?? "hard",
       {
@@ -1234,6 +1293,16 @@ export default function DungeonPage() {
       }
       const parts = mineAt.map((i, k) => `${byId(ids[i])?.name} +${shares[k]}`);
       if (toHaul) xpNotes.push(`✨ ${xp} XP — ${parts.join(", ")}`);
+      // The Party Hats (lib/dungeon/vend.ts partyHats): a level-up sets the rest of the party celebrating with XP of their
+      // own, which can set off another; confetti falls over the level-up show.
+      let cheer = 0;
+      if (hasTrinket(loadDungeon().meta, "hats")) {
+        const progress = Object.fromEntries(r.party.flatMap((id) => { const d = game.inventory.find((x) => x.id === id) as CreatureOrItemDrop | undefined; return d ? [[id, { level: d.level ?? 1, xp: d.xp ?? 0 }]] : []; }));
+        const hats = partyHats(progress, gains);
+        cheer = hats.celebrations;
+        if (cheer > 0) { Object.assign(gains, hats.gains); if (toHaul) xpNotes.push(`🎉 Party hats! ${cheer === 1 ? "A celebration" : `${cheer} celebrations`}: the others get XP too.`); }
+      }
+      setConfetti(cheer > 0);
       const ups = game.gainXp(gains);
       if (toHaul) for (const u of ups) xpNotes.push(`⬆️ ${u.name} reached level ${u.to}!`);
       wonUps = ups.flatMap((u) => {
@@ -1440,7 +1509,7 @@ export default function DungeonPage() {
         {!cheered ? (
           <Triumph title={beatenTitle(run)} line={clearedLine(run, lab)} team={cheering} onDone={() => setCheered(true)}
             stats={[{ label: "rooms", value: String(run.room) }, { label: "finds", value: String((run.got ?? []).length) }, { label: "run", value: `#${run.runNumber}` }]} />
-        ) : levelUps.length > 0 && <LevelUpShow ups={levelUps} onDone={() => setLevelUps([])} />}
+        ) : levelUps.length > 0 && <LevelUpShow ups={levelUps} confetti={confetti} onDone={() => setLevelUps([])} />}
         {cageShow !== undefined && <CageReveal find={cageShow} onDone={() => setCageShow(undefined)} />}
         {haul}
         {haulOpen === "boss" && c && (
@@ -1534,11 +1603,11 @@ export default function DungeonPage() {
   const walkView = walking && (
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <WalkView3D walk={run.walk!} map={run.map} dungeon={dungeonOf(run)} here={runPosition(run)} room={(id) => walkRoom(run, id)}
-        busy={lootOpen || !!sheet || !!equipAsk || !!viewGear || levelUps.length > 0 || !!won || cageShow !== undefined}
+        busy={lootOpen || vendOpen || !!sheet || !!equipAsk || !!viewGear || levelUps.length > 0 || !!won || cageShow !== undefined}
         onTapClose={walkPanel ? () => setWalkPanel(false) : undefined}
         been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
         team={run.team.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp }] : []; })} hp={run.hp}
-        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
+        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
         <button className="pixel-btn" onClick={walkHome} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3 }}>🏠 Head home</button>
       )}
@@ -1638,8 +1707,14 @@ export default function DungeonPage() {
           {won && <FightWon rows={won.rows}
             onLoot={won.loot ? () => { setWon(null); setLevelUps(won.ups); openSack(); } : undefined}
             onLeave={() => { setWon(null); setLevelUps(won.ups); }} />}
-          {levelUps.length > 0 && <LevelUpShow ups={levelUps} onDone={() => setLevelUps([])} />}
+          {levelUps.length > 0 && <LevelUpShow ups={levelUps} confetti={confetti} onDone={() => setLevelUps([])} />}
           {cageShow !== undefined && <CageReveal find={cageShow} onDone={() => setCageShow(undefined)} />}
+          {vendOpen && run.current?.vend && (
+            <VendingWindow vend={run.current.vend} gold={game.gold} bagFree={(lab.meta.bag ?? []).length < bagSize(lab.meta)}
+              fallen={ritualFallen(run).flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, hp: run.hp[id] ?? 1 }] : []; })}
+              donors={ritualDonors(run).flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, hp: run.hp[id] ?? 1 }] : []; })}
+              onTurnOn={vendOn} onRitual={(revive, donor) => vendBuy("ritual", { revive, donor })} onBox={() => vendBuy("box")} onPotion={() => vendBuy("potion")} onClose={() => setVendOpen(false)} />
+          )}
           {!walking && showCards && <EncounterCards creatureIds={enemyIds} races={(run.current!.enemies ?? []).map((e) => e.races)} onClose={() => setCardsOpen(false)}
             onFight={canFight ? () => { setCardsOpen(false); startFight(run); } : undefined} />}
           {!walking && canMoveOn(run) && fightingTeam(run).length === 0 && (

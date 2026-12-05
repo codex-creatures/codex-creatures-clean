@@ -44,6 +44,7 @@ export type CreatureOrItemDrop = {
   material?: import("./items/materials").MaterialKey; // a material: a stack of qty
   qty?: number;
   tool?: import("./items/materials").ToolKey;          // a Labyrinth tool (flare, clairvoyance scroll)
+  trinket?: import("./dungeon/vend").TrinketKey;        // a vending machine's trinket: this run's only (lib/dungeon/vend.ts)
   schematic?: import("./items/materials").SchematicKey; // plans for something to build at home
   stats?: {
     melee?: number;

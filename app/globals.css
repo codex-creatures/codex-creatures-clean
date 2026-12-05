@@ -867,10 +867,15 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
 @keyframes levelup-glow { from { text-shadow: 0 2px 0 #000, 0 0 4px rgba(255,214,110,0.3); } to { text-shadow: 0 2px 0 #000, 0 0 14px rgba(255,214,110,0.9); } }
 .levelup-hop { animation: levelup-hop 0.7s ease-in-out infinite; }
 @keyframes levelup-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-10px); } }
+/* The Party Hats' confetti over the level-up show (components/LevelUpShow.tsx), and the vending machine's turning lights (components/dungeon/VendingWindow.tsx). */
+.confetti { position: absolute; top: -12px; width: 8px; height: 12px; opacity: 0.9; pointer-events: none; animation: confetti-fall 3s linear infinite; }
+@keyframes confetti-fall { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(110cqh) rotate(720deg); } }
+.vend-light { animation: vend-light 1.2s ease-in-out infinite; }
+@keyframes vend-light { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .levelup-bump { display: inline-block; animation: levelup-bump 0.35s ease-out; }
 @keyframes levelup-bump { 0% { transform: scale(1.6); color: #fff; } 100% { transform: scale(1); } }
 .levelup-stats { animation: swapin 0.35s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .levelup-pop, .levelup-title, .levelup-hop, .levelup-bump, .levelup-stats { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .levelup-pop, .levelup-title, .levelup-hop, .levelup-bump, .levelup-stats, .confetti, .vend-light { animation: none; } }
 
 /* Opening an Encampment cage (components/CageReveal.tsx). */
 .cage-rattle { display: inline-block; animation: cage-rattle 0.18s steps(2) infinite; }

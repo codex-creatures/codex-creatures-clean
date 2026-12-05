@@ -73,6 +73,11 @@ export type Fighter = {
   surge?: number;     // share added to its magic damage for the rest of the fight (Voltage Surge)
   enchant?: import("../items/enchantments").FighterEnchants; // its gear's enchantments (createBattle keeps the ones that work in the fight)
   offRace?: string;   // a foe's codex move of another race, which the AI doesn't always think to use (lib/dungeon/run.ts foeCodexes)
+  // The Labyrinth's vending machine (lib/dungeon/vend.ts vendMods), for the rest of a run:
+  dealt?: number;     // its hits' damage is multiplied by this (a Frenzy Potion; a creature the Reanimate Ritual brought back)
+  taken?: number;     // …and the damage it takes (Frenzy)
+  preciseMult?: number; // times its chance of a precise hit (the Magnified Glasses; battle.ts)
+  raceEffect?: { strong: number; resisted: number }; // the race chart's multipliers for its hits, instead of RACE_EFFECT (Extreme Prejuice)
 };
 // How often an AI-played foe considers its offRace move on a turn.
 export const OFF_RACE_USE = 0.5;
@@ -231,7 +236,7 @@ export function calcDamage(
   const defStance    = stanceDamageTaken(defender.stance, moveType);
   const elemental    = elementalModifier(attacker.elemental, defender.elemental);
   const triangle     = rules.triangle ? triangleFor(moveType, attacker, defender) : 1;
-  const race         = rules.races ? raceMultiplier(skill, attacker, defender, rules.races) : 1;
+  const race         = rules.races ? raceMultiplier(skill, attacker, defender, rules.races, attacker.raceEffect) : 1;
   const weakSpot     = defender.weakTo === moveType ? WEAK_SPOT : 1;
 
   // Armour defence counts at ARMOR_DEFENCE_WEIGHT. Penetration and precise
@@ -247,7 +252,8 @@ export function calcDamage(
 
   const preciseMult = precise ? PRECISE_DAMAGE : 1;
   const mult = (skill.mult ?? 1) * (moveType === "magic" ? 1 + (attacker.surge ?? 0) : 1);
-  let finalDmg = Math.max(1, Math.round((afterArmor * dmgType.mult * affinity + arcane) * atkStance * defStance * elemental * triangle * race * weakSpot * preciseMult * mult));
+  // (The vending machine's run-long effects last: Fighter.dealt and .taken.)
+  let finalDmg = Math.max(1, Math.round((afterArmor * dmgType.mult * affinity + arcane) * atkStance * defStance * elemental * triangle * race * weakSpot * preciseMult * mult * (attacker.dealt ?? 1) * (defender.taken ?? 1)));
   if (braceBlocked) finalDmg = Math.max(1, Math.floor(finalDmg * 0.5));
 
   return { damage: finalDmg, braceBlocked, braceFailed };

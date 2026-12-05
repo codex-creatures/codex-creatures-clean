@@ -27,14 +27,15 @@ export const RACE_BEATS: Record<RaceV2, RaceV2[]> = {
 };
 
 // One move race against one defending race.
-export function raceVs(move: RaceV2, defender: RaceV2): number {
-  if (RACE_BEATS[move].includes(defender)) return RACE_EFFECT.strong;
-  if (RACE_BEATS[defender].includes(move)) return RACE_EFFECT.resisted;
+// (`effect`: other multipliers than the chart's own, e.g. the vending machine's Extreme Prejuice: lib/dungeon/vend.ts.)
+export function raceVs(move: RaceV2, defender: RaceV2, effect = RACE_EFFECT): number {
+  if (RACE_BEATS[move].includes(defender)) return effect.strong;
+  if (RACE_BEATS[defender].includes(move)) return effect.resisted;
   return 1;
 }
 
 // One move race against all the defender's races (none: neutral).
-export const raceVsAll = (move: RaceV2, defender: RaceV2[] = []) => defender.reduce((m, r) => m * raceVs(move, r), 1);
+export const raceVsAll = (move: RaceV2, defender: RaceV2[] = [], effect = RACE_EFFECT) => defender.reduce((m, r) => m * raceVs(move, r, effect), 1);
 
 // How a move's race is decided:
 // - "own": the attacker's own race (two races: whichever lands better), so
@@ -59,9 +60,9 @@ export function moveRace(skill: Skill, attacker: Side, defender: Side, mode: Mov
 }
 
 // The whole race multiplier for a hit: effectiveness × match bonus.
-export function raceMultiplier(skill: Skill, attacker: Side, defender: Side, mode: MoveRaceMode): number {
+export function raceMultiplier(skill: Skill, attacker: Side, defender: Side, mode: MoveRaceMode, effect = RACE_EFFECT): number {
   const r = moveRace(skill, attacker, defender, mode);
   if (!r) return 1;
   const match = attacker.races?.includes(r) ? MATCH_BONUS : 1;
-  return raceVsAll(r, defender.races) * match;
+  return raceVsAll(r, defender.races, effect) * match;
 }

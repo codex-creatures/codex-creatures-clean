@@ -462,6 +462,49 @@ Encampment, not the first quest's run). lib/dungeon/vault.ts; the numbers are �
 - Rolled once as the run starts, from the run's seed (`vault:<seed>`), so nothing else the run
   rolls moves; saved in the rooms (`Room.lever`, `pulled`, `vault`, `unsealed`). Old runs have none.
 
+## 7c. ✅ The vending machine (the user, 2026-12-06; world version 24; built 2026-12-06)
+
+A humming machine with purple, gold and blue lights turning, found in walked runs (every dungeon; not the
+scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unless marked 🧪.
+- **Where:** `VEND_CHANCE` 10% of rooms, foes or not, and the entrance `VEND_START` 30% of the time (an entrance
+  with one gets a room record of its own, `kind: "entrance"`, `done`); never the boss's lair. Rolled from the run's
+  seed and the room's id (`vend:<seed>:<room>`, walkRun.ts), so nothing else the run rolls moves. Placed against
+  the room's top wall as the lever is (`vendor:<room>`, place.ts pass 6h, off the doors and wall torches); a room too
+  full for it has none to use. Drawn in 3D from plain shapes for now (WalkView3D `VendingMachine`: a dark cabinet,
+  three lights down its side turning purple, gold, blue once paid for; dark once sold out), a "!" over it till then.
+- **Using it:** walk up and its window opens (components/dungeon/VendingWindow.tsx: one fixed shape). Put
+  `VEND_ON` 50 gold in to turn it on (you need a free slot in your bag); its three things show with their prices,
+  rolled when the run was made, each step of a range as likely as another (`VEND_PRICES`; the price says nothing
+  about what you get). **Buy one thing and its light goes off for good** (`Room.vend.sold`). Gold spent counts in
+  the run's `spent`.
+  - 💀 **Reanimate Ritual** (100–250, steps of 25): a knocked-out creature of yours (you pick) comes back at full
+    health but hits `RITUAL_WEAKER` 20% less hard for the rest of the run (`DungeonRun.vend.weakened`; Fighter.dealt);
+    another of yours (you pick) pays `RITUAL_COST` 20% of its max HP, never below 1 HP. Greyed out when nobody's
+    fallen, or nobody's standing to pay.
+  - 🎁 **Mystery Box** (100–500, steps of 50): one of the seven trinkets, equal odds, settled when the run was made.
+    Refused if the bag's full.
+  - A **potion** (🧪 100–300, steps of 50), which one shown before you pay, drunk on the spot: **Frenzy** (your creatures
+    deal and take `FRENZY` 30% more for the run), **Full Heal** (everyone still standing to full; the fallen stay down),
+    or **Extreme Prejuice** (the race chart cuts both ways twice as deep for the run, your side and the foes' alike:
+    effective ×2, resisted ×½, `VEND_RACE`, instead of 1.25 / 0.8).
+- **The trinkets** are this run's only: a consumable item carrying `trinket`, stowed in the bag like a tool
+  (`loot:<id>`), gone when the run ends (run.ts endRun `dropTrinkets`; the Den's bag emptier skips them too), never
+  in the haul, working only while in the bag. "Leave it here" makes one vanish rather than lie on the floor.
+  - 🧲 **Lucky Horseshoe:** `HORSESHOE_GOLD` 50% more gold taken out of any sack, chest or stash (the fight sacks too).
+  - 👓 **Magnified Glasses:** your creatures' precise-hit chance ×`GLASSES_PRECISE` 2 (a Keen weapon's own chance too).
+  - 🪨 **Magical Rock:** does nothing, takes a slot, can't be put down or sold.
+  - 🎉 **Party Hats:** when a creature levels up after a fight, every other creature in the party (not maxed, not up
+    that round) gets 🧪 `HATS_SHARE` a quarter of its next level's XP; if that takes one up, another round, up to
+    `HATS_ROUNDS` 10. Confetti falls over the level-up show (LevelUpShow `confetti`).
+  - 🕶️ **Enchanted Sunglasses:** your torch reaches 🧪 `SUNGLASSES_REACH` 70% as far (torch.ts `torchReach`'s `dim`;
+    a flare still doubles it), and every shut chest sparkles where it stands, seen or not, lit or not (WalkView3D `Sparkle`).
+  - 🧾 **No Refunds Receipt:** says NO REFUNDS.
+  - 🪙 **Golden Nugget:** each room you walk into, a line says hotter or colder to the nearest shut golden chest, by rooms
+    along the corridors (`nuggetDistance`, the last reading in `DungeonRun.vend.nugget`), or that none is left. A merchant
+    buys it for `NUGGET_PRICE` 500.
+- Saved in the rooms (`Room.vend`) and the run (`DungeonRun.vend`). Old runs have none. 🧪 To play-test: the potion's
+  prices, the sunglasses' reach, the hats' share, and whether 10% of rooms is too many machines.
+
 ## 8. ✅ People who wander, and the locators (the user, 2026-11-10; decision 39; built 2026-11-10)
 
 A core mechanic, for every walkable dungeon; **built in the Cyclops first** (the Encampment has

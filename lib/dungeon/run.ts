@@ -51,6 +51,7 @@ import { enchanted, CHEST_ENCHANT } from "../items/enchantments";
 import { PACK_SHARE, packsAt, packMembers } from "./packs";
 import { LADDERS, PLAN_PRICES, ladderOf, type Ladder } from "../items/plans";
 import { TOOLS, MATERIALS, SCHEMATICS, materialBundle, materialDrop, toolDrop, schematicDrop, type MaterialKey, type ToolKey, type SchematicKey } from "../items/materials";
+import { dropTrinkets, trinketOffer, type Vend, type VendEffects } from "./vend";
 
 export const PARTY_SIZE = 5;
 export const TEAM_SIZE = 3;
@@ -842,6 +843,7 @@ export function merchantOffer(entry: BagEntry, item: Drop | undefined, gearValue
   if (isPotionEntry(entry)) return half(POTIONS[entry].price);
   if (!item || item.dropType !== "item") return 0;
   if (item.itemKey === "klutz_club") return 0;
+  if (item.trinket) return trinketOffer(item.trinket); // (a vending machine's trinket: the nugget sells, the rest don't)
   if (item.potion) return half(POTIONS[item.potion].price); // a potion in your Inventory (the tavern)
   if (item.itemCategory === "weapon" || item.itemCategory === "armor") return gearValue(item);
   if (item.material) {
@@ -1034,6 +1036,7 @@ export type Room = {
   witch?: WitchGame;   // the card witch's game (lib/dungeon/witch.ts)
   deckTaken?: boolean; // (world version 13) the deck of cards on this room's table has been turned over
   shelfSearched?: boolean; // (world version 14) the bookcase against this room's wall has been searched
+  vend?: Vend;         // (world version 24) a vending machine in this room: its prices, its potion, its box's prize, and whether it's on or sold out (lib/dungeon/vend.ts)
   packOnFloor?: boolean;   // (world version 14) a storehouse: the rugged backpack lies on its floor, to pick up
   crates?: SackItem[][];   // (world version 16) a storehouse: what's in each of its crates and barrels (`crate:<room>:<n>`; v18 a stockroom's too, its chest first)
   searched?: number[];     // …the ones searched
@@ -1376,6 +1379,7 @@ export type DungeonRun = {
   walk?: WalkRun;               // the walkable Encampment (the Labyrinth's "New"): walkRun.ts
   spent?: number;              // gold spent in it (merchants, librarians; not the entry fee): for its RunRecord
   sold?: number;               // gold from selling to them
+  vend?: VendEffects;          // what this run's vending machine buys did: reanimated creatures (weaker), Frenzy, Prejuice, the nugget's last reading (lib/dungeon/vend.ts)
 };
 
 // The room at the top: the boss's lair, or the Encampment's camp. Finishing it ends the run, cleared.
@@ -1717,8 +1721,9 @@ function bestClear(meta: DungeonMeta, run: DungeonRun, now: number): DungeonMeta
 export function endRun(save0: DungeonSave, now = Date.now()): DungeonSave {
   const run = save0.run;
   if (!run) return save0;
-  // The pool catches up first (everyone left at home has been healing all along).
-  const meta = soak(save0.meta, now);
+  // The pool catches up first (everyone left at home has been healing all along). A vending machine's
+  // trinkets were this run's only: out of the bag they go (lib/dungeon/vend.ts).
+  const meta = dropTrinkets(soak(save0.meta, now));
   const save: DungeonSave = { ...save0, meta: { ...meta, history: [...(meta.history ?? []), runRecord(run, now)].slice(-RUN_HISTORY) } };
   const injuries = { ...save.meta.injuries };
   const healed = freeHealing(save.meta);

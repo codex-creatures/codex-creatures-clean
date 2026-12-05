@@ -247,6 +247,10 @@ if it can't go. 6g, the boss room's standing torches: from its first door's insi
 refused below v16.
 v17, the user, 2026-11-17: no nests in rooms' corners (`CORNER_THEMES_V17`), and the corner crates searchable (`search: true`).
 v18, the user, 2026-11-20: 6e also lays out a stockroom's stores (the same pass, its own counts): its rickety chest
+v24, the user, 2026-12-06: 6h places a room's vending machine (lib/dungeon/vend.ts, `vendor:<room>`, pass 67) against the
+room's top wall as 6g's lever is (off the doors by `BOOKCASE_DOOR_GAP`, else just off the doorway, and off the wall
+torches), wherever its 2 × 1 footprint fits; a room with no fit simply has no machine to use (no problem reported).
+`vendor` is refused below v24.
 first (`crate:<room>:0`), then `STOCK_CRATES` 2–3 `stacked-crates` or `store-barrels`; `withCrates` puts all but
 the materials in the chest and shares the materials among the rest. A stockroom also reserves a middle chest
 (`<room>:stores`), drawn only if its own chest and crates couldn't go. `stacked-crates` is refused below v18.

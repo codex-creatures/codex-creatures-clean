@@ -14,6 +14,7 @@ import type { CreatureOrItemDrop } from "@/lib/types";
 import { POTIONS, type PotionKey, isPotionEntry, lootIdOf, type BagEntry, type DungeonRun } from "@/lib/dungeon/run";
 import { SectionTitle, MUTED, type OwnedCreature } from "@/components/BattleScreen";
 import { TOOLS, isLocator } from "@/lib/items/materials";
+import { TRINKETS, canLeave } from "@/lib/dungeon/vend";
 import CodexMove from "@/components/CodexMove";
 import { ForgetMove, codexBlock, codexSlots } from "@/components/CodexShelf";
 import { MOVE_SLOTS } from "@/lib/creatures/creatureData";
@@ -127,9 +128,10 @@ export default function Bag({ run, bag, slots, name, itemOf, slotOf, byId, wornI
           ) : it ? (
             <>
               <b style={{ color: RARITY_COLORS[it.rarity].text }}>{it.name}</b>
-              <span style={{ fontSize: 12, color: MUTED }}> · {it.rarity}{lootIdOf(e) ? " · found this run" : " · yours"}</span>
+              <span style={{ fontSize: 12, color: MUTED }}> · {it.rarity}{it.trinket ? " · this run only" : lootIdOf(e) ? " · found this run" : " · yours"}</span>
               {slot && <GearStatLine item={it} />}
               {it.tool && <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>{TOOLS[it.tool].desc}</div>}
+              {it.trinket && <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>{TRINKETS[it.trinket].icon} {TRINKETS[it.trinket].desc}</div>}
               {move && <div style={{ marginTop: 6 }}><CodexMove move={move} /></div>}
               {move && forgetter && forgetting && (
                 <div style={{ marginTop: 8 }}>
@@ -152,7 +154,7 @@ export default function Bag({ run, bag, slots, name, itemOf, slotOf, byId, wornI
                 {it.scroll && onRead && run.party.filter((id) => byId(id)).map((id) => chip(id, `📜 Read on ${byId(id)!.name}`, done(() => onRead(e, id))))}
                 {slot && !teaching && !comparing && chip("compare", "⚖️ Compare", () => setComparing(true))}
                 {!teaching && sellChip}
-                {!teaching && chip("leave", "Leave it here", done(() => onLeave(e)), { color: "#ff8a80" })}
+                {!teaching && canLeave(it.trinket) && chip("leave", "Leave it here", done(() => onLeave(e)), { color: "#ff8a80" })}
               </div>
               {slot && comparing && (
                 <GearCompare item={it} slotName={slot}

@@ -54,7 +54,9 @@
 // 23: a fight room too tight for all its foes DOOR_CLEAR tiles from its doors (a "wide" 12×4 room with three and
 //    some furniture: the placer's sweep, 2026-12-06, once two more species had moved the dice) lets the rest start
 //    nearer its doors (DOOR_CLEAR_NEAR; place.ts startsFor): new runs only.
-export const WALK_V = 23;
+// 24: vending machines (lib/dungeon/vend.ts; the user, 2026-12-06): VEND_CHANCE of rooms (the entrance VEND_START)
+//    hold one (Room.vend), placed against the room's top wall (`vendor:<room>`, place.ts pass 6h): new runs only.
+export const WALK_V = 24;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

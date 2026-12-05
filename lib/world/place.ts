@@ -74,7 +74,7 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 23;         // the world version a new run is placed at (foes short of room start nearer the doors: version.ts)
+export const PLACED_V = 24;         // the world version a new run is placed at (vending machines: version.ts)
 // (v23) A room with no room for all its foes DOOR_CLEAR tiles from its doors lets the rest start this near one instead.
 export const DOOR_RELAX_V = 23;
 export const DOOR_CLEAR_NEAR = 2;
@@ -127,6 +127,7 @@ export const SHELF_ROOMS = new Set([...TABLE_ROOMS].filter((k) => k !== "library
 const SHELF_PASS = 62, FINDS_PASS = 63; // (v14) their own random numbers
 const CRATES_PASS = 64, CORNER_PASS = 65; // (v16)
 const LEVER_PASS = 66;               // (v20) the lever's own random numbers
+const VENDOR_PASS = 67;              // (v24) the vending machine's
 export const BOOKCASE_DOOR_GAP = 2;  // (v10) panels: no broken bookcase this close to the panel inside a door (either way)
 // Spawn clearance by size class (§3): subcells round a big creature's footprint kept free of solid things.
 export const SPAWN_CLEARANCE: Partial<Record<string, number>> = { large: 1, huge: 1 };
@@ -846,6 +847,33 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
     if (!at) { report.problems.push({ id: lid, room: id, what: "no valid spot for the lever" }); continue; }
     put(lever, at, lid);
     placed.push({ id: lid, def: "lever", room: id, ...at, size: { ...lever.footprint } });
+  }
+
+  // 6h. (v24) The vending machine (lib/dungeon/vend.ts): against its room's top wall as the lever is, off the doors
+  // and the wall torches, wherever it fits. A room too full for it simply has none to use (no problem reported: the
+  // machines are rolled before the room's furniture is, and there's nothing else to do about it).
+  const vendor = objectDef("vendor");
+  for (const id of v >= 24 ? parents : []) {
+    const r = room(id);
+    if (!r?.vend) continue;
+    const rng = passRng(walk.seed, id, VENDOR_PASS), doors = doorsInside(o, fp.rooms[id], id);
+    const torches = placed.filter((i) => i.room === id && (i.def === "sconce" || i.def === "sconce-side")).map((i) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) }));
+    const wall = (gap: number) => roomPanels(fp.rooms[id]).filter((q) => rock({ x: q.x, y: q.y - 1 })
+      && !doors.some((d) => Math.max(Math.abs(d.x - q.x), Math.abs(d.y - q.y)) <= gap)
+      && !torches.some((t) => t.x === q.x && Math.abs(t.y - q.y) <= 1));
+    const vid = `vendor:${id}`;
+    let at: Sub | null = null;
+    for (const gap of [BOOKCASE_DOOR_GAP, 0]) {
+      const list = wall(gap);
+      while (list.length && !at) {
+        const q = list.splice(Math.floor(rng() * list.length), 1)[0];
+        at = spotsIn(fp, vendor, q).find((a) => tryAt(vendor, a, vid, id)) ?? null;
+      }
+      if (at) break;
+    }
+    if (!at) continue;
+    put(vendor, at, vid);
+    placed.push({ id: vid, def: "vendor", room: id, ...at, size: { ...vendor.footprint } });
   }
 
   // 7. Spawns: every fight room's foes, and the card witch.

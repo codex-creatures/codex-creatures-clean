@@ -105,7 +105,8 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   grey: true, lean: 0.03, fov: 20, south: "low", wall: WALL_HEIGHT, unseen: "black",
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
-export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, ...play }: WalkPlayProps & {
+export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, sparkle = false, ...play }: WalkPlayProps & {
+  sparkle?: boolean;                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
   been: string[];                      // rooms you've stood in (the scroll's marks)
   cleared: string[];                   // …and the ones finished (crossed out)
   lit?: string[]; seen?: string[];     // rooms a flare or a clairvoyance scroll showed (the run's)
@@ -193,7 +194,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
         <Canvas key={view.perspective ? "p" : "o"} resize={{ offsetSize: true }} orthographic={!view.perspective} flat shadows={view.shadows ? "basic" : false}
           gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.info.autoReset = false; /* (counted by hand: read, then reset, each frame) */ }}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
-          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room}
+          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room} sparkle={sparkle}
             busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} />
         </Canvas>
       </div>
@@ -215,8 +216,8 @@ function tracked(kinds: LocatorKey[] | undefined, sim: WalkSim, layout: Layout, 
 }
 
 // ── The world, in the scene ───────────────────────────────────────────────
-function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void;
+function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, sparkle = false }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void; sparkle?: boolean;
   things: () => Thing[]; room: (id: string) => Room | undefined; busy: boolean; frame: React.RefObject<Frame | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; onStats?: (s: Stats3D) => void; life: FloorLifeSpots;
 }) {
@@ -334,7 +335,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
     state.gl.info.reset();
   });
 
-  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed };
+  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, sparkle };
   if (view.stone) return (
     <>
       <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} />
@@ -403,9 +404,9 @@ export const FLAME_COLOUR = "#ffd27a";
 const GEM_UP = 1.3;                    // u: a "!" over the healing gem
 const SHAKE_U = 0.09;                  // u: the picture's shake as a tunnel falls in (the 2D view's 3 art pixels at 32 a unit)
 const RUBBLE = { colours: ["#5b5560", "#6f6872", "#48434d"], size: 0.22, drop: 3 }; // the 2D view's stones; fallen from `drop` u up
-function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade }: {
+function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade, sparkle = false }: {
   sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed?: string[]; frame: React.RefObject<Frame | null>; things: Thing[]; closed: Uint8Array;
-  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color;
+  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color; sparkle?: boolean;
 }) {
   const seen = (x: number, y: number) => sim.known[Math.round(y) * live.w + Math.round(x)] === 1;
   const lightNow = (x: number, y: number) => sim.lightNow[Math.round(y) * live.w + Math.round(x)] === 1;
@@ -415,6 +416,8 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
   const A = frame.current?.alarm ?? sim.alarm;
   const out: React.ReactNode[] = [];
   for (const t of things) {
+    // (World version 24) The Enchanted Sunglasses: a shut chest sparkles wherever it is, seen or not, lit or not.
+    if (sparkle && (t.def === "chest" || t.def === "loot-chest") && !t.open && !t.empty && !lightNow(t.x, t.y)) out.push(<Sparkle key={`*${t.key}`} x={t.x} y={t.y} />);
     if (!seen(t.x, t.y) || (t.npc && !lightNow(t.x, t.y) && !t.solid)) continue;
     const d = objectDef(t.def), a = artOf(d, t.state ?? (t.open ? "open" : "shut"));
     // (Someone who wanders the dungeon, world version 9, followed by their id; a room's witch by her room.)
@@ -425,6 +428,12 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (t.def === "lever") {
       out.push(<Mounted key={t.key} x={t.x} y={t.y - 0.5} up={LEVER.up}><Lever down={t.open} colour={shade && (() => shade(t.x, t.y))} /></Mounted>);
       if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER.up + 0.6} />);
+      continue;
+    }
+    // (World version 24) A room's vending machine (lib/dungeon/vend.ts), on its footprint; a "!" over it till it's sold out.
+    if (t.def === "vendor") {
+      out.push(<group key={t.key} position={[t.x, 0, t.y]}><VendingMachine on={!!t.glow} sold={t.open} colour={shade && (() => shade(t.x, t.y))} /></group>);
+      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={VENDOR.h + 0.4} />);
       continue;
     }
     if (!a) continue;
@@ -633,7 +642,7 @@ function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField
   }, []);
   useEffect(() => () => geo.dispose(), [geo]);
   useFrame(() => {
-    const f = field.current, t = performance.now() / 1000, reach = torchReach(sim.flareLeft);
+    const f = field.current, t = performance.now() / 1000, reach = torchReach(sim.flareLeft, sim.dim);
     const pos = geo.getAttribute("position") as THREE.BufferAttribute, col = geo.getAttribute("color") as THREE.BufferAttribute;
     for (let i = 0; i < DUST.count; i++) {
       const m = moteAt(i, t, sim.me.x, sim.me.y), b = f ? Math.min(1, lightAt(f, m.x, m.z)) * moteGlow(Math.hypot(m.x - sim.me.x, m.z - sim.me.y), reach) : 0;
@@ -869,6 +878,58 @@ function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: numb
     });
   });
   return <>{Array.from({ length: SNORE.count }, (_, i) => <mesh key={i} ref={(m) => { zs.current[i] = m; }} raycast={() => null} renderOrder={2}><planeGeometry /><meshBasicMaterial map={ZED()} transparent depthTest={false} /></mesh>)}</>;
+}
+
+// The vending machine (world version 24, lib/dungeon/vend.ts), built in 3D from plain shapes (no art yet): a tall dark
+// cabinet with a glass front, a coin slot and a tray, and three lights down its side that turn purple, gold and blue
+// in turn once it's been paid for (dim and still before, dark for good once it's sold out).
+const VENDOR = { w: 0.9, h: 1.8, d: 0.5, glass: [0.55, 1.0], lights: 3, turn: 1.2 };
+const VENDOR_COLOURS = { body: "#2b2630", trim: "#5a4a6a", glass: "#1a2a3a", tray: "#3a3340", slot: "#b8862f" };
+const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"];
+function VendingMachine({ on, sold, colour }: { on: boolean; sold: boolean; colour?: () => THREE.Color }) {
+  const lamps = useRef<THREE.MeshBasicMaterial[]>([]), mats = useRef<THREE.MeshBasicMaterial[]>([]);
+  useFrame(() => {
+    const t = performance.now() / 1000;
+    lamps.current.forEach((m, i) => {
+      const c = new THREE.Color(VENDOR_LIGHTS[(i + Math.floor(t * VENDOR.turn)) % VENDOR_LIGHTS.length]);
+      if (sold) c.set("#15131a"); else if (!on) c.multiplyScalar(0.25);
+      m.color.copy(c);
+    });
+    if (colour) { const c = colour(); mats.current.forEach((m, i) => m.color.set(Object.values(VENDOR_COLOURS)[i]).multiply(c)); }
+  });
+  const mat = (i: number, c: string) => <meshBasicMaterial ref={(m) => { if (m) mats.current[i] = m; }} color={c} />;
+  const { w, h, d } = VENDOR, [gw, gh] = VENDOR.glass;
+  return (
+    <group>
+      <mesh raycast={() => null} position={[0, h / 2, 0]}><boxGeometry args={[w, h, d]} />{mat(0, VENDOR_COLOURS.body)}</mesh>
+      <mesh raycast={() => null} position={[0, h + 0.03, 0]}><boxGeometry args={[w + 0.06, 0.06, d + 0.06]} />{mat(1, VENDOR_COLOURS.trim)}</mesh>
+      <mesh raycast={() => null} position={[-0.1, h * 0.58, d / 2 + 0.01]}><boxGeometry args={[gw, gh, 0.02]} />{mat(2, VENDOR_COLOURS.glass)}</mesh>
+      <mesh raycast={() => null} position={[0, 0.25, d / 2 + 0.02]}><boxGeometry args={[w - 0.2, 0.18, 0.04]} />{mat(3, VENDOR_COLOURS.tray)}</mesh>
+      <mesh raycast={() => null} position={[w / 2 - 0.15, h * 0.62, d / 2 + 0.02]}><boxGeometry args={[0.08, 0.14, 0.03]} />{mat(4, VENDOR_COLOURS.slot)}</mesh>
+      {Array.from({ length: VENDOR.lights }, (_, i) => (
+        <mesh key={i} raycast={() => null} position={[w / 2 - 0.15, h * 0.3 + i * 0.16, d / 2 + 0.02]}>
+          <boxGeometry args={[0.1, 0.1, 0.03]} /><meshBasicMaterial ref={(m) => { if (m) lamps.current[i] = m; }} color={VENDOR_LIGHTS[i]} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+// A sparkle (the Enchanted Sunglasses) over a shut chest in the dark: a little star that twinkles, drawn whatever the light.
+const SPARKLE = { up: 1.1, size: 0.12, colour: "#ffe9a8" };
+function Sparkle({ x, y }: { x: number; y: number }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const m = ref.current; if (!m) return;
+    const t = performance.now() / 1000 + x * 1.7 + y * 2.3;
+    const s = 0.6 + 0.4 * Math.abs(Math.sin(t * 3));
+    m.scale.set(s, s, s); m.rotation.z = t; m.position.y = SPARKLE.up + 0.08 * Math.sin(t * 2);
+  });
+  return (
+    <mesh ref={ref} raycast={() => null} position={[x, SPARKLE.up, y]} renderOrder={10}>
+      <octahedronGeometry args={[SPARKLE.size, 0]} /><meshBasicMaterial color={SPARKLE.colour} depthTest={false} />
+    </mesh>
+  );
 }
 
 // The lever (world version 20, lib/dungeon/vault.ts), built in 3D from plain shapes (no art yet): an iron
@@ -1194,7 +1255,7 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     const moved = sim.me.x !== last.current.x || sim.me.y !== last.current.y;
     if (moved || now - last.current.light > 33) {
       last.current.light = now; last.current.x = sim.me.x; last.current.y = sim.me.y;
-      const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft), power: torchFlame(now / 1000) };
+      const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft, sim.dim), power: torchFlame(now / 1000) };
       const lights = litLights(sim, live, layout, frame.current, closed).map((l) => ({ ...l, power: STONE.fire * flame(now / 1000, flameSeed(l)) }));
       const f = fieldRef.current = lightField(live, sim.lightNow, torch, lights, sim.me.x, sim.me.y, WINDOW, fieldRef.current ?? undefined, remembered(sim, closed, rememberRef));
       fillGrid(tex.light, f.torch, f.other);

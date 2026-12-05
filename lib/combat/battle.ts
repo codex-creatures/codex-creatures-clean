@@ -789,7 +789,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const armorFx: string[] = []; // armour sets (and soul stones) that kicked in
       if (quickscale) armorFx.push(`${SET_BONUS.dragonscale_tunic.name}: strikes first`);
       if (deflected) armorFx.push(`${SET_BONUS.arrowward_mantle.name}: their armour turns it aside`);
-      const precise = !missed && (fx?.kind === "precise" || Math.random() < Math.max(PRECISE_CHANCE, actor.enchant?.keen ?? 0)); // (a Keen weapon: its own chance)
+      const precise = !missed && (fx?.kind === "precise" || Math.random() < Math.max(PRECISE_CHANCE, actor.enchant?.keen ?? 0) * (actor.preciseMult ?? 1)); // (a Keen weapon: its own chance; the Magnified Glasses: times preciseMult, lib/dungeon/vend.ts)
       const pounced = fx?.kind === "pounce" && target.hp < target.maxHp / 2;
       let damage = missed ? 0 : calcDamage(skill, actor, target, precise, PRECISE_IGNORE, rollDamage()).damage;
       if (pounced && fx?.kind === "pounce") damage = Math.round(damage * (1 + fx.lowHpBonus));
@@ -1278,7 +1278,7 @@ function backstabBeforeSwap(state: BattleState, key: SideKey, skillName: string)
   actor.streak = streak;
   const mirage = target.statuses.find((st) => st.id === "mirage");
   const missed = !!mirage && Math.random() < (mirage.chance ?? 0);
-  const precise = !missed && Math.random() < Math.max(PRECISE_CHANCE, actor.enchant?.keen ?? 0);
+  const precise = !missed && Math.random() < Math.max(PRECISE_CHANCE, actor.enchant?.keen ?? 0) * (actor.preciseMult ?? 1);
   let damage = missed ? 0 : Math.round(calcDamage(skill, actor, target, precise, PRECISE_IGNORE, rollDamage()).damage * fx.mult * perfectionistBonus(actor, streak));
   if (actor.gentle && damage >= target.hp) damage = Math.max(0, target.hp - 1);
   if (!missed && skill.damage > 0) { state.hits++; if (damage <= 1) state.minDamageHits++; }

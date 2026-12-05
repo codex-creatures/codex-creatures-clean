@@ -31,7 +31,9 @@ const COUNT = 1300;
 
 const ease = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 
-export default function LevelUpShow({ ups, onDone }: { ups: LevelUpInfo[]; onDone: () => void }) {
+// confetti: the Party Hats (lib/dungeon/vend.ts): paper falls over the show.
+const CONFETTI = { count: 36, colours: ["#ff6b8a", "#ffd166", "#4fa8ff", "#8cff7a", "#b36cff"] };
+export default function LevelUpShow({ ups, onDone, confetti = false }: { ups: LevelUpInfo[]; onDone: () => void; confetti?: boolean }) {
   const [n, setN] = useState(0);
   const [t, setT] = useState(0);      // ms into this creature's show
   // Tapped to skip: the clock stays at the end (it used to run on and pull the show back mid-way, so a tap flickered).
@@ -86,7 +88,10 @@ export default function LevelUpShow({ ups, onDone }: { ups: LevelUpInfo[]; onDon
   // As wide as the screen lets it be, and the creature a share of it: the same size on a computer as on a phone
   // (the user, 2026-11-27: it had a 400px cap, so on a big laptop window it was smaller than on a phone).
   return (
-    <div onClick={next} style={{ position: "fixed", inset: 0, zIndex: 260, background: "rgba(4,5,9,0.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12 }}>
+    <div onClick={next} style={{ position: "fixed", inset: 0, zIndex: 260, background: "rgba(4,5,9,0.82)", display: "flex", alignItems: "center", justifyContent: "center", padding: 12, overflow: "hidden" }}>
+      {confetti && Array.from({ length: CONFETTI.count }, (_, i) => (
+        <span key={i} className="confetti" aria-hidden style={{ left: `${(i * 37) % 100}%`, background: CONFETTI.colours[i % CONFETTI.colours.length], animationDelay: `${(i % 9) * 0.3}s`, animationDuration: `${2.4 + (i % 5) * 0.4}s` }} />
+      ))}
       <div role="dialog" aria-label={`${u.name} levelled up`} className="stone-panel levelup-pop"
         style={{ width: "100%", maxHeight: "92cqh", overflowY: "auto", padding: 14, display: "grid", gap: 10, textAlign: "center" }}>
         <div className="pixel-font levelup-title" style={{ fontSize: 20, color: GOLD }}>{u.name} levelled up!</div>

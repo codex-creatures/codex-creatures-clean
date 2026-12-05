@@ -52,6 +52,7 @@ export type WalkSim = {
   sconces: Sconce[]; candles: Candle[]; fires: Campfire[]; foes: Foe[]; npcs: Foe[];
   people: Wanderer[];                // who wanders the dungeon (world version 9 on: people.ts)
   flareLeft: number;                // cells of walking left with a flare's light
+  dim: number;                      // how far your torch reaches, as a share of the usual (the vending machine's Enchanted Sunglasses: lib/dungeon/vend.ts torchDim)
   chainAt?: number;                  // (world version 16) when the boss's standing torches began to light, a pair at a time (ms)
   falls: Map<string, number>;        // tunnels falling in (rubble key: when, ms)
   shakeAt: number;                   // when the screen last shook (ms)
@@ -93,7 +94,7 @@ export function startWalk(walk: WalkRun, plan: Floorplan, live: Floorplan, place
     known, lightNow: new Uint8Array(plan.w * plan.h), trail: walk.trail ?? [walk.at], cuts: walk.cuts ?? [],
     sconces: placed.sconces, candles: placed.candles, fires: (walk.fires ?? []).map((f) => ({ ...f })), foes: placed.foes, npcs: placed.npcs,
     people: (walk.people ?? []).map(wandererOf),
-    flareLeft: walk.flare ?? 0, falls: new Map(), shakeAt: -Infinity, wantThing: null, fired: 0, alarm: null,
+    flareLeft: walk.flare ?? 0, dim: 1, falls: new Map(), shakeAt: -Infinity, wantThing: null, fired: 0, alarm: null,
     loop: newLoop(plan, { x: walk.at.x, y: walk.at.y }, {}, 0),
   };
 }
@@ -190,7 +191,7 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
   if (!busy && !A) sim.me = advance(sim.me, dt);
   const moved = Math.hypot(sim.me.x - before.x, sim.me.y - before.y);
   if (moved > 0) sim.flareLeft = Math.max(0, sim.flareLeft - moved);
-  const reachNow = torchReach(sim.flareLeft);
+  const reachNow = torchReach(sim.flareLeft, sim.dim);
   if (moved > 0) { sim.walked += moved; L.movedSince = true; sim.heading = smoothHeading(sim.heading, sim.me.x - before.x, sim.me.y - before.y); sim.facing = turnTo(sim.heading.x, sim.heading.y, sim.facing); }
   // The torch: what it lights now, remembered from now on; the wall torches.
   sim.lightNow = torchLit(live, sim.me, reachNow);

@@ -43,6 +43,8 @@ export type WalkPlayProps = {
   onDeck?: (id: string, state: WalkState) => void; // walked up to a deck of cards on a room's table (world version 13)
   onShelf?: (id: string, state: WalkState) => void; // …a bookcase against a room's wall (world version 14)
   onLever?: (id: string, state: WalkState) => void; // …the lever that opens a sealed room (world version 20)
+  onVend?: (id: string, state: WalkState) => void;  // …a room's vending machine (world version 24; lib/dungeon/vend.ts)
+  dim?: number;                        // how far your torch reaches, as a share of the usual (the Enchanted Sunglasses; missing: 1)
   onPickup?: (id: string, what: "dynamite" | "backpack" | "club", state: WalkState) => void; // …a storehouse's find on its floor (world version 14), Klutz's Club (the first quest's run)
   onCrate?: (id: string, crate: number, state: WalkState) => void; // …one of a storehouse's crates or barrels (world version 16)
   onBox?: (id: string, key: string, state: WalkState) => void; // …a crate in a room's corner (world version 17)
@@ -118,6 +120,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
     : t.crate !== undefined ? props.current.onCrate?.(t.room, t.crate, st)
     : t.box ? props.current.onBox?.(t.room, t.key, st)
     : t.lever ? props.current.onLever?.(t.room, st)
+    : t.vend ? props.current.onVend?.(t.room, st)
     : t.shelf ? props.current.onShelf?.(t.room, st) : t.pickup ? props.current.onPickup?.(t.room, t.pickup, st) : props.current.onObject(t.room, st));
 
   // Where you may walk: what the forward rule allows, only where you've seen, and never into a chest.
@@ -134,6 +137,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
   // One frame: walk on (the stick, else the keys; `down`: floor a screen-height of stick is), then the sim.
   const step = (now: number, down = 1): Frame => {
     const P = props.current;
+    sim.dim = P.dim ?? 1; // (the Enchanted Sunglasses, while they're in the bag)
     const S = stick.current ?? (P.scroll ? null : keysPush(keys.current));
     const busy = P.busy || !!P.onTapClose;
     if (S && Math.hypot(S.x, S.y) >= STICK_DEAD && !busy && sim.fired === 0 && !sim.alarm) {

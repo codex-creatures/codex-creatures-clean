@@ -17,6 +17,7 @@ export function bagHome(bag: BagEntry[], loot0: Record<string, Drop>, shelfFree:
   for (const e of bag) {
     const id = lootIdOf(e), x = id ? loot[id] : undefined;
     if (id && x) {
+      if (x.dropType === "item" && x.trinket) { delete loot[id]; continue; } // (a vending machine's trinket: this run's only, never comes home: lib/dungeon/vend.ts)
       if (x.dropType === "item" && x.codexMove) {
         if (shelf <= 0) { kept.push(e); continue; } // the bookcase is full: it stays in the bag
         shelf--;
