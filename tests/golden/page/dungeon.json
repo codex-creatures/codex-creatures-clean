@@ -14,7 +14,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "7aa4c91a6dcde34b27d891f708c6c9fb734ae414"
+    "hash": "73a6241606bb01215f0b7170a8ece0deda4e0e6e"
    }
   },
   {
@@ -31,12 +31,12 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "7aa4c91a6dcde34b27d891f708c6c9fb734ae414"
+    "hash": "73a6241606bb01215f0b7170a8ece0deda4e0e6e"
    }
   },
   {
    "step": "entered: the map",
-   "screen": "← Den🌀 The Encampment500Labyrinth Map?🚪⛺encampment????????the campentranceNUnknown room (north)Unknown room (north)Unknown room (north-east)EnterTeamleadsCave GoblinEmptyEmptyTap a creature to make it lead, or drag it to swap places.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500Labyrinth Map?🚪⛺encampment?????the campentranceNUnknown room (north-west)Unknown room (north-east)EnterTeamleadsCave GoblinEmptyEmptyTap a creature to make it lead, or drag it to swap places.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
@@ -61,12 +61,12 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "6599adf6014e083b06e3da21ad987a83c28ffeb4"
+    "hash": "d770f4cd1b0c0b59a6fe60dcabb60c76aecf2d6d"
    }
   },
   {
    "step": "inside",
-   "screen": "← Den🌀 The Encampment500way r7way r1way r10Water drips somewhere in the dark. Tunnels lead off into the gloom — the left-most heads furthest west. Tap one to go on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500way r9way r0Water drips somewhere in the dark. Tunnels lead off into the gloom — the left-most heads furthest west. Tap one to go on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
@@ -91,12 +91,12 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "3103bd29b1d4659e3a8ec3836ef8f565eecad5a9"
+    "hash": "17f66776918e667e964f197c41538644f5049e7f"
    }
   },
   {
    "step": "room 1: easy",
-   "screen": "🔒 Den🌀 The Encampment500⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Grub Keeper Lv 1 · Underkin · Bruiser · Melee Tank · Arrowward Mantle (common)Win: 15 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "🔒 Den🌀 The Encampment500⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 2 · Toxic / Beast · Skirmisher · Bruiser · Juggernaut Platemail (common)Win: 20 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
@@ -121,7 +121,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "1e3ae6b862a8235e57a782c365b4c107c5c01b40"
+    "hash": "d4dd4a865a39f0acaa8632f155517345fe87e6aa"
    }
   },
   {
@@ -151,17 +151,17 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "76905f67aaabce55a5708b388d621c1b5f8378ff"
+    "hash": "db8f305e722c5ac1c2889bb386b4db5ea376ba0c"
    }
   },
   {
    "step": "room 1: fight over",
-   "screen": "← Den🌀 The Encampment500way r0floor objectVictory!Cave Goblin+12 XPLv 40 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500way r4way r3floor objectVictory!Cave Goblin+16 XPLv 40 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 0,
@@ -181,17 +181,17 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "294e3e88c4d79b5b22dd759ea5b877efe7a68aec"
+    "hash": "021732ef25b74f0c72054b68152b0e4ab26aa1a2"
    }
   },
   {
    "step": "room 1: loot open",
-   "screen": "← Den🌀 The Encampment500way r0floor objectThe sack✕---15 goldArrowward Mantle HelmTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500way r4way r3floor objectThe sack✕---20 goldJuggernaut Platemail ChestpieceTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 0,
@@ -211,17 +211,17 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "bfb5ec33718ee37422b29030970ed94d1b738014"
+    "hash": "39f6c1ae28456b6fd8bf19bddbc3dabeed4fb41a"
    }
   },
   {
    "step": "room 1: took all",
-   "screen": "← Den🌀 The Encampment515way r0The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 1/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 1/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment520way r4way r3The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 1/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 1/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 520,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 0,
@@ -242,27 +242,27 @@
      "got": 2,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
      ]
     },
-    "hash": "253c2d30acfbdd193998eaa6c483184c5d794ef1"
+    "hash": "50ab05b52aaac248e61cb5b3772e72ada686ccb2"
    }
   },
   {
    "step": "room 1: equipped",
-   "screen": "← Den🌀 The Encampment515way r0⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (0/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Empty. Gold and creature cards take no space; gear, codexes, potions and materials take a slot each (materials stack).🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment520way r4way r3⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (0/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Empty. Gold and creature cards take no space; gear, codexes, potions and materials take a slot each (materials stack).🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 520,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [],
@@ -279,240 +279,254 @@
      "got": 2,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
      ]
     },
-    "hash": "bf65da79d5f8bd8117c5d9bc6a90ea7071803b28"
+    "hash": "dbb5b2867197d4f260f613901a388b06cd7f6216"
    }
   },
   {
-   "step": "room 2: stash",
-   "screen": "← Den🌀 The Encampment515way r5floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 2: easy",
+   "screen": "🔒 Den🌀 The Encampment520⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Dust Sprite Lv 1 · Geo · Spellcaster · Dragonscale Tunic (common)Win: 20 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 520,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [],
     "run": {
      "status": "exploring",
      "room": 2,
-     "at": "stash",
+     "at": "easy",
      "done": false,
      "opened": false,
-     "sack": 3,
+     "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
      "got": 2,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
      ]
     },
-    "hash": "95ab33e6f6752ba0271652600eb65021d5c38fef"
+    "hash": "8433c81d9dbcfa58f97997092d721d92558515d2"
    }
   },
   {
-   "step": "room 2: opened what's here",
-   "screen": "← Den🌀 The Encampment515way r5floor objectThe stash✕--Lesser PotionLesser PotionThunderhead CrossbowTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 2: fought",
+   "screen": "🔒 Den🌀 The Encampment520Collect your reward",
    "save": {
-    "gold": 515,
+    "gold": 520,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 16xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [],
     "run": {
      "status": "exploring",
      "room": 2,
-     "at": "stash",
-     "done": true,
-     "opened": true,
-     "sack": 3,
+     "at": "easy",
+     "done": false,
+     "opened": false,
+     "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
      "got": 2,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
      ]
     },
-    "hash": "3ee7c73cd08a31eeb331ddad58ec988fcad272b8"
+    "hash": "301ee26c1c8f6ca84008135569c8a8fe7264204e"
+   }
+  },
+  {
+   "step": "room 2: fight over",
+   "screen": "← Den🌀 The Encampment520way r8way r11floor objectVictory!Cave Goblin+12 XPLv 416 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 520,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 28xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [],
+    "run": {
+     "status": "exploring",
+     "room": 2,
+     "at": "easy",
+     "done": true,
+     "opened": false,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 2,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
+     ]
+    },
+    "hash": "28444891c780319479f0ddbdb3c59470c535ddec"
+   }
+  },
+  {
+   "step": "room 2: loot open",
+   "screen": "← Den🌀 The Encampment520way r8way r11floor objectThe sack✕----20 goldTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 520,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 28xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [],
+    "run": {
+     "status": "exploring",
+     "room": 2,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 2,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)"
+     ]
+    },
+    "hash": "37564f54821b7835681ea11c39ee97a62fd9d8ba"
    }
   },
   {
    "step": "room 2: took all",
-   "screen": "← Den🌀 The Encampment515way r5The stash✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done StashEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment540way r8way r11The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 28xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "loot:00000000-0000-4000-8000-000000000011",
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 2,
-     "at": "stash",
+     "at": "easy",
      "done": true,
      "opened": true,
      "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "d3d646f7a026ea38821bdd302bd97a5783aedbca"
+    "hash": "e7e57ecf3979e26663a77f634f666e6b4279a26b"
    }
   },
   {
    "step": "room 2: reloaded",
-   "screen": "← Den🌀 The Encampment515way r5 StashEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment540way r8way r11⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 28xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "loot:00000000-0000-4000-8000-000000000011",
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 2,
-     "at": "stash",
+     "at": "easy",
      "done": true,
      "opened": true,
      "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "d3d646f7a026ea38821bdd302bd97a5783aedbca"
-   }
-  },
-  {
-   "step": "room 2: equipped",
-   "screen": "← Den🌀 The Encampment515way r5 StashEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (2/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 515,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 2,
-     "at": "stash",
-     "done": true,
-     "opened": true,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 5,
-     "floor": 0,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
-     ]
-    },
-    "hash": "247e1666f207a21d5301aa2949443d94f1b81c53"
+    "hash": "e7e57ecf3979e26663a77f634f666e6b4279a26b"
    }
   },
   {
    "step": "room 3: easy",
-   "screen": "🔒 Den🌀 The Encampment515⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Dust Sprite Lv 1 · Geo · Spellcaster · Polished Chainbolster (common)Win: 18 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "🔒 Den🌀 The Encampment540⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Dust Sprite Lv 2 · Geo · Spellcaster · Arcane Nullifier (common)Grub Keeper Lv 2 · Underkin · Bruiser · Tank · Colossal Shellarmor (common)Win: 11 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 28xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 3,
@@ -523,40 +537,34 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "9c8a7c3bc4f25d788ba7472a18d9eb1872c56b98"
+    "hash": "179edfcd35a4851dba885cbb1fbf5cda5bbcd11c"
    }
   },
   {
    "step": "room 3: fought",
-   "screen": "🔒 Den🌀 The Encampment515Collect your reward",
+   "screen": "🔒 Den🌀 The Encampment540Collect your reward",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 12xp",
+     "Cave Goblin Lv4 28xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 3,
@@ -567,40 +575,34 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "23cbad3cc53b216799d447cd53f21b04788a54fd"
+    "hash": "ff2f41088ad4cfa0fda2dacf319389910650d94d"
    }
   },
   {
    "step": "room 3: fight over",
-   "screen": "← Den🌀 The Encampment515way r6way r8floor objectVictory!Cave Goblin+12 XPLv 412 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment540way r11way r7floor objectVictory!Cave Goblin+32 XPLv 428 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 3,
@@ -611,40 +613,34 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "00f98ef4530023eac7e7eff220da16c285aeebcb"
+    "hash": "4f067f0ddfdd6f6634dab9b03689be16b5b6cccf"
    }
   },
   {
    "step": "room 3: loot open",
-   "screen": "← Den🌀 The Encampment515way r6way r8floor objectThe sack✕----18 goldTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment540way r11way r7floor objectThe sack✕----11 goldTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 515,
+    "gold": 540,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 3,
@@ -655,40 +651,34 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 5,
+     "got": 3,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold"
      ]
     },
-    "hash": "42d06c941b07f6942d9a0c165a65565c0af7ccc8"
+    "hash": "90f36ec7e06a43136f6ccf31eb43c46a8a2d3715"
    }
   },
   {
    "step": "room 3: took all",
-   "screen": "← Den🌀 The Encampment533way r6way r8The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment551way r11way r7The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 533,
+    "gold": 551,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
-    "bag": [
-     "lesser",
-     "lesser"
-    ],
+    "bag": [],
     "run": {
      "status": "exploring",
      "room": 3,
@@ -699,44 +689,166 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 6,
+     "got": 4,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold"
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold"
      ]
     },
-    "hash": "d13eb5359c16aafde60b360c59e832adf7c19aef"
+    "hash": "8b1dab13510af148d0cf1723ad53c16bd6381b8f"
    }
   },
   {
-   "step": "room 4: chest",
-   "screen": "🔒 Den🌀 The Encampment533floor object ChestAn old chest, humming faintly — like the barcodes do. 3 things rattle inside.Open it🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 4: stash",
+   "screen": "← Den🌀 The Encampment551way r7floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 533,
+    "gold": 551,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [],
+    "run": {
+     "status": "exploring",
+     "room": 4,
+     "at": "stash",
+     "done": false,
+     "opened": false,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 4,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold"
+     ]
+    },
+    "hash": "358e41e9ca84ad0e781878cf395e067d77e4771d"
+   }
+  },
+  {
+   "step": "room 4: opened what's here",
+   "screen": "← Den🌀 The Encampment551way r7floor objectThe stash✕--Lesser PotionLesser PotionLesser PotionTap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [],
+    "run": {
+     "status": "exploring",
+     "room": 4,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 4,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold"
+     ]
+    },
+    "hash": "dc7d686c87ce2e442958cf9db4eaaca94cc0e29a"
+   }
+  },
+  {
+   "step": "room 4: took all",
+   "screen": "← Den🌀 The Encampment551way r7The stash✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done StashEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
+     "lesser",
      "lesser",
      "lesser"
     ],
     "run": {
      "status": "exploring",
      "room": 4,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion"
+     ]
+    },
+    "hash": "737a9a7542f63d36c67644e991c958ad70ad02be"
+   }
+  },
+  {
+   "step": "room 5: chest",
+   "screen": "🔒 Den🌀 The Encampment551floor object ChestAn old chest, humming faintly — like the barcodes do. 3 things rattle inside.Open it🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 5,
      "at": "chest",
      "done": false,
      "opened": false,
@@ -744,585 +856,557 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 6,
+     "got": 7,
      "floor": 0,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold"
+      "Lesser Potion"
      ]
     },
-    "hash": "d5fe1d2b99013257e761fbf673e217cf66ee6980"
+    "hash": "7af6776711b1620e488ced3569ec7dbc2e8e1ed7"
    }
   },
   {
-   "step": "room 4: opened what's here",
-   "screen": "← Den🌀 The Encampment533way r4way r11floor objectThe chest✕-Metal bars ×2140 gold123 goldTorchTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (4)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 5: opened what's here",
+   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 533,
+    "gold": 551,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
+     "lesser",
      "lesser",
      "lesser"
     ],
     "run": {
      "status": "exploring",
-     "room": 4,
+     "room": 5,
      "at": "chest",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion"
+     ]
+    },
+    "hash": "b3739e0684ae665c402a20afcac9ad8e0c6aa865"
+   }
+  },
+  {
+   "step": "room 5: took all",
+   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 5,
+     "at": "chest",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 0,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion"
+     ]
+    },
+    "hash": "b3739e0684ae665c402a20afcac9ad8e0c6aa865"
+   }
+  },
+  {
+   "step": "room 6: left rare things behind",
+   "screen": "← Den🌀 The Encampment551way r2floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 6,
+     "at": "stash",
+     "done": false,
+     "opened": false,
+     "sack": 4,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 3,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion"
+     ]
+    },
+    "hash": "31da713e4ff23f5c3f984c513b410edfdc01bb2a"
+   }
+  },
+  {
+   "step": "room 6: stash",
+   "screen": "← Den🌀 The Encampment551way r2floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 6,
+     "at": "stash",
+     "done": false,
+     "opened": false,
+     "sack": 4,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 3,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion"
+     ]
+    },
+    "hash": "31da713e4ff23f5c3f984c513b410edfdc01bb2a"
+   }
+  },
+  {
+   "step": "room 6: opened what's here",
+   "screen": "← Den🌀 The Encampment551way r2floor objectThe money stash✕-402 goldLesser PotionHealing PotionColossal Shellarmor GreavesTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (4)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 551,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 6,
+     "at": "stash",
      "done": true,
      "opened": true,
      "sack": 4,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 6,
-     "floor": 0,
+     "got": 7,
+     "floor": 3,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold"
+      "Lesser Potion"
      ]
     },
-    "hash": "28a77882214a64130244d91cf474127a04a0499c"
-   }
-  },
-  {
-   "step": "room 4: took all",
-   "screen": "← Den🌀 The Encampment796way r4way r11floor objectThe chest✕----TorchYour bindle is fullTake all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 796,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 4,
-     "at": "chest",
-     "done": true,
-     "opened": true,
-     "sack": 1,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 9,
-     "floor": 0,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2"
-     ]
-    },
-    "hash": "da02688d59d475a45978f6b69540eaf807815a84"
-   }
-  },
-  {
-   "step": "room 5: easy",
-   "screen": "🔒 Den🌀 The Encampment796⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Skinwing Lv 2 · Beast · Skirmisher · Stormlash Whip (common), Dragonscale Tunic (common)Plague Rat Lv 2 · Toxic / Beast · Skirmisher · Bruiser · Void Scythe (common), Polished Chainbolster (common)Win: 13 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 796,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 5,
-     "at": "easy",
-     "done": false,
-     "opened": false,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 9,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2"
-     ]
-    },
-    "hash": "6f3a3ede4a4a9206d3860fcc77b7d930c5e02597"
-   }
-  },
-  {
-   "step": "room 5: fought",
-   "screen": "🔒 Den🌀 The Encampment796Collect your reward",
-   "save": {
-    "gold": 796,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 24xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 5,
-     "at": "easy",
-     "done": false,
-     "opened": false,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 9,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2"
-     ]
-    },
-    "hash": "1e74214741afa4641590e25b3a6d9a06a7bed465"
-   }
-  },
-  {
-   "step": "room 5: fight over",
-   "screen": "← Den🌀 The Encampment796way r9way r11floor objectVictory!Cave Goblin+32 XPLv 424 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 796,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 56xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 5,
-     "at": "easy",
-     "done": true,
-     "opened": false,
-     "sack": 1,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 9,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2"
-     ]
-    },
-    "hash": "1872748a7477899d1e67cf86e51105e2031b8943"
-   }
-  },
-  {
-   "step": "room 5: loot open",
-   "screen": "← Den🌀 The Encampment796way r9way r11floor objectThe sack✕----13 goldTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 796,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 56xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 5,
-     "at": "easy",
-     "done": true,
-     "opened": true,
-     "sack": 1,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 9,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2"
-     ]
-    },
-    "hash": "065e6134395c651e5ba3253c303f2f438f4f37ef"
-   }
-  },
-  {
-   "step": "room 5: took all",
-   "screen": "← Den🌀 The Encampment809way r9way r11The sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 809,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 56xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 5,
-     "at": "easy",
-     "done": true,
-     "opened": true,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 10,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold"
-     ]
-    },
-    "hash": "872b828f224e2314dfd78b0f6c4f799365baf08e"
-   }
-  },
-  {
-   "step": "room 6: easy",
-   "screen": "🔒 Den🌀 The Encampment809⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Gutsnout Lv 1 · Beast · Bruiser · Stormlash Whip (common), Polished Chainbolster (common)Skinwing Lv 1 · Beast · Skirmisher · Stormlash Whip (common), Arcane Nullifier (common)Win: 13 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 809,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 56xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 6,
-     "at": "easy",
-     "done": false,
-     "opened": false,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 10,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold"
-     ]
-    },
-    "hash": "ba479e10451123f7a4780f1b99fbe6344bf2a26f"
-   }
-  },
-  {
-   "step": "room 6: fought",
-   "screen": "🔒 Den🌀 The Encampment809Collect your reward",
-   "save": {
-    "gold": 809,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 56xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 6,
-     "at": "easy",
-     "done": false,
-     "opened": false,
-     "sack": 0,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 10,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold"
-     ]
-    },
-    "hash": "1de48379a252888915a609d77f10e6487def88e9"
-   }
-  },
-  {
-   "step": "room 6: fight over",
-   "screen": "← Den🌀 The Encampment809way r3way r12floor objectVictory!Cave Goblin+24 XPLv 456 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 809,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 6,
-     "at": "easy",
-     "done": true,
-     "opened": false,
-     "sack": 1,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 10,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold"
-     ]
-    },
-    "hash": "516039e66c4969bef1b190cf45edab70ba383235"
-   }
-  },
-  {
-   "step": "room 6: loot open",
-   "screen": "← Den🌀 The Encampment809way r3way r12floor objectThe sack✕----13 goldTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 809,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 6,
-     "at": "easy",
-     "done": true,
-     "opened": true,
-     "sack": 1,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 10,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold"
-     ]
-    },
-    "hash": "f7abaa59abce3b4036cbe51f7937a93b061c882f"
+    "hash": "1e5e8308a35ad5d936ce5dc18e33e0ffd5ae3ec2"
    }
   },
   {
    "step": "room 6: took all",
-   "screen": "← Den🌀 The Encampment822way r3way r12The sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment953way r2floor objectThe money stash✕--Lesser PotionHealing PotionColossal Shellarmor GreavesYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 822,
+    "gold": 953,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
+     "Cave Goblin Lv4 60xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
      "lesser",
      "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
+     "lesser"
     ],
     "run": {
      "status": "exploring",
      "room": 6,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 3,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "74f4f28f309cc4bcf199c5ae251c022065830178"
+   }
+  },
+  {
+   "step": "room 7: left rare things behind",
+   "screen": "🔒 Den🌀 The Encampment953⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 4 · Toxic / Beast · Skirmisher · Bruiser · Stormlash Whip (common), Arcane Nullifier (common)Gleamling Lv 4 · Divine · Skirmisher · Spellcaster · Chaos Orb (common), Arrowward Mantle (common)Win: 13 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 953,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": false,
+     "opened": false,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "7af2b5b2ba02dfc68edb660402ffc30e809bccc3"
+   }
+  },
+  {
+   "step": "room 7: easy",
+   "screen": "🔒 Den🌀 The Encampment953⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 4 · Toxic / Beast · Skirmisher · Bruiser · Stormlash Whip (common), Arcane Nullifier (common)Gleamling Lv 4 · Divine · Skirmisher · Spellcaster · Chaos Orb (common), Arrowward Mantle (common)Win: 13 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 953,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": false,
+     "opened": false,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "7af2b5b2ba02dfc68edb660402ffc30e809bccc3"
+   }
+  },
+  {
+   "step": "room 7: fought",
+   "screen": "🔒 Den🌀 The Encampment953Collect your reward",
+   "save": {
+    "gold": 953,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 60xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": false,
+     "opened": false,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "3fe344a6ea8c5e09501ffb756b8954c478098fba"
+   }
+  },
+  {
+   "step": "room 7: fight over",
+   "screen": "← Den🌀 The Encampment953way r13floor objectVictory!Cave Goblin+48 XPLv 460 / 140 XPLeaveLoot⚔️ Creature den🌟 You reached explorer level 2!It leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 953,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 108xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": true,
+     "opened": false,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "24d637dfb622009e1206454af9020d2a32fe87d4"
+   }
+  },
+  {
+   "step": "room 7: loot open",
+   "screen": "← Den🌀 The Encampment953way r13floor objectThe sack✕----13 goldTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🌟 You reached explorer level 2!🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 953,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 108xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold"
+     ]
+    },
+    "hash": "278574a39e68bb99a71030ac5d3d72ed672aa510"
+   }
+  },
+  {
+   "step": "room 7: took all",
+   "screen": "← Den🌀 The Encampment966way r13The sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🌟 You reached explorer level 2!Empty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 966,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 108xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
      "at": "easy",
      "done": true,
      "opened": true,
@@ -1330,512 +1414,584 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 11,
-     "floor": 1,
+     "got": 9,
+     "floor": 6,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
+      "Lesser Potion",
+      "402 gold",
       "13 gold"
      ]
     },
-    "hash": "68f14eb92cd57a7be0a41b2780f75a4d0311317a"
+    "hash": "6ab3658eaf9102536c222ef793adf7c5fa748648"
    }
   },
   {
-   "step": "room 7: stash",
-   "screen": "← Den🌀 The Encampment822way bossfloor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 8: easy",
+   "screen": "🔒 Den🌀 The Encampment966⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Rattlebones Lv 1 · Undead · Bruiser · Lightning Trident (common), Polished Chainbolster (common)Thicket Archer Lv 1 · Humanoid · Marksman · Stormlash Whip (common), Arrowward Mantle (common)Win: 20 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 822,
+    "gold": 966,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
+     "Cave Goblin Lv4 108xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
      "lesser",
      "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 7,
-     "at": "stash",
-     "done": false,
-     "opened": false,
-     "sack": 3,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 11,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
-      "13 gold"
-     ]
-    },
-    "hash": "b0f202273357428dbe43727e51fc25109ae21d0d"
-   }
-  },
-  {
-   "step": "room 7: opened what's here",
-   "screen": "← Den🌀 The Encampment822way bossfloor objectThe stash✕--Healing PotionLesser PotionLesser PotionTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 822,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 7,
-     "at": "stash",
-     "done": true,
-     "opened": true,
-     "sack": 3,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 11,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
-      "13 gold"
-     ]
-    },
-    "hash": "1ba2bd22ff9199cb4dba7f31bcd13add14d1ae82"
-   }
-  },
-  {
-   "step": "room 7: took all",
-   "screen": "← Den🌀 The Encampment822way bossfloor objectThe stash✕--Healing PotionLesser PotionLesser PotionYour bindle is fullTake all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 822,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "exploring",
-     "room": 7,
-     "at": "stash",
-     "done": true,
-     "opened": true,
-     "sack": 3,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 11,
-     "floor": 1,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
-      "13 gold"
-     ]
-    },
-    "hash": "1ba2bd22ff9199cb4dba7f31bcd13add14d1ae82"
-   }
-  },
-  {
-   "step": "room 8: encampment",
-   "screen": "🔒 Den🌀 The Encampment822⚔️ Fight!⛺ EncampmentCages · beat them first🔒 Open cage 1🔒 Open cage 2The camp at the top: bedrolls, a cookfire, cages along the wall — and its chief, who doesn't want visitors. Beat it, and the cages are yours to open. They play like the Hard AI.Baby Cyclops Lv 5 · Bruiser · Melee Tank · Temporal Maul (common)Win: 53 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
-   "save": {
-    "gold": 822,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
+     "lesser"
     ],
     "run": {
      "status": "exploring",
      "room": 8,
-     "at": "encampment",
+     "at": "easy",
      "done": false,
      "opened": false,
      "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 11,
-     "floor": 4,
+     "got": 9,
+     "floor": 6,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
+      "Lesser Potion",
+      "402 gold",
       "13 gold"
      ]
     },
-    "hash": "7a52d31a86fc448c6480acd9147968cf603a8b0d"
+    "hash": "a1fa1420d0832e7c5118481a55cbb81055d1f4ba"
    }
   },
   {
    "step": "room 8: fought",
-   "screen": "🔒 Den🌀 The Encampment822Collect your reward",
+   "screen": "🔒 Den🌀 The Encampment966Collect your reward",
    "save": {
-    "gold": 822,
+    "gold": 966,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 80xp",
+     "Cave Goblin Lv4 108xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
      "lesser",
      "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
+     "lesser"
     ],
     "run": {
      "status": "exploring",
      "room": 8,
-     "at": "encampment",
+     "at": "easy",
      "done": false,
      "opened": false,
      "sack": 0,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 11,
-     "floor": 4,
+     "got": 9,
+     "floor": 6,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
+      "Lesser Potion",
+      "402 gold",
       "13 gold"
      ]
     },
-    "hash": "9f29e0827fdfdecb57166bf1b7f392b31941798d"
+    "hash": "9a7c5eb734c0b9b09fe9bddb73f560027735b275"
    }
   },
   {
    "step": "room 8: fight over",
-   "screen": "← Den🌀 The Encampment822🏆 VICTORY 🏆The Encampment is yours!The chief goes down, and the camp is yours. You beat the Encampment on run 1! He drops a glowing gem: the Soul Altar works again. The Cyclops's way in is open now.Cave Goblin8rooms11finds#1runContinueThe Encampment is yours!✨ 42 XP — Cave Goblin +42🌟 You reached explorer level 2!🎒 Bindle · 0 free×2🔒🔒🔒🔒🔒🔒🔒The chief's chestSort (2)ItemsLesser PotionGold53 goldCages 🔒 Open cage 1🔒 Open cage 2Left on the floorsSort (4)ItemsTorchHealing PotionLesser PotionLesser Potion🏠 Return to Den",
+   "screen": "← Den🌀 The Encampment966way r14way r5floor objectVictory!Cave Goblin+24 XPLv 4108 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 822,
+    "gold": 966,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 122xp",
+     "Cave Goblin Lv4 132xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
      "lesser",
      "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
+     "lesser"
     ],
     "run": {
-     "status": "cleared",
+     "status": "exploring",
      "room": 8,
-     "at": "encampment",
+     "at": "easy",
+     "done": true,
+     "opened": false,
+     "sack": 2,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 9,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold"
+     ]
+    },
+    "hash": "08745ee9dcce7ae69ce372f34a039303abc6889d"
+   }
+  },
+  {
+   "step": "room 8: loot open",
+   "screen": "← Den🌀 The Encampment966way r14way r5floor objectThe sack✕---20 goldPolished Chainbolster GreavesTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 966,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 8,
+     "at": "easy",
      "done": true,
      "opened": true,
      "sack": 2,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 11,
-     "floor": 4,
+     "got": 9,
+     "floor": 6,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
+      "Lesser Potion",
+      "402 gold",
       "13 gold"
      ]
     },
-    "hash": "acfbd65fd6633882e11c826f28e705057c9603a7"
+    "hash": "6db773144e70b8059dd11b8fa68fdee77375c5ad"
    }
   },
   {
-   "step": "cleared",
-   "screen": "← Den🌀 The Encampment822🏆 VICTORY 🏆The Encampment is yours!The chief goes down, and the camp is yours. You beat the Encampment on run 1! He drops a glowing gem: the Soul Altar works again. The Cyclops's way in is open now.Cave Goblin8rooms11finds#1runContinueThe Encampment is yours!✨ 42 XP — Cave Goblin +42🌟 You reached explorer level 2!🎒 Bindle · 0 free×2🔒🔒🔒🔒🔒🔒🔒The chief's chestSort (2)ItemsLesser PotionGold53 goldCages 🔒 Open cage 1🔒 Open cage 2Left on the floorsSort (4)ItemsTorchHealing PotionLesser PotionLesser Potion🏠 Return to Den",
+   "step": "room 8: took all",
+   "screen": "← Den🌀 The Encampment986way r14way r5floor objectThe sack✕----Polished Chainbolster GreavesYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
-    "gold": 822,
+    "gold": 986,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 122xp",
+     "Cave Goblin Lv4 132xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
+    "items": 1,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [
      "lesser",
      "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
+     "lesser"
     ],
     "run": {
-     "status": "cleared",
+     "status": "exploring",
      "room": 8,
-     "at": "encampment",
-     "done": true,
-     "opened": true,
-     "sack": 2,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 11,
-     "floor": 4,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
-      "13 gold"
-     ]
-    },
-    "hash": "acfbd65fd6633882e11c826f28e705057c9603a7"
-   }
-  },
-  {
-   "step": "the haul",
-   "screen": "← Den🌀 The Encampment822The Encampment is yours!✨ 42 XP — Cave Goblin +42🌟 You reached explorer level 2!🎒 Bindle · 0 free×2🔒🔒🔒🔒🔒🔒🔒The chief's chestSort (2)ItemsLesser PotionGold53 goldCages 🔒 Open cage 1🔒 Open cage 2Left on the floorsSort (4)ItemsTorchHealing PotionLesser PotionLesser Potion🏠 Return to Den",
-   "save": {
-    "gold": 822,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 122xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "cleared",
-     "room": 8,
-     "at": "encampment",
-     "done": true,
-     "opened": true,
-     "sack": 2,
-     "hp": {
-      "00000000-0000-4000-8000-000000000002": 1
-     },
-     "got": 11,
-     "floor": 4,
-     "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
-      "Lesser Potion",
-      "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
-      "13 gold",
-      "13 gold"
-     ]
-    },
-    "hash": "acfbd65fd6633882e11c826f28e705057c9603a7"
-   }
-  },
-  {
-   "step": "haul: took all",
-   "screen": "← Den🌀 The Encampment875The Encampment is yours!✨ 42 XP — Cave Goblin +42🌟 You reached explorer level 2!🎒 Bindle · 0 free×2🔒🔒🔒🔒🔒🔒🔒The chief's chestSort (1)ItemsLesser PotionCages 🔒 Open cage 1🔒 Open cage 2Left on the floorsSort (4)ItemsTorchHealing PotionLesser PotionLesser Potion🏠 Return to DenThe chief's chest✕----Lesser PotionYour bindle is fullTake all🎒 Bindle 3/3×2🔒🔒🔒🔒🔒🔒🔒Done",
-   "save": {
-    "gold": 875,
-    "creatures": [
-     "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 122xp",
-     "Dust Sprite Lv4 0xp"
-    ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
-     }
-    },
-    "bag": [
-     "lesser",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000014"
-    ],
-    "run": {
-     "status": "cleared",
-     "room": 8,
-     "at": "encampment",
+     "at": "easy",
      "done": true,
      "opened": true,
      "sack": 1,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 12,
-     "floor": 4,
+     "got": 10,
+     "floor": 6,
      "loot": [
-      "15 gold",
-      "Arrowward Mantle Helm (common)",
-      "Thunderhead Crossbow (common)",
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
       "Lesser Potion",
       "Lesser Potion",
-      "18 gold",
-      "140 gold",
-      "123 gold",
-      "Metal bars ×2",
+      "Lesser Potion",
+      "402 gold",
       "13 gold",
-      "13 gold",
-      "53 gold"
+      "20 gold"
      ]
     },
-    "hash": "aa17d28516f9fb9936530932e273db95fc3e7f3e"
+    "hash": "0e95760d4271633f388f2a3a678a46ccfd3bc02c"
+   }
+  },
+  {
+   "step": "room 8: opened what's here",
+   "screen": "← Den🌀 The Encampment986way r14way r5floor objectThe sack✕----Polished Chainbolster GreavesTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 8,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "0e95760d4271633f388f2a3a678a46ccfd3bc02c"
+   }
+  },
+  {
+   "step": "room 8: took all",
+   "screen": "← Den🌀 The Encampment986way r14way r5floor objectThe sack✕----Polished Chainbolster GreavesYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 8,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 6,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "0e95760d4271633f388f2a3a678a46ccfd3bc02c"
+   }
+  },
+  {
+   "step": "room 9: stash",
+   "screen": "← Den🌀 The Encampment986way r6floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "stash",
+     "done": false,
+     "opened": false,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 7,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "d54110e9f0fdc1ed6cab80fe5bafa85b24c28bc3"
+   }
+  },
+  {
+   "step": "room 9: opened what's here",
+   "screen": "← Den🌀 The Encampment986way r6floor objectThe stash✕--Lesser PotionLesser PotionTorchTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 7,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "702806fd125e680b0a983039c02a38fed85d69a1"
+   }
+  },
+  {
+   "step": "room 9: took all",
+   "screen": "← Den🌀 The Encampment986way r6floor objectThe stash✕--Lesser PotionLesser PotionTorchYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 7,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "702806fd125e680b0a983039c02a38fed85d69a1"
+   }
+  },
+  {
+   "step": "retreated",
+   "screen": "← Den🌀 The Encampment986You slip back outYou find your way back out, 9 rooms explored.LootItemsJuggernaut Platemail ChestpieceLesser PotionLesser PotionLesser PotionGold486 goldLeft behind (lost)ItemsPolished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakLesser PotionHealing PotionColossal Shellarmor GreavesPolished Chainbolster GreavesLesser PotionLesser PotionTorchContinue",
+   "save": {
+    "gold": 986,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 132xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 1,
+    "equipment": {
+     "00000000-0000-4000-8000-000000000002": {
+      "chestId": "00000000-0000-4000-8000-000000000009"
+     }
+    },
+    "bag": [
+     "lesser",
+     "lesser",
+     "lesser"
+    ],
+    "run": {
+     "status": "retreated",
+     "room": 9,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 10,
+     "loot": [
+      "20 gold",
+      "Juggernaut Platemail Chestpiece (common)",
+      "20 gold",
+      "11 gold",
+      "Lesser Potion",
+      "Lesser Potion",
+      "Lesser Potion",
+      "402 gold",
+      "13 gold",
+      "20 gold"
+     ]
+    },
+    "hash": "4741eca39961a3a3fbe787233bcace5e6270de84"
    }
   },
   {
    "step": "home",
-   "screen": "← Den🌀 The Labyrinth875Back to the Den…",
+   "screen": "← Den🌀 The Labyrinth986Back to the Den…",
    "save": {
-    "gold": 875,
+    "gold": 986,
     "creatures": [
      "Moss Wolf Lv4 0xp",
-     "Cave Goblin Lv4 122xp",
+     "Cave Goblin Lv4 132xp",
      "Dust Sprite Lv4 0xp"
     ],
     "items": 4,
     "equipment": {
      "00000000-0000-4000-8000-000000000002": {
-      "helmetId": "00000000-0000-4000-8000-000000000009",
-      "weaponId": "00000000-0000-4000-8000-000000000011"
+      "chestId": "00000000-0000-4000-8000-000000000009"
      }
     },
     "bag": [],
     "run": null,
-    "hash": "fa2c351870fb4b78e08523cb94bdbe4b6ffefea4"
+    "hash": "84e678e9bd37773346f5b36244ae529857d02846"
    }
   }
  ],
  "defeat": [
   {
    "step": "inside",
-   "screen": "← Den🌀 The Encampment500way r11way r7way r12Water drips somewhere in the dark. Tunnels lead off into the gloom — the left-most heads furthest west. Tap one to go on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500way r7way r10Water drips somewhere in the dark. Tunnels lead off into the gloom — the left-most heads furthest west. Tap one to go on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
@@ -1860,7 +2016,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "06676e469c78f50bfe20c19efec6cf643206dc23"
+    "hash": "0f6389bf91fd93631131b7d32402c7e674f47aa6"
    }
   },
   {
@@ -1890,7 +2046,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "8f3e6292af114a3a65d368009317020a1acd225c"
+    "hash": "0243b32c53ca517ebfb679bb75bc0efdeb3477ff"
    }
   },
   {
@@ -1920,7 +2076,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "ac9e634ff1a9cf39b4870be43fa33a435a837860"
+    "hash": "56ab59b143cc153762ce038d41cde19781cd6e37"
    }
   },
   {
@@ -1937,7 +2093,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "875cefa9a323a5d0090f184a13246a053cbda348"
+    "hash": "86e6dfb5f250411ebd38fc45cf7a88f86621a5d5"
    }
   }
  ],
@@ -1969,7 +2125,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "9acf35008f1c55510ff886851cb69506084940e2"
+    "hash": "20ec1b366eb2694fdd1b867ef5dad92fb108c260"
    }
   },
   {
@@ -1999,7 +2155,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "647c41a91a5cc7f584a194a6bc8a76ccd12599b8"
+    "hash": "d58331018c36dc5f11adc125e834c4905a3c9506"
    }
   },
   {
@@ -2029,7 +2185,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "647c41a91a5cc7f584a194a6bc8a76ccd12599b8"
+    "hash": "d58331018c36dc5f11adc125e834c4905a3c9506"
    }
   },
   {
@@ -2059,7 +2215,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "29cbcaaa0728367087bf0465f929a4354d269fd6"
+    "hash": "39ff7eeff539f989d9b6d0485f1f4759604ef25e"
    }
   },
   {
@@ -2076,7 +2232,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "54872981b418ddb46164030fa57e3135b6bad2a4"
+    "hash": "17013d1089fd9c68fc0202a6896f01f12e2feb46"
    }
   }
  ]
