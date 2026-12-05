@@ -342,7 +342,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
       {/* You: tinted by the light where you stand (the world's useFrame). */}
       <mesh ref={hero} raycast={() => null}><planeGeometry /><meshBasicMaterial alphaTest={0.5} side={THREE.DoubleSide} /></mesh>
       <FloorLife life={life} sim={sim} live={live} closed={closed} stretch={stretch} pitch={view.pitch} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} tiled={view.kit === "f"} />
-      <Motes sim={sim} field={field} />
+      <Motes sim={sim} field={field} things={others.things} />
       <Sprites {...others} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} />
     </>
   );
@@ -632,8 +632,10 @@ const DROP_COLOUR = "#cfe3ff";
 // Dust hanging in the air round you (ambience.ts moteAt), one art pixel each, seen only where it's lit:
 // each as bright as the light where it floats (Stone's light grid), brightest by you and fading to your
 // light's edge (moteGlow), warm, added over the picture.
+// In front of a lit vending machine the specks take its light instead (vendorBeamAt, the colour it's giving off just then:
+// vendorGlowNow), seen there whether or not your torch reaches (the user, 2026-12-06).
 const DUST_COLOUR = new THREE.Color("#ffdcae");
-function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField | null> }) {
+function Motes({ sim, field, things = [] }: { sim: WalkSim; field: React.RefObject<LightField | null>; things?: Thing[] }) {
   const geo = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(DUST.count * 3), 3));
@@ -644,10 +646,16 @@ function Motes({ sim, field }: { sim: WalkSim; field: React.RefObject<LightField
   useFrame(() => {
     const f = field.current, t = performance.now() / 1000, reach = torchReach(sim.flareLeft, sim.dim);
     const pos = geo.getAttribute("position") as THREE.BufferAttribute, col = geo.getAttribute("color") as THREE.BufferAttribute;
+    const machines = things.filter((q) => q.def === "vendor" && !q.open), tint = machines.length ? vendorGlowNow(t) : null;
     for (let i = 0; i < DUST.count; i++) {
       const m = moteAt(i, t, sim.me.x, sim.me.y), b = f ? Math.min(1, lightAt(f, m.x, m.z)) * moteGlow(Math.hypot(m.x - sim.me.x, m.z - sim.me.y), reach) : 0;
       pos.setXYZ(i, m.x, m.y, m.z);
-      col.setXYZ(i, DUST_COLOUR.r * b, DUST_COLOUR.g * b, DUST_COLOUR.b * b);
+      let r = DUST_COLOUR.r * b, g = DUST_COLOUR.g * b, bl = DUST_COLOUR.b * b;
+      if (tint) for (const q of machines) {
+        const a = vendorBeamAt(m.x, m.z, q.x, q.y) * VENDOR_BEAM.dust;
+        if (a > 0) { r = Math.max(r, tint.r * a); g = Math.max(g, tint.g * a); bl = Math.max(bl, tint.b * a); }
+      }
+      col.setXYZ(i, r, g, bl);
     }
     pos.needsUpdate = true; col.needsUpdate = true;
   });
@@ -895,11 +903,29 @@ export const VENDOR = {
   inner: { size: [0.6, 0.48] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
   selfLit: 0.42,                                                      // its own light on its cabinet: the tint never darker than this while it's lit
   halo: { size: 2.4, spread: 0.3, opacity: 0.22 },                   // the spill in front
-  pool: { radius: 1.5, strength: 0.34, ring: 0.45, out: 0.4 },       // the pools on the floor, turning round the foot
+  fan: { across: 2.2, reach: 2.4, strength: 0.4, apart: 0.5, sway: 0.3 }, // its light on the floor: a fan from the front edge forward, the three colours side by side, swaying
   turn: 1.2,                                                          // lamps: a step a second; glows: radians a second
 };
 export const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"]; // purple, gold, blue (the user)
 const TAU = Math.PI * 2;
+// Its light in the air in front of it (the dust takes it): a cone from the glass, `reach` tiles forward (south, towards
+// you), `half` a tile wide at the face and `spread` wider each tile out; `dust`: how bright a speck in it is at the face.
+export const VENDOR_BEAM = { reach: 3.2, half: 0.4, spread: 0.9, dust: 0.9 };
+// How much of each colour the machine is giving off at `t` seconds (brightest as its glow passes the middle of the glass).
+const vendorMix = (t: number) => VENDOR_LIGHTS.map((_, i) => 0.7 + 0.3 * Math.cos(t * VENDOR.turn + (i * TAU) / 3));
+// The colour it's giving off just now: the three, each by how bright it is.
+export function vendorGlowNow(t: number): THREE.Color {
+  const k = vendorMix(t).map((v) => (v - 0.7) / 0.3), sum = k.reduce((a, b) => a + b, 0) || 1, out = new THREE.Color(0, 0, 0);
+  VENDOR_LIGHTS.forEach((c, i) => out.add(new THREE.Color(c).multiplyScalar(k[i] / sum)));
+  return out;
+}
+// How much of its light reaches (x, z) on the floor, 0–1, for a machine standing at (mx, my) facing south.
+export function vendorBeamAt(x: number, z: number, mx: number, my: number): number {
+  const dz = z - (my + VENDOR.d / 2);
+  if (dz < 0 || dz > VENDOR_BEAM.reach) return 0;
+  const w = VENDOR_BEAM.half + VENDOR_BEAM.spread * dz, dx = Math.abs(x - mx);
+  return dx > w ? 0 : (1 - dz / VENDOR_BEAM.reach) * (1 - dx / w);
+}
 export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sold: boolean; stretch: number; colour?: () => THREE.Color }) {
   void on; // (lit from the moment it's found, paid for or not: the lights are its lure)
   // Its moving parts are found by name under one group each frame (no refs written while drawing).
@@ -916,14 +942,16 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       const ph = t * VENDOR.turn + (i * TAU) / 3, sn = Math.sin(ph), k = 0.7 + 0.3 * Math.cos(ph); // (brightest as it passes the middle)
       const a = mesh(`inner${i}`); if (a) { a.position.y = g.y + VENDOR.inner.swing * sn; matOf(a).opacity = sold ? 0 : VENDOR.inner.opacity * k; }
       const h = mesh(`halo${i}`); if (h) { h.position.y = g.y + VENDOR.halo.spread * sn; h.position.x = g.x + VENDOR.halo.spread * Math.cos(ph) * 0.5; matOf(h).opacity = sold ? 0 : VENDOR.halo.opacity * k; }
-      const pool = R.getObjectByName(`pool${i}`);
-      if (pool) { const b = -t * VENDOR.turn * 0.5 + (i * TAU) / 3; pool.position.set(VENDOR.pool.ring * Math.cos(b), 0, VENDOR.pool.out + VENDOR.pool.ring * 0.6 * Math.sin(b)); pool.visible = !sold; }
+      const fan = mesh(`fan${i}`);
+      if (fan) { fan.position.x = g.x + (i - 1) * VENDOR.fan.apart + VENDOR.fan.sway * Math.cos(ph); matOf(fan).opacity = sold ? 0 : VENDOR.fan.strength * k; }
     }
   });
   const [lw, lh] = VENDOR.lamp, front = VENDOR.d / 2;
   // Its own light falls on it: in a dark room the cabinet and its window frame still show round the glow.
   const floor = new THREE.Color(VENDOR.selfLit, VENDOR.selfLit, VENDOR.selfLit);
   const cabinet = colour && !sold ? () => { const c = colour().clone(); c.r = Math.max(c.r, floor.r); c.g = Math.max(c.g, floor.g); c.b = Math.max(c.b, floor.b); return c; } : colour;
+  // The fans: the glow's upper half laid on the floor, its middle at the machine's front edge, fading forward.
+  const fanTex = useMemo(() => { const x = GLOW_TEX().clone(); x.repeat.set(1, 0.5); x.offset.set(0, 0); x.needsUpdate = true; return x; }, []);
   const glow = (name: string, w: number, h: number, c: string, z: number, opacity: number) => (
     <mesh key={name} name={name} raycast={() => null} position={[VENDOR.glass.x, VENDOR.glass.y, z]} renderOrder={3}>
       <planeGeometry args={[w, h]} /><meshBasicMaterial map={GLOW_TEX()} color={c} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
@@ -941,11 +969,11 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       {VENDOR_LIGHTS.map((c, i) => glow(`inner${i}`, VENDOR.inner.size[0], VENDOR.inner.size[1], c, front + 0.015, VENDOR.inner.opacity))}
       {/* Spilling out in front. */}
       {VENDOR_LIGHTS.map((c, i) => glow(`halo${i}`, VENDOR.halo.size, VENDOR.halo.size, c, front + 0.03, VENDOR.halo.opacity))}
-      {/* On the floor round its foot, turning. */}
+      {/* On the floor: a fan of each colour from its front edge forward, swaying across. */}
       {VENDOR_LIGHTS.map((c, i) => (
-        <group key={`p${i}`} name={`pool${i}`} position={[0, 0, VENDOR.pool.out]}>
-          <Glow colour={c} radius={VENDOR.pool.radius} strength={VENDOR.pool.strength} y={0.012 + i * 0.002} />
-        </group>
+        <mesh key={`f${i}`} name={`fan${i}`} raycast={() => null} position={[VENDOR.glass.x, 0.012 + i * 0.002, front + VENDOR.fan.reach / 2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <planeGeometry args={[VENDOR.fan.across, VENDOR.fan.reach]} /><meshBasicMaterial map={fanTex} color={c} transparent opacity={VENDOR.fan.strength} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
       ))}
     </group>
   );
