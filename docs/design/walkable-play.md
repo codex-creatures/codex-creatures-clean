@@ -470,8 +470,11 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
   with one gets a room record of its own, `kind: "entrance"`, `done`); never the boss's lair. Rolled from the run's
   seed and the room's id (`vend:<seed>:<room>`, walkRun.ts), so nothing else the run rolls moves. Placed against
   the room's top wall as the lever is (`vendor:<room>`, place.ts pass 6h, off the doors and wall torches); a room too
-  full for it has none to use. Drawn in 3D from plain shapes for now (WalkView3D `VendingMachine`: a dark cabinet,
-  three lights down its side turning purple, gold, blue once paid for; dark once sold out), a "!" over it till then.
+  full for it has none to use. Drawn as a prop recipe (lib/props/recipes/vendor.json, through Decor3D `vendor`): its front a PixelLab
+  drawing in the dungeon palette (public/sprites/props/vendor3d/front.png, 38 × 48, square on screen at 48 a unit as the
+  bookcase's is, so it stands 0.79 × 2 × 0.5 u), its sides the shared stone tinted iron, outlined, toon lit, tinted by the
+  light where it stands; its three lamps are the game's to draw (WalkView3D `VendingMachine`), over the drawing's sockets,
+  turning purple, gold, blue once paid for, dark once sold out; a "!" over it till then. Samples: art/vendor-2026-12-06.
 - **Using it:** walk up and its window opens (components/dungeon/VendingWindow.tsx: one fixed shape). Put
   `VEND_ON` 50 gold in to turn it on (you need a free slot in your bag); its three things show with their prices,
   rolled when the run was made, each step of a range as likely as another (`VEND_PRICES`; the price says nothing

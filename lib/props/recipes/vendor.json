@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "id": "vendor",
+  "name": "Vending machine",
+  "setting": "dungeon",
+  "ref": {
+    "src": "/sprites/props/vendor3d/front.png",
+    "foot": [19, 48]
+  },
+  "parts": [
+    {
+      "id": "body",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [0.791667, 2, 0.5],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "front": {
+          "src": "/sprites/props/vendor3d/front.png",
+          "crop": [0, 0, 38, 48],
+          "fit": "fill"
+        },
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#5e5248"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#6d6358"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "cap",
+      "kind": "box",
+      "at": [0, 2, 0],
+      "size": [0.833333, 0.041667, 0.541667],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "plinth",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [0.833333, 0.041667, 0.541667],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#2a2723"
+        }
+      }
+    }
+  ]
+}

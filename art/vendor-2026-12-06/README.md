@@ -1,0 +1,10 @@
+# The vending machine's drawing (2026-12-06)
+
+Candidates for the front of the Labyrinth's vending machine (lib/dungeon/vend.ts; its prop recipe lib/props/recipes/vendor.json).
+All Pro Flash, the dungeon palette, props/bookcase3d/front.png as the style image (public/sprites/PIXELLAB.md has the jobs).
+
+- A–D (64 × 96, seeds 11, 22, 31, 44): the first round, drawn upright. The wrong density for a 3D face (a standing face shows
+  at 24 pixels a unit of height, so a 2 u face is 48 tall), kept as designs.
+- E–G (48 × 48, seeds 31, 7, 58): round two, square on screen as the face shows, styled on C's upper part.
+- **F is in the game** as public/sprites/props/vendor3d/front.png (trimmed to 38 × 48: 0.79 u wide, 2 u tall). The user to judge;
+  swapping is one file and the recipe's crop.

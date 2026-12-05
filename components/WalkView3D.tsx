@@ -432,7 +432,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     }
     // (World version 24) A room's vending machine (lib/dungeon/vend.ts), on its footprint; a "!" over it till it's sold out.
     if (t.def === "vendor") {
-      out.push(<group key={t.key} position={[t.x, 0, t.y]}><VendingMachine on={!!t.glow} sold={t.open} colour={shade && (() => shade(t.x, t.y))} /></group>);
+      out.push(<group key={t.key} position={[t.x, 0, t.y]}><VendingMachine on={!!t.glow} sold={t.open} stretch={stretch} colour={shade && (() => shade(t.x, t.y))} /></group>);
       if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={VENDOR.h + 0.4} />);
       continue;
     }
@@ -880,14 +880,15 @@ function Snore({ at, up, phase }: { at: () => { x: number; y: number }; up: numb
   return <>{Array.from({ length: SNORE.count }, (_, i) => <mesh key={i} ref={(m) => { zs.current[i] = m; }} raycast={() => null} renderOrder={2}><planeGeometry /><meshBasicMaterial map={ZED()} transparent depthTest={false} /></mesh>)}</>;
 }
 
-// The vending machine (world version 24, lib/dungeon/vend.ts), built in 3D from plain shapes (no art yet): a tall dark
-// cabinet with a glass front, a coin slot and a tray, and three lights down its side that turn purple, gold and blue
-// in turn once it's been paid for (dim and still before, dark for good once it's sold out).
-const VENDOR = { w: 0.9, h: 1.8, d: 0.5, glass: [0.55, 1.0], lights: 3, turn: 1.2 };
-const VENDOR_COLOURS = { body: "#2b2630", trim: "#5a4a6a", glass: "#1a2a3a", tray: "#3a3340", slot: "#b8862f" };
-const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"];
-function VendingMachine({ on, sold, colour }: { on: boolean; sold: boolean; colour?: () => THREE.Color }) {
-  const lamps = useRef<THREE.MeshBasicMaterial[]>([]), mats = useRef<THREE.MeshBasicMaterial[]>([]);
+// The vending machine (world version 24, lib/dungeon/vend.ts): its cabinet from its recipe (components/Decor3D.tsx
+// "vendor": lib/props/recipes/vendor.json, a PixelLab front on a box with the shared iron-tinted stone, outlined, toon lit,
+// tinted by the light where it stands), and its three lamps drawn here as flames are: on the right of its front, where the
+// drawing's sockets are (VENDOR.lamps: x across from the middle and height, u), taking turns at purple, gold and blue once
+// it's been paid for (VENDOR.turn a second), dim and still before, dark for good once it's sold out. The lamps glow: never tinted.
+export const VENDOR = { w: 0.791667, h: 2, d: 0.5, lamps: [[0.29, 1.375], [0.29, 1.21], [0.29, 1.0]] as [number, number][], lamp: [0.0625, 0.125], turn: 1.2 };
+export const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"]; // purple, gold, blue (the user)
+export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sold: boolean; stretch: number; colour?: () => THREE.Color }) {
+  const lamps = useRef<THREE.MeshBasicMaterial[]>([]);
   useFrame(() => {
     const t = performance.now() / 1000;
     lamps.current.forEach((m, i) => {
@@ -895,20 +896,14 @@ function VendingMachine({ on, sold, colour }: { on: boolean; sold: boolean; colo
       if (sold) c.set("#15131a"); else if (!on) c.multiplyScalar(0.25);
       m.color.copy(c);
     });
-    if (colour) { const c = colour(); mats.current.forEach((m, i) => m.color.set(Object.values(VENDOR_COLOURS)[i]).multiply(c)); }
   });
-  const mat = (i: number, c: string) => <meshBasicMaterial ref={(m) => { if (m) mats.current[i] = m; }} color={c} />;
-  const { w, h, d } = VENDOR, [gw, gh] = VENDOR.glass;
+  const [lw, lh] = VENDOR.lamp;
   return (
     <group>
-      <mesh raycast={() => null} position={[0, h / 2, 0]}><boxGeometry args={[w, h, d]} />{mat(0, VENDOR_COLOURS.body)}</mesh>
-      <mesh raycast={() => null} position={[0, h + 0.03, 0]}><boxGeometry args={[w + 0.06, 0.06, d + 0.06]} />{mat(1, VENDOR_COLOURS.trim)}</mesh>
-      <mesh raycast={() => null} position={[-0.1, h * 0.58, d / 2 + 0.01]}><boxGeometry args={[gw, gh, 0.02]} />{mat(2, VENDOR_COLOURS.glass)}</mesh>
-      <mesh raycast={() => null} position={[0, 0.25, d / 2 + 0.02]}><boxGeometry args={[w - 0.2, 0.18, 0.04]} />{mat(3, VENDOR_COLOURS.tray)}</mesh>
-      <mesh raycast={() => null} position={[w / 2 - 0.15, h * 0.62, d / 2 + 0.02]}><boxGeometry args={[0.08, 0.14, 0.03]} />{mat(4, VENDOR_COLOURS.slot)}</mesh>
-      {Array.from({ length: VENDOR.lights }, (_, i) => (
-        <mesh key={i} raycast={() => null} position={[w / 2 - 0.15, h * 0.3 + i * 0.16, d / 2 + 0.02]}>
-          <boxGeometry args={[0.1, 0.1, 0.03]} /><meshBasicMaterial ref={(m) => { if (m) lamps.current[i] = m; }} color={VENDOR_LIGHTS[i]} />
+      <Decor3D kind="vendor" stretch={stretch} colour={colour} />
+      {VENDOR.lamps.map(([x, y], i) => (
+        <mesh key={i} raycast={() => null} position={[x, y, VENDOR.d / 2 + 0.012]} renderOrder={2}>
+          <planeGeometry args={[lw, lh]} /><meshBasicMaterial ref={(m) => { if (m) lamps.current[i] = m; }} color={VENDOR_LIGHTS[i]} depthWrite={false} />
         </mesh>
       ))}
     </group>

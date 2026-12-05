@@ -14,7 +14,7 @@ import { PropRecipe3D } from "./PropRecipe3D";
 import { recipeOf, openCage } from "@/lib/props/recipes/load";
 
 const GAME = "/sprites/props/decor3d";
-export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage";
+export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor";
 // Each one's size against the flat picture it replaces (the first drafts came out small beside them).
 const SIZE: Partial<Record<Decor3DKind, number>> = { pots: 1.45, dynamite: 1.7, stack: 0.85 };
 
@@ -61,7 +61,20 @@ function Piece({ kind, stretch, colour, open }: { kind: Decor3DKind; stretch: nu
   if (kind === "pots") return <Pots colour={colour} />;
   if (kind === "dynamite") return <Dynamite colour={colour} />;
   if (kind === "lectern") return <Lectern colour={colour} />;
+  if (kind === "vendor") return <Vendor stretch={stretch} colour={colour} />;
   return <CampCage stretch={stretch} colour={colour} open={open} />;
+}
+
+// (World version 24) The vending machine's cabinet (lib/dungeon/vend.ts), from its recipe (lib/props/recipes/vendor.json:
+// its front a PixelLab drawing, public/sprites/props/vendor3d/front.png, drawn square on screen at 48 a unit as the
+// bookcase's is; its sides and top the shared stone tinted iron; outlines and toon light), tinted by the dungeon's light
+// as the cage is. Its lamps are the game's to draw, as flames are (WalkView3D VendingMachine). A plain dark box if the
+// recipe won't read.
+function Vendor({ stretch, colour }: { stretch: number; colour?: Tint }) {
+  const r = recipeOf("vendor");
+  const tint = typeof colour === "function" ? colour : colour ? () => colour : undefined;
+  if (!r) return <mesh position={[0, 1, 0]}><boxGeometry args={[0.8, 2, 0.5]} /><meshBasicMaterial color="#2a2723" /></mesh>;
+  return <PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} />;
 }
 
 // A camp's cage: the Den's cage, from its recipe (the user, 2026-11-20: the camp's were still the old one), a little

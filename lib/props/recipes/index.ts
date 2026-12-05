@@ -31,5 +31,6 @@ import tavernBroken from "./tavern-broken.json";
 import training from "./training.json";
 import training2 from "./training-2.json";
 import training3 from "./training-3.json";
+import vendor from "./vendor.json";
 
-export const RECIPE_FILES: Record<string, unknown> = { altar, "altar-broken": altarBroken, arch, board, "bookcase-carved": bookcaseCarved, "bookcase-crooked": bookcaseCrooked, "bookcase-shelf": bookcaseShelf, "bookcase-sturdy": bookcaseSturdy, cage, "cage-cell": cageCell, "cage-reinforced": cageReinforced, pit, pool, portal, shack, "shack-broken": shackBroken, socket, sparring, storehouse, "storehouse-100": storehouse100, "storehouse-60": storehouse60, "storehouse-75": storehouse75, "storehouse-85": storehouse85, tavern, "tavern-broken": tavernBroken, training, "training-2": training2, "training-3": training3 };
+export const RECIPE_FILES: Record<string, unknown> = { altar, "altar-broken": altarBroken, arch, board, "bookcase-carved": bookcaseCarved, "bookcase-crooked": bookcaseCrooked, "bookcase-shelf": bookcaseShelf, "bookcase-sturdy": bookcaseSturdy, cage, "cage-cell": cageCell, "cage-reinforced": cageReinforced, pit, pool, portal, shack, "shack-broken": shackBroken, socket, sparring, storehouse, "storehouse-100": storehouse100, "storehouse-60": storehouse60, "storehouse-75": storehouse75, "storehouse-85": storehouse85, tavern, "tavern-broken": tavernBroken, training, "training-2": training2, "training-3": training3, vendor };
