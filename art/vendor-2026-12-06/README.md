@@ -8,3 +8,8 @@ All Pro Flash, the dungeon palette, props/bookcase3d/front.png as the style imag
 - E–G (48 × 48, seeds 31, 7, 58): round two, square on screen as the face shows, styled on C's upper part.
 - **F is in the game** as public/sprites/props/vendor3d/front.png (trimmed to 38 × 48: 0.79 u wide, 2 u tall). The user to judge;
   swapping is one file and the recipe's crop.
+
+## The wares' icons (items/)
+
+The seven trinkets and three potions, drawn as the game's item icons are (Pro Flash 64 × 64, seed 7, the Void Scythe as the
+style image). In the game as drafts (public/sprites/items/trinkets, items/vend) till the user says.

@@ -8,6 +8,8 @@
 
 import { useState } from "react";
 import { createPortal } from "react-dom";
+import PixelSprite from "@/components/PixelSprite";
+import { VEND_POTION_SPRITES } from "@/lib/sprites/items";
 import { VEND_ON, VEND_POTIONS, TRINKETS, RITUAL_COST, RITUAL_WEAKER, vendLit, type Vend } from "@/lib/dungeon/vend";
 
 const GOLD = "#f1d9a0", MUTED = "rgba(255,255,255,0.55)", OFF = "rgba(255,255,255,0.3)";
@@ -33,7 +35,7 @@ export default function VendingWindow({ vend, gold, bagFree, fallen, donors, onT
     : picking === "revive" ? "Who comes back?" : picking === "donor" ? `Who pays ${Math.round(RITUAL_COST * 100)}% of their health?`
     : "Its lights turn. Buy one thing: then they go out.";
 
-  const row = (icon: string, name: string, price: number, desc: string, can: boolean, onBuy: () => void, why?: string) => (
+  const row = (icon: React.ReactNode, name: string, price: number, desc: string, can: boolean, onBuy: () => void, why?: string) => (
     <div className="stone-panel" style={{ padding: "8px 10px", display: "grid", gridTemplateColumns: "1fr auto", gap: 8, alignItems: "center", opacity: lit ? 1 : 0.55 }}>
       <div style={{ minWidth: 0 }}>
         <b style={{ color: lit ? GOLD : OFF }}>{icon} {name}</b>
@@ -79,7 +81,7 @@ export default function VendingWindow({ vend, gold, bagFree, fallen, donors, onT
                 fallen.length === 0 ? "Nobody of yours has fallen." : donors.length === 0 ? "Nobody's standing to pay for it." : undefined)}
               {row("🎁", "Mystery Box", vend.box, "Something for your bag, this run only. The price says nothing about what's inside. No refunds.",
                 canBox, onBox, bagFree ? undefined : "Your bag is full.")}
-              {row(potion.icon, potion.name, vend.potion, potion.desc, canPotion, onPotion)}
+              {row(<PixelSprite sprite={VEND_POTION_SPRITES[vend.kind]} scale={0.75} style={{ verticalAlign: "middle", marginRight: 4 }} />, potion.name, vend.potion, potion.desc, canPotion, onPotion)}
             </div>
           )}
 

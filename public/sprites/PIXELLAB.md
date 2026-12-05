@@ -568,3 +568,22 @@ face, kept as designs; E–G at 48 × 48, round two, styled on C's upper part).
 | File | Source |
 |---|---|
 | props/vendor3d/front.png | job deee14d0-1850-4e2c-ae3c-7e36fbc41f5b (F, 48 × 48, seed 7; trimmed to 38 × 48). Round one: A 1cdbc477…, B 06b6524c…, C 62d54ce8…, D 79000aa2… (seeds 11, 22, 31, 44); round two: E 7a4d1f89… (seed 31), G cd228a4a… (seed 58) |
+
+## The vending machine's wares (2026-12-06; drafts in the game, awaiting the user's say)
+
+Icons for the Mystery Box's trinkets and the machine's potions (lib/dungeon/vend.ts), as the item icons are made: Pro Flash
+64 × 64, seed 7, items/void_scythe.png as the style image (outline, detail, shading; not its colours). Shown in the bag
+(items/trinkets) and the machine's window (items/vend). Copies in art/vendor-2026-12-06/items.
+
+| File | Job |
+|---|---|
+| items/trinkets/horseshoe.png | 5d7bd07d-1018-4f45-83db-e11c863dee60 |
+| items/trinkets/glasses.png | cd486e8b-7af6-459a-a419-73aaf4030143 |
+| items/trinkets/rock.png | e504ce15-1d64-4e62-bf68-0a360deaba5e |
+| items/trinkets/hats.png | 5e547225-b3d6-4522-8fb8-71fef23af673 |
+| items/trinkets/sunglasses.png | 56433fb1-4307-4906-8fe8-1c8d603f3e53 |
+| items/trinkets/receipt.png | 2b6a25f3-bbb9-457a-8704-7052daf8f0c4 |
+| items/trinkets/nugget.png | 40e92fa6-0ea3-4c7b-9bec-56db903a3fac |
+| items/vend/frenzy.png | e4859c4b-6196-4c85-865a-5710f456aeab |
+| items/vend/heal.png | b5694e8a-e42e-4462-8656-d9711aefc964 |
+| items/vend/prejuice.png | f1c2b4bc-8331-4e99-8487-b52319393961 |
