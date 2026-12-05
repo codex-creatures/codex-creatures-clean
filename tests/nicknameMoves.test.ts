@@ -35,7 +35,7 @@ describe("a creature's own name (lib/creatures/nickname.ts)", () => {
 describe("a creature knows only the moves in its slots (pruneMoves)", () => {
   it("an old save's spare moves are cut away: its list becomes its slots, and learned the slot moves from codexes", () => {
     const born = defaultMoveNames(scout);
-    const c = { moves: [...born], learned: ["Pounce", "Barrage"] };
+    const c = { moves: [...born], learned: ["Pounce", "Bombard"] };
     const slots = [born[0], "Pounce", born[2]];
     expect(pruneMoves(c, slots, scout)).toBe(true);
     expect(c.moves).toEqual(slots);
@@ -53,11 +53,11 @@ describe("a creature knows only the moves in its slots (pruneMoves)", () => {
 
   it("a full set of four is kept whole", () => {
     const born = defaultMoveNames(scout);
-    const slots = [...born, "Barrage"].slice(0, MOVE_SLOTS);
-    const c = { moves: [...born], learned: ["Barrage", "Pounce"] };
+    const slots = [...born, "Bombard"].slice(0, MOVE_SLOTS);
+    const c = { moves: [...born], learned: ["Bombard", "Pounce"] };
     pruneMoves(c, slots, scout);
     expect(c.moves).toEqual(slots);
-    expect(c.learned).toEqual(["Barrage"]);
+    expect(c.learned).toEqual(["Bombard"]);
   });
 });
 

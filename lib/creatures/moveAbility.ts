@@ -17,6 +17,8 @@ const ABILITY: Record<MoveEffect["kind"], string> = {
   gore: "Toxic weakness", recoil: "Recoil", slap: "Wipe buffs", charge: "Wind-up",
   burn: "Burn", fright: "Fear", bounce: "Hit and swap", curse: "Curse", sweep: "Knock aside",
   agilstrike: "Agility hit", slow: "Slow", spiritblade: "Pierces HP", feast: "Feast", lick: "Heal",
+  reckless: "Risky hit", multihit: "Many hits", mark: "Mark", reflect: "Reflect", frostarmour: "Frost guard",
+  soulswap: "Soul swap", backstab: "Backstab", brittle: "Brittle",
 };
 
 // Its ability (a few kinds read differently by what they do), or none for a core move's plain hit.

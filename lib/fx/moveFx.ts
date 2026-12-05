@@ -46,7 +46,12 @@ export const MOVE_FX: Record<string, MoveFx> = {
   Zap: m("orb"), Blast: m("burst"), Blink: m("orb"),
   // Race moves.
   Pounce: m("claw"), "Rabid Bite": m("bite", "toxic"), Mirage: m("shimmer", "holy"), Corpsify: m("aura", "ghost"),
-  Barrage: m("volley"), Erupt: m("burst", "fire"),
+  Bombard: m("volley"), Erupt: m("burst", "fire"),
+  // The user's 2026-12-05 codexes (drafts: the nearest of the approved effects, to review in /lab/fx).
+  "Reckless Swing": m("slash", "plain", big), Barrage: m("volley", "plain", small), "Hunter's Mark": m("hex", "nature"),
+  "Hail of Blades": m("slash", "holy"), Roar: m("scream"), "Ice Spike": m("stalactite", "frost"), Reflect: m("shimmer", "holy"),
+  "Sun Blaze": m("burst", "fire", biggest), "Frost Armour": m("guard", "frost"), "Soul Swap": m("drain", "ghost", undefined, { fx: "aura", tint: "ghost", on: "self" }),
+  Backstab: m("stab"), "Brittle Snap": m("crack", "frost"),
   // Codexes: melee.
   Claw: m("claw"), "Cursed Claw": m("claw", "ghost"), Haemorrhage: m("claw", "blood"),
   "Vampiric Bite": m("bite", "blood", undefined, { fx: "drain", tint: "blood", on: "target" }),

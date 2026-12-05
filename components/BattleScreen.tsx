@@ -728,6 +728,15 @@ function MoveButton({ sk, me, them, myAgil, theirAgil, raceHint, disabled, glow,
   const pc = (x: number) => `${Math.round(x * 100)}%`;
   if (sk.mult && sk.mult !== 1) tags.push(`${sk.mult}× damage`);
   if (fx?.kind === "agility") tags.push(`then +${pc(fx.gain)} agility for the fight`);
+  // The 2026-12 codex moves.
+  if (fx?.kind === "reckless") tags.push(`${pc(fx.hit)} to hit · a miss hurts you`);
+  if (fx?.kind === "multihit") tags.push(fx.odds ? `${fx.min} hits, up to ${fx.max}` : `${fx.min}–${fx.max} hits`);
+  if (fx?.kind === "mark") tags.push(`marked: Humanoid hits +${pc(fx.bonus)} for ${fx.rounds} rounds (${fx.bossRounds} on a boss)`);
+  if (fx?.kind === "reflect") tags.push("goes first · statuses aimed at it this round bounce back");
+  if (fx?.kind === "frostarmour") tags.push(`defences +${pc(fx.guard)} for ${fx.rounds} rounds, then it shatters on them`);
+  if (fx?.kind === "soulswap") tags.push("trades soul stones till the fight ends");
+  if (fx?.kind === "backstab") tags.push(`×${fx.mult} on one swapping out`);
+  if (fx?.kind === "brittle") tags.push(`brittle: the next melee hit does +${pc(fx.bonus)}`);
   if (fx?.kind === "weaken") tags.push(fx.forceSwap ? `${pc(fx.forceSwap)}: they flee · else attacks −${pc(fx.loss)}` : `their ${fx.style ?? "attacks"} −${pc(fx.loss)} while out`);
   if (fx?.kind === "smoke") tags.push("strikes first, then swaps out");
   if (fx?.kind === "lifesteal") tags.push(`heals ${pc(fx.share)} of the damage`);
@@ -1050,6 +1059,7 @@ export function FighterLabel({ f, side, mi }: { f: Combatant; side: SideKey; mi?
     [has("charged"), "💢"],
     [has("slow"), "🐌"],
     [has("locked"), "⚔️"],
+    [has("marked"), "🎯"], [has("brittle"), "🧊"], [has("frost"), "❄️"], [has("reflect"), "🪞"],
   ];
   const shown = marks.filter(([on]) => on).map(([, m]) => m);
   const icons = shown.length ? <>{shown.map((m, i) => <span key={i}>{i > 0 && " "}{m}</span>)}</> : null;

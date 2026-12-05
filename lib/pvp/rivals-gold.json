@@ -249,7 +249,7 @@
     "xp": 587,
     "learned": [
      "Crippling Shot",
-     "Barrage",
+     "Bombard",
      "Septic Shock",
      "Implode"
     ]
@@ -361,7 +361,7 @@
     "level": 13,
     "xp": 265,
     "learned": [
-     "Barrage",
+     "Bombard",
      "Pin Down",
      "Crippling Shot",
      "Razor Arrows",
@@ -1112,7 +1112,7 @@
     "moves": [
      "Bone Javelin",
      "Power Shot",
-     "Barrage",
+     "Bombard",
      "Shot"
     ],
     "chestId": "e4740132-2d41-443e-98e3-f21d2b477c5e",
@@ -4070,7 +4070,7 @@
     "level": 5,
     "learned": [
      "Leg Sweep",
-     "Barrage",
+     "Bombard",
      "Whiplash",
      "Obsidian Arrows"
     ]
@@ -5060,7 +5060,7 @@
     "moves": [
      "Power Shot",
      "Obsidian Arrows",
-     "Barrage",
+     "Bombard",
      "Shot"
     ]
    },
@@ -5306,7 +5306,7 @@
      "Razor Arrows",
      "Crystal Armour",
      "Crippling Shot",
-     "Barrage"
+     "Bombard"
     ]
    },
    {
@@ -6377,7 +6377,7 @@
     "moves": [
      "Power Shot",
      "Razor Arrows",
-     "Barrage",
+     "Bombard",
      "Shot"
     ],
     "legsId": "6a8376ea-40dc-4081-8a02-bf3a85c86729",
@@ -9297,7 +9297,7 @@
      "Bolas Shot",
      "Whiplash",
      "Crippling Shot",
-     "Barrage",
+     "Bombard",
      "Bone Javelin"
     ]
    },

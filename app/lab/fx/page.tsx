@@ -35,7 +35,7 @@ const FX: { key: string; label: string; mode: Mode; covers: string }[] = [
   { key: "crack", label: "Ground Crack", mode: "hit", covers: "Fissure, Stomp, Impale" },
   // The second round (2026-12-02): shapes for the moves that fitted the first sixteen worst.
   { key: "stalactite", label: "Stalactite", mode: "hit", covers: "Stalactite" },
-  { key: "volley", label: "Volley", mode: "hit", covers: "Barrage" },
+  { key: "volley", label: "Volley", mode: "hit", covers: "Bombard, Barrage" },
   { key: "caltrops", label: "Caltrops", mode: "hit", covers: "Caltrops" },
   { key: "shove", label: "Shove", mode: "hit", covers: "Force Push" },
   { key: "scream", label: "Scream", mode: "hit", covers: "Haunting Scream, Nullifying Voice" },

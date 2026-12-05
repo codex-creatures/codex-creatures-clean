@@ -52,7 +52,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - Mirage (Divine; also Dust Sprite, Dustwraith, Swamp Witch, Mr. Shadows, Dreadpox, Thunderhead,
     Pale Rider, Skull Raven).
   - Corpsify (Undead; also Hollow Matriarch, Plague Rat; Dreadpox is already Undead).
-  - Barrage (Humanoid, hits every enemy; also Rotgut Fly, The Watcher, Thunderhead, Skull Raven,
+  - Bombard (Barrage until 2026-12-05; Humanoid, hits every enemy; also Rotgut Fly, The Watcher, Thunderhead, Skull Raven,
     Hollow Matriarch; Leafblade Scout, Aurelius and Sylvaran are already Humanoid).
   - Erupt (Geo; also Swamp Witch, Mr. Shadows, Ironhide): magic, 25 damage, 60 energy (70 until the
     2026-11-25 retune), a 25% chance to cripple for 3–5 rounds.
@@ -315,7 +315,7 @@ power counts for less as attack grows.
   act that round; otherwise its attacks are halved for 5 rounds (3 until 2026-11-25). **Smoke Bomb:** after its hit it swaps to its best matchup (in the game the player
   will pick: 🧪 for now it's chosen for you). **Mega Smash** winds up (paying 50), then can only
   strike or swap; the strike is free and still regains 30. **Fissure** hits every foe on the field
-  (like Barrage). **Implode** goes last; if it acts, the user falls.
+  (like Bombard). **Implode** goes last; if it acts, the user falls.
 - ✅ **The user's third batch** (2026-11-19; moves, learners and rules all the user's, the learners
   ticked on a published page): Common: Flame Spit (ranged, Geo, 20 energy, 5% to burn), Claw (melee,
   Beast, 20, plain). Uncommon: Cursed Claw (melee, Undead, 40; if it strikes first, 10% the target
@@ -387,6 +387,53 @@ power 50%), Feast 72%, **Lick Wounds 90%** (the strongest of them, as a Common: 
 - **Lick Wounds** (Common, Beast, utility, 40 energy, 5-round cooldown since the sim (4 simmed at 90%; the user: the hit
   that round still lands, and it heals only itself)): heals 30% of its max HP at once and stops
   its bleeding. It costs the turn.
+
+### The 2026-12 codex moves (✅ the user, 2026-12-05; decision 75)
+
+Twelve more codexes, the user's names, styles, races, rarities and what they do; Claude's numbers on the usual curve
+(half a power per energy, a multiplier for big hits), drafted in [codex-moves-2026-12-draft.md](../codex-moves-2026-12-draft.md)
+and built the same day. Learners are the user's ticks (the tick chart claude.ai/artifact/McU1x7yexTrZ1NGJEDrLH8; Hunter's
+Mark kept Claude's draft list). In `lib/creatures/codexMoves.ts`; how they play in lib/combat/battle.ts. 🧪 Not simmed:
+the user asked for them live to play-test.
+
+- **Reckless Swing** (melee, Beast, Uncommon; 25 power, 40 energy, 1.5×): lands only 70% of the time; a miss costs the
+  user half of what the swing would have done, worked out as the hit would have been.
+- **Barrage** (ranged, Humanoid, Rare; 8 power a hit, 50 energy): 3 hits on the one target, then a 4th 50% of the time, a
+  5th 30%, a 6th 10%, a 7th 5%, each rolled only if the last landed (3.67 on average). Each hit is its own hit (its own
+  5% precise, Perfectionist, Toxic Skin and Spiked Plating in turn), paid once; a flurry stops when the target falls.
+  **The old Barrage is Bombard now** (the Humanoid race move, hits every enemy on the field: `RENAMED_ONCE`, read once
+  by a save's `moveSet`, in slots, learned lists, codexes and discoveries; the rivals' rosters renamed too).
+- **Hunter's Mark** (utility, Humanoid, Common; 30 energy): the target is marked: Humanoid hits on it (a Humanoid
+  creature's, or a move landing Humanoid) do +25% for 5 rounds, 3 on a boss. It goes when the target leaves the field;
+  a ward keeps it off; casting again restarts it.
+- **Hail of Blades** (melee, Divine, Rare; 8 power a hit, 50 energy): 2 to 5 hits, any count as likely.
+- **Roar** (utility, Beast, Common; 30 energy, 5-round cooldown): the target's attacks (all styles) are halved for 2–4
+  rounds. The longer of two weakens stays.
+- **Ice Spike** (ranged, Geo, Uncommon; 25 power, 40 energy): a plain hit.
+- **Reflect** (utility, Divine, Rare; 40 energy, 3-round cooldown): goes first; for the rest of the round any status
+  aimed at it (poison, venom, bleed, burn, cripple, slow, seal, weaken, soak, fear, curse, a mark, brittleness) lands on
+  whoever sent it instead, scaled to the sender's HP, and a poison cloud under it breathes on the foe in front. A warded
+  sender still keeps them off; immunities hold (Toxic, Geo, Undead, Unstoppable Force). Damage effects (blood, curse
+  ticks already running) aren't reflected.
+- **Sun Blaze** (magic, Geo, Epic; 25 power, 60 energy): winds up a turn, then strikes for 3× (free, still regains
+  energy), as Mega Smash (2.5×, Rare) does.
+- **Frost Armour** (utility, Geo, Common; 30 energy, 5-round cooldown): its three defences +50% (`guardOf`, engine.ts)
+  this round and the next; as it runs out at the end of the second round the armour shatters on the foe in front for a
+  power-10 ranged Geo hit from its own ranged attack. Swapping out loses it (no burst).
+- **Soul Swap** (utility, Divine, Epic; 60 energy): the two creatures on the field trade soul stones for the rest of the
+  fight (the stone is on the fighter: `soulStone`); one with no stone gives nothing, and against a boss it only costs
+  you; nothing happens if neither has one. Using it again trades back.
+- **Backstab** (melee, Underkin, Common; 10 power, 20 energy): a plain hit, but when the foe swaps out it strikes the
+  one leaving before the swap, 2.5× (`backstabBeforeSwap`; then it has acted for the round). One bouncing out (Bounce)
+  that it beats to the blow takes 2.5× too; Smoke Bomb is gone first. Its own fear or stumble still stop it (then it
+  attacks in its turn as usual).
+- **Brittle Snap** (magic, Geo, Uncommon; 15 power, 40 energy): the target turns brittle: the next melee hit on it does
+  +50% and clears it; magic and ranged hits leave it. It stays on the bench; a ward keeps it off.
+- **Reused names:** Hunter's Mark, Ice Spike and Backstab were retired kit moves' names (like Smite and Ambush): an old
+  one in a creature saved before today is wiped once (`REUSED_NAMES_BY_SET`, `CODEX_SET` 2; from Klutz by `moveSet`).
+- Attack effects: drafts from the approved set (`MOVE_FX`; Ice Spike the stalactite in frost, Sun Blaze the biggest
+  burst in fire, Soul Swap a ghostly drain then an aura on the user), to review in /lab/fx.
+- Tests: tests/codexMoves2026-12.test.ts.
 
 ### Attack effects on screen (✅ the user, 2026-12-02)
 

@@ -79,11 +79,13 @@ export const OFF_RACE_USE = 0.5;
 
 // Status effects that change damage live on the battle's creatures
 // (lib/combat/battle.ts Combatant.statuses); a plain Fighter has none.
-type StatusLike = { id: string; loss?: number; style?: CombatClass };
+type StatusLike = { id: string; loss?: number; gain?: number; style?: CombatClass };
 const statusesOf = (f: Fighter): StatusLike[] => (f as Fighter & { statuses?: StatusLike[] }).statuses ?? [];
 // How much of its attack in this style a weaken takes (Nullifying Voice: one style; Haunting Scream: all).
 export const weakenOf = (f: Fighter, style: CombatClass) =>
   Math.max(0, ...statusesOf(f).filter((s) => s.id === "weaken" && (!s.style || s.style === style)).map((s) => s.loss ?? 0));
+// How much its defences are raised (Frost Armour's "frost": gain = the share added), all three styles.
+export const guardOf = (f: Fighter) => Math.max(0, ...statusesOf(f).filter((s) => s.id === "frost").map((s) => s.gain ?? 0));
 // A cripple's agility loss when its move doesn't give one (re-exported by battle.ts, where cripples are dealt).
 export const CRIPPLE_AGILITY_LOSS = 0.5;
 // Its agility with the slowing statuses counted: a cripple, and Leg Sweep's slow (they multiply). A haste only
@@ -181,9 +183,9 @@ export function effectiveStats(f: Fighter) {
     rng:    withProf(f.weapon.rng,  f.proficiency.rng) * (1 + (f.boost?.ranged ?? 0)),
     mag:    withProf(f.weapon.mag ?? 0, f.proficiency.mag) * (1 + (f.boost?.magic ?? 0)),
     agil:   withProf(f.weapon.agil + f.armor.agil, f.proficiency.agil) * (1 + (f.agilityUp ?? 0)),
-    mdef:   withProf(f.armor.mdef,  f.proficiency.mdef) * (1 - (f.defenceCut ?? 0)),
-    rdef:   withProf(f.armor.rdef,  f.proficiency.rdef) * (1 - (f.defenceCut ?? 0)),
-    magdef: withProf(f.armor.magdef ?? 0, f.proficiency.magdef) * (1 - (f.defenceCut ?? 0)),
+    mdef:   withProf(f.armor.mdef,  f.proficiency.mdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
+    rdef:   withProf(f.armor.rdef,  f.proficiency.rdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
+    magdef: withProf(f.armor.magdef ?? 0, f.proficiency.magdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
   };
 }
 
@@ -234,7 +236,7 @@ export function calcDamage(
 
   // Armour defence counts at ARMOR_DEFENCE_WEIGHT. Penetration and precise
   // hits each ignore a share of what's left.
-  const effectiveDef   = withProf(defender.armor[defKey] ?? 0, defender.proficiency[defKey]) * ARMOR_DEFENCE_WEIGHT * (1 - (defender.defenceCut ?? 0));
+  const effectiveDef   = withProf(defender.armor[defKey] ?? 0, defender.proficiency[defKey]) * ARMOR_DEFENCE_WEIGHT * (1 - (defender.defenceCut ?? 0)) * (1 + guardOf(defender));
   // (A Piercing weapon ignores a share of it too.)
   const defenseApplied = effectiveDef * (1 - dmgType.pen) * (precise ? 1 - preciseIgnore : 1) * (1 - (attacker.enchant?.piercing ?? 0));
 

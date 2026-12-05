@@ -135,7 +135,7 @@ export const HAZARD_SWAP_WEIGHT = 1;  // × the entry damage's share of the team
 export const DEBUFF_BONUS = 0.03;     // × how likely the foe looks to swap this round
 export const HAZARD_LAY_BONUS = 0.012; // × each foe standing on the bench
 export const NUDGE_JITTER = 0.5;
-const DEBUFFS = ["cripple", "weaken", "soak", "seal", "curse"];
+const DEBUFFS = ["cripple", "weaken", "soak", "seal", "curse", "mark", "brittle"];
 const HAZARDS = ["caltrops", "cloud", "gore", "blood"];
 
 const jitter = () => 1 + (Math.random() * 2 - 1) * NUDGE_JITTER;

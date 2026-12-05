@@ -159,7 +159,27 @@ export function poisonWith(f: Combatant, dmg: number, rounds: number): boolean {
   return true;
 }
 // Warded (Crystal Armour): no new status effects, and clouds don't touch it.
-export const WARD_BLOCKS = ["cripple", "venom", "poison", "bleed", "seal", "weaken", "soak", "fear", "burn", "curse", "slow"];
+export const WARD_BLOCKS = ["cripple", "venom", "poison", "bleed", "seal", "weaken", "soak", "fear", "burn", "curse", "slow", "marked", "brittle"];
+// The 2026-12-05 codex moves (lib/creatures/codexMoves.ts):
+// - Reckless Swing: lands only part of the time; a miss costs the user a share of what the swing would have done.
+// - Barrage, Hail of Blades ("multihit"): several hits in a row on the one target, each its own hit (its own
+//   precise roll, Toxic Skin, Spiked Plating…), paid once. multiHits rolls how many.
+// - Hunter's Mark ("marked"): Humanoid hits on it (a Humanoid creature's, or a move landing Humanoid) do gain more;
+//   it goes when it leaves the field.
+// - Reflect ("reflect", this round only, goes first): statuses aimed at it land on whoever sent them, a cloud's
+//   breath on the foe in front; a ward on the sender still keeps them off.
+// - Frost Armour ("frost"): its defences are gain higher (engine.ts guardOf); as it runs out at the end of a round
+//   the armour shatters on the foe in front for a power-dmg ranged Geo hit (frostBurst). Swapping out loses it.
+// - Soul Swap: the two on the field trade soul stones for the rest of the fight (nothing if neither has one).
+// - Backstab: used as the foe swaps out, it strikes the one leaving before it goes, mult× (backstabBeforeSwap);
+//   also mult× on one bouncing out that it beats to the blow. A plain hit otherwise.
+// - Brittle Snap ("brittle"): the next melee hit on it does gain more and clears it; it stays on the bench.
+const multiHits = (fx: { min: number; max: number; odds?: number[] }) => {
+  if (!fx.odds) return roll(fx.min, fx.max);
+  let n = fx.min;
+  for (const p of fx.odds) { if (n >= fx.max || Math.random() >= p) break; n++; }
+  return n;
+};
 export const isWarded = (f: Combatant) => f.statuses.some((s) => s.id === "ward");
 const cannotBleed = (f: Fighter) => !!f.races?.includes("undead");
 const roll = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1));
@@ -204,7 +224,16 @@ function cloudPoison(state: BattleState, key: SideKey, index: number) {
   const s = state.sides[key];
   const cloud = groundOf(s, "cloud");
   const f = s.team[index];
-  if (!cloud || !f || f.hp <= 0 || f.hidden || poisonImmune(f) || isWarded(f)) return;
+  if (!cloud || !f || f.hp <= 0 || f.hidden) return;
+  // Reflecting: the cloud's breath goes to the foe in front instead (if it can be poisoned).
+  if (f.statuses.some((st) => st.id === "reflect")) {
+    const foe = state.sides[other(key)], t = activeOf(foe);
+    if (!t || t.hp <= 0 || t.hidden || poisonImmune(t) || isWarded(t)) return;
+    if (poisonWith(t, Math.max(1, Math.round(t.maxHp * cloud.tick * (cloud.boost ?? 1))), roll(cloud.tailMin, cloud.tailMax) + 1))
+      state.log.push({ type: "effect", side: other(key), index: foe.active, name: t.name, text: `breathes in the poison cloud ${f.name} reflects`, hp: t.hp, statuses: t.statuses.map((x) => ({ ...x })), kind: "poisoned" });
+    return;
+  }
+  if (poisonImmune(f) || isWarded(f)) return;
   // +1: the round it's applied in ticks too.
   if (poisonWith(f, Math.max(1, Math.round(f.maxHp * cloud.tick * (cloud.boost ?? 1))), roll(cloud.tailMin, cloud.tailMax) + 1))
     state.log.push({ type: "effect", side: key, index, name: f.name, text: "breathes in the poison cloud", hp: f.hp, statuses: f.statuses.map((x) => ({ ...x })), kind: "poisoned" });
@@ -487,7 +516,13 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     if (i !== undefined && i === s.active) groundOnEntry(state, k, i);
   }
 
-  // 1. Swaps resolve first.
+  // 1. Swaps resolve first. But a Backstab sees the foe turn to go, and strikes it before it does (then it has acted).
+  const struckFirst = new Set<SideKey>();
+  for (const k of ["A", "B"] as SideKey[]) {
+    const a = actions[k], foeKey = other(k);
+    if (a.kind !== "attack" || actions[foeKey].kind !== "swap" || state.sides[k].boss || state.sides[foeKey].boss) continue;
+    if (backstabBeforeSwap(state, k, a.skillName)) struckFirst.add(k);
+  }
   const cameIn: SideKey[] = []; // (a Haunting Presence strikes once both sides have swapped)
   for (const k of ["A", "B"] as SideKey[]) {
     const a = actions[k];
@@ -553,7 +588,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
   for (const k of ["A", "B"] as SideKey[]) {
     const s = state.sides[k];
     if (s.boss) turns.push(...bossActions(state, k).map((t) => ({ key: k, ...t })));
-    else if (actions[k].kind !== "swap" && actions[k].kind !== "item" && actions[k].kind !== "weapon") turns.push({ key: k, index: s.active, action: actions[k] });
+    else if (actions[k].kind !== "swap" && actions[k].kind !== "item" && actions[k].kind !== "weapon" && !struckFirst.has(k)) turns.push({ key: k, index: s.active, action: actions[k] });
     if (!s.boss && s.partner != null && s.team[s.partner].hp > 0) turns.push({ key: k, index: s.partner, action: partnerAction(state, k) });
   }
   // A Trickster's utility move goes first of all; then a pounce (and a
@@ -684,6 +719,16 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         clearGroundLogged(state, key, ["cloud"]); // only the cloud under its own team (the user, 2026-11-12)
         text += ` — melee attackers get burned for ${fx.rounds} rounds`;
       }
+      // Reflect: this round only (it ticks away at the end of it).
+      if (fx?.kind === "reflect") {
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "reflect"), { id: "reflect", rounds: fx.rounds }];
+        text += " — whatever's aimed at it this round is turned back";
+      }
+      // Frost Armour: guarded this round and the next; as it runs out, the armour shatters on the foe (frostBurst).
+      if (fx?.kind === "frostarmour") {
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "frost"), { id: "frost", rounds: fx.rounds, gain: fx.guard, dmg: fx.burst, move: skill.name }];
+        text += ` — defences +${Math.round(fx.guard * 100)}% for ${fx.rounds} rounds, then the armour shatters on the foe`;
+      }
       const bossMove = state.sides[key].boss ? bossSelfMove(state, key, skill.name) : undefined; // the Hydra's breath
       text += bossMove?.text ?? "";
       state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "self" });
@@ -712,7 +757,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     const standing = fieldOf(foe).filter((i) => foe.team[i].hp > 0);
     const chosen = action.target !== undefined && standing.includes(action.target) ? action.target : standing[0];
     if (chosen === undefined) continue;
-    const targets = fx?.kind === "barrage" ? standing : [chosen];
+    // (A multi-hit: the same target that many times over, each its own hit.)
+    const swings = fx?.kind === "multihit" ? multiHits(fx) : 1;
+    const targets = (fx?.kind === "barrage" ? standing : [chosen]).flatMap((t) => Array<number>(swings).fill(t));
+    // Backstab on one bouncing out: if it hasn't gone yet, the blow lands as it turns (a chosen swap is struck before the swap, above).
+    const foeAct = actions[foeKey];
+    const foeBouncing = foeAct.kind === "attack" && !foe.boss && activeOf(foe).skills.find((sk) => sk.name === foeAct.skillName)?.effect?.kind === "bounce";
 
     // The same move again? Then the run continues (for a Perfectionist).
     const prev = actor.streak;
@@ -725,6 +775,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
 
     for (const targetIdx of targets) {
       const target = foe.team[targetIdx];
+      if (actor.hp <= 0) break;        // (felled mid-flurry: by a Spiked Plating, a recoil…)
+      if (target.hp <= 0) continue;    // (a flurry's earlier hit felled it)
       // Precise moves can miss, but every hit is precise; other moves have
       // the normal (or armour-gap boosted) chance of a precise hit. A
       // mirage can make any attack miss.
@@ -733,7 +785,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const mirage = target.statuses.find((s) => s.id === "mirage");
       const evaded = !lethal && !!mirage && Math.random() < (mirage.chance ?? 0);
       const deflected = !lethal && !evaded && skill.type === "ranged" && hasSet(target, "arrowward_mantle") && Math.random() < DEFLECT_CHANCE;
-      const missed = evaded || deflected || (fx?.kind === "precise" && Math.random() >= fx.hitChance);
+      const missed = evaded || deflected || (fx?.kind === "precise" && Math.random() >= fx.hitChance) || (fx?.kind === "reckless" && Math.random() >= fx.hit);
       const armorFx: string[] = []; // armour sets (and soul stones) that kicked in
       if (quickscale) armorFx.push(`${SET_BONUS.dragonscale_tunic.name}: strikes first`);
       if (deflected) armorFx.push(`${SET_BONUS.arrowward_mantle.name}: their armour turns it aside`);
@@ -750,6 +802,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (fx?.kind === "septic" && (target.statuses.some((s) => s.id === "bleed") || groundOf(foe, "blood") || groundOf(foe, "gore"))) m *= fx.mult;
         if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target))) { m *= fx.mult; burnt = groundOf(foe, "cloud"); } // (it burns away once the hit is logged, below)
         if (fx?.kind === "chain") m *= 1 + Math.min(fx.cap, fx.step * (streak.hits - 1));
+        // Hunter's Mark: a Humanoid hit on a marked target. Brittle: a melee hit shatters it (once).
+        const mark = target.statuses.find((s) => s.id === "marked");
+        if (mark && (raceOfMove(skill) === "humanoid" || actor.races?.includes("humanoid"))) { m *= 1 + (mark.gain ?? 0); armorFx.push(`Hunter's Mark: +${Math.round((mark.gain ?? 0) * 100)}%`); }
+        const brittle = skill.type === "melee" ? target.statuses.find((s) => s.id === "brittle") : undefined;
+        if (brittle) { m *= 1 + (brittle.gain ?? 0); target.statuses = target.statuses.filter((s) => s !== brittle); armorFx.push(`Brittle: +${Math.round((brittle.gain ?? 0) * 100)}%`); }
+        if (fx?.kind === "backstab" && foeBouncing && !acted.has(target)) { m *= fx.mult; armorFx.push(`Backstab: ×${fx.mult} as it turns to go`); }
         // Force Push: the caltrops under your team are hurled at the target (a share of its max HP, added after armour).
         if (fx?.kind === "forcepush" && groundOf(state.sides[key], "caltrops")) hurled = Math.max(1, Math.round(target.maxHp * fx.burst));
         if (foe.boss && actor.enchant?.bossbane) m *= 1 + actor.enchant.bossbane; // (a Bossbane weapon)
@@ -882,8 +940,28 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
             state.log.push({ type: "swap", side: foeKey, from: target.name, to: activeOf(foe).name, toIndex: to, energyRestored: 0 });
             groundOnEntry(state, foeKey, to);
           } else if (fx?.kind === "weaken" && (fx.chance === undefined || Math.random() < fx.chance)) {
-            target.statuses = [...target.statuses.filter((s) => !(s.id === "weaken" && s.style === fx.style)), { id: "weaken", rounds: fx.rounds ? fx.rounds + 1 : SOAK_ROUNDS, loss: fx.loss, style: fx.style }];
+            // (Roar: a roll of rounds. The longer of two weakens stays.)
+            const rounds = fx.rounds ? fx.rounds + 1 : fx.minRounds ? roll(fx.minRounds, fx.maxRounds ?? fx.minRounds) + 1 : SOAK_ROUNDS;
+            const old = target.statuses.find((s) => s.id === "weaken" && s.style === fx.style);
+            if (!old || old.rounds < rounds) {
+              target.statuses = [...target.statuses.filter((s) => !(s.id === "weaken" && s.style === fx.style)), { id: "weaken", rounds, loss: fx.loss, style: fx.style }];
+            }
             changed.push("WEAKENED");
+          }
+          if (fx?.kind === "mark") {
+            target.statuses = [...target.statuses.filter((s) => s.id !== "marked"), { id: "marked", rounds: (foe.boss ? fx.bossRounds : fx.rounds) + 1, gain: fx.bonus }];
+            changed.push("MARKED");
+          }
+          if (fx?.kind === "brittle") {
+            target.statuses = [...target.statuses.filter((s) => s.id !== "brittle"), { id: "brittle", rounds: SOAK_ROUNDS, gain: fx.bonus }];
+            changed.push("BRITTLE");
+          }
+          if (fx?.kind === "soulswap" && (actor.soulStone || target.soulStone)) {
+            const mine = actor.soulStone;
+            actor.soulStone = target.soulStone;
+            target.soulStone = mine;
+            const name = (k?: SoulStoneKey) => (k ? SOUL_STONES[k].name : "nothing");
+            state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `trades soul stones with ${target.name}: gives ${name(mine)}, takes ${name(actor.soulStone)}`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
           }
           if (fx?.kind === "bleed" && !cannotBleed(target) && Math.random() < fx.chance) {
             target.statuses = [...target.statuses.filter((s) => s.id !== "bleed" && s.id !== "burn"), { id: "bleed", rounds: SOAK_ROUNDS, dmg: Math.max(1, Math.round(target.maxHp * fx.tick)) }];
@@ -918,6 +996,36 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         target.statuses = target.statuses.filter((s) => statusesBefore.has(s) || !WARD_BLOCKS.includes(s.id));
         target.defenceCut = cutBefore;
         changed.length = 0;
+      }
+      // Reflecting: this hit's new statuses (and a soak) go back onto the attacker instead, scaled to its own HP.
+      if (!fed && target.statuses.some((s) => s.id === "reflect")) {
+        const bounced = target.statuses.filter((s) => !statusesBefore.has(s) && WARD_BLOCKS.includes(s.id));
+        const soakBack = target.defenceCut !== cutBefore ? target.defenceCut : undefined;
+        if (bounced.length || soakBack !== undefined) {
+          target.statuses = target.statuses.filter((s) => !bounced.includes(s));
+          target.defenceCut = cutBefore;
+          hit.crippled = false; hit.crippleRounds = undefined; hit.venom = undefined; hit.sealed = undefined; hit.soaked = undefined;
+          changed.length = 0;
+          const took: string[] = [];
+          if (!isWarded(actor)) {
+            for (const st of bounced) {
+              if ((st.id === "poison" || st.id === "venom") && poisonImmune(actor)) continue;
+              if (st.id === "burn" && burnImmune(actor)) continue;
+              if (st.id === "bleed" && cannotBleed(actor)) continue;
+              if (st.id === "cripple" && hasStone(actor, "unstoppable_force")) continue;
+              const dmg = st.dmg !== undefined ? Math.max(1, Math.round((st.dmg * actor.maxHp) / target.maxHp)) : undefined;
+              actor.statuses = [...actor.statuses.filter((s) => s.id !== st.id), { ...st, ...(dmg !== undefined ? { dmg } : {}) }];
+              took.push(st.id === "marked" ? "mark" : st.id);
+            }
+            if (soakBack !== undefined) {
+              actor.defenceCut = soakBack;
+              actor.statuses = [...actor.statuses.filter((s) => s.id !== "soak"), { id: "soak", rounds: SOAK_ROUNDS, loss: soakBack }];
+              took.push("soak");
+            }
+          }
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: took.length ? `is struck by its own ${took.join(", ")}: ${target.name} reflects it` : `has it turned back: ${target.name} reflects it`,
+            hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
+        }
       }
       if (changed.length) state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: changed.join(" · ").toLowerCase(), hp: target.hp, statuses: target.statuses.map((s) => ({ ...s })), kind: "ability" });
       if (fed) {
@@ -955,6 +1063,14 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         const back = Math.min(actor.hp, Math.max(1, Math.round(damage * fx.share)));
         actor.hp -= back;
         state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `takes ${back} recoil damage`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
+        if (actor.hp <= 0) knockedOut(state, key, actorIdx);
+      }
+      // Reckless Swing: a miss costs it a share of what the swing would have done (as the hit would have been worked out).
+      if (fx?.kind === "reckless" && missed && actor.hp > 0) {
+        const would = calcDamage(skill, actor, target, false, PRECISE_IGNORE, rollDamage()).damage;
+        const back = Math.min(actor.hp, Math.max(1, Math.round(would * fx.selfShare)));
+        actor.hp -= back;
+        state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `swings wide and hurts itself (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
         if (actor.hp <= 0) knockedOut(state, key, actorIdx);
       }
       // Toxic Skin: a melee hit may poison the attacker (a fresh 3–5 turns, replacing any poison it had).
@@ -1064,6 +1180,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     });
   }
   for (const k of ["A", "B"] as SideKey[]) for (const i of fieldOf(state.sides[k])) cleanse(state, k, i);
+  // A Frost Armour on its last round shatters on the foe in front.
+  for (const k of ["A", "B"] as SideKey[]) for (const i of fieldOf(state.sides[k])) frostBurst(state, k, i);
   for (const k of ["A", "B"] as SideKey[]) {
     for (const f of state.sides[k].team) {
       f.statuses = f.statuses.map((st) => ({ ...st, rounds: st.rounds - 1 })).filter((st) => st.rounds > 0);
@@ -1126,7 +1244,50 @@ function victorious(state: BattleState, key: SideKey, index: number) {
 // Cleansing armour: at the end of each round, a chance (pieces add up) to shake
 // off its latest harmful effect (WARD_BLOCKS: what a ward keeps off) that has a
 // round left to run. No roll when there's nothing to shake off.
-const CLEANSED: Record<string, string> = { soak: "soaking", weaken: "weakness", seal: "seal", cripple: "cripple", venom: "venom", poison: "poison", bleed: "bleeding", fear: "fear", burn: "burn", curse: "curse" };
+const CLEANSED: Record<string, string> = { soak: "soaking", weaken: "weakness", seal: "seal", cripple: "cripple", venom: "venom", poison: "poison", bleed: "bleeding", fear: "fear", burn: "burn", curse: "curse", slow: "slowness", marked: "mark", brittle: "brittleness" };
+
+// Frost Armour (creature `index` of side `key`): on its last round, the armour shatters on the foe in front for a
+// power-dmg ranged Geo hit, worked out with the wearer's own ranged attack. (Nothing once it has swapped out: the
+// frost goes with it, changeActive.)
+function frostBurst(state: BattleState, key: SideKey, index: number) {
+  const f = state.sides[key].team[index];
+  const frost = f?.statuses.find((s) => s.id === "frost" && s.rounds <= 1);
+  if (!frost || f.hp <= 0 || f.hidden) return;
+  const foeKey = other(key), foe = state.sides[foeKey], t = activeOf(foe);
+  if (!t || t.hp <= 0 || t.hidden) return;
+  const move: Skill = { name: frost.move ?? "Frost Armour", damage: frost.dmg ?? 10, energyCost: 0, type: "ranged", dmgType: "force", race: "geo", asRace: "geo" };
+  const damage = Math.min(t.hp - bossMinHp(state, foeKey, foe.active), Math.max(1, calcDamage(move, f, t, false, PRECISE_IGNORE, rollDamage()).damage));
+  if (damage <= 0) return;
+  t.hp -= damage;
+  state.log.push({ type: "effect", side: foeKey, index: foe.active, name: t.name, text: `is cut by the shards as ${f.name}'s ${move.name} shatters (${damage} damage)`, hp: t.hp, statuses: t.statuses.map((s) => ({ ...s })), kind: "burst", damage });
+  if (t.hp <= 0) knockedOut(state, foeKey, foe.active);
+}
+
+// Backstab (side `key`'s creature, using `skillName`) as the foe's creature turns to swap out: it strikes it before
+// it goes, mult× (its own stumble or fear still stop it: then it's left to attack in its turn). Returns whether it struck.
+function backstabBeforeSwap(state: BattleState, key: SideKey, skillName: string): boolean {
+  const s = state.sides[key], actor = activeOf(s), skill = actor?.skills.find((sk) => sk.name === skillName), fx = skill?.effect;
+  if (!actor || !skill || fx?.kind !== "backstab" || actor.hp <= 0) return false;
+  if (actor.statuses.some((st) => st.id === "fear") || (isCrippled(actor) && Math.random() < stumbleChance(actor))) return false;
+  const foeKey = other(key), foe = state.sides[foeKey], targetIdx = foe.active, target = foe.team[targetIdx];
+  if (!target || target.hp <= 0) return false;
+  actor.energy = gainEnergy(actor.energy - skill.energyCost, ENERGY_REGEN);
+  if (skill.cooldown) actor.cooldowns = { ...actor.cooldowns, [skill.name]: skill.cooldown + 1 };
+  const prev = actor.streak;
+  const streak: Streak = prev && prev.move === skill.name ? { ...prev, hits: prev.hits + 1 } : { move: skill.name, hits: 1 };
+  actor.streak = streak;
+  const mirage = target.statuses.find((st) => st.id === "mirage");
+  const missed = !!mirage && Math.random() < (mirage.chance ?? 0);
+  const precise = !missed && Math.random() < Math.max(PRECISE_CHANCE, actor.enchant?.keen ?? 0);
+  let damage = missed ? 0 : Math.round(calcDamage(skill, actor, target, precise, PRECISE_IGNORE, rollDamage()).damage * fx.mult * perfectionistBonus(actor, streak));
+  if (actor.gentle && damage >= target.hp) damage = Math.max(0, target.hp - 1);
+  if (!missed && skill.damage > 0) { state.hits++; if (damage <= 1) state.minDamageHits++; }
+  target.hp = Math.max(bossMinHp(state, foeKey, targetIdx), target.hp - damage);
+  state.log.push({ type: "attack", side: key, attacker: actor.name, target: target.name, skill, damage, precise, missed, crippled: false, targetHpAfter: target.hp, attackerEnergyAfter: actor.energy,
+    streak: { ...streak }, defenceIgnored: precise ? PRECISE_IGNORE : 0, attackerIndex: s.active, targetIndex: targetIdx, evaded: missed || undefined, armorFx: missed ? undefined : `Backstab: ×${fx.mult} as it turns to flee` });
+  if (target.hp <= 0) knockedOut(state, foeKey, targetIdx);
+  return true;
+}
 function cleanse(state: BattleState, key: SideKey, index: number) {
   const f = state.sides[key].team[index];
   const share = f.enchant?.cleansing ?? 0;
@@ -1147,7 +1308,7 @@ export function turnPriority(f: Combatant, a: BattleAction): number {
   if (sk && isUtilityMove(sk) && hasStone(f, "trickster")) return 2;
   const k = sk?.effect?.kind;
   if (k === "implode") return -1; // Implode goes last
-  return k === "pounce" || k === "quick" || k === "brace" || k === "smoke" || k === "ambush" || quickscaleTurn(f, a) ? 1 : 0;
+  return k === "pounce" || k === "quick" || k === "brace" || k === "smoke" || k === "ambush" || k === "reflect" || quickscaleTurn(f, a) ? 1 : 0;
 }
 // A Quickscale set's first attack of the fight.
 const quickscaleTurn = (f: Combatant, a: BattleAction) => a.kind === "attack" && hasSet(f, "dragonscale_tunic") && !f.setUsed;
@@ -1241,7 +1402,7 @@ export function changeActive(state: BattleState, key: SideKey, index: number) {
   leaving.streak = undefined;
   leaving.defenceCut = undefined;
   leaving.boost = undefined;
-  leaving.statuses = leaving.statuses.filter((st) => !["soak", "boost", "bleed", "weaken", "charged", "locked"].includes(st.id));
+  leaving.statuses = leaving.statuses.filter((st) => !["soak", "boost", "bleed", "weaken", "charged", "locked", "marked", "frost", "reflect"].includes(st.id));
   spreadCurse(state, key, s.active, index);
   s.active = index;
   activeOf(s).streak = undefined;

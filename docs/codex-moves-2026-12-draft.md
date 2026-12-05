@@ -1,6 +1,8 @@
 # Draft: the 2026-12-05 codex moves and two new creatures
 
-**Status: a draft for the user to pick from. Nothing here is built or decided.** The moves, races, styles and
+**Status: the twelve moves are built (2026-12-05, the user: "correct on the spells"; decision 75, the as-built rules in
+[design/combat.md](design/combat.md#the-2026-12-codex-moves--the-user-2026-12-05-decision-75)); the two creatures await
+the user's pick of their art drafts (art/new-creatures-2026-12-05).** The draft below is kept as it was. The moves, races, styles and
 rarities are the user's (2026-12-05); the numbers, learners and the questions are Claude's, drafted against the
 rules in [design/combat.md](design/combat.md) (the 2026-11 codex moves and the 2026-11-25 retune) so they sit on
 the same curve. Once the user has answered the questions, the build is: the move kinds in lib/combat/battle.ts, the

@@ -54,6 +54,7 @@ Status: ✅ built and in force · 📌 decided, not (fully) built · 🧪 in for
 
 | # | Decision | Why | Status | Rule |
 |---|---|---|---|---|
+| 75 | **The 2026-12 codex moves**: twelve more codexes (Reckless Swing, Barrage, Hunter's Mark, Hail of Blades, Roar, Ice Spike, Reflect, Sun Blaze, Frost Armour, Soul Swap, Backstab, Brittle Snap), the user's names, styles, races, rarities and effects, Claude's numbers on the usual curve, the learners the user's ticks; the Humanoid race move Barrage renamed **Bombard** (read once by a save's `moveSet`); Backstab strikes the one swapping out before the swap; Soul Swap trades the fighters' stones for the fight | The user, 2026-12-05: the list, then "correct on the spells … we can push live" | ✅ built 2026-12-05 🧪 not simmed | [design/combat.md](design/combat.md#the-2026-12-codex-moves--the-user-2026-12-05-decision-75) |
 | 60 | Caltrops hurt the Cyclops's hands as they tear free, never its floating Eye | The user, 2026-11-24 | ✅ built 2026-11-24 | [design/combat.md](design/combat.md) §6 |
 | 11 | Combat V2: 7 races replace the class triangle and damage types; magic stays a third style | Team building and matchups over raw rarity | ✅ (2026-10-26), multipliers 🧪 | [design/combat.md](design/combat.md) §6 |
 | 12 | Agility only decides who strikes first | Players judge how much to invest; don't "fix" it | ✅ | [design/combat.md](design/combat.md) §6 |

@@ -103,7 +103,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   purple as on the toxic move tablets). Toxic tints are purple too. Blood Drip
   (Blood Sacrifice: blood bursts from the user and drips into a pool; its own reds; the user's pick over a cloud).
   🧪 A second round of twelve (2026-12-02, drafts), for the moves the first set fitted worst: Stalactite, Volley
-  (Barrage), Caltrops, Shove (Force Push), Scream, Snare (Dark Seal), Guard (Brace, Crystal Armour), Lightning
+  (Bombard, the old Barrage), Caltrops, Shove (Force Push), Scream, Snare (Dark Seal), Guard (Brace, Crystal Armour), Lightning
   (Voltage Surge), Shimmer (Mirage), Smoke Poof (Smoke Bomb), Flames (Flame Body, its own fire, along the outline: the first try was "too
   cartoonish"), Blood Pool (blood under the foes, its own reds, loops) and Wash (Cleansing
   Water, Water Body, its own water). Made in PixelLab's VFX workbench (no credits) in

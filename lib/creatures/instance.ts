@@ -8,7 +8,7 @@ import { wornArmor } from "../items/armor";
 import { fighterEnchants } from "../items/enchantments";
 import type { ItemKey } from "../items/ceilings";
 import { RESTYLED_SPECIES } from "./rosterV2";
-import { defaultMoveNames, isRetiredMove, renamedMove, replaceRetired, resolveMoves, REUSED_NAMES, startingMoveCount, STARTING_MOVES, type CreatureProficiency, type CreatureTemplate, type Skill } from "./creatureData";
+import { defaultMoveNames, isRetiredMove, renamedMove, replaceRetired, resolveMoves, REUSED_NAMES_BY_SET, startingMoveCount, STARTING_MOVES, type CreatureProficiency, type CreatureTemplate, type Skill } from "./creatureData";
 
 type Stats = Record<string, number> | undefined;
 
@@ -44,13 +44,17 @@ export const retireLearned = (learned: string[] | undefined) => learned?.map(ren
 // (REUSED_NAMES). A creature saved before those (no codexSet) has any old one
 // wiped once, as the cut did (its closest core move); after that, a Smite or
 // Ambush it knows is the new one. Returns whether its moves changed.
-export const CODEX_SET = 1;
+// Set 2 (2026-12-05): Hunter's Mark, Ice Spike and Backstab the same way; a creature at set 1 keeps its new Smite or
+// Ambush and has only the newer names wiped (REUSED_NAMES_BY_SET).
+export const CODEX_SET = 2;
 export function wipeReusedNames(c: { moves?: string[]; learned?: string[]; codexSet?: number }, t: CreatureTemplate): boolean {
-  if (c.codexSet === CODEX_SET) return false;
+  const from = c.codexSet ?? 0;
+  if (from >= CODEX_SET) return false;
   c.codexSet = CODEX_SET;
-  if (c.learned) c.learned = c.learned.filter((n) => !(n in REUSED_NAMES));
-  if (!c.moves?.some((n) => n in REUSED_NAMES)) return false;
-  c.moves = replaceRetired(t, c.moves, REUSED_NAMES);
+  const reused: Record<string, string> = Object.assign({}, ...Object.entries(REUSED_NAMES_BY_SET).filter(([set]) => Number(set) > from).map(([, names]) => names));
+  if (c.learned) c.learned = c.learned.filter((n) => !(n in reused));
+  if (!c.moves?.some((n) => n in reused)) return false;
+  c.moves = replaceRetired(t, c.moves, reused);
   return true;
 }
 

@@ -67,7 +67,7 @@ export type MoveEffect =
   | { kind: "blood"; cost: number; tick: number; entry: number; entries: number; burst: number; leech: number }
   // The 2026-11 codex moves (lib/creatures/codexMoves.ts; how they play: lib/combat/battle.ts).
   | { kind: "agility"; gain: number }                    // a hit, then its agility is this share higher for the rest of the fight
-  | { kind: "weaken"; loss: number; style?: CombatClass; rounds?: number; chance?: number; forceSwap?: number } // the target's attack (one style, or all) is down; forceSwap: first, a chance it's driven out instead
+  | { kind: "weaken"; loss: number; style?: CombatClass; rounds?: number; minRounds?: number; maxRounds?: number; chance?: number; forceSwap?: number } // the target's attack (one style, or all) is down, for rounds (or a roll from minRounds to maxRounds; neither: until it leaves the field); forceSwap: first, a chance it's driven out instead
   | { kind: "smoke" }                                    // goes first, a small hit, then it swaps out
   | { kind: "lifesteal"; share: number }                 // heals this share of the damage it did
   | { kind: "chain"; step: number; cap: number }         // each use in a row hits this much harder (up to cap)
@@ -102,7 +102,16 @@ export type MoveEffect =
   | { kind: "lick"; heal: number }                       // self: heals this share of its max HP, and stops its bleeding
   | { kind: "agilstrike"; share: number }                 // a melee hit that swings with this share of its agility (slows included) in place of its melee attack
   | { kind: "slow"; chance: number; loss: number; rounds: number } // a chance the target loses this share of its agility for a few rounds (no stumble, unlike a cripple)
-  | { kind: "spiritblade"; share: number; bossShare: number; swings: number }; // each hit adds this share of the target's max HP (bossShare against a boss), past armour; it swings `swings` rounds running (paid once) unless it swaps out
+  | { kind: "spiritblade"; share: number; bossShare: number; swings: number } // each hit adds this share of the target's max HP (bossShare against a boss), past armour; it swings `swings` rounds running (paid once) unless it swaps out
+  // The user's 2026-12-05 codex moves (docs/design/combat.md "The 2026-12 codex moves").
+  | { kind: "reckless"; hit: number; selfShare: number }     // hits only `hit` of the time; a miss costs the user selfShare of what the swing would have done
+  | { kind: "multihit"; min: number; max: number; odds?: number[] } // min hits, then each further one with the next chance in odds (stopping at the first miss); no odds: any count from min to max as likely
+  | { kind: "mark"; bonus: number; rounds: number; bossRounds: number } // the target takes bonus more from Humanoid hits (Humanoid creatures, and moves landing Humanoid) for rounds (bossRounds on a boss)
+  | { kind: "reflect"; rounds: number }                     // self, goes first: statuses aimed at it this round land on whoever sent them
+  | { kind: "frostarmour"; guard: number; rounds: number; burst: number } // self: its defences are guard higher for rounds, then the armour shatters: a power-burst ranged Geo hit on the foe in front
+  | { kind: "soulswap" }                                     // the two creatures on the field trade soul stones for the rest of the fight
+  | { kind: "backstab"; mult: number }                       // mult× on a target swapping out this turn (it strikes before the swap); a plain hit otherwise
+  | { kind: "brittle"; bonus: number };                      // the target is brittle: the next melee hit on it does bonus more, and clears it
 
 export type Skill = {
   name: string;
@@ -233,7 +242,8 @@ export const RACE_MOVES: Skill[] = [
   { name: "Corpsify",   damage: 0,  energyCost: 30, type: "melee",  dmgType: "force",  race: "undead",       effect: { kind: "corpsify", reviveHp: 0.55 }, self: true, cooldown: 3,
     learners: ["rattlebones", "shambler", "dustwraith", "mr_shadows", "storm_phoenix", "plague_rat", "glob", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
     desc: "If it's knocked out before the end of next round, it rises again with 55% HP. 3-round cooldown." },
-  { name: "Barrage",    damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
+  // (Bombard was Barrage until 2026-12-05, when the user gave that name to a new Humanoid codex: RENAMED_ONCE.)
+  { name: "Bombard",    damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
     learners: ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "rotgut_fly", "pale_rider"],
     desc: "A volley that hits every enemy on the field." },
   // Geo's race move (the user, 2026-10-31).
@@ -310,7 +320,12 @@ const closestCore = (m: Skill): Skill => CORE_MOVES.filter((c) => c.type === m.t
 // Two retired kit moves' names were taken by 2026-11 codex moves (the user,
 // 2026-11-12: the old ones are wiped and the names are the new moves'). An
 // old one still in a save is wiped once (wipeReusedNames, instance.ts).
-export const REUSED_NAMES: Record<string, string> = { Smite: RETIRED_KIT_MOVES.Smite, Ambush: RETIRED_KIT_MOVES.Ambush };
+export const REUSED_NAMES_2026_11: Record<string, string> = { Smite: RETIRED_KIT_MOVES.Smite, Ambush: RETIRED_KIT_MOVES.Ambush };
+// Three more kit names the user's 2026-12-05 codexes took (Hunter's Mark, Ice Spike, Backstab): wiped the same way,
+// from creatures saved before them (codexSet below 2: instance.ts wipeReusedNames), and from Klutz once (moveSet).
+export const REUSED_NAMES_2026_12: Record<string, string> = { "Hunter's Mark": RETIRED_KIT_MOVES["Hunter's Mark"], "Ice Spike": RETIRED_KIT_MOVES["Ice Spike"], Backstab: RETIRED_KIT_MOVES.Backstab };
+export const REUSED_NAMES: Record<string, string> = { ...REUSED_NAMES_2026_11, ...REUSED_NAMES_2026_12 };
+export const REUSED_NAMES_BY_SET: Record<number, Record<string, string>> = { 1: REUSED_NAMES_2026_11, 2: REUSED_NAMES_2026_12 };
 const KIT_MOVES_STILL_RETIRED = Object.fromEntries(Object.entries(RETIRED_KIT_MOVES).filter(([n]) => !(n in REUSED_NAMES)));
 export const RETIRED_MOVES: Record<string, string> = {
   ...KIT_MOVES_STILL_RETIRED,
@@ -580,6 +595,12 @@ export function replaceRetired(c: CreatureTemplate, names: string[], retired: Re
 // always the old one.
 export const RENAMED_MOVES: Record<string, string> = { Blink: "Quickcast" };
 export const renamedMove = (name: string) => RENAMED_MOVES[name] ?? name;
+// Renamed once, by a save's MOVE_SET (hooks/useGameState.ts loadSave): the Humanoid race move Barrage became
+// Bombard on 2026-12-05, when the user gave the name Barrage to a new Humanoid codex (lib/creatures/codexMoves.ts).
+// A save from before (no moveSet) has every Barrage, in slots, learned lists, codexes and discoveries, read as
+// Bombard, once; after that a Barrage in it is the new move. (RENAMED_MOVES can't do it: the new Barrage comes as a codex.)
+export const MOVE_SET = 1;
+export const RENAMED_ONCE: Record<string, string> = { Barrage: "Bombard" };
 
 // Can this creature learn a move from a codex? Learnable moves: anyone.
 // Race moves: only creatures of that race (or named on the move). Special

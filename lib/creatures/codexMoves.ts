@@ -22,6 +22,13 @@ export const FEAST_HEAL = 0.3;
 export const LICK_HEAL = 0.3;
 export const HORN_RUSH_AGILITY = 0.6;
 export const SPIRIT_BLADE = { share: 0.06, boss: 0.03 };
+// The 2026-12-05 moves' numbers (🧪 Claude's; see docs/design/combat.md "The 2026-12 codex moves").
+export const RECKLESS_SWING = { hit: 0.7, selfShare: 0.5 };   // chance to land; a miss costs this share of the would-be hit
+export const BARRAGE_ODDS = [0.5, 0.3, 0.1, 0.05];            // a 4th, 5th, 6th and 7th hit, each rolled only if the last landed
+export const HUNTERS_MARK = { bonus: 0.25, rounds: 5, bossRounds: 3 };
+export const FROST_ARMOUR = { guard: 0.5, rounds: 2, burst: 10 }; // defences up by guard for rounds; then a power-burst ranged hit
+export const BACKSTAB_MULT = 2.5;
+export const BRITTLE_BONUS = 0.5;
 type Extra = Partial<Skill>;
 
 // A move that lands as its own race (asRace), and is that race's codex (race).
@@ -188,4 +195,47 @@ export const CODEX_MOVES_2026: Skill[] = [
   utility("Lick Wounds", "beast", 40, "common", { kind: "lick", heal: LICK_HEAL },
     ["moss_wolf", "bellow_toad", "dire_wolf", "ironhide", "cave_bat", "rust_beetle", "crystalback", "void_serpent", "shambler", "plague_rat", "glob", "skinwing", "gutsnout", "grub_keeper", "mole_hag"],
     "Heals 30% of its max HP and stops its bleeding. 5-round cooldown.", { cooldown: 5, self: true }),
+
+  // The user's 2026-12-05 codex moves (docs/codex-moves-2026-12-draft.md): names, styles, races, rarities and what
+  // they do the user's; the numbers Claude's, on the usual curve (half a power per energy; a multiplier for big
+  // hits). Learners are the user's ticks (2026-12-05, the tick chart claude.ai/artifact/McU1x7yexTrZ1NGJEDrLH8;
+  // Hunter's Mark kept Claude's draft list). The Mazziki and the Tribal Marksman were ticked too: they join
+  // these lists when they're in the game.
+  move("Reckless Swing", "melee", "beast", 25, 40, "uncommon", { kind: "reckless", hit: RECKLESS_SWING.hit, selfShare: RECKLESS_SWING.selfShare },
+    ["amber_wasp", "aurelius", "bellow_toad", "cave_bat", "cinder_husk", "deep_angler", "dire_wolf", "flame_imp", "gravewarden", "grub_keeper", "gutsnout", "hollow_matriarch", "ironhide", "leafblade_scout", "mole_hag", "moss_wolf", "plague_rat", "rattlebones", "shambler", "thunderhead", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "1.5× a hit, but only 70% to land. A miss costs it half of what the swing would have done.", { mult: 1.5 }),
+  // (Hits on one target: 3 sure, then 50% a 4th, 30% a 5th, 10% a 6th, 5% a 7th, stopping at the first miss: 3.67 on average.)
+  move("Barrage", "ranged", "humanoid", 8, 50, "rare", { kind: "multihit", min: 3, max: 7, odds: BARRAGE_ODDS },
+    ["aurelius", "crystal_golem", "crystalback", "hollow_matriarch", "leafblade_scout", "rotgut_fly", "storm_phoenix", "sylvaran", "the_watcher", "thicket_archer", "thunderhead"],
+    "3 to 7 small hits in a row: 3 for sure, then 50% a 4th, 30% a 5th, 10% a 6th, 5% a 7th."),
+  utility("Hunter's Mark", "humanoid", 30, "common", { kind: "mark", bonus: HUNTERS_MARK.bonus, rounds: HUNTERS_MARK.rounds, bossRounds: HUNTERS_MARK.bossRounds },
+    ["thicket_archer", "leafblade_scout", "aurelius", "gravewarden", "swamp_witch", "sylvaran", "cinder_husk", "pale_rider", "hollow_matriarch", "veilstalker", "the_watcher", "mole_hag"],
+    "Marks the target: Humanoid hits on it do +25% for 5 rounds (3 on a boss)."),
+  move("Hail of Blades", "melee", "divine", 8, 50, "rare", { kind: "multihit", min: 2, max: 5 },
+    ["cave_bat", "cinder_husk", "deep_angler", "dire_wolf", "flame_imp", "gravewarden", "ironhide", "leafblade_scout", "pale_rider", "shambler", "storm_phoenix", "sylvaran", "thicket_archer", "thunderhead", "troglodyte_brute", "veilstalker"],
+    "2 to 5 small hits in a row, any count as likely."),
+  utility("Roar", "beast", 30, "common", { kind: "weaken", loss: 0.5, minRounds: 2, maxRounds: 4 },
+    ["amber_wasp", "aurelius", "bellow_toad", "cave_bat", "cinder_husk", "crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dustwraith", "flame_imp", "glob", "gravewarden", "grub_keeper", "gutsnout", "hexed_puppet", "ironhide", "labyrinth_sprite", "mole_hag", "moss_wolf", "pale_rider", "plague_rat", "shambler", "skinwing", "storm_phoenix", "swamp_witch", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "The target's attacks are halved for 2–4 rounds. 5-round cooldown.", { cooldown: 5 }),
+  move("Ice Spike", "ranged", "geo", 25, 40, "uncommon", undefined,
+    ["crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dust_sprite", "flicker_wisp", "gleamling", "rust_beetle", "storm_phoenix", "sylvaran", "the_watcher", "thicket_archer", "thunderhead", "tunnel_wyrm"],
+    "A plain hit of ice."),
+  utility("Reflect", "divine", 40, "rare", { kind: "reflect", rounds: 1 },
+    ["crystal_golem", "crystalback", "dreadpox", "dust_sprite", "flame_imp", "flicker_wisp", "gleamling", "gloom_gnome", "hexed_puppet", "labyrinth_sprite", "mole_hag", "mr_shadows", "swamp_witch", "sylvaran", "the_watcher", "thunderhead"],
+    "Goes first. This round, any status aimed at it lands on whoever sent it (a cloud's breath too). 3-round cooldown.", { self: true, cooldown: 3 }),
+  move("Sun Blaze", "magic", "geo", 25, 60, "epic", { kind: "charge" },
+    ["cinder_husk", "crystal_golem", "crystalback", "dire_wolf", "dust_sprite", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "sylvaran", "the_watcher", "thunderhead"],
+    "Charges for a turn, then hits for 3× a heavy hit (free, and it still regains energy).", { mult: 3 }),
+  utility("Frost Armour", "geo", 30, "common", { kind: "frostarmour", guard: FROST_ARMOUR.guard, rounds: FROST_ARMOUR.rounds, burst: FROST_ARMOUR.burst },
+    ["crystal_golem", "crystalback", "dust_sprite", "gloom_gnome", "gravewarden", "gutsnout", "ironhide", "mole_hag", "rust_beetle", "thunderhead", "tunnel_wyrm"],
+    "Its defences are +50% for 2 rounds; then the armour shatters on the foe in front for a small ranged hit. 5-round cooldown.", { self: true, cooldown: 5 }),
+  utility("Soul Swap", "divine", 60, "epic", { kind: "soulswap" },
+    ["crystal_golem", "dreadpox", "dustwraith", "gloom_gnome", "hexed_puppet", "ironhide", "labyrinth_sprite", "mole_hag", "mr_shadows", "sylvaran", "the_watcher", "thunderhead"],
+    "Trades soul stones with the target until the fight ends (one with no stone gives nothing)."),
+  move("Backstab", "melee", "underkin", 10, 20, "common", { kind: "backstab", mult: BACKSTAB_MULT },
+    ["aurelius", "cave_bat", "cinder_husk", "crystal_golem", "deep_angler", "dire_wolf", "dreadpox", "flame_imp", "gloom_gnome", "gravewarden", "grub_keeper", "hexed_puppet", "hollow_matriarch", "ironhide", "labyrinth_sprite", "leafblade_scout", "mole_hag", "moss_wolf", "pale_rider", "plague_rat", "rattlebones", "rust_beetle", "skinwing", "swamp_witch", "sylvaran", "the_watcher", "thicket_archer", "troglodyte_brute", "veilstalker"],
+    "A small hit, 2.5× on a target swapping out this turn: it strikes before the swap."),
+  move("Brittle Snap", "magic", "geo", 15, 40, "uncommon", { kind: "brittle", bonus: BRITTLE_BONUS },
+    ["crystal_golem", "crystalback", "dire_wolf", "dust_sprite", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "gloom_gnome", "hexed_puppet", "ironhide", "labyrinth_sprite", "rust_beetle", "sylvaran", "the_watcher", "thunderhead"],
+    "The target turns brittle: the next melee hit on it does +50%, and clears it."),
 ];

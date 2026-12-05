@@ -48,7 +48,7 @@ describe("what a creature can use and learn", () => {
       "Pounce":           ["moss_wolf", "bellow_toad", "dire_wolf", "cave_bat", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "leafblade_scout", "aurelius", "gleamling", "deep_angler", "plague_rat", "cinder_husk", "gutsnout"],
       "Mirage":           ["dust_sprite", "flicker_wisp", "veilstalker", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "hexed_puppet", "mole_hag", "labyrinth_sprite"],
       "Erupt":            ["ironhide", "rust_beetle", "crystalback", "crystal_golem", "dust_sprite", "dustwraith", "mr_shadows", "swamp_witch", "gleamling", "flame_imp", "thunderhead", "tunnel_wyrm", "dreadpox", "cinder_husk"],
-      "Barrage":          ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "rotgut_fly", "pale_rider"],
+      "Bombard":          ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "rotgut_fly", "pale_rider"],
       "Rabid Bite":       ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"],
       "Corpsify":         ["rattlebones", "shambler", "dustwraith", "mr_shadows", "storm_phoenix", "plague_rat", "glob", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
     };
@@ -202,16 +202,16 @@ describe("race moves", () => {
     expect(s.sides.A.team[0].statuses.some((x) => x.id === "corpsify")).toBe(false);
   });
 
-  it("Barrage hits every enemy on the field", () => {
-    const archer = fighter("thicket_archer", ["Barrage"]);
+  it("Bombard (Barrage until 2026-12-05) hits every enemy on the field", () => {
+    const archer = fighter("thicket_archer", ["Bombard"]);
     const s = createBattle([archer], [fighter("moss_wolf", ["Jab"]), fighter("cave_bat", ["Flick"])]);
     s.sides.B.partner = 1;
     const rand = vi.spyOn(Math, "random").mockReturnValue(0.5); // no precise hits or dodges: both live to act
-    resolveRound(s, { A: hit("Barrage"), B: hit("Jab") });
+    resolveRound(s, { A: hit("Bombard"), B: hit("Jab") });
     rand.mockRestore();
     const targets = s.log.filter((e) => e.type === "attack" && e.side === "A").map((e) => e.type === "attack" && e.targetIndex);
     expect(targets.sort()).toEqual([0, 1]);
-    expect(MOVE_BY_NAME.Barrage.race).toBe("humanoid");
+    expect(MOVE_BY_NAME.Bombard.race).toBe("humanoid");
   });
 });
 

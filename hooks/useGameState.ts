@@ -7,7 +7,7 @@ import type { CreatureOrItemDrop } from "@/lib/types";
 import { canSellWorn, computeSellGold } from "@/lib/items/economy/sell";
 import { ownedSpecies, ownedCreatureSpecies, getStatCapForDrop } from "@/lib/items/gameHelpers";
 import { clearBattles } from "@/lib/battleHistory";
-import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, type CreatureProficiency } from "@/lib/creatures/creatureData";
+import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency } from "@/lib/creatures/creatureData";
 import { summonFromCards } from "@/lib/creatures/summon";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, type Ware } from "@/lib/dungeon/run";
@@ -86,6 +86,7 @@ export function armorPieces<T>(l: Loadout | undefined, find: (id: string) => T |
 
 type SaveState = {
   gold: number;
+  moveSet?: number;                    // MOVE_SET once the one-time move renames have been read (Barrage → Bombard, 2026-12-05: RENAMED_ONCE)
   inventory: Drop[];
   scanCounts: Record<string, number>;
   favoriteIds?: string[];
@@ -143,6 +144,10 @@ export function loadSave(): SaveState | null {
   const equipment = obj(parsed.equipment) as Record<string, Loadout>;
   const caged: Drop[] = Array.isArray(parsed.caged) ? parsed.caged : [starterCreature()];
   const caches: Drop[] = Array.isArray(parsed.caches) ? parsed.caches : [];
+  // A save from before 2026-12-05 has the Humanoid race move as "Barrage": it's Bombard now, and Barrage is a new
+  // codex, so the rename is read once (RENAMED_ONCE), in move slots, learned lists, codexes and discoveries.
+  const renameOnce = parsed.moveSet === MOVE_SET ? (n: string) => n : (n: string) => RENAMED_ONCE[n] ?? n;
+  const renamedList = (names?: string[]) => (names ? [...new Set(names.map(renameOnce))] : names);
   for (const d of [...inventory, ...caged, ...caches]) {
     if (!isCreatureDrop(d) && !isCardDrop(d)) continue;
     const c = d as CreatureOrItemDrop & { ability?: unknown };
@@ -158,6 +163,8 @@ export function loadSave(): SaveState | null {
     upgradePcts(c, t); // (before the style move, which sets a restyled one's attack %s outright)
     if (upgradeStyle(c, t) && equipment[c.id]?.moves) equipment[c.id] = { ...equipment[c.id], moves: undefined };
     if (c.learned) c.learned = retireLearned(c.learned);
+    c.moves = renamedList(c.moves); c.learned = renamedList(c.learned);
+    if (equipment[c.id]?.moves) equipment[c.id] = { ...equipment[c.id], moves: renamedList(equipment[c.id].moves) };
     // The retired plain moves (2026-11-12): each one's closest core move.
     if (t) {
       c.moves = retireMoves(c.moves, t);
@@ -173,19 +180,21 @@ export function loadSave(): SaveState | null {
   // Impale codex (that move was retired, 2026-10-27) is the new Impale's.
   for (const d of [...inventory, ...caches, ...(Array.isArray(parsed.crate) ? parsed.crate as Drop[] : [])]) {
     const x = d as CreatureOrItemDrop;
+    if (x.codexMove && renameOnce(x.codexMove) !== x.codexMove) Object.assign(x, codexDrop(renameOnce(x.codexMove), x.barcode), { id: x.id, createdAt: x.createdAt });
     if (x.codexMove && (renamedMove(x.codexMove) !== x.codexMove || (x.codexMove === "Impale" && x.rarity !== "epic"))) Object.assign(x, codexDrop(renamedMove(x.codexMove), x.barcode), { id: x.id, createdAt: x.createdAt });
     // A codex of a retired plain move (2026-11-12) becomes one of the same rarity.
     if (x.codexMove && isRetiredMove(x.codexMove)) Object.assign(x, codexDrop(retiredCodexMove(x.codexMove, x.id), x.barcode), { id: x.id, createdAt: x.createdAt });
   }
   // Klutz can't use the new Blink, so his old one is Quickcast too.
   const klutz = obj(parsed.klutz) as KlutzState;
-  if (klutz.learned) klutz.learned = retireLearned(klutz.learned);
+  if (klutz.learned) klutz.learned = renamedList(retireLearned(klutz.learned));
   const kl = equipment[KLUTZ_DROP_ID];
-  if (kl?.moves) equipment[KLUTZ_DROP_ID] = { ...kl, moves: retireMoves(kl.moves.map(renamedMove), KLUTZ) };
+  if (kl?.moves) equipment[KLUTZ_DROP_ID] = { ...kl, moves: retireMoves(kl.moves.map((n) => renameOnce(renamedMove(n))), KLUTZ) };
   // (Klutz can't learn the new Smite or Ambush, so any he has is an old one.)
-  if (klutz.learned) klutz.learned = klutz.learned.filter((n) => !(n in REUSED_NAMES));
+  const klutzReused = parsed.moveSet === MOVE_SET ? REUSED_NAMES_2026_11 : REUSED_NAMES; // (the 2026-12 names: wiped from him once, by moveSet)
+  if (klutz.learned) klutz.learned = klutz.learned.filter((n) => !(n in klutzReused));
   const kl2 = equipment[KLUTZ_DROP_ID];
-  if (kl2?.moves?.some((n) => n in REUSED_NAMES)) equipment[KLUTZ_DROP_ID] = { ...kl2, moves: replaceRetired(KLUTZ, kl2.moves, REUSED_NAMES) };
+  if (kl2?.moves?.some((n) => n in klutzReused)) equipment[KLUTZ_DROP_ID] = { ...kl2, moves: replaceRetired(KLUTZ, kl2.moves, klutzReused) };
   // Klutz too knows only the moves in his slots (2026-11-24).
   const klutzSlots = equipment[KLUTZ_DROP_ID]?.moves ?? defaultMoveNames(KLUTZ);
   if (klutz.learned) klutz.learned = klutz.learned.filter((n) => klutzSlots.includes(n));
@@ -222,7 +231,8 @@ export function loadSave(): SaveState | null {
     firstScans: parsed.inventory === undefined && parsed.scanCounts === undefined ? { ...NEW_FIRST_SCANS } : readFirstScans(parsed.firstScans),
     owned: Array.isArray(parsed.owned) ? parsed.owned.filter((c: unknown) => typeof c === "string") : [],
     ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures.filter((c: unknown) => typeof c === "string") : [],
-    found: (Array.isArray(parsed.found) ? parsed.found as string[] : []).map((k) => (k.startsWith("c:") ? `c:${renamedMove(k.slice(2))}` : k)),
+    found: (Array.isArray(parsed.found) ? parsed.found as string[] : []).map((k) => (k.startsWith("c:") ? `c:${renameOnce(renamedMove(k.slice(2)))}` : k)),
+    moveSet: MOVE_SET,
   };
 }
 
@@ -324,7 +334,7 @@ export function useGameState(initialTab: TabKey = "all") {
 
   useEffect(() => {
     if (!hydrated) return;
-    safeSave({ gold, inventory, scanCounts, favoriteIds: Array.from(favoriteIds), equipment, recentScans: recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, shelf: bookcase, cage, storage, storageV: STORAGE_V, materials, found, owned, ownedCreatures, teams, pvpTeams, scanCharges: charges, firstScans });
+    safeSave({ gold, moveSet: MOVE_SET, inventory, scanCounts, favoriteIds: Array.from(favoriteIds), equipment, recentScans: recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, shelf: bookcase, cage, storage, storageV: STORAGE_V, materials, found, owned, ownedCreatures, teams, pvpTeams, scanCharges: charges, firstScans });
   }, [hydrated, gold, inventory, scanCounts, favoriteIds, equipment, recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, bookcase, cage, storage, materials, found, owned, ownedCreatures, teams, pvpTeams, charges, firstScans]);
 
   // ── Klutz's scanning tip ──────────────────────────────

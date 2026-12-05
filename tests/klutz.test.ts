@@ -311,7 +311,7 @@ describe("Klutz is neutral (the old triangle rules)", () => {
     expect(defaultMoveNames(KLUTZ)).toEqual(["Strike", "Smash", "Rush", "Shot"]);
     // The older plain moves are retired: no codexes of them for anyone.
     for (const m of ["Firebolt", "Starfall", "Bolt", "Devastator"]) expect(canLearnFromCodex(KLUTZ, m)).toBe(false);
-    for (const m of ["Pounce", "Barrage", "Mirage", "Rabid Bite"]) expect(canLearnFromCodex(KLUTZ, m)).toBe(true); // (any codex there is: the user, 2026-11-14)
+    for (const m of ["Pounce", "Bombard", "Mirage", "Rabid Bite"]) expect(canLearnFromCodex(KLUTZ, m)).toBe(true); // (any codex there is: the user, 2026-11-14)
     expect(canLearnFromCodex(KLUTZ, "Cripple")).toBe(true);
     // Any style's core moves, with no race (he lands neutral).
     const picked = resolveMoves(KLUTZ, ["Blast", "Zap"]);
