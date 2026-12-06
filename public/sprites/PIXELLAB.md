@@ -595,3 +595,17 @@ Icons for the Mystery Box's trinkets and the machine's potions (lib/dungeon/vend
 | props/vendor3d/front.png | replaced: job 0e958f98-ab9b-4c9e-9c62-44e4bbc17b3a (56 × 48, seed 7, the approved F as the style image: "wider"; trimmed to 48 × 47, so the cabinet is a tile wide). The first front (F, 38 × 48) is art/vendor-2026-12-06/F-sq-seed7.png |
 | props/lever/up.png | job 6dc69edf-acce-4d32-837c-d48ddafbb886 (40 × 40, seed 7, the dungeon palette, chest3d/side.png as the style image; cut to 22 × 38 at 9, 1) |
 | props/lever/down.png | edit_image_pro_flash job 6c0cd845-a101-4a40-8542-4d1584c6df6b of the above ("pulled down", palette correction; the same cut, so the plate stays put) |
+
+## Icon samples: storehouse, encampment, cage lock, stockroom, mystery box, reanimate ritual (2026-12-06; awaiting the user)
+
+The user's ask, 2026-12-06. One sample each in art/icons-2026-12-06 (its README says where each would show), made as the
+item icons are: Pro Flash 64 × 64, seed 7, items/void_scythe.png as the style image. Not in the game.
+
+| File (art/icons-2026-12-06) | Job |
+|---|---|
+| storehouse.png | 449b6b26-623a-4d21-8b95-f2341ece1e8f |
+| encampment.png | b2e7a574-ceae-42b2-8d4a-2da311f006bf |
+| cage-lock.png | a62c2146-3723-4dcb-9ca4-fc504ff163c9 |
+| stockroom.png | edbdfde4-5bc4-460a-a42b-e608e3f715f7 |
+| mystery-box.png | 70e850d7-08ed-4ca5-8f3f-fcbb4c6355e9 |
+| reanimate-ritual.png | fe552d86-d3d7-4734-985c-78ab244f2fa3 |
