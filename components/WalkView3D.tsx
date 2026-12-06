@@ -913,8 +913,7 @@ export const VENDOR = {
   lamps: [[0.385, 1.29], [0.385, 1.1], [0.385, 0.9]] as [number, number][], lamp: [0.0625, 0.125],
   inner: { size: [0.85, 0.5] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
   selfLit: 0.42,                                                      // its own light on its cabinet: the tint never darker than this while it's lit
-  halo: { size: 2.8, spread: 0.3, opacity: 0.2 },                    // the spill in front
-  fan: { across: 2.2, reach: 2.4, strength: 0.4, apart: 0.5, sway: 0.3 }, // its light on the floor: a fan from the front edge forward, the three colours side by side, swaying
+  halo: { size: 1.6, spread: 0.2, opacity: 0.12 },                   // the spill in front (on the floor, its light does the rest: COOL_LIGHT)
   turn: 1.2,                                                          // lamps: a step a second; glows: radians a second
 };
 export const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"]; // purple, gold, blue (the user)
@@ -958,16 +957,12 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       const ph = t * VENDOR.turn + (i * TAU) / 3, sn = Math.sin(ph), k = 0.7 + 0.3 * Math.cos(ph); // (brightest as it passes the middle)
       const a = mesh(`inner${i}`); if (a) { a.position.y = g.y + VENDOR.inner.swing * sn; matOf(a).opacity = sold ? 0 : VENDOR.inner.opacity * k; }
       const h = mesh(`halo${i}`); if (h) { h.position.y = g.y + VENDOR.halo.spread * sn; h.position.x = g.x + VENDOR.halo.spread * Math.cos(ph) * 0.5; matOf(h).opacity = sold ? 0 : VENDOR.halo.opacity * k; }
-      const fan = mesh(`fan${i}`);
-      if (fan) { fan.position.x = g.x + (i - 1) * VENDOR.fan.apart + VENDOR.fan.sway * Math.cos(ph); matOf(fan).opacity = sold ? 0 : VENDOR.fan.strength * k; }
     }
   });
   const [lw, lh] = VENDOR.lamp, front = VENDOR.d / 2;
   // Its own light falls on it: in a dark room the cabinet and its window frame still show round the glow.
   const floor = new THREE.Color(VENDOR.selfLit, VENDOR.selfLit, VENDOR.selfLit);
   const cabinet = colour && !sold ? () => { const c = colour().clone(); c.r = Math.max(c.r, floor.r); c.g = Math.max(c.g, floor.g); c.b = Math.max(c.b, floor.b); return c; } : colour;
-  // The fans: the glow's upper half laid on the floor, its middle at the machine's front edge, fading forward.
-  const fanTex = useMemo(() => { const x = GLOW_TEX().clone(); x.repeat.set(1, 0.5); x.offset.set(0, 0); x.needsUpdate = true; return x; }, []);
   const glow = (name: string, w: number, h: number, c: string, z: number, opacity: number) => (
     <mesh key={name} name={name} raycast={() => null} position={[VENDOR.glass.x, VENDOR.glass.y, z]} renderOrder={3}>
       <planeGeometry args={[w, h]} /><meshBasicMaterial map={GLOW_TEX()} color={c} transparent opacity={opacity} depthWrite={false} blending={THREE.AdditiveBlending} />
@@ -985,12 +980,6 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       {VENDOR_LIGHTS.map((c, i) => glow(`inner${i}`, VENDOR.inner.size[0], VENDOR.inner.size[1], c, front + 0.015, VENDOR.inner.opacity))}
       {/* Spilling out in front. */}
       {VENDOR_LIGHTS.map((c, i) => glow(`halo${i}`, VENDOR.halo.size, VENDOR.halo.size, c, front + 0.03, VENDOR.halo.opacity))}
-      {/* On the floor: a fan of each colour from its front edge forward, swaying across. */}
-      {VENDOR_LIGHTS.map((c, i) => (
-        <mesh key={`f${i}`} name={`fan${i}`} raycast={() => null} position={[VENDOR.glass.x, 0.012 + i * 0.002, front + VENDOR.fan.reach / 2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
-          <planeGeometry args={[VENDOR.fan.across, VENDOR.fan.reach]} /><meshBasicMaterial map={fanTex} color={c} transparent opacity={VENDOR.fan.strength} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </mesh>
-      ))}
     </group>
   );
 }
@@ -1320,10 +1309,10 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
       last.current.light = now; last.current.x = sim.me.x; last.current.y = sim.me.y;
       const torch: Light3D = { x: sim.me.x, y: sim.me.y, r: torchReach(sim.flareLeft, sim.dim), power: torchFlame(now / 1000) };
       // (A cool light doesn't flicker as a flame does: it breathes a little with the machine's turning colours.)
-      const lights = litLights(sim, live, layout, frame.current, closed, things()).map((l) => ({ ...l, power: l.cool ? STONE.fire * (0.85 + 0.15 * Math.sin(now / 400)) : STONE.fire * flame(now / 1000, flameSeed(l)) }));
+      const lights = litLights(sim, live, layout, frame.current, closed, things()).map((l) => ({ ...l, power: l.cool ? COOL_LIGHT.power * (0.85 + 0.15 * Math.sin(now / 400)) : STONE.fire * flame(now / 1000, flameSeed(l)) }));
       const f = fieldRef.current = lightField(live, sim.lightNow, torch, lights, sim.me.x, sim.me.y, WINDOW, fieldRef.current ?? undefined, remembered(sim, closed, rememberRef));
       fillGrid(tex.light, f.torch, f.other, f.cool);
-      COOL_NOW = vendorGlowRgb(now / 1000);
+      COOL_NOW = vendorGlowRgb(now / 1000).map((c) => c * (1 - COOL_LIGHT.tint) + COOL_LIGHT.neutral * COOL_LIGHT.tint) as [number, number, number];
       u.uCool.value.set(...COOL_NOW);
       u.uWin.value.set(f.x0 - 0.5, f.y0 - 0.5, f.size);
       u.uTorch.value.set(sim.me.x, STONE.torchHeight, sim.me.y);
@@ -1366,7 +1355,10 @@ export function stoneUniforms() {
   };
 }
 
-// The cool lights' colour as it lands this frame (the vending machine's turning colours, vendorGlowRgb).
+// The cool lights' colour as it lands this frame (the vending machine's turning colours, vendorGlowRgb), and how it lands:
+// `power` beside a flame's STONE.fire, and the colour only `tint` of the way from a neutral stone light to the machine's
+// (the user, 2026-12-06: at full strength and full colour it painted the floor in solid blocks).
+const COOL_LIGHT = { power: 0.45, tint: 0.5, neutral: 0.85 };
 let COOL_NOW: [number, number, number] = [1, 1, 1];
 // The light's colour where a sprite stands (Stone), as the floor under it (stone.ts shadeAt).
 function stoneShade(f: LightField | null, fade: Float32Array | null, w: number, x: number, y: number): THREE.Color {
