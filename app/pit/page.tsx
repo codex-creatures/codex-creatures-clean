@@ -4,7 +4,7 @@
 // with its Sell mode in the dock too (the user, 2026-11-24). (The old "VS AI"
 // testing battle went on 2026-11-24: ranked matches against the AI are at the PvP portal.)
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useGameState, type TabKey } from "@/hooks/useGameState";
 import DenFrame from "@/components/DenFrame";
@@ -22,6 +22,13 @@ const PART_TABS: Record<Part, TabKey[]> = {
 export default function PitPage() {
   const game = useGameState("creatures");
   const [part, setPart] = useState<Part>("creatures");
+  // Sent here for a tab (?tab=cards: the quest board's card quests, the user, 2026-12-06): open on it.
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("tab") as TabKey | null;
+    const p = (Object.keys(PART_TABS) as Part[]).find((k) => want && PART_TABS[k].includes(want));
+    if (want && p) { setPart(p); game.setActiveTab(want); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   function show(p: Part) {
     setPart(p);
