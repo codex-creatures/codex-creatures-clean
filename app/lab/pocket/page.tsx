@@ -5,7 +5,8 @@
 // "In the game": the game's own 3D view (components/WalkView3D.tsx) on a made-up Labyrinth run held in memory: jump to
 // the lever's room or the pocket's, pull the lever (the button, or walk up to it and tap it) and see the gate swing
 // open, then walk in and open the chest. Everything's shown as seen. Nothing is saved.
-// Dev tool: Three.js is loaded on this page only.
+// Built (page.tsx, the user, 2026-12-07: "let me see it ... live"), so it can be looked at on a deployed copy; it writes no saves.
+// Three.js is loaded on this page only.
 
 import { useMemo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -13,6 +14,7 @@ import { newWalkRun } from "@/lib/world/migrate";
 import { startWalkRun, walkInto, walkKeep, walkRoom } from "@/lib/dungeon/walkRun";
 import { dungeonOf, type DungeonRun, type Room } from "@/lib/dungeon/run";
 import { pocketLoot } from "@/lib/dungeon/pocket";
+import { panelOfSubcell } from "@/lib/world/grid";
 import type { Light } from "./PocketModels";
 
 
@@ -25,7 +27,22 @@ const TEAM = [
   { id: "c", name: "Moss Wolf", rarity: "common" as const, creatureId: "moss_wolf", maxHp: 50 },
 ];
 const seeded = (seed: number) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
-const rollRun = (seed: number) => newWalkRun(startWalkRun(["a", "b", "c"], ["a", "b", "c"], { a: 1, b: 1, c: 1 }, 1, [{}, {}], false, seeded(seed), 1));
+const startRun = (seed: number) => startWalkRun(["a", "b", "c"], ["a", "b", "c"], { a: 1, b: 1, c: 1 }, 1, [{}, {}], false, seeded(seed), 1);
+const rollRun = (seed: number) => newWalkRun(startRun(seed));
+// "One room" (the user, 2026-12-07: "all one room, with lever and with the cage"): the run's lever moved, before anything's
+// placed, onto the wall of the pocket's own room, so the game's own placement puts it on that room's top wall beside the bars.
+// (Lab only: in a run the lever is rooms away.) Null if the lever won't fit there, or lands more than NEAR tiles from the
+// bars (in a wide room it can land in the dark at the far end, and the two don't read as one scene).
+const NEAR = 3;
+function rollOneRoom(seed: number): DungeonRun | null {
+  const start = startRun(seed), p = findPair(start);
+  if (!p) return null;
+  const run = newWalkRun(withRoom(withRoom(start, p.lever, (x) => ({ ...x, lever: undefined })), p.host, (x) => ({ ...x, lever: p.host })));
+  const lever = run.walk?.placed?.find((i) => i.id === `lever:${p.host}`), bars = walkRoom(run, p.host)?.pocket?.bars.map((b) => b.x);
+  if (!lever || !bars) return null;
+  const x = panelOfSubcell(lever.sx), gap = Math.max(Math.min(...bars) - x, x - Math.max(...bars), 0);
+  return gap <= NEAR ? run : null;
+}
 
 // Where the lever and the pocket are in a run (null if this run has none).
 function findPair(run: DungeonRun): { lever: string; host: string } | null {
@@ -39,10 +56,11 @@ function standBy(run: DungeonRun, id: string): { x: number; y: number } | undefi
   if (r?.pocket) return { x: r.pocket.gate.x, y: r.pocket.gate.y + 2 };
 
 }
-// The first run from `seed` on that has a lever and pocket.
-function rollWithPocket(seed: number): { run: DungeonRun; seed: number } {
+// The first run from `seed` on that has a lever and pocket (`one`: both in the pocket's room).
+function rollWithPocket(seed: number, one = false): { run: DungeonRun; seed: number } {
   for (let s = seed; s < seed + 200; s++) {
-    const run = rollRun(s), p = findPair(run);
+    const run = one ? rollOneRoom(s) : rollRun(s), p = run && findPair(run);
+    if (!run) continue;
     // (Both rooms cleared of foes, so standing in them never starts a fight.)
     if (p) return { run: withRoom(withRoom(run, p.lever, (x) => ({ ...x, done: true, enemies: undefined })), p.host, (x) => ({ ...x, done: true })), seed: s };
   }
@@ -58,14 +76,15 @@ function withRoom(run: DungeonRun, id: string, f: (r: Room) => Room): DungeonRun
 export default dynamic(() => Promise.resolve(PocketLab), { ssr: false });
 
 function PocketLab() {
-  const [first] = useState(() => rollWithPocket(11));
+  const [one, setOne] = useState(true); // the lever in the pocket's own room (rollOneRoom), or rooms away as in a run
+  const [first] = useState(() => rollWithPocket(11, true));
   const [seed, setSeed] = useState(first.seed);
   const [run, setRun] = useState<DungeonRun>(first.run);
   const [n, setN] = useState(0); // (a jump or a new run: the view starts afresh)
-  const [startIn, setStartIn] = useState<string | undefined>(() => findPair(first.run)?.lever);
-  const [startAt, setStartAt] = useState(() => { const p = findPair(first.run); return p ? standBy(first.run, p.lever) : undefined; });
+  const [startIn, setStartIn] = useState<string | undefined>(() => findPair(first.run)?.host);
+  const [startAt, setStartAt] = useState(() => { const p = findPair(first.run); return p ? standBy(first.run, p.host) : undefined; });
   const [log, setLog] = useState<string[]>([]);
-  const [view, setView] = useState<"models" | "game">("models");
+  const [view, setView] = useState<"models" | "game">("game");
   // The models' own state (apart from the run's): pulled, the light on them, the background, wireframe, the camera.
   const [mPulled, setMPulled] = useState(false);
   const [light, setLight] = useState<Light>("torch");
@@ -85,7 +104,10 @@ function PocketLab() {
     setRun((r) => withRoom(withRoom(r, pair.lever, (x) => ({ ...x, pulled: down || undefined })), pair.host, (x) => ({ ...x, pocketOpen: down || undefined })));
     say(down ? "⚙️ The lever grinds down: the gate swings open." : "Lever back up, gate shut.");
   };
-  const another = () => { const next = rollWithPocket(seed + 1); setSeed(next.seed); setRun(next.run); const p = findPair(next.run); setStartIn(p?.lever); setStartAt(p ? standBy(next.run, p.lever) : undefined); setN((k) => k + 1); };
+  // A new run (`from`: the seed to start looking at; `asOne`: which kind), opened in the pocket's room.
+  const roll = (from: number, asOne: boolean) => { const next = rollWithPocket(from, asOne); setSeed(next.seed); setRun(next.run); const p = findPair(next.run); setStartIn(p?.host); setStartAt(p ? standBy(next.run, p.host) : undefined); setN((k) => k + 1); };
+  const another = () => roll(seed + 1, one);
+  const kind = (asOne: boolean) => { setOne(asOne); roll(seed, asOne); };
   const openChest = (id: string) => {
     if (!pair || id !== pair.host) { say(`Tapped ${id}'s ${run.map.nodes[id]?.kind}`); return; }
     setRun((r) => withRoom(r, id, (x) => (x.opened ? x : { ...x, opened: true, sack: pocketLoot(1, 12, Math.random) })));
@@ -118,9 +140,13 @@ function PocketLab() {
         <p style={{ fontSize: 13, opacity: 0.75, margin: 0 }}>A made-up Labyrinth run (seed {seed}). Tap to walk, or WASD. Everything&apos;s shown as seen. Nothing is saved.</p>
         {pair ? <>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button style={btn(one)} onClick={() => kind(true)}>One room</button>
+            <button style={btn(!one)} onClick={() => kind(false)}>Two rooms</button>
+          </div>
+          {!one && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button style={btn(here === pair.lever)} onClick={() => jump(pair.lever)}>Lever&apos;s room</button>
             <button style={btn(here === pair.host)} onClick={() => jump(pair.host)}>Pocket&apos;s room</button>
-          </div>
+          </div>}
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button style={btn(pulled)} onClick={() => pull(!pulled)}>{pulled ? "Push the lever back up" : "Pull the lever"}</button>
             {host?.opened && <button style={btn(false)} onClick={shut}>Shut the chest</button>}

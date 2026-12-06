@@ -1,5 +1,5 @@
 "use client";
-// app/lab/pocket/PocketModels.tsx — 🧪 the lever and a pocket's bars and gate on their own (app/lab/pocket/page.dev.tsx),
+// app/lab/pocket/PocketModels.tsx — 🧪 the lever and a pocket's bars and gate on their own (app/lab/pocket/page.tsx),
 // drawn by the game's own code (components/WalkView3D.tsx BigLever and PocketBars, built from lib/props/recipes), against
 // a strip of wall and floor, under a camera you turn freely (TrackballControls, as /lab/models), plainly lit or
 // torch-warm. The lever on the left; a fence of bars with the gate in its middle on the right.
