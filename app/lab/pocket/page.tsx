@@ -8,7 +8,7 @@
 // Built (page.tsx, the user, 2026-12-07: "let me see it ... live"), so it can be looked at on a deployed copy; it writes no saves.
 // Three.js is loaded on this page only.
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useRef } from "react";
 import dynamic from "next/dynamic";
 import { newWalkRun } from "@/lib/world/migrate";
 import { startWalkRun, walkInto, walkKeep, walkRoom } from "@/lib/dungeon/walkRun";
@@ -78,7 +78,8 @@ export default dynamic(() => Promise.resolve(PocketLab), { ssr: false });
 
 function PocketLab() {
   const [one, setOne] = useState(true); // the lever in the pocket's own room (rollOneRoom), or rooms away as in a run
-  const [first] = useState(() => rollWithPocket(11, true));
+  // (From seed 13: the first whose lever lands by the bars, so the page opens without rolling runs that don't fit.)
+  const [first] = useState(() => rollWithPocket(13, true));
   const [seed, setSeed] = useState(first.seed);
   const [run, setRun] = useState<DungeonRun>(first.run);
   const [n, setN] = useState(0); // (a jump or a new run: the view starts afresh)
@@ -102,7 +103,7 @@ function PocketLab() {
   const pulled = !!room?.pulled;
   const here = run.path[run.path.length - 1];
 
-  const jump = (id: string) => { setRun((r) => walkInto(r, id)); setStartIn(id); setStartAt(standBy(run, id)); setN((k) => k + 1); };
+  const jump = (id: string) => rebuild(() => { setRun((r) => walkInto(r, id)); setStartIn(id); setStartAt(standBy(run, id)); setN((k) => k + 1); });
   const pull = (down: boolean) => {
     if (!pair) return;
     setRun((r) => withRoom(withRoom(r, pair.lever, (x) => ({ ...x, pulled: down || undefined })), pair.host, (x) => ({ ...x, pocketOpen: down || undefined })));
@@ -111,7 +112,23 @@ function PocketLab() {
     else setNote(null);
   };
   // A new run (`from`: the seed to start looking at; `asOne`: which kind), opened in the pocket's room.
-  const roll = (from: number, asOne: boolean) => { const next = rollWithPocket(from, asOne); setSeed(next.seed); setRun(next.run); const p = findPair(next.run); setStartIn(p?.host); setStartAt(p ? standBy(next.run, p.host) : undefined); setN((k) => k + 1); };
+  // Building a run takes seconds (longer on a phone) and holds the page still, so a line says so first, and the work
+  // starts once it's shown (the user, 2026-12-07: pressing one "went to a dead screen").
+  // It stays up till the new view has been drawing a while (its second onStats, half a second in: its first frames are
+  // still black while its pictures load).
+  // (`busy`: "waiting" while the run's built, when the old view still reports; then how many reports the new one has made.)
+  const [building, setBuilding] = useState(false);
+  const busy = useRef<"waiting" | number | null>(null);
+  const drawn = () => { if (typeof busy.current === "number" && ++busy.current >= 2) { busy.current = null; setBuilding(false); } };
+  const rebuild = (work: () => void) => {
+    if (busy.current) return;
+    busy.current = "waiting"; setBuilding(true); setNote(null); setScrollOut(false);
+    setTimeout(() => { work(); busy.current = 0; }, 150); // (time for the line to show before the page is held up)
+  };
+  const roll = (from: number, asOne: boolean) => rebuild(() => {
+    const next = rollWithPocket(from, asOne), p = findPair(next.run);
+    setSeed(next.seed); setRun(next.run); setStartIn(p?.host); setStartAt(p ? standBy(next.run, p.host) : undefined); setN((k) => k + 1);
+  });
   const another = () => roll(seed + 1, one);
   const kind = (asOne: boolean) => { setOne(asOne); roll(seed, asOne); };
   const openChest = (id: string) => {
@@ -170,12 +187,17 @@ function PocketLab() {
       ) : (
       <div className="game-screen" style={{ height: "calc(100dvh - 24px)", width: "min(100%, calc((100dvh - 24px) * 9 / 16))", border: "1px solid #333" }}>
         <div className="screen-scale" style={{ position: "relative" }}>
+          {building && (
+            <div className="pixel-font" style={{ position: "absolute", inset: 0, zIndex: 7, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(10,10,18,0.85)", color: "#f1d9a0", fontSize: "4.5cqw" }}>
+              Building a run…
+            </div>
+          )}
           <WalkView3D key={n} walk={run.walk!} map={run.map} dungeon={dungeonOf(run)} here={here} room={(id) => walkRoom(run, id)} busy={false}
                 been={run.path} cleared={run.cleared} scroll={scrollOut} onScrollClose={() => setScrollOut(false)} team={TEAM} hp={run.hp}
                 goal={pair && host?.pocketOpen && !host.opened ? pair.host : undefined} seen={pair ? [pair.host] : undefined}
                 onEnter={(id, st) => setRun((r) => walkInto(walkKeep(r, st), id))} onSpotted={(id) => say(`Seen by ${id}'s foes (no fights here)`)}
                 onObject={openChest} onCage={() => {}} onHeal={() => {}} onKeep={(st) => setRun((r) => walkKeep(r, st))}
-                onLever={() => { if (!pulled) pull(true); }} seeAll startIn={startIn} startAt={startAt} />
+                onLever={() => { if (!pulled) pull(true); }} seeAll startIn={startIn} startAt={startAt} onStats={drawn} />
           {note && (
             <div onClick={() => setNote(null)} className="pixel-font" style={{ position: "absolute", left: "4cqw", right: "4cqw", top: "3cqh", zIndex: 6, padding: "2cqh 3cqw",
               background: "rgba(20,16,12,0.92)", border: "1px solid #6b5a40", borderRadius: 6, color: "#f1d9a0", fontSize: "3.6cqw", lineHeight: 1.35 }}>{note}</div>
