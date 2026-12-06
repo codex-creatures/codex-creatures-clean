@@ -85,6 +85,9 @@ function PocketLab() {
   const [startIn, setStartIn] = useState<string | undefined>(() => findPair(first.run)?.host);
   const [startAt, setStartAt] = useState(() => { const p = findPair(first.run); return p ? standBy(first.run, p.host) : undefined; });
   const [log, setLog] = useState<string[]>([]);
+  // As the game does on a pull (app/dungeon/page.tsx walkLever): its line over the screen, and the scroll out at the pocket.
+  const [note, setNote] = useState<string | null>(null);
+  const [scrollOut, setScrollOut] = useState(false);
   const [view, setView] = useState<"models" | "game">("game");
   // The models' own state (apart from the run's): pulled, the light on them, the background, wireframe, the camera.
   const [mPulled, setMPulled] = useState(false);
@@ -104,6 +107,8 @@ function PocketLab() {
     if (!pair) return;
     setRun((r) => withRoom(withRoom(r, pair.lever, (x) => ({ ...x, pulled: down || undefined })), pair.host, (x) => ({ ...x, pocketOpen: down || undefined })));
     say(down ? "⚙️ The lever grinds down: the gate swings open." : "Lever back up, gate shut.");
+    if (down) { setNote(one ? "⚙️ The lever grinds down. Iron bars clank: a gate swings open. It's on your scroll." : "⚙️ The lever grinds down. Far off, iron bars clank: a gate swings open. It's on your scroll."); setTimeout(() => setScrollOut(true), 1200); }
+    else setNote(null);
   };
   // A new run (`from`: the seed to start looking at; `asOne`: which kind), opened in the pocket's room.
   const roll = (from: number, asOne: boolean) => { const next = rollWithPocket(from, asOne); setSeed(next.seed); setRun(next.run); const p = findPair(next.run); setStartIn(p?.host); setStartAt(p ? standBy(next.run, p.host) : undefined); setN((k) => k + 1); };
@@ -166,10 +171,15 @@ function PocketLab() {
       <div className="game-screen" style={{ height: "calc(100dvh - 24px)", width: "min(100%, calc((100dvh - 24px) * 9 / 16))", border: "1px solid #333" }}>
         <div className="screen-scale" style={{ position: "relative" }}>
           <WalkView3D key={n} walk={run.walk!} map={run.map} dungeon={dungeonOf(run)} here={here} room={(id) => walkRoom(run, id)} busy={false}
-                been={run.path} cleared={run.cleared} scroll={false} onScrollClose={() => {}} team={TEAM} hp={run.hp}
+                been={run.path} cleared={run.cleared} scroll={scrollOut} onScrollClose={() => setScrollOut(false)} team={TEAM} hp={run.hp}
+                goal={pair && host?.pocketOpen && !host.opened ? pair.host : undefined} seen={pair ? [pair.host] : undefined}
                 onEnter={(id, st) => setRun((r) => walkInto(walkKeep(r, st), id))} onSpotted={(id) => say(`Seen by ${id}'s foes (no fights here)`)}
                 onObject={openChest} onCage={() => {}} onHeal={() => {}} onKeep={(st) => setRun((r) => walkKeep(r, st))}
                 onLever={() => { if (!pulled) pull(true); }} seeAll startIn={startIn} startAt={startAt} />
+          {note && (
+            <div onClick={() => setNote(null)} className="pixel-font" style={{ position: "absolute", left: "4cqw", right: "4cqw", top: "3cqh", zIndex: 6, padding: "2cqh 3cqw",
+              background: "rgba(20,16,12,0.92)", border: "1px solid #6b5a40", borderRadius: 6, color: "#f1d9a0", fontSize: "3.6cqw", lineHeight: 1.35 }}>{note}</div>
+          )}
         </div>
       </div>
       )}

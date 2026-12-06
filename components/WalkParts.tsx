@@ -25,7 +25,7 @@ import type { PartyMember } from "@/components/PartySlots";
 import { useLeftHanded } from "@/lib/handedness";
 
 // (Faded browns on the old paper: SCROLL_SHEET.)
-const INK = { quest: "#11a89a", edge: "#6b4f2a", floor: "#c4a874", wall: "#5e4024", trail: "#7a4a1a", cut: "#b02a1e", mark: "#e8d6a8", text: "#3a2a14", you: "#e0483e" };
+const INK = { goal: "#d89a1e", quest: "#11a89a", edge: "#6b4f2a", floor: "#c4a874", wall: "#5e4024", trail: "#7a4a1a", cut: "#b02a1e", mark: "#e8d6a8", text: "#3a2a14", you: "#e0483e" };
 
 export type { WalkState };
 
@@ -115,10 +115,11 @@ const SCROLL_ROOM = 1 / 0.9; // zoomed out 10% past the walls, paper either side
 const SCROLL_SHEET = "/sprites/walk/scroll-frame.png", SCROLL_EDGE = [36, 12, 34, 12], SCROLL_PX = 1.6;
 const SCROLL_BORDER = SCROLL_EDGE.map((e) => `${e * SCROLL_PX}px`).join(" ");
 // people: who your locators find (decision 39), each shown by their icon where they stand, and nothing else.
-export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [], been, here, at, cleared, lit, seen, people = [], locked = [], onClose, onPick }: {
+export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [], been, here, at, cleared, lit, seen, people = [], locked = [], goal, onClose, onPick }: {
   map: DungeonMap; layout: WalkRun["layout"]; plan: ReturnType<typeof layoutFloorplan>; known: Uint8Array; trail: Pt[]; progress?: Progress; cuts?: number[];
   been: string[]; here: string | null; at?: Pt; cleared: string[]; lit?: string[]; seen?: string[]; people?: Person[]; onClose?: () => void; onPick?: (id: string) => void;
   locked?: string[];                   // rooms a lever hasn't opened yet (vault.ts): a padlock on their mark
+  goal?: string;                       // a room to go to (a pocket a pulled lever opened): ringed in gold, and the scroll opens at it
 }) {
   const [shown] = useState(() => {
     // What's drawn: what you've seen, and the rooms a clairvoyance scroll looked into (walls and all).
@@ -152,11 +153,11 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
     const fit = right + 3 - (left - 2), vw = fit * SCROLL_ROOM;
     return { ink, shut, marks, quest, people: people.map((q) => ({ ...q, at: { ...q.at } })), trail: trail.slice(), x0: left - 2 - (vw - fit) / 2, vw };
   });
-  // Opened at you (or your room).
+  // Opened at you (or your room); at the goal if there is one (the user, 2026-12-07: after the lever, "guide me").
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const el = box.current, mark = shown.marks.find((m) => m.here);
-    const y = at ? (at.y + 0.5) / plan.h : mark?.y;
+    const el = box.current, mark = shown.marks.find((m) => m.here), aim = goal ? shown.marks.find((m) => m.id === goal) : undefined;
+    const y = aim ? aim.y : at ? (at.y + 0.5) / plan.h : mark?.y;
     if (el && y !== undefined) el.scrollTop = y * el.scrollHeight - el.clientHeight / 2;
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
@@ -172,6 +173,12 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
           return (
             <g key={m.id} onClick={onPick ? () => onPick(m.id) : undefined} style={{ cursor: onPick ? "pointer" : undefined }}>
               {onPick && <circle cx={x} cy={y} r={6} fill="transparent" />}
+              {m.id === goal && (
+                <circle cx={x} cy={y} r={5} fill="none" stroke={INK.goal} strokeWidth={1.3} data-goal={m.id}>
+                  <animate attributeName="r" values="4.6;7;4.6" dur="1.2s" repeatCount="indefinite" />
+                  <animate attributeName="stroke-opacity" values="0.5;1;0.5" dur="1.2s" repeatCount="indefinite" />
+                </circle>
+              )}
               {shown.quest.includes(m.id) && (
                 <circle cx={x} cy={y} r={5} fill="none" stroke={INK.quest} strokeWidth={1.1} data-quest="storehouse">
                   <animate attributeName="r" values="4.6;6;4.6" dur="1.6s" repeatCount="indefinite" />

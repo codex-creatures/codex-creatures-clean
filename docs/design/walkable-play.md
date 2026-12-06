@@ -481,6 +481,10 @@ version 20 to 24 keep their sealed room as above.
 - **Locked till the lever's pulled:** the bars and the gate are solid things (they block walking, never sight or light), so
   you see the chest through them from the moment you walk in, with a line saying a lever opens them; the scroll shows a 🔒
   on the room. Pulled (`Room.pocketOpen`), the gate swings back and you walk in.
+- **Pulling it, guided** (the user, 2026-12-07: "I'm not aware it's pulled, so guide me"): the arm slams down, the lever
+  shakes, sparks fly from its axle and its knob flashes (WalkView3D `PULL`); the line says which way the gate lies; then,
+  1.2 s later (`PULL_SCROLL_MS`, so you see the pull first), the scroll opens by itself at the pocket's room, ringed in
+  pulsing gold (WalkScroll `goal`), at no cost in scroll looks. The ring stays on the scroll till you've opened its chest.
 - **The chest** (the user: "2x mini boss loot rolled"): `POCKET_LOOT` mini bosses rolled at the room's depth, each one's
   gold, a piece of each foe's gear that drops, and its potions and scrolls (`pocketLoot`), rolled as it's opened, the gold
   in one heap. (A mini boss's gear doesn't always drop, so now and then the chest holds none.)

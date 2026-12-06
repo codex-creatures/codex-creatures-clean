@@ -107,11 +107,12 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   grey: true, lean: 0.03, fov: 20, south: "low", wall: WALL_HEIGHT, unseen: "black",
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
-export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, onScrollClose, sparkle = false, ...play }: WalkPlayProps & {
+export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, goal, onScrollClose, sparkle = false, ...play }: WalkPlayProps & {
   sparkle?: boolean;                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
   been: string[];                      // rooms you've stood in (the scroll's marks)
   cleared: string[];                   // …and the ones finished (crossed out)
   lit?: string[]; seen?: string[];     // rooms a flare or a clairvoyance scroll showed (the run's)
+  goal?: string;                       // a room the scroll points you to (WalkScroll goal: a pocket a pulled lever opened)
   onScrollClose: () => void;
   view?: View3D;                       // the lab: another way to draw it
   onStats?: (s: Stats3D) => void;      // the lab: how it's running
@@ -204,7 +205,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
       {!scroll && <Stick onPush={W.push} />}
       {W.warming && !scroll && <Warmth team={team} warming={W.warming} />}
       {scroll && <WalkScroll map={play.map} layout={W.layout} plan={plan} known={sim.known} trail={sim.trail} progress={W.progress} cuts={sim.cuts}
-        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} locked={W.sealed} onClose={onScrollClose}
+        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} locked={W.sealed} goal={goal} onClose={onScrollClose}
         people={tracked(play.walk.tracking, sim, W.layout, W.live, W.progress, play.room)} />}
     </div>
   );
@@ -1045,18 +1046,56 @@ export function PocketBars({ x, y, gate, open, stretch, colour }: { x: number; y
 // from it; `up` and `down`: the arm's turn out from upright, locked and pulled.
 const LEVER = { pivot: [0, 32 / (48 * Math.cos(DEFAULT_PITCH)), 21 / 48] as [number, number, number], top: 46 / 48, up: (12 * Math.PI) / 180, down: (140 * Math.PI) / 180,
   ease: 6 };
+// The pull, so you see it happen (the user, 2026-12-07: "I'm not aware it's pulled"): the arm slams down fast, the
+// lever shakes as it lands (`shake` u, dying over `shakeFor` s), sparks fly from the axle (`sparks` of them, out and
+// falling over `sparkFor` s) and the knob flashes (a glow `flash` u across, fading over `flashFor` s). Only on a pull you
+// see: a lever already down when the room's drawn just stays down.
+const PULL = { slam: 14, shake: 0.05, shakeFor: 0.45, sparks: 14, sparkFor: 0.7, sparkSize: 0.1, sparkSpeed: 2.2, gravity: 5,
+  flash: 1.3, flashFor: 0.6, colour: "#ffb040", flashColour: "#ff6a3a" };
+const SPARKS = Array.from({ length: PULL.sparks }, (_, i) => { const a = (i / PULL.sparks) * Math.PI * 2 + (i % 3) * 0.4; return [Math.cos(a), 0.6 + 0.6 * Math.abs(Math.sin(a * 1.7)), 0.5 + 0.5 * ((i * 7) % 5) / 5] as const; });
 export function BigLever({ x, y, down, stretch, colour }: { x: number; y: number; down: boolean; stretch: number; colour?: () => THREE.Color }) {
-  const arm = useRef<THREE.Group>(null);
-  useFrame((_, dt) => {
+  const whole = useRef<THREE.Group>(null), arm = useRef<THREE.Group>(null), flash = useRef<THREE.Mesh>(null);
+  const sparks = useRef<(THREE.Mesh | null)[]>([]);
+  // (Its first angle, once: given again on each render, the arm would jump instead of swinging.)
+  const [start] = useState(() => (down ? LEVER.down : LEVER.up));
+  const pulledAt = useRef<number | null>(null), was = useRef(down);
+  useFrame((state, dt) => {
+    const now = state.clock.elapsedTime;
+    if (down && !was.current) pulledAt.current = now;
+    was.current = down;
     const g = arm.current, to = down ? LEVER.down : LEVER.up;
-    if (g) g.rotation.x += (to - g.rotation.x) * Math.min(1, dt * LEVER.ease);
+    if (g) g.rotation.x += (to - g.rotation.x) * Math.min(1, dt * (down ? PULL.slam : LEVER.ease));
+    const t = pulledAt.current === null ? Infinity : now - pulledAt.current;
+    if (whole.current) whole.current.position.x = x + (t < PULL.shakeFor ? PULL.shake * (1 - t / PULL.shakeFor) * Math.sin(t * 70) : 0);
+    if (flash.current) {
+      const k = t < PULL.flashFor ? 1 - t / PULL.flashFor : 0;
+      flash.current.visible = k > 0; flash.current.scale.setScalar(PULL.flash * (0.6 + 0.4 * k));
+      if (g) flash.current.rotation.x = -g.rotation.x; // (on the knob, but facing you whichever way the arm points)
+      (flash.current.material as THREE.MeshBasicMaterial).opacity = 0.9 * k;
+    }
+    sparks.current.forEach((m, i) => {
+      if (!m) return;
+      const k = t / PULL.sparkFor, [dx, up, out] = SPARKS[i], v = PULL.sparkSpeed * (0.6 + 0.4 * out);
+      m.visible = k < 1;
+      if (k < 1) { m.position.set(dx * v * t * 0.6, up * v * t - (PULL.gravity * t * t) / 2, out * v * t * 0.8); (m.material as THREE.MeshBasicMaterial).opacity = 1 - k; }
+    });
   });
   const plate = recipeOf("lever"), handle = recipeOf("lever-arm"), pitch = Math.acos(Math.min(1, 1 / stretch));
   return (
-    <group position={[x, 0, y]}>
+    <group ref={whole} position={[x, 0, y]}>
       {plate && <PropRecipe3D recipe={plate} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} />}
-      <group ref={arm} position={LEVER.pivot} rotation={[down ? LEVER.down : LEVER.up, 0, 0]}>
+      <group ref={arm} position={LEVER.pivot} rotation={[start, 0, 0]}>
         {handle && <PropRecipe3D recipe={handle} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} />}
+        <mesh ref={flash} raycast={() => null} visible={false} position={[0, LEVER.top - 0.12, 0.15]} renderOrder={3}>
+          <planeGeometry /><meshBasicMaterial map={GLOW_TEX()} color={PULL.flashColour} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      </group>
+      <group position={LEVER.pivot}>
+        {SPARKS.map((_, i) => (
+          <mesh key={i} ref={(m) => { sparks.current[i] = m; }} raycast={() => null} visible={false} renderOrder={3}>
+            <planeGeometry args={[PULL.sparkSize, PULL.sparkSize]} /><meshBasicMaterial color={PULL.colour} transparent opacity={0} depthWrite={false} blending={THREE.AdditiveBlending} />
+          </mesh>
+        ))}
       </group>
     </group>
   );

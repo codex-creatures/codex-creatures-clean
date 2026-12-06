@@ -1129,6 +1129,7 @@ export default function DungeonPage() {
     setNotes([note]);
     setVendOpen(false);
   }
+  const PULL_SCROLL_MS = 1200;
   // (World version 20) Pulled the lever on a room's wall (lib/dungeon/vault.ts): it stays down, the sealed room it
   // opens is unsealed (its doorways clear) and shown on the scroll, and a line says which way it lies.
   function walkLever(id: string, st: WalkState) {
@@ -1147,6 +1148,9 @@ export default function DungeonPage() {
     setNotes([pocket
       ? `⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, iron bars clank: a gate swings open. It's on your scroll.`
       : `⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, a sealed door rumbles open. It's on your scroll.`]);
+    // (A pocket's) the scroll opens by itself at it, ringed in gold (the user, 2026-12-07: "guide me"); it costs no look.
+    // After PULL_SCROLL_MS, so you see the lever slam down first.
+    if (pocket) setTimeout(() => setWalkScroll(true), PULL_SCROLL_MS);
   }
   // Its finds go in the room's sack marked as its own (SackItem.find), so its window shows just them and the
   // room's own chest or sack stays shut and keeps its own contents (till 2026-12-06 the find set the room
@@ -1628,13 +1632,15 @@ export default function DungeonPage() {
     />
   );
   const walking = !!run.walk && !!run.inside;
+  // A pocket a pulled lever opened, its chest not yet opened: the scroll rings it in gold till you have (WalkScroll goal).
+  const goal = run.walk && Object.keys(run.walk.rooms).find((id) => { const p = walkRoom(run, id); return !!p?.pocket && !!p.pocketOpen && !p.opened; });
   // The walk: the place itself, with the room's window, any news, and a full bag's finds over it.
   const walkView = walking && (
     <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
       <WalkView3D walk={run.walk!} map={run.map} dungeon={dungeonOf(run)} here={runPosition(run)} room={(id) => walkRoom(run, id)}
         busy={lootOpen || vendOpen || !!sheet || !!equipAsk || !!viewGear || levelUps.length > 0 || !!won || cageShow !== undefined}
         onTapClose={walkPanel ? () => setWalkPanel(false) : undefined}
-        been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
+        been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} goal={goal} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
         team={run.team.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp }] : []; })} hp={run.hp}
         onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
