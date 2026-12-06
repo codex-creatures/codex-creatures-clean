@@ -10,26 +10,38 @@
 //
 // Levels:
 // - easy:   the greedy AI (biggest move, swaps only when clearly losing)
-// - normal: short lookahead plus a little noise, so it sometimes misjudges
-// - hard:   deeper lookahead, no noise
+// - normal: the lookahead plus a little noise, so it sometimes misjudges; swaps only out of a matchup
+//           it's clearly losing
+// - hard:   no noise; swaps out of any matchup it's losing
 // - master: the champion rivals' (the user, 2026-12-02: "the frontrunners that people really struggle
-//           to surpass"): deeper still. About 0.5 s a turn on a laptop, so a second or two on a phone.
+//           to surpass"): more futures played, so its judgement is steadier.
+//
+// Since 2026-12-06 every level looks at most two rounds ahead (THINKING.depth; 5, 8 and 12 before), the
+// user: "AI predicts the next move, not 8 ahead, at most the 2nd move ahead, so I can plan what creature
+// comes in and what move it would use. Currently it is too broken to play." A race's long end is still
+// seen (evaluate's raceEnd). And a swap is only an option when it's losing the matchup on the field
+// (SWAP_BELOW, looser the better the AI plays: "lower level AI should swap less"), never within
+// SWAP_COOLDOWN rounds of its last, wound up, or able to knock the foe out this round (teamBattle.ts
+// maySwap): "none of the AI should be spam swapping instead of fighting".
 
 import {
   activeOf, affordableSkills, attackTargets, cloneBattle, fieldOf, other, resolveRound, sendInReplacement, swapTargets,
   type BattleAction, type BattleState, type SideKey,
 } from "./battle";
-import { aiChooseAction, aiChooseReplacement, expectedDamage } from "./teamBattle";
+import { aiChooseAction, aiChooseReplacement, expectedDamage, matchupAdvantage, maySwap } from "./teamBattle";
 import { OFF_RACE_USE, effectiveAgil, poisonImmune } from "./engine";
 
 export type AiLevel = "easy" | "normal" | "hard" | "master";
 
-type Thinking = { rollouts: number; depth: number; noise: number };
+type Thinking = { rollouts: number; depth: number; noise: number; swapBelow: number };
+// depth: rounds played out, this one included (2: this move and the next). swapBelow: it thinks of swapping
+// only while its matchup advantage (teamBattle.ts matchupAdvantage; 1 = even) is under this.
 export const THINKING: Record<Exclude<AiLevel, "easy">, Thinking> = {
-  normal: { rollouts: 12, depth: 5, noise: 0.01 },
-  hard:   { rollouts: 48, depth: 8, noise: 0 }, // (32 until 2026-11-24: too few to tell a hazard's cost from the noise)
-  master: { rollouts: 128, depth: 12, noise: 0 },
+  normal: { rollouts: 12, depth: 2, noise: 0.01, swapBelow: 0.6 },
+  hard:   { rollouts: 48, depth: 2, noise: 0, swapBelow: 1 }, // (32 rollouts until 2026-11-24: too few to tell a hazard's cost from the noise)
+  master: { rollouts: 128, depth: 2, noise: 0, swapBelow: 1 },
 };
+export const MAX_DEPTH = 2;
 
 export const AI_LEVEL_LABELS: Record<AiLevel, string> = { easy: "Easy", normal: "Normal", hard: "Hard", master: "Master" };
 
@@ -44,7 +56,7 @@ export function chooseAiReplacement(state: BattleState, key: SideKey, level: AiL
 }
 
 // ── Lookahead ─────────────────────────────────────────────────────
-function candidates(state: BattleState, key: SideKey): BattleAction[] {
+function candidates(state: BattleState, key: SideKey, t: Thinking): BattleAction[] {
   const side = state.sides[key];
   // (A foe's off-race codex move: it doesn't always think of it; if it's all it can afford, it does.)
   const me = activeOf(side);
@@ -55,7 +67,10 @@ function candidates(state: BattleState, key: SideKey): BattleAction[] {
   const acts: BattleAction[] = targets.length > 1
     ? moves.flatMap((s) => targets.map((target): BattleAction => ({ kind: "attack", skillName: s.name, target })))
     : moves.map((s) => ({ kind: "attack", skillName: s.name }));
-  for (const i of swapTargets(side)) acts.push({ kind: "swap", to: i });
+  // Swapping is an option only while it's losing the matchup on the field (and maySwap allows it); the
+  // lookahead then weighs it against hitting as before.
+  const them = activeOf(state.sides[other(key)]);
+  if (maySwap(state, key, them) && matchupAdvantage(me, them) < t.swapBelow) for (const i of swapTargets(side)) acts.push({ kind: "swap", to: i });
   if (moves.length === 0) acts.push({ kind: "pass" });
   return acts;
 }
@@ -193,7 +208,7 @@ function pickBest<T>(options: T[], score: (o: T) => number, noise: number): T {
 }
 
 function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
-  const options = candidates(state, key);
+  const options = candidates(state, key, t);
   if (options.length === 1) return options[0];
   return pickBest(options, (action) => {
     let total = 0;

@@ -290,7 +290,7 @@ account, kept entirely apart from Vouchee.
       surpass"; `SKILLS`, `SKILL_AI`, lib/pvp/rivalSim.ts): **poor** (Ash, Cinder: no utility moves, the Normal
       AI); **steady** (Ember, Grim, Onyx: utility moves valued at least `STEADY_UTILITY`, the Normal AI); **average**
       (Blaze, Frost, Hollow, Bramble, Flint: the Hard AI); **clever** (Dusk, Gale, Haze: as above); **champion** (Crag,
-      Drift: the **Master AI**, `THINKING.master` in lib/combat/thinkingAi.ts, 128 lookaheads 12 rounds deep, about
+      Drift: the **Master AI**, `THINKING.master` in lib/combat/thinkingAi.ts, 128 lookaheads, two rounds deep since 2026-12-06 (12 before), about
       0.5 s a turn on a laptop). For now they play with their Gold band rosters and clever teams (the user, 2026-12-02: "lets just finish them now"; the run below was stopped before they finished). Built to come: the champions are the Gold band **played further** (`BANDS.champion`,
       `CHAMPION_TARGET`, the same seeds): 300 scans, the Hydra beaten three times, then the **Minotaur** (the
       simulator's first 5-a-side dungeon, `MINOTAUR_TRIES`), for Legendary creatures and gear. Their ranked teams

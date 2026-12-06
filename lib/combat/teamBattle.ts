@@ -21,6 +21,23 @@ export { SWAP_ENERGY_RESTORE, MAX_ROUNDS } from "./battle";
 export const SWAP_WHEN_ADVANTAGE_BELOW = 0.5;
 // ...and a teammate's advantage, after taking the free hit, is at least this.
 export const SWAP_TO_ADVANTAGE_AT_LEAST = 1;
+// A creature that came in by choice fights at least this many rounds before the AI swaps again (the
+// user, 2026-12-06, after ranked matches of "constant swapping... they even wind up a mega smash and
+// then swap": every AI, greedy or thinking, and the thinking AI's imagined futures too).
+export const SWAP_COOLDOWN = 3;
+
+// Whether the AI may swap its active creature out by choice right now. Never: within SWAP_COOLDOWN
+// rounds of its last swap; while it's wound up or locked into a move (the swap would throw the wind-up
+// away); when its best hit knocks the foe out this round (the user: "they could have hit me for a basic
+// attack and killed me"); or when it's sealed in (swapTargets is empty).
+export function maySwap(state: BattleState, key: SideKey, them: Fighter): boolean {
+  const s = state.sides[key], me = activeOf(s);
+  if (swapTargets(s).length === 0) return false;
+  if (state.round - s.lastSwapRound < SWAP_COOLDOWN) return false;
+  if (me.statuses.some((st) => st.id === "charged" || st.id === "locked")) return false;
+  if (expectedDamage(me, them) >= them.hp) return false;
+  return true;
+}
 
 export type AiOptions = {
   canSwap: boolean;
@@ -81,10 +98,9 @@ export function aiChooseAction(state: BattleState, key: SideKey, opts: AiOptions
     : undefined;
   const them = targetIdx !== undefined ? foe.team[targetIdx] : activeOf(foe);
 
-  // A creature that just came in stays at least one round (stops ping-ponging).
-  // A sealed one (Dark Seal, Pin Down, Impale) can't swap out at all.
-  const justSwapped = s.lastSwapRound === state.round;
-  if (opts.canSwap && !justSwapped && swapTargets(s).length > 0 && matchupAdvantage(me, them) < (opts.swapWhenBelow ?? SWAP_WHEN_ADVANTAGE_BELOW)) {
+  // A creature that came in stays SWAP_COOLDOWN rounds (stops ping-ponging), and one that can finish the
+  // foe, or is wound up, hits (maySwap). A sealed one (Dark Seal, Pin Down, Impale) can't swap out at all.
+  if (opts.canSwap && maySwap(state, key, them) && matchupAdvantage(me, them) < (opts.swapWhenBelow ?? SWAP_WHEN_ADVANTAGE_BELOW)) {
     const best = bestReplacement(s, them, true);
     if (best && best.adv >= (opts.swapToAtLeast ?? SWAP_TO_ADVANTAGE_AT_LEAST)) return { kind: "swap", to: best.index };
   }

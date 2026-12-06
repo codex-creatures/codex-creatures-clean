@@ -5,7 +5,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { createBattle, resolveRound, type BattleAction } from "../lib/combat/battle";
 import { buildFighter } from "../lib/combat/loadout";
 import { CREATURE_BY_ID } from "../lib/creatures/creatureData";
-import { entryCost, foeSwapChance, chooseAiAction, HAZARD_LAY_BONUS, DEBUFF_BONUS } from "../lib/combat/thinkingAi";
+import { entryCost, foeSwapChance, chooseAiAction, HAZARD_LAY_BONUS, DEBUFF_BONUS, THINKING, MAX_DEPTH, type AiLevel } from "../lib/combat/thinkingAi";
+import { SWAP_COOLDOWN, maySwap } from "../lib/combat/teamBattle";
 
 const fighter = (id: string, moves: string[]) => buildFighter(CREATURE_BY_ID[id], { melee: 20, ranged: 20, magic: 20 }, { mDef: 5, rDef: 5, magDef: 5 }, moves);
 const big = <T extends { maxHp: number; hp: number }>(f: T) => ({ ...f, maxHp: 1000, hp: 1000 });
@@ -88,5 +89,59 @@ describe("the thinking AI weighs entry hazards and likely swaps", () => {
     }
     expect(swapsLosing).toBeGreaterThanOrEqual(7);
     expect(swapsWinning).toBeLessThanOrEqual(1);
+  });
+});
+
+// The user, 2026-12-06, after ranked matches: "constant swapping from the AI... they even wind up a mega smash and
+// then swap. They could have hit me for a basic attack and killed me... AI predicts the next move, not 8 ahead, at
+// most the 2nd move ahead... lower level AI should swap less."
+describe("swapping is the exception, and the AI looks two moves ahead at most", () => {
+  const tank = (melee: number) => big(buildFighter(CREATURE_BY_ID.moss_wolf, { melee, ranged: melee, magic: melee }, { mDef: 100, rDef: 100, magDef: 100 }, ["Strike"]));
+  const losing = () => createBattle([tank(22)], [tank(20), tank(24)]); // B's tank loses the race slowly; its teammate wins it
+  const LEVELS: AiLevel[] = ["easy", "normal", "hard", "master"];
+  const swapsOf = (make: () => ReturnType<typeof createBattle>, level: AiLevel, n = 8) => { let k = 0; for (let i = 0; i < n; i++) if (chooseAiAction(make(), "B", level).kind === "swap") k++; return k; };
+
+  it("every level plays out at most two rounds", () => {
+    for (const t of Object.values(THINKING)) expect(t.depth).toBeLessThanOrEqual(MAX_DEPTH);
+    expect(MAX_DEPTH).toBe(2);
+  });
+
+  it("never swaps when its hit knocks the foe out this round, even about to fall itself", () => {
+    // The Cave Bat at 1 HP, the Glob at 5; the bat is faster, so the Glob is losing the matchup, but one Strike wins it.
+    // (createBattle starts everyone at full: the HP is set after.)
+    const make = () => {
+      const s = createBattle([big(fighter("cave_bat", ["Strike"]))], [big(fighter("glob", ["Strike"])), big(fighter("moss_wolf", ["Strike"]))]);
+      s.sides.A.team[0].hp = 1; s.sides.B.team[0].hp = 5;
+      return s;
+    };
+    expect(maySwap(make(), "B", make().sides.A.team[0])).toBe(false);
+    for (const level of LEVELS) expect(swapsOf(make, level, 4)).toBe(0);
+  });
+
+  it("wound up for a Mega Smash, it smashes instead of swapping", () => {
+    const make = () => {
+      const s = createBattle([big(fighter("cave_bat", ["Strike"]))], [big(fighter("moss_wolf", ["Strike", "Mega Smash"])), big(fighter("glob", ["Strike"]))]);
+      s.sides.B.team[0].hp = 60; // (losing the matchup)
+      s.sides.B.team[0].statuses = [{ id: "charged", rounds: 3, move: "Mega Smash" }];
+      return s;
+    };
+    expect(maySwap(make(), "B", make().sides.A.team[0])).toBe(false);
+    for (const level of LEVELS) {
+      const a = chooseAiAction(make(), "B", level);
+      expect(a).toEqual({ kind: "attack", skillName: "Mega Smash" });
+    }
+  });
+
+  it(`a creature that came in by choice fights ${SWAP_COOLDOWN} rounds before it may swap again, even losing the race`, () => {
+    const soon = () => { const s = losing(); s.round = 10; s.sides.B.lastSwapRound = 10 - (SWAP_COOLDOWN - 1); return s; };
+    const later = () => { const s = losing(); s.round = 10; s.sides.B.lastSwapRound = 10 - SWAP_COOLDOWN; return s; };
+    for (const level of LEVELS) expect(swapsOf(soon, level, 4)).toBe(0);
+    expect(swapsOf(later, "hard")).toBeGreaterThanOrEqual(7);
+  });
+
+  it("Normal swaps less than Hard: it stays in a race it's only slowly losing", () => {
+    expect(THINKING.normal.swapBelow).toBeLessThan(THINKING.hard.swapBelow);
+    expect(swapsOf(losing, "normal")).toBeLessThanOrEqual(1);
+    expect(swapsOf(losing, "easy")).toBe(0);
   });
 });

@@ -143,6 +143,14 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   `RACE_WEIGHT`): the user watched a ranked rival's tank sit in a 40-round slugfest it was slowly losing ("everyone
   can see I'd win if we both just spam basic moves"), because eight rounds of chip damage weighed less than the
   swap penalty. Now it swaps to a teammate that wins the race, and still stays in one it's winning.
+  **Since 2026-12-06 every level looks two rounds ahead at most** (`THINKING.depth` 2; 5, 8 and 12 before) and
+  **swapping is the exception** (the user, after ranked matches of "constant swapping... they even wind up a mega
+  smash and then swap... I think we should make it so that AI predicts the next move, not 8 ahead, at most the 2nd
+  move ahead, so I can plan what creature comes in and what move it would use"): a swap is only weighed while it's
+  losing the matchup on the field (`swapBelow`: Normal under 0.6, Hard and Master under 1, "lower level AI should
+  swap less"), and never within `SWAP_COOLDOWN` 3 rounds of its last swap, while wound up or locked into a move, or
+  when its best hit knocks the foe out this round (`maySwap`, lib/combat/teamBattle.ts: the greedy AI and the
+  imagined futures follow the same rules). The race's long end is still seen through `raceEnd`.
 - ✅ **Enemies' moves** (`enemyMoves`, `ENEMY_MOVE_LEVELS` in lib/dungeon/run.ts): its core moves,
   as yours (and now and then a rare cripple move it was born with). From Lv 5 a hybrid's empty
   fourth slot holds its second style's heavy move. (Until 2026-11-12 foes drew more of their race
