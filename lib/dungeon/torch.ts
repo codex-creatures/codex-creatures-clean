@@ -148,7 +148,7 @@ export const SCONCE_LIT_SHARE = 0.2;  // of the rest are already burning 🧪
 export const SCONCE_RADIUS = 4;       // tiles a sconce lights 🧪
 // Things that give off light of their own (world version 24): a vending machine till it's sold out (its own coloured light,
 // lib/dungeon/vend.ts) and a lever's glowing knob (lib/dungeon/vault.ts). The tiles each lights, or 0. 🧪
-export const VENDOR_RADIUS = 3, LEVER_RADIUS = 1.5;
+export const VENDOR_RADIUS = 3.5, LEVER_RADIUS = 1.5;
 export const thingLight = (t: { def: string; open: boolean }) => (t.def === "vendor" ? (t.open ? 0 : VENDOR_RADIUS) : t.def === "lever" ? LEVER_RADIUS : 0);
 export const IGNITE_REACH = TORCH_RADIUS / 2;
 export const SCONCE_SEEN = 12;        // tiles: a burning sconce in sight this close shows you what it lights

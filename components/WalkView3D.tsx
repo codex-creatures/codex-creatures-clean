@@ -913,7 +913,8 @@ export const VENDOR = {
   lamps: [[0.385, 1.29], [0.385, 1.1], [0.385, 0.9]] as [number, number][], lamp: [0.0625, 0.125],
   inner: { size: [0.85, 0.5] as [number, number], swing: 0.2, opacity: 0.8 }, // the glows in the glass, and how far they slide (kept inside the window)
   selfLit: 0.42,                                                      // its own light on its cabinet: the tint never darker than this while it's lit
-  halo: { size: 1.6, spread: 0.2, opacity: 0.12 },                   // the spill in front (on the floor, its light does the rest: COOL_LIGHT)
+  halo: { size: 2.6, opacity: 0.35 },                                // one spill in front of the glass, in the colour it's giving off just then
+  pool: { radius: 1.8, out: 1.1, strength: 0.4 },                    // …and a soft round pool of it on the floor, `out` tiles in front (its light, COOL_LIGHT, reaches further)
   turn: 1.2,                                                          // lamps: a step a second; glows: radians a second
 };
 export const VENDOR_LIGHTS = ["#b36cff", "#f1c343", "#4fa8ff"]; // purple, gold, blue (the user)
@@ -958,8 +959,11 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       if (lamp) { const c = new THREE.Color(VENDOR_LIGHTS[(i + Math.floor(t * VENDOR.turn)) % VENDOR_LIGHTS.length]); if (sold) c.set("#15131a"); matOf(lamp).color.copy(c); }
       const ph = t * VENDOR.turn + (i * TAU) / 3, sn = Math.sin(ph), k = 0.7 + 0.3 * Math.cos(ph); // (brightest as it passes the middle)
       const a = mesh(`inner${i}`); if (a) { a.position.y = g.y + VENDOR.inner.swing * sn; matOf(a).opacity = sold ? 0 : VENDOR.inner.opacity * k; }
-      const h = mesh(`halo${i}`); if (h) { h.position.y = g.y + VENDOR.halo.spread * sn; h.position.x = g.x + VENDOR.halo.spread * Math.cos(ph) * 0.5; matOf(h).opacity = sold ? 0 : VENDOR.halo.opacity * k; }
     }
+    // The halo and the pool: one colour, the blend it's giving off just now (vendorGlowNow), so they read as its colour, not white.
+    const now = vendorGlowNow(t), h = mesh("halo"), pool = mesh("pool");
+    if (h) { matOf(h).color.copy(now); matOf(h).opacity = sold ? 0 : VENDOR.halo.opacity; }
+    if (pool) { matOf(pool).color.copy(now); matOf(pool).opacity = sold ? 0 : VENDOR.pool.strength * (0.9 + 0.1 * Math.sin(t * 2.5)); }
   });
   const [lw, lh] = VENDOR.lamp, front = VENDOR.d / 2;
   // Its own light falls on it: in a dark room the cabinet and its window frame still show round the glow.
@@ -981,7 +985,11 @@ export function VendingMachine({ on, sold, stretch, colour }: { on: boolean; sol
       {/* In the glass: three colours sliding past each other. */}
       {VENDOR_LIGHTS.map((c, i) => glow(`inner${i}`, VENDOR.inner.size[0], VENDOR.inner.size[1], c, front + 0.015, VENDOR.inner.opacity))}
       {/* Spilling out in front. */}
-      {VENDOR_LIGHTS.map((c, i) => glow(`halo${i}`, VENDOR.halo.size, VENDOR.halo.size, c, front + 0.03, VENDOR.halo.opacity))}
+      {glow("halo", VENDOR.halo.size, VENDOR.halo.size, VENDOR_LIGHTS[0], front + 0.03, VENDOR.halo.opacity)}
+      {/* On the floor in front: a soft round pool of its colour, fading out (never a hard edge). */}
+      <mesh name="pool" raycast={() => null} position={[VENDOR.glass.x, 0.014, front + VENDOR.pool.out]} rotation={[-Math.PI / 2, 0, 0]} scale={[VENDOR.pool.radius * 2, VENDOR.pool.radius * 2, 1]} renderOrder={1}>
+        <planeGeometry /><meshBasicMaterial map={GLOW_TEX()} color={VENDOR_LIGHTS[0]} transparent opacity={VENDOR.pool.strength} depthWrite={false} blending={THREE.AdditiveBlending} />
+      </mesh>
     </group>
   );
 }
@@ -1360,7 +1368,7 @@ export function stoneUniforms() {
 // The cool lights' colour as it lands this frame (the vending machine's turning colours, vendorGlowRgb), and how it lands:
 // `power` beside a flame's STONE.fire, and the colour only `tint` of the way from a neutral stone light to the machine's
 // (the user, 2026-12-06: at full strength and full colour it painted the floor in solid blocks).
-const COOL_LIGHT = { power: 0.45, tint: 0.5, neutral: 0.85 };
+const COOL_LIGHT = { power: 1, tint: 0.9, neutral: 0.85 };
 let COOL_NOW: [number, number, number] = [1, 1, 1];
 // The light's colour where a sprite stands (Stone), as the floor under it (stone.ts shadeAt).
 function stoneShade(f: LightField | null, fade: Float32Array | null, w: number, x: number, y: number): THREE.Color {
