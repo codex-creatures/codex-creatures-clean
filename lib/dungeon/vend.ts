@@ -11,7 +11,7 @@
 //   gone when the run ends (run.ts endRun), never in the haul, and works only while it's in your bag.
 // - A potion, shown before you pay, drunk on the spot: Frenzy (your creatures deal and take
 //   FRENZY more for the rest of the run), a Full Heal (everyone standing back to full), or Extreme
-//   Prejuice (the race chart cuts both ways twice as hard for the rest of the run: effective hits do
+//   Predijuice (the race chart cuts both ways twice as hard for the rest of the run: effective hits do
 //   VEND_RACE.strong, resisted ones VEND_RACE.resisted, for your creatures and the foes alike).
 // Rolled from the run's seed and each room's id (walkRun.ts startWalkRun), so nothing else the run
 // rolls moves. Pure rules; the screen's side is app/dungeon/page.tsx (walkVend and the buys) and
@@ -39,7 +39,7 @@ export const VEND_PRICES = {
 export const RITUAL_COST = 0.2;    // share of max HP the donor pays (the user)
 export const RITUAL_WEAKER = 0.2;  // share of its damage the revived creature loses for the run (the user)
 export const FRENZY = 0.3;         // Frenzy: more dealt, and more taken (the user)
-export const VEND_RACE = { strong: 2, resisted: 0.5 }; // Extreme Prejuice: the race chart's multipliers (the user: double, and half)
+export const VEND_RACE = { strong: 2, resisted: 0.5 }; // Extreme Predijuice: the race chart's multipliers (the user: double, and half)
 export const HORSESHOE_GOLD = 1.5; // the Lucky Horseshoe: gold from sacks, chests and stashes (the user: 50% extra)
 export const GLASSES_PRECISE = 2;  // the Magnified Glasses: times the chance of a precise hit (the user: doubles)
 export const SUNGLASSES_REACH = 0.7; // 🧪 the Enchanted Sunglasses: how far your torch reaches
@@ -48,10 +48,22 @@ export const HATS_ROUNDS = 10;     // (a cap on celebrations following celebrati
 export const NUGGET_PRICE = 500;   // the Golden Nugget sells for this at a merchant (the user)
 
 export type VendPotion = "frenzy" | "heal" | "prejuice";
-export const VEND_POTIONS: Record<VendPotion, { name: string; icon: string; desc: string }> = {
-  frenzy:   { name: "Frenzy Potion", icon: "🧪", desc: `Your creatures deal ${Math.round(FRENZY * 100)}% more damage, and take ${Math.round(FRENZY * 100)}% more, for the rest of this run.` },
-  heal:     { name: "Full Heal Potion", icon: "⚗️", desc: "Every creature of yours still standing is healed to full." },
-  prejuice: { name: "Extreme Prejuice", icon: "🍹", desc: `For the rest of this run the race chart cuts twice as deep, for everyone: effective hits do ×${VEND_RACE.strong}, resisted ones ×${VEND_RACE.resisted}.` },
+// desc: the one line on its row; detail: the whole story, behind the row's "i" (the user, 2026-12-06: "reduce the
+// text on items to stop over explaining, just add an i button"). (The key `prejuice` stays: it's in saved runs and
+// the sprite's name; the user renamed it Extreme Predijuice, 2026-12-06.)
+export const VEND_POTIONS: Record<VendPotion, { name: string; icon: string; desc: string; detail: string }> = {
+  frenzy:   { name: "Frenzy Potion", icon: "🧪", desc: "Your creatures hit harder, and take more. This run.", detail: `Your creatures deal ${Math.round(FRENZY * 100)}% more damage, and take ${Math.round(FRENZY * 100)}% more, for the rest of this run.` },
+  heal:     { name: "Full Heal Potion", icon: "⚗️", desc: "Everyone still standing, back to full health.", detail: "Every creature of yours still standing is healed to full health, on the spot." },
+  prejuice: { name: "Extreme Predijuice", icon: "🍹", desc: "The race chart cuts twice as deep, for everyone. This run.", detail: `For the rest of this run the race chart cuts twice as deep, for your creatures and the foes alike: effective hits do ×${VEND_RACE.strong}, resisted ones ×${VEND_RACE.resisted}.` },
+};
+// The machine's other two rows, the same way.
+export const VEND_RITUAL = {
+  name: "Reanimate Ritual", desc: "Donate health from an alive creature to reanimate a fallen one.",
+  detail: `A knocked-out creature of yours comes back at full health, but hits ${Math.round(RITUAL_WEAKER * 100)}% less hard for the rest of this run. Another of your creatures, still standing, pays ${Math.round(RITUAL_COST * 100)}% of its max health for it (never below 1 HP). You pick who comes back, and who pays.`,
+};
+export const VEND_BOX = {
+  name: "Mystery Box", desc: "Something for your bag. This run only.",
+  detail: "One of seven trinkets, at equal odds: it goes in your bag and works from there, and it's gone when the run ends. The price says nothing about what's inside. No refunds.",
 };
 export const VEND_POTION_KEYS = Object.keys(VEND_POTIONS) as VendPotion[];
 

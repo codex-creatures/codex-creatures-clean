@@ -9,6 +9,7 @@ import { calcDamage, type Fighter } from "../lib/combat/engine";
 import { buildFighter } from "../lib/combat/loadout";
 import { CREATURE_BY_ID, MOVE_BY_NAME } from "../lib/creatures/creatureData";
 import { xpToNext } from "../lib/creatures/levels";
+import { seeded as seededText } from "../lib/creatures/soulStones";
 import {
   VEND_CHANCE, VEND_START, VEND_PRICES, VEND_POTION_KEYS, TRINKET_KEYS, RITUAL_COST, RITUAL_WEAKER, FRENZY, VEND_RACE, HORSESHOE_GOLD, GLASSES_PRECISE, SUNGLASSES_REACH, HATS_SHARE, NUGGET_PRICE,
   rollPrice, rollVend, addVendors, vendLit, vendSell, ritual, ritualFallen, ritualDonors, drinkVend, vendMods, trinketDrop, trinketsIn, hasTrinket, dropTrinkets, sackGold, torchDim, partyHats, nuggetDistance, nuggetLine, canLeave,
@@ -41,6 +42,21 @@ describe("the vending machine (world version 24)", () => {
     const seen = new Set<number>();
     for (let i = 0; i < 500; i++) seen.add(rollPrice(VEND_PRICES.box, rng));
     expect([...seen].sort((a, b) => a - b)).toEqual([100, 150, 200, 250, 300, 350, 400, 450, 500]);
+  });
+
+  it("the potion and the prize differ from machine to machine, run to run (the user, 2026-12-06: five machines, all the one potion)", () => {
+    // Through the game's own seeded stream (seeded from the run's seed and the room's id), as walkRun.ts rolls them.
+    const kinds: Record<string, number> = {}, prizes: Record<string, number> = {};
+    let n = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      const map = { start: "s", boss: "z", nodes: {} };
+      const rooms: Record<string, Room> = Object.fromEntries(Array.from({ length: 30 }, (_, i) => [`r${i}`, { kind: "easy" as const, done: false }]));
+      const out = addVendors(map as never, rooms, null, seed * 2654435761 % 1e9, seededText);
+      for (const r of Object.values(out.rooms)) if (r.vend) { kinds[r.vend.kind] = (kinds[r.vend.kind] ?? 0) + 1; prizes[r.vend.prize] = (prizes[r.vend.prize] ?? 0) + 1; n++; }
+    }
+    expect(n).toBeGreaterThan(500);
+    for (const k of VEND_POTION_KEYS) expect((kinds[k] ?? 0) / n).toBeGreaterThan(0.25);
+    for (const k of TRINKET_KEYS) expect((prizes[k] ?? 0) / n).toBeGreaterThan(0.08);
   });
 
   it("never stands in the boss's lair, and the entrance gets a room of its own to hold one", () => {
