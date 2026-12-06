@@ -47,7 +47,7 @@ import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rock
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
-import { PropRecipe3D } from "@/components/PropRecipe3D";
+import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
@@ -1028,8 +1028,8 @@ export function PocketBars({ x, y, gate, open, stretch, colour }: { x: number; y
   const frame = recipeOf(gate ? "pocket-gate" : "pocket-bars"), pitch = Math.acos(Math.min(1, 1 / stretch));
   return (
     <group position={[x, 0, y]}>
-      {frame && <PropRecipe3D recipe={frame} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} />}
-      {gate && leaf && <group ref={hinge} position={GATE.hinge}><PropRecipe3D recipe={leaf} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} /></group>}
+      {frame && <PropRecipe3D recipe={frame} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} />}
+      {gate && leaf && <group ref={hinge} position={GATE.hinge}><PropRecipe3D recipe={leaf} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} /></group>}
     </group>
   );
 }
@@ -1039,13 +1039,12 @@ export function PocketBars({ x, y, gate, open, stretch, colour }: { x: number; y
 // 3D props are (lib/props/recipes/lever.json, the plate; lever-arm.json, the arm and its red knob; see them in
 // /lab/pocket), every face pixel art at 48 a unit. The arm turns about the axle across the slot: standing up, leaning a
 // little out, till it's pulled, then down and out towards you (from the game's camera both read as a big move: up the
-// screen, then down it). The knob's red is never darker than its picture (its parts glow) and lights the iron round it a
-// little (`knobLight`), and the lever lights the floor by it (torch.ts LEVER_RADIUS). The plate is a block a third of a
+// screen, then down it). The knob's red is never darker than its picture (its parts glow), and the lever gives off a
+// little light (torch.ts LEVER_RADIUS) that falls on the floor and on its own iron, pixel by pixel (PropRecipe3D `field`). The plate is a block a third of a
 // tile deep: nearer the wall than that, the wall hid it. `pivot`: the axle in the plate's recipe; `top`: the knob's top
 // from it; `up` and `down`: the arm's turn out from upright, locked and pulled.
 const LEVER = { pivot: [0, 32 / (48 * Math.cos(DEFAULT_PITCH)), 21 / 48] as [number, number, number], top: 46 / 48, up: (12 * Math.PI) / 180, down: (140 * Math.PI) / 180,
-  ease: 6, knobLight: [0.14, 0.07, 0.04] as [number, number, number] };
-const KNOB_LIGHT = new THREE.Color(...LEVER.knobLight);
+  ease: 6 };
 export function BigLever({ x, y, down, stretch, colour }: { x: number; y: number; down: boolean; stretch: number; colour?: () => THREE.Color }) {
   const arm = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
@@ -1053,13 +1052,11 @@ export function BigLever({ x, y, down, stretch, colour }: { x: number; y: number
     if (g) g.rotation.x += (to - g.rotation.x) * Math.min(1, dt * LEVER.ease);
   });
   const plate = recipeOf("lever"), handle = recipeOf("lever-arm"), pitch = Math.acos(Math.min(1, 1 / stretch));
-  const lit = useMemo(() => new THREE.Color(), []);
-  const tint = colour && (() => lit.copy(colour()).add(KNOB_LIGHT));
   return (
     <group position={[x, 0, y]}>
-      {plate && <PropRecipe3D recipe={plate} pitch={pitch} stretch={stretch} tint={tint} lit={!tint} />}
+      {plate && <PropRecipe3D recipe={plate} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} />}
       <group ref={arm} position={LEVER.pivot} rotation={[down ? LEVER.down : LEVER.up, 0, 0]}>
-        {handle && <PropRecipe3D recipe={handle} pitch={pitch} stretch={stretch} tint={tint} lit={!tint} />}
+        {handle && <PropRecipe3D recipe={handle} pitch={pitch} stretch={stretch} tint={colour} lit={!colour} field={!!colour} />}
       </group>
     </group>
   );
@@ -1327,7 +1324,7 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
   const rememberRef = useRef<Uint8Array | null>(null);
   // The light grid and what you've seen, as textures (written into each frame, so kept in a ref).
   const grids = useRef<{ light: THREE.DataTexture; seen: THREE.DataTexture } | null>(null);
-  useEffect(() => () => { grids.current?.light.dispose(); grids.current?.seen.dispose(); }, []);
+  useEffect(() => () => { grids.current?.light.dispose(); grids.current?.seen.dispose(); FIELD.uFOn.value = 0; FIELD.uFLight.value = FIELD.uFSeen.value = null; }, []);
   // The shader, made on the first frame and put on the mesh then (its settings change every frame, so it lives in refs).
   const uni = useRef(stoneUniforms());
   const mat = useRef<THREE.ShaderMaterial | null>(null), mesh = useRef<THREE.Mesh>(null);
@@ -1384,6 +1381,10 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
       fillGrid(tex.seen, s.fade, s.shown);
       fadeRef.current = s.fade;
     }
+    // The 3D props' light, pixel by pixel (PropRecipe3D FIELD): the same grid, seen map and colours as the rock's.
+    FIELD.uFOn.value = 1; FIELD.uFLight.value = tex.light; FIELD.uFSeen.value = tex.seen; FIELD.uFPlan.value.copy(u.uPlan.value); FIELD.uFWin.value.copy(u.uWin.value);
+    FIELD.uFRemember.value = u.uRemember.value; FIELD.uFGain.value = u.uGain.value;
+    FIELD.uFWarm.value.copy(u.uWarm.value); FIELD.uFFlame.value.copy(u.uFlame.value); FIELD.uFCool.value.copy(u.uCool.value);
   });
   if (!geo) return null;
   return <mesh ref={mesh} geometry={geo} raycast={() => null} />;

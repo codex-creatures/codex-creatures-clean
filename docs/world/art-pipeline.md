@@ -118,6 +118,11 @@ Until it's saved, a recipe's changes are a draft in that browser only: on anothe
   till it's reset to the file; till Save (stage 4), Copy JSON gives the recipe to paste over its file (`formatRecipe`).
 - **Drawing** (`components/PropRecipe3D.tsx`): each face a flat polygon (the crop read in the shader, the lean
   as Props3D's `leaned`), unlit and tinted by the light where it stands as the game's 3D things are.
+  **In the Labyrinth's Stone view, lit pixel by pixel** (`field`, 2026-12-07, the user: "they light up unit by unit, not by
+  closest to the light"): each pixel takes the light at its own place in the world from the rock's light grid (`FIELD`, filled
+  in by WalkView3D StoneRock; the same sum as stone.ts `shadeAt`), so a prop falls off across itself as the floor does;
+  glowing faces and outlines don't. Used by the vending machine, the camp's cage, the lever and the pocket's bars; the labs,
+  with no light grid, still tint the whole prop.
   **In the game a prop's faces are gathered** (`lib/props/batch.ts` `batchFaces`, 2026-11-23): faces that share
   a picture and are drawn the same way (front, inside out or both sides; lit or plain) are one drawing, each
   face's crop, repeat and own colour carried on its corners; only a moving face (`anim`) is drawn on its own. A

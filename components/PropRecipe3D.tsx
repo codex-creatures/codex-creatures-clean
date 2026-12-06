@@ -19,6 +19,44 @@ import { batchFaces, type FaceBatch } from "@/lib/props/batch";
 
 export type Tint = () => THREE.Color;
 
+// The Labyrinth's light, pixel by pixel (the user, 2026-12-07: "they light up unit by unit, not by closest to the light"):
+// the light grid, what you've seen and the light's colours, as the rock's shader has them (WalkView3D StoneRock fills these
+// in each frame). A prop drawn with `field` works out its light at each pixel from where that pixel is in the world, by
+// the same sum the game tints standing things with (lib/render3d/stone.ts shadeAt), so a prop is brighter on its side
+// nearer a light and falls off across itself as the floor beside it does, instead of taking one colour for all of it.
+// `uFOn`: 1 while the Labyrinth's view is drawing and keeping them up to date; elsewhere (the labs) a `field` prop is
+// tinted all over as before.
+export const FIELD = {
+  uFOn: { value: 0 }, uFLight: { value: null as THREE.Texture | null }, uFWin: { value: new THREE.Vector3() }, uFSeen: { value: null as THREE.Texture | null },
+  uFPlan: { value: new THREE.Vector2(1, 1) }, uFRemember: { value: 0 }, uFGain: { value: 1 },
+  uFWarm: { value: new THREE.Vector3(1, 1, 1) }, uFFlame: { value: new THREE.Vector3(1, 1, 1) }, uFCool: { value: new THREE.Vector3(1, 1, 1) },
+};
+// (Its shader: the world position before the lean, as the rock's, so the light stays on the thing while the picture
+// leans; the light sampled from the grid there, dimmed by what you've seen, then turned from the rock's sRGB numbers into
+// the material's linear ones.)
+const FIELD_VERT = "out vec3 vFieldWorld;\n";
+const FIELD_VERT_MAIN = "vFieldWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;\n";
+const FIELD_FRAG = `in vec3 vFieldWorld;
+uniform sampler2D uFLight; uniform vec3 uFWin; uniform sampler2D uFSeen; uniform vec2 uFPlan; uniform float uFRemember; uniform float uFGain;
+uniform vec3 uFWarm; uniform vec3 uFFlame; uniform vec3 uFCool; uniform float uFOn;
+vec3 fieldLinear(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }
+vec3 fieldShade() {
+  if (uFOn < 0.5) return vec3(1.0);
+  vec2 q = vFieldWorld.xz, lu = (q - uFWin.xy) / uFWin.z;
+  vec3 l = (lu.x < 0.0 || lu.y < 0.0 || lu.x > 1.0 || lu.y > 1.0) ? vec3(0.0) : texture2D(uFLight, lu).rgb;
+  float sum = l.r + l.g + l.b, fade = texture2D(uFSeen, (q + 0.5) / uFPlan).r;
+  return fieldLinear(max((vec3(uFRemember) + sum * uFGain * (uFWarm * l.r + uFFlame * l.g + uFCool * l.b) / max(sum, 0.0001)) * fade, 0.0));
+}
+`;
+// Adds the field to a material's shader (after its picture is read: the light multiplies it).
+function withField(sh: THREE.WebGLProgramParametersWithUniforms) {
+  Object.assign(sh.uniforms, FIELD);
+  // (Both of this file's vertex shaders work out the world position before leaning it: the field reads it there.)
+  const at = "vec4 mvPosition = modelMatrix * vec4(transformed, 1.0);";
+  sh.vertexShader = FIELD_VERT + sh.vertexShader.replace(at, FIELD_VERT_MAIN + at);
+  sh.fragmentShader = FIELD_FRAG + sh.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\ndiffuseColor.rgb *= fieldShade();");
+}
+
 // The material's shader: the lean (as Props3D's `leaned`), and the picture read from the face's crop (whole
 // numbers of the texture coordinates are the crop's edges, so "tile" repeats it and "fill" shows it once).
 // (Seconds, for the faces that move: one clock for them all.)
@@ -51,8 +89,9 @@ const SWIRL_GLSL = `
   }`;
 // `lit` (the review lab's, the user 2026-11-19: "lighting gives it depth"): faces that take the scene's lights
 // (Lambert), not the game's flat tint. Glowing faces and outlines are never lit.
-function faceMaterial(f: FacePoly, lit: boolean): THREE.MeshBasicMaterial | THREE.MeshLambertMaterial {
-  const art = f.art, Mat = lit && !f.glow && !f.hull ? THREE.MeshLambertMaterial : THREE.MeshBasicMaterial;
+// `field`: lit pixel by pixel by the Labyrinth's light (FIELD), unless it glows or is an outline.
+function faceMaterial(f: FacePoly, lit: boolean, field = false): THREE.MeshBasicMaterial | THREE.MeshLambertMaterial {
+  const art = f.art, Mat = lit && !f.glow && !f.hull ? THREE.MeshLambertMaterial : THREE.MeshBasicMaterial, byField = field && !f.glow && !f.hull;
   const m = new Mat({
     map: art.kind === "art" ? texture(art.src) : null, color: art.kind === "colour" ? art.colour : "#ffffff",
     vertexColors: true, alphaTest: 0.5, side: f.hull || f.inside ? THREE.BackSide : f.twoSided ? THREE.DoubleSide : THREE.FrontSide,
@@ -74,8 +113,9 @@ function faceMaterial(f: FacePoly, lit: boolean): THREE.MeshBasicMaterial | THRE
         diffuseColor *= sampledDiffuseColor;
       #endif
       ${swirl ? `diffuseColor.rgb = ${ripple ? "rippleAt" : "swirlAt"}(vFaceUv, uCells, uTime);` : ""}`);
+    if (byField) withField(sh);
   };
-  m.customProgramCacheKey = () => `propRecipe${swirl ? `:${art.anim}` : ""}${Mat === THREE.MeshLambertMaterial ? ":lit" : ""}`;
+  m.customProgramCacheKey = () => `propRecipe${swirl ? `:${art.anim}` : ""}${Mat === THREE.MeshLambertMaterial ? ":lit" : ""}${byField ? ":field" : ""}`;
   return m;
 }
 
@@ -114,14 +154,14 @@ function reuse(before: Map<string, { f: FacePoly; sig: string }>, faces: FacePol
   for (const k of [...before.keys()]) if (!faces.some((f) => f.key === k)) before.delete(k);
   return out;
 }
-const Face = memo(function Face({ f, tint, picked, onPick, lit }: { f: FacePoly; tint?: Tint; picked: boolean; onPick?: Pick; lit: boolean }) {
+const Face = memo(function Face({ f, tint, picked, onPick, lit, field = false }: { f: FacePoly; tint?: Tint; picked: boolean; onPick?: Pick; lit: boolean; field?: boolean }) {
   const geo = useMemo(() => faceGeometry(f, lit), [f, lit]);
-  const mat = useMemo(() => faceMaterial(f, lit), [f, lit]);
+  const mat = useMemo(() => faceMaterial(f, lit, field), [f, lit, field]);
   useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
   const base = useMemo(() => baseOf(f), [f]);
   const ref = useRef<THREE.Mesh>(null);
   // (Lit, the lights shade it; a tint given as well, as the Den gives, still multiplies in the light where it stands.)
-  useFrame(() => { TIME.value = performance.now() / 1000; if (ref.current) paint(ref.current.material as THREE.MeshBasicMaterial, base, f.glow || !!f.hull || (lit && !tint), tint ? tint() : WHITE, picked && !f.hull); });
+  useFrame(() => { TIME.value = performance.now() / 1000; if (ref.current) paint(ref.current.material as THREE.MeshBasicMaterial, base, f.glow || !!f.hull || (lit && !tint) || (field && FIELD.uFOn.value > 0.5), tint ? tint() : WHITE, picked && !f.hull); });
   return onPick && !f.hull
     ? <mesh ref={ref} geometry={geo} material={mat} onClick={(e) => { e.stopPropagation(); onPick(f.part); }} />
     : <mesh ref={ref} geometry={geo} material={mat} raycast={() => null} />;
@@ -131,8 +171,8 @@ const Face = memo(function Face({ f, tint, picked, onPick, lit }: { f: FacePoly;
 // A drawing of many faces (lib/props/batch.ts): the same picture, lean and cut-out as a face drawn alone, each
 // face's crop of the picture (and whether it repeats) read from its corners, its own colour in its corners' colours.
 const SIDES = { front: THREE.FrontSide, back: THREE.BackSide, double: THREE.DoubleSide };
-function batchMaterial(b: FaceBatch, lit: boolean): THREE.MeshBasicMaterial | THREE.MeshLambertMaterial {
-  const Mat = lit && !b.plain ? THREE.MeshLambertMaterial : THREE.MeshBasicMaterial;
+function batchMaterial(b: FaceBatch, lit: boolean, field = false): THREE.MeshBasicMaterial | THREE.MeshLambertMaterial {
+  const Mat = lit && !b.plain ? THREE.MeshLambertMaterial : THREE.MeshBasicMaterial, byField = field && !b.plain;
   const m = new Mat({ map: b.src ? texture(b.src) : null, color: "#ffffff", vertexColors: true, alphaTest: 0.5, side: SIDES[b.side] });
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, PROP_LEAN);
@@ -147,8 +187,9 @@ function batchMaterial(b: FaceBatch, lit: boolean): THREE.MeshBasicMaterial | TH
         vec4 sampledDiffuseColor = texture2D(map, vec2(vCrop.x + f.x * vCrop.z, size.y - vCrop.y - vCrop.w + f.y * vCrop.w) / size);
         diffuseColor *= sampledDiffuseColor;
       #endif`);
+    if (byField) withField(sh);
   };
-  m.customProgramCacheKey = () => `propBatch${Mat === THREE.MeshLambertMaterial ? ":lit" : ""}`;
+  m.customProgramCacheKey = () => `propBatch${Mat === THREE.MeshLambertMaterial ? ":lit" : ""}${byField ? ":field" : ""}`;
   return m;
 }
 function batchGeometry(b: FaceBatch): THREE.BufferGeometry {
@@ -165,18 +206,19 @@ function batchGeometry(b: FaceBatch): THREE.BufferGeometry {
 const ownColour = (f: FacePoly): [number, number, number] => { const c = baseOf(f); return [c.r, c.g, c.b]; };
 // The whole prop: its faces worked out and gathered once (again only if the recipe or the camera's angle changes),
 // one drawing for each picture and kind, all tinted together each frame by the light where the prop stands.
-function Gathered({ recipe, pitch, stretch, tint, lit }: { recipe: Recipe; pitch: number; stretch: number; tint?: Tint; lit: boolean }) {
+function Gathered({ recipe, pitch, stretch, tint, lit, field }: { recipe: Recipe; pitch: number; stretch: number; tint?: Tint; lit: boolean; field: boolean }) {
   const { drawings, alone } = useMemo(() => {
     const g = batchFaces(recipe.parts.flatMap((p) => partFaces(p, { pitch, stretch })), { lit, colourOf: ownColour });
-    return { drawings: g.batches.map((b) => ({ key: b.key, plain: b.plain, geo: batchGeometry(b), mat: batchMaterial(b, lit) })), alone: g.alone };
-  }, [recipe, pitch, stretch, lit]);
+    return { drawings: g.batches.map((b) => ({ key: b.key, plain: b.plain, geo: batchGeometry(b), mat: batchMaterial(b, lit, field) })), alone: g.alone };
+  }, [recipe, pitch, stretch, lit, field]);
   useEffect(() => () => { for (const d of drawings) { d.geo.dispose(); d.mat.dispose(); } }, [drawings]);
   // (Lit with no tint, the review lab's, the lights alone shade it; a tint given as well, as the Den gives, multiplies in.)
-  useFrame(() => { const light = tint && tint(); for (const d of drawings) d.mat.color.copy(d.plain || !light ? WHITE : light); });
+  // (By the field, the shader lights each pixel: the colour stays white.)
+  useFrame(() => { const light = !(field && FIELD.uFOn.value > 0.5) && tint && tint(); for (const d of drawings) d.mat.color.copy(d.plain || !light ? WHITE : light); });
   return (
     <>
       {drawings.map((d) => <mesh key={d.key} geometry={d.geo} material={d.mat} raycast={() => null} />)}
-      {alone.map((f) => <Face key={f.key} f={f} tint={tint} picked={false} lit={lit} />)}
+      {alone.map((f) => <Face key={f.key} f={f} tint={tint} picked={false} lit={lit} field={field} />)}
     </>
   );
 }
@@ -190,13 +232,14 @@ const RecipePart = memo(function RecipePart({ part, pitch, stretch, tint, picked
 
 // The prop, standing at `at` (its origin, the middle of its foot), facing south. `picked`, `onPick`: the
 // builder's (the part picked, or null, and a tap on a part): given either, each face is drawn on its own.
-// `lit`: shaded by the scene's lights instead of tinted.
-export function PropRecipe3D({ recipe, at = [0, 0, 0], pitch, stretch, tint, picked, onPick, lit = false }: { recipe: Recipe; at?: [number, number, number]; pitch: number; stretch: number; tint?: Tint;
-  picked?: string | null; onPick?: Pick; lit?: boolean }) {
+// `lit`: shaded by the scene's lights instead of tinted. `field` (the Labyrinth's Stone view): lit pixel by pixel by
+// its light (FIELD) instead of tinted all over by `tint`.
+export function PropRecipe3D({ recipe, at = [0, 0, 0], pitch, stretch, tint, picked, onPick, lit = false, field = false }: { recipe: Recipe; at?: [number, number, number]; pitch: number; stretch: number; tint?: Tint;
+  picked?: string | null; onPick?: Pick; lit?: boolean; field?: boolean }) {
   return (
     <group position={at}>
       {recipe.halo && <Glow colour={recipe.halo.colour} radius={recipe.halo.radius} strength={recipe.halo.strength} />}
-      {picked === undefined && !onPick ? <Gathered recipe={recipe} pitch={pitch} stretch={stretch} tint={tint} lit={lit} />
+      {picked === undefined && !onPick ? <Gathered recipe={recipe} pitch={pitch} stretch={stretch} tint={tint} lit={lit} field={field} />
         : recipe.parts.map((p) => <RecipePart key={p.id} part={p} pitch={pitch} stretch={stretch} tint={tint} picked={p.id === picked} onPick={onPick} lit={lit} />)}
     </group>
   );

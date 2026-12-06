@@ -15,6 +15,7 @@ import { startWalkRun, walkInto, walkKeep, walkRoom } from "@/lib/dungeon/walkRu
 import { dungeonOf, type DungeonRun, type Room } from "@/lib/dungeon/run";
 import { pocketLoot } from "@/lib/dungeon/pocket";
 import { panelOfSubcell } from "@/lib/world/grid";
+import { placedAt } from "@/lib/world/walkWorld";
 import type { Light } from "./PocketModels";
 
 
@@ -38,7 +39,7 @@ function rollOneRoom(seed: number): DungeonRun | null {
   const start = startRun(seed), p = findPair(start);
   if (!p) return null;
   const run = newWalkRun(withRoom(withRoom(start, p.lever, (x) => ({ ...x, lever: undefined })), p.host, (x) => ({ ...x, lever: p.host })));
-  const lever = run.walk?.placed?.find((i) => i.id === `lever:${p.host}`), bars = walkRoom(run, p.host)?.pocket?.bars.map((b) => b.x);
+  const lever = placedAt(run.walk, `lever:${p.host}`), bars = walkRoom(run, p.host)?.pocket?.bars.map((b) => b.x);
   if (!lever || !bars) return null;
   const x = panelOfSubcell(lever.sx), gap = Math.max(Math.min(...bars) - x, x - Math.max(...bars), 0);
   return gap <= NEAR ? run : null;

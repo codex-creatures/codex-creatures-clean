@@ -74,7 +74,7 @@ function Vendor({ stretch, colour }: { stretch: number; colour?: Tint }) {
   const r = recipeOf("vendor");
   const tint = typeof colour === "function" ? colour : colour ? () => colour : undefined;
   if (!r) return <mesh position={[0, 1, 0]}><boxGeometry args={[0.8, 2, 0.5]} /><meshBasicMaterial color="#2a2723" /></mesh>;
-  return <PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} />;
+  return <PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} field={!!tint} />;
 }
 
 // A camp's cage: the Den's cage, from its recipe (the user, 2026-11-20: the camp's were still the old one), a little
@@ -87,7 +87,7 @@ function CampCage({ stretch, colour, open }: { stretch: number; colour?: Tint; o
   // Tinted by the dungeon's light where it stands (the Stone view: no scene lights), it's flat like every other
   // prop, its faces keeping their own shading; lit (Lambert) only where there are lights to take. (It was always
   // lit, so in the game it stood dark whatever the torches did: the user, 2026-11-26.)
-  return <group scale={CAMP_CAGE_SCALE}><PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} /></group>;
+  return <group scale={CAMP_CAGE_SCALE}><PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} field={!!tint} /></group>;
 }
 
 // Pots: three turned clay pots, a big one and two small (scenery: nothing in them).
