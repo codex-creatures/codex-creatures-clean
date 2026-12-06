@@ -45,7 +45,7 @@ import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
-import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
+import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, leaned, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
@@ -428,17 +428,14 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (witch?.()) { out.push(<Witch key={t.key} find={witch} stretch={stretch} shade={shade} />); continue; }
     // (World version 20) The lever that opens a sealed room, on the wall behind its spot; a "!" over it till it's pulled.
     if (t.def === "lever") {
-      const knob = t.open ? LEVER_ART.knobDown : LEVER_ART.knobUp;
-      out.push(
-        <Mounted key={t.key} x={t.x} y={t.y - 0.49} up={LEVER_ART.up}>
-          <Upright src={t.open ? LEVER_ART.down : LEVER_ART.upSrc} x={0} y={0} w={LEVER_ART.w} h={LEVER_ART.h * stretch} below={0} colour={shade && (() => shade(t.x, t.y))} />
-          {/* Its knob's glow (the drawing's knob is lit; torch.ts LEVER_RADIUS lights the floor by it). */}
-          <mesh raycast={() => null} position={[0, knob * stretch, 0.03]} renderOrder={3}>
-            <planeGeometry args={[LEVER_ART.glow, LEVER_ART.glow]} /><meshBasicMaterial map={GLOW_TEX()} color={LEVER_ART.glowColour} transparent opacity={0.6} depthWrite={false} blending={THREE.AdditiveBlending} />
-          </mesh>
-        </Mounted>,
-      );
-      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER_ART.up + LEVER_ART.h * stretch + 0.3} />);
+      out.push(<BigLever key={t.key} x={t.x} y={t.y - 0.5} down={t.open} colour={shade && (() => shade(t.x, t.y))} />);
+      if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={LEVER.pivot + LEVER.arm * Math.sin(LEVER.up) + LEVER.knob + 0.3} />);
+      continue;
+    }
+    // (World version 25) A barred pocket's bars and gate (lib/dungeon/pocket.ts): iron in 3D across its front, the walls'
+    // height (PocketBars); the gate keeps one key, so it swings open rather than being drawn anew.
+    if (t.def === "bars" || t.def === "gate" || t.def === "gate-open") {
+      out.push(<PocketBars key={t.key} x={t.x} y={t.y} gate={t.def !== "bars"} open={t.def === "gate-open"} colour={shade && (() => shade(t.x, t.y))} />);
       continue;
     }
     // (World version 24) A room's vending machine (lib/dungeon/vend.ts), on its footprint; a "!" over it till it's sold out.
@@ -1011,12 +1008,85 @@ function Sparkle({ x, y }: { x: number; y: number }) {
   );
 }
 
-// The lever (world version 20, lib/dungeon/vault.ts): a PixelLab drawing on the wall (public/sprites/props/lever/up.png and
-// down.png, 22 × 38 each, drawn as the game's flat pictures are: 48 a unit, stood up by the stretch), its handle up till
-// it's pulled, then down; its brass knob glows (a small additive glow over it, and the lever lights the floor by it:
-// torch.ts LEVER_RADIUS), so it's seen from across a room (the user, 2026-12-06: "it needs proper light"). Mounted
-// `up` u up the wall; the knob's height in the picture, up and down, in u before the stretch.
-const LEVER_ART = { upSrc: "/sprites/props/lever/up.png", down: "/sprites/props/lever/down.png", w: 22 / 48, h: 38 / 48, up: 0.75, knobUp: 35 / 48, knobDown: 3 / 48, glow: 0.45, glowColour: "#f4a034" };
+// A barred pocket's bars and gate (world version 25, lib/dungeon/pocket.ts): iron in 3D, a tile wide, the walls' height
+// and standing as upright as they do (leaned with them), so the row reads as one fence of bars from rock to rock (the
+// user, 2026-12-06: "wall height to match, same angle too"). Each tile: a rail along the top and the bottom, a band across
+// the middle and BARS.n round bars; the gate has a post at each side and a padlock while shut, and swings in about its
+// left post once the lever's pulled. Tinted by the light where it stands.
+const BARS = { h: WALL_HEIGHT, n: 4, r: 0.045, rail: 0.09, band: 0.06, post: 0.08, iron: "#6c707a", dark: "#3c3f46", lock: "#b08a3c", swing: Math.PI / 2, ease: 4 };
+function PocketBars({ x, y, gate, open, colour }: { x: number; y: number; gate: boolean; open: boolean; colour?: () => THREE.Color }) {
+  const hinge = useRef<THREE.Group>(null);
+  const mats = useMemo(() => ({ iron: leaned(new THREE.MeshBasicMaterial({ color: BARS.iron })), dark: leaned(new THREE.MeshBasicMaterial({ color: BARS.dark })), lock: leaned(new THREE.MeshBasicMaterial({ color: BARS.lock })) }), []);
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  useFrame((_, dt) => {
+    const c = colour?.() ?? new THREE.Color(1, 1, 1);
+    mats.iron.color.set(BARS.iron).multiply(c); mats.dark.color.set(BARS.dark).multiply(c); mats.lock.color.set(BARS.lock).multiply(c);
+    const g = hinge.current, to = open ? BARS.swing : 0;
+    if (g) g.rotation.y += (to - g.rotation.y) * Math.min(1, dt * BARS.ease);
+  });
+  const H = BARS.h, bar = (bx: number, key: string) => (
+    <mesh key={key} raycast={() => null} position={[bx, H / 2, 0]} material={mats.iron}><cylinderGeometry args={[BARS.r, BARS.r, H, 6]} /></mesh>
+  );
+  const rail = (yy: number, t: number, key: string, x0 = -0.5, x1 = 0.5) => (
+    <mesh key={key} raycast={() => null} position={[(x0 + x1) / 2, yy, 0]} material={mats.dark}><boxGeometry args={[x1 - x0, t, t]} /></mesh>
+  );
+  const xs = Array.from({ length: BARS.n }, (_, i) => -0.5 + (i + 0.5) / BARS.n);
+  if (!gate) return <group position={[x, 0, y]}>{xs.map((bx, i) => bar(bx, `b${i}`))}{rail(H - BARS.rail / 2, BARS.rail, "top")}{rail(BARS.rail / 2, BARS.rail, "foot")}{rail(H * 0.5, BARS.band, "band")}</group>;
+  // The gate: its frame's top and foot rails stay with the fence; the leaf (posts, bars, band, lock) turns on its left post.
+  const leaf = 1 - BARS.post;
+  return (
+    <group position={[x, 0, y]}>
+      {rail(H - BARS.rail / 2, BARS.rail, "top")}
+      <group ref={hinge} position={[-0.5 + BARS.post / 2, 0, 0]}>
+        <group position={[leaf / 2, 0, 0]}>
+          {[-leaf / 2, leaf / 2].map((px, i) => <mesh key={`p${i}`} raycast={() => null} position={[px, (H - BARS.rail) / 2, 0]} material={mats.dark}><boxGeometry args={[BARS.post, H - BARS.rail, BARS.post]} /></mesh>)}
+          {xs.slice(0, -1).map((_, i) => bar(-leaf / 2 + (leaf * (i + 1)) / BARS.n, `b${i}`))}
+          {rail(H * 0.5, BARS.band, "band", -leaf / 2, leaf / 2)}
+          {rail(BARS.rail * 1.5, BARS.rail, "low", -leaf / 2, leaf / 2)}
+          {rail(H - BARS.rail * 1.5, BARS.rail, "high", -leaf / 2, leaf / 2)}
+          {!open && <mesh raycast={() => null} position={[leaf / 2 - 0.12, H * 0.5, 0.06]} material={mats.lock}><boxGeometry args={[0.16, 0.2, 0.08]} /></mesh>}
+        </group>
+      </group>
+    </group>
+  );
+}
+
+// The lever (world version 20, lib/dungeon/vault.ts): big, almost comical, in 3D on the wall (the user, 2026-12-06: "a large
+// almost comical lever with a red handle"; it replaced a small PixelLab picture nobody could see). An iron plate on the
+// wall, a hub, a long arm and a big red ball, leaned with the walls; the arm points up and over till it's pulled, then
+// swings down. The red ball keeps some of its own colour in the dark and glows (the lever lights the floor by it too:
+// torch.ts LEVER_RADIUS), so it's seen from across a room. Sizes in u (the walls are 2.25 high, and the camera halves
+// upright things, so it's built big); `pivot` up the wall; the arm `up` above level till pulled, `down` below it after.
+const LEVER = { pivot: 1.05, plate: [0.8, 1.3, 0.1] as const, hub: 0.2, arm: 1.15, armR: 0.11, knob: 0.38, up: (50 * Math.PI) / 180, down: (40 * Math.PI) / 180, out: 0.16,
+  iron: "#8a8e98", dark: "#5a5e68", red: "#e0281c", selfLit: 0.45, glow: 0.9, glowColour: "#ff5a3a", ease: 6 };
+function BigLever({ x, y, down, colour }: { x: number; y: number; down: boolean; colour?: () => THREE.Color }) {
+  const arm = useRef<THREE.Group>(null);
+  const mats = useMemo(() => ({ iron: leaned(new THREE.MeshBasicMaterial({ color: LEVER.iron })), dark: leaned(new THREE.MeshBasicMaterial({ color: LEVER.dark })), red: leaned(new THREE.MeshBasicMaterial({ color: LEVER.red })) }), []);
+  useEffect(() => () => Object.values(mats).forEach((m) => m.dispose()), [mats]);
+  // (The arm is built pointing up; turned to point out to the right, then up or down from level.)
+  const angle = (d: boolean) => -Math.PI / 2 + (d ? -LEVER.down : LEVER.up);
+  useFrame((_, dt) => {
+    const c = colour?.() ?? new THREE.Color(1, 1, 1), s = LEVER.selfLit;
+    mats.iron.color.set(LEVER.iron).multiply(c); mats.dark.color.set(LEVER.dark).multiply(c);
+    mats.red.color.set(LEVER.red).multiply(new THREE.Color(Math.max(c.r, s), Math.max(c.g, s), Math.max(c.b, s)));
+    const g = arm.current;
+    if (g) g.rotation.z += (angle(down) - g.rotation.z) * Math.min(1, dt * LEVER.ease);
+  });
+  const [pw, ph, pd] = LEVER.plate;
+  return (
+    <group position={[x, LEVER.pivot, y + pd / 2]}>
+      <mesh raycast={() => null} material={mats.dark}><boxGeometry args={[pw, ph, pd]} /></mesh>
+      <mesh raycast={() => null} position={[0, 0, LEVER.out]} rotation={[Math.PI / 2, 0, 0]} material={mats.iron}><cylinderGeometry args={[LEVER.hub, LEVER.hub, LEVER.out * 2, 10]} /></mesh>
+      <group ref={arm} position={[0, 0, LEVER.out + 0.06]} rotation={[0, 0, angle(down)]}>
+        <mesh raycast={() => null} position={[0, LEVER.arm / 2, 0]} material={mats.iron}><cylinderGeometry args={[LEVER.armR, LEVER.armR, LEVER.arm, 8]} /></mesh>
+        <mesh raycast={() => null} position={[0, LEVER.arm, 0]} material={mats.red}><sphereGeometry args={[LEVER.knob, 14, 10]} /></mesh>
+        <mesh raycast={() => null} position={[0, LEVER.arm, LEVER.knob + 0.02]} renderOrder={3}>
+          <planeGeometry args={[LEVER.glow, LEVER.glow]} /><meshBasicMaterial map={GLOW_TEX()} color={LEVER.glowColour} transparent opacity={0.45} depthWrite={false} blending={THREE.AdditiveBlending} />
+        </mesh>
+      </group>
+    </group>
+  );
+}
 
 // Rubble where a tunnel fell in (the 2D view's: five stones a tile, a little into the room), falling in
 // from above as it happens; then the sim forgets the fall (as the 2D view's `settled`).

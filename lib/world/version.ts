@@ -56,7 +56,10 @@
 //    nearer its doors (DOOR_CLEAR_NEAR; place.ts startsFor): new runs only.
 // 24: vending machines (lib/dungeon/vend.ts; the user, 2026-12-06): VEND_CHANCE of rooms (the entrance VEND_START)
 //    hold one (Room.vend), placed against the room's top wall (`vendor:<room>`, place.ts pass 6h): new runs only.
-export const WALK_V = 24;
+// 25: the barred pocket (lib/dungeon/pocket.ts; the user, 2026-12-06) in place of the far sealed room: a room 10–14 in
+//    holds a 4 × 4 pocket against its north wall behind iron bars and a gate the lever opens (Room.pocket; its wall in the
+//    layout's inner rock; its floor kept clear by place.ts pass 0): new runs only (older runs keep their sealed room).
+export const WALK_V = 25;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

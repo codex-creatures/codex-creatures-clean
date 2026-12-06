@@ -200,7 +200,7 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
 
 // The rooms in a run a lever hasn't opened yet (vault.ts), for the scroll's padlocks. (The room you're in is
 // never one: you can't be in a sealed room.)
-const lockedIn = (walk: WalkRun) => Object.keys(walk.rooms).filter((id) => walk.rooms[id].vault && !walk.rooms[id].unsealed);
+const lockedIn = (walk: WalkRun) => Object.keys(walk.rooms).filter((id) => (walk.rooms[id].vault && !walk.rooms[id].unsealed) || (walk.rooms[id].pocket && !walk.rooms[id].pocketOpen));
 
 // The scroll in a window (the Labyrinth screen's map sheet, while walking): to
 // pick a room for a clairvoyance scroll (onPick), or to see what one or a

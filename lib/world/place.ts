@@ -52,6 +52,7 @@
 // Every search is over a finite list, so none can loop.
 
 import { roomCentre, layoutFloorplan } from "../dungeon/layout";
+import { pocketTiles } from "../dungeon/pocket";
 import { ROCK, type Floorplan, type Pt, type Rect } from "../dungeon/floorplan";
 import {
   SCONCE_EVERY, TUNNEL_SCONCE_CHANCE, SCONCE_LIT_SHARE, CANDLE_CHANCE, CANDLE_NEAR, CANDLE_CLEAR, SCONCE_RADIUS, CANDLE_RADIUS, torchLit,
@@ -74,7 +75,7 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 24;         // the world version a new run is placed at (vending machines: version.ts)
+export const PLACED_V = 25;         // the world version a new run is placed at (the barred pocket: version.ts)
 // (v23) A room with no room for all its foes DOOR_CLEAR tiles from its doors lets the rest start this near one instead.
 export const DOOR_RELAX_V = 23;
 export const DOOR_CLEAR_NEAR = 2;
@@ -362,6 +363,8 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   for (const id of parents) for (const r of fp.rooms[id]) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) {
     if (fp.tiles[y * fp.w + x] === ROCK) markStone(o, { x, y });
   }
+  // (v25) A barred pocket's floor and bars (pocket.ts): its own, nothing else stands there.
+  if (v >= 25) for (const id of parents) { const p = room(id)?.pocket; if (p) for (const t of pocketTiles(p)) markStone(o, t, "pocket"); }
   const fire = objectDef("campfire");
   for (const [n, f] of (walk.fires ?? []).entries()) {
     const at = anchorOf(f);

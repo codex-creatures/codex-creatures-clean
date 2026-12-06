@@ -15,7 +15,8 @@ function seeded(seed: number) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
-const run = (seed: number, dungeon: 0 | 1 | 2 | 4 = 1) => startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(seed), dungeon);
+// (The sealed room is made by runs from world version 20 to 24; from 25 the barred pocket takes its place: pocket.test.ts.)
+const run = (seed: number, dungeon: 0 | 1 | 2 | 4 = 1) => startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(seed), dungeon, false, dungeon !== 0, dungeon !== 0 ? "sealed" : false);
 const pair = (r: DungeonRun) => {
   const rooms = r.walk!.rooms, lever = Object.keys(rooms).filter((id) => rooms[id].lever), vault = Object.keys(rooms).filter((id) => rooms[id].vault);
   return { lever, vault };

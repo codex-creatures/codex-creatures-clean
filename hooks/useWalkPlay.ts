@@ -53,10 +53,11 @@ export type WalkPlayProps = {
   onAlarm?: (on: boolean) => void;     // foes have seen you ("!", then they come at you) till the fight starts, or not
   seeAll?: boolean;                    // the lab: everything shown as seen (to judge a room)
   startIn?: string;                    // the lab: start in the middle of this room
+  startAt?: { x: number; y: number };  // …or on this tile
 };
 
 export function useWalkPlay(P0: WalkPlayProps) {
-  const { walk, map, dungeon = 0, room, seeAll = false, startIn } = P0;
+  const { walk, map, dungeon = 0, room, seeAll = false, startIn, startAt } = P0;
   const layout = walk.layout;
   const plan = useMemo(() => layoutFloorplan(layout), [layout]);
   const [progress, setProgress] = useState<Progress>({ room: walk.room, line: walk.line ?? Infinity });
@@ -84,6 +85,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
     if (seeAll) s.known.fill(1);
     const r = startIn ? plan.rooms[startIn]?.[0] : undefined;
     if (r) s.me = { ...s.me, x: Math.floor(r.x + r.w / 2), y: Math.floor(r.y + r.h / 2), path: [] };
+    if (startAt) s.me = { ...s.me, x: Math.round(startAt.x), y: Math.round(startAt.y), path: [] };
     return s;
   });
   // A flare's light: tiles of walking left with it (torch.ts), lit afresh by each new flare.

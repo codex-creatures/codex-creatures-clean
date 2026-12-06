@@ -17,6 +17,7 @@
 // or not: you can slip past foes unseen, and they're still there.
 
 import { seeded } from "../creatures/soulStones";
+import { addPocket } from "./pocket";
 import { addVault } from "./vault";
 import { addVendors } from "./vend";
 import { goldenChestRoom, withMoney, withPack, makeRoom, leaveRoom, wonAtTop, rollBookcases, type Cage, type DungeonId, type DungeonRun, type Room } from "./run";
@@ -74,9 +75,11 @@ export const SECOND_DEN = 0.35;
 // dynamite: Klutz's dynamite quest wants a storehouse (the Labyrinth's large room).
 // wander: people who wander (decision 39; the Cyclops's, world version 9 on, and the Hydra's); false: the rooms as
 // they were before (the tests' runs made at older world versions).
-// vault: a lever and the sealed room it opens (vault.ts; world version 20 on): every walked Labyrinth run.
-export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault = wander): DungeonRun {
-  const layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 ? WALK_HYDRA : WALK_LABYRINTH, rng);
+// vault: a lever and what it opens (every walked Labyrinth run): from world version 25 a barred pocket in a room deep in
+// (pocket.ts; the sealed room it replaced, vault.ts, is in runs made from version 20 to 24, and still made with
+// vault "sealed", for its tests).
+export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault: boolean | "sealed" = wander): DungeonRun {
+  let layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 ? WALK_HYDRA : WALK_LABYRINTH, rng);
   const map = dungeon === 0 ? campMap(layout, false, rng) : labyrinthMap(layout, false, dungeon, rng, dynamite, wander);
   const rooms = rollWalkRooms(map, rng, true, [], dungeon, bindle);
   if (wander) addWanderersRooms(map, rooms, rng);
@@ -100,8 +103,8 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
     else if (r.kind === "stash" || (r.kind === "campfire" && r.sack)) rooms[id] = withMoney(r, dungeon, seeded(`money:${seed}:${id}`));
     else if (r.kind === "easy" || r.kind === "hard") rooms[id] = withPack(r, dungeon, roomDepth(map, id), seeded(`pack:${seed}:${id}`));
   }
-  const withVault = vault ? addVault(map, layout, rooms, seed, dungeon) : rooms;
-  if (withVault !== rooms) Object.assign(rooms, withVault);
+  if (vault === "sealed") Object.assign(rooms, addVault(map, layout, rooms, seed, dungeon));
+  else if (vault) { const p = addPocket(map, layout, rooms, seed); Object.assign(rooms, p.rooms); layout = p.layout; }
   // Vending machines (lib/dungeon/vend.ts; world version 24), the same way: VEND_CHANCE of rooms, the entrance VEND_START.
   const vended = addVendors(map, rooms, start, seed, seeded);
   Object.assign(rooms, vended.rooms);

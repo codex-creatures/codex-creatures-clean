@@ -464,6 +464,31 @@ Encampment, not the first quest's run). lib/dungeon/vault.ts; the numbers are �
 - Rolled once as the run starts, from the run's seed (`vault:<seed>`), so nothing else the run
   rolls moves; saved in the rooms (`Room.lever`, `pulled`, `vault`, `unsealed`). Old runs have none.
 
+### ✅ The barred pocket, in place of the sealed room (the user, 2026-12-06; world version 25)
+
+The user had never met the sealed room, and drew instead a room within a room: "bars and doors that are locked, that the
+lever would unlock". From world version 25 the lever opens a **barred pocket** (lib/dungeon/pocket.ts); runs made from
+version 20 to 24 keep their sealed room as above.
+- **Where:** a room `VAULT_DEPTH` in (10–14), on the other side of the dungeon from the lever and reachable from it, as the
+  sealed room was; that room becomes a quiet one ("empty") holding the pocket. Never in a large room, the boss's, or the
+  Encampment. A run where no room fits has no lever either.
+- **Its shape** (the user: "1x1 on either side of the chest, then 4x3 in front of the chest, so roughly 4x4"): `POCKET_W`
+  by `POCKET_D`, 4 × 4 tiles of floor against the room's north wall, in its left or right corner, so the camera looks in;
+  the chest at the back in the middle. A wall of rock a tile thick down its inner side (in the layout's inner rock, so every
+  rule sees it), and across its front a row of iron bars, one of them a padlocked gate. It keeps `POCKET_DOOR_GAP` (3) tiles
+  off the doors and `POCKET_MIDDLE_GAP` (3) off the room's middle, and the rest of the room stays one piece. Its floor is
+  kept clear of everything else (place.ts pass 0); a wall torch above its back row may light it.
+- **Locked till the lever's pulled:** the bars and the gate are solid things (they block walking, never sight or light), so
+  you see the chest through them from the moment you walk in, with a line saying a lever opens them; the scroll shows a 🔒
+  on the room. Pulled (`Room.pocketOpen`), the gate swings back and you walk in.
+- **The chest** (the user: "2x mini boss loot rolled"): `POCKET_LOOT` mini bosses rolled at the room's depth, each one's
+  gold, a piece of each foe's gear that drops, and its potions and scrolls (`pocketLoot`), rolled as it's opened, the gold
+  in one heap. (A mini boss's gear doesn't always drop, so now and then the chest holds none.)
+- **Art:** the bars and gate are PixelLab pictures (public/sprites/props/pocket/, 48 × 56: a tile wide at 48 a unit;
+  WalkView3D `POCKET_ART`), standing across its front; the open gate turned on its hinge.
+- Rolled once, as the run starts, from the run's seed (`pocket:<seed>`), so nothing else the run rolls moves.
+
+
 ## 7c. ✅ The vending machine (the user, 2026-12-06; world version 24; built 2026-12-06)
 
 A humming machine with purple, gold and blue lights turning, found in walked runs (every dungeon; not the

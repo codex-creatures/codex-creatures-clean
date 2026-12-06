@@ -121,7 +121,7 @@ export function foeStarts(placed: Placements, ids: string[], room: (id: string) 
 // which of its pictures; solid and npc come from the definition.
 export type Thing = { key: string; room: string; x: number; y: number; def: string; state?: string; open: boolean; solid: boolean;
   cage?: number; flag?: boolean; npc?: boolean; glow?: boolean; inert?: boolean; guarded?: boolean; deck?: true; golden?: true; money?: true /* a money stash's sack (run.ts MONEY_STASH) */;
-  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
+  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pocket?: true /* a barred pocket's chest (v25) */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
 const thingOf = (t: Omit<Thing, "solid" | "npc">): Thing => {
   const d = objectDef(t.def);
   return { ...t, solid: d.collision === "solid", ...(d.kind === "npc" ? { npc: true } : {}) };
@@ -219,6 +219,17 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
     // (World version 20) The lever that opens a sealed room (vault.ts): pulled once, then it stays down.
     const lever = r.lever ? placed.spot(`lever:${id}`) : null;
     if (lever) out.push(thingOf({ key: `lever:${id}`, room: id, ...lever, def: "lever", state: r.pulled ? "down" : "up", open: !!r.pulled, lever: true, ...(r.pulled ? { inert: true as const } : {}) }));
+    // (World version 25) A barred pocket (lib/dungeon/pocket.ts): its bars, its gate (open once the lever's pulled) and its chest
+    // (seen through the bars; reached once the gate's open; its loot this room's sack).
+    if (r.pocket) {
+      const P = r.pocket, open = !!r.pocketOpen;
+      P.bars.forEach((b, i) => {
+        const gate = b.x === P.gate.x && b.y === P.gate.y;
+        out.push(thingOf({ key: `bars:${id}:${i}`, room: id, x: b.x, y: b.y, def: gate ? (open ? "gate-open" : "gate") : "bars", state: gate && open ? "open" : "shut", open: gate && open, inert: true }));
+      });
+      out.push(thingOf({ key: id, room: id, ...P.chest, def: "chest", state: shut(r.opened), open: !!r.opened, pocket: true,
+        ...(r.opened && (r.sack?.length ?? 0) === 0 ? { empty: true as const } : {}), ...(open ? {} : { inert: true as const }) }));
+    }
     // (World version 24) The vending machine (lib/dungeon/vend.ts): tapped till it's sold out; its light's on once paid for.
     const vendor = r.vend ? placed.spot(`vendor:${id}`) : null;
     if (vendor) out.push(thingOf({ key: `vendor:${id}`, room: id, ...vendor, def: "vendor", state: r.vend!.sold ? "sold" : r.vend!.on ? "on" : "off", open: !!r.vend!.sold, vend: true, glow: !r.vend!.sold, ...(r.vend!.sold ? { inert: true as const } : {}) }));

@@ -46,6 +46,7 @@ import type { ItemKey } from "@/lib/items/ceilings";
 import type { ArmorKey } from "@/lib/items/armor";
 import { planFinds } from "@/lib/items/plans";
 import { vaultDrops, vaultSide } from "@/lib/dungeon/vault";
+import { pocketLoot } from "@/lib/dungeon/pocket";
 import { VEND_ON, TRINKETS, VEND_POTIONS, vendLit, vendSell, ritual, drinkVend, trinketDrop, trinketOf, canLeave, hasTrinket, sackGold, torchDim, partyHats, nuggetDistance, nuggetLine, vendMods, ritualFallen, ritualDonors } from "@/lib/dungeon/vend";
 import VendingWindow from "@/components/dungeon/VendingWindow";
 import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, enemyFighter, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack } from "@/lib/dungeon/run";
@@ -1028,6 +1029,9 @@ export default function DungeonPage() {
       setShake((s) => s + 1);
       setNotes([`🤢 Your ${byId(hurt)?.name ?? "creature"} suffers an illness: −${Math.round(ILLNESS_DAMAGE * 100)}% HP.`]);
     }
+    // (World version 25) A barred pocket still locked: a word on what it is.
+    const here0 = loadDungeon().run?.current;
+    if (here0?.pocket && !here0.pocketOpen) setNotes((n) => [...n, "🔒 Behind iron bars, a chest. Somewhere a lever opens the gate."]);
     // The Golden Nugget (lib/dungeon/vend.ts): hotter or colder to a golden chest, each room you walk into.
     const after = loadDungeon();
     if (after.run && hasTrinket(after.meta, "nugget")) {
@@ -1059,6 +1063,14 @@ export default function DungeonPage() {
     if (dynamiteHere(c) && !dynamiteOnFloor(loadDungeon().run?.walk, id)) grabDynamite();
     if (c.opened && (c.sack?.length ?? 0) > 0) setLootOpen(true);
     else if (c.kind === "chest" && !c.done) openChest();
+    // (World version 25) A barred pocket's chest, its gate open: twice a mini boss's loot (pocket.ts pocketLoot).
+    else if (c.pocket && c.pocketOpen && !c.opened) {
+      const r = loadDungeon().run!;
+      const sack = pocketLoot(dungeonOf(r), roomDepth(r.map, runPosition(r)), Math.random);
+      updateRun((x) => (x.current ? { ...x, current: { ...x.current, sack, opened: true } } : x));
+      setNotes(["🗝️ The chest behind the bars creaks open."]);
+      setLootOpen(true);
+    }
     else if (c.container && c.done && !c.opened) openSack();
     // (A broken bookcase with nothing in it: a line says so, as a bookcase against a wall does: the user, 2026-11-15.)
     else if (c.kind === "bookcase" && !c.opened && (c.sack?.length ?? 0) === 0) { updateRun((r) => (r.current ? { ...r, current: { ...r.current, opened: true, done: true } } : r)); setNotes(["📚 Dust and crumbling pages. Nothing worth taking."]); }
@@ -1124,13 +1136,17 @@ export default function DungeonPage() {
     updateRun((r) => walkTo(walkKeep(r, st), id));
     const r = loadDungeon().run, c = r?.current, vault = c?.lever;
     if (!r?.walk || !c || !vault || c.pulled) return;
+    // (World version 25) A barred pocket's gate swings open (pocket.ts); before, a sealed room's doorways (vault.ts).
+    const pocket = !!r.walk.rooms[vault]?.pocket;
     updateRun((x) => {
       if (!x.current || !x.walk) return x;
       const v = x.walk.rooms[vault];
       return { ...x, current: { ...x.current, pulled: true }, seen: [...new Set([...(x.seen ?? []), vault])],
-        walk: { ...x.walk, rooms: v ? { ...x.walk.rooms, [vault]: { ...v, unsealed: true } } : x.walk.rooms } };
+        walk: { ...x.walk, rooms: v ? { ...x.walk.rooms, [vault]: v.pocket ? { ...v, pocketOpen: true } : { ...v, unsealed: true } } : x.walk.rooms } };
     });
-    setNotes([`⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, a sealed door rumbles open. It's on your scroll.`]);
+    setNotes([pocket
+      ? `⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, iron bars clank: a gate swings open. It's on your scroll.`
+      : `⚙️ The lever grinds down. Far off to the ${vaultSide(r.walk.layout, id, vault)}, a sealed door rumbles open. It's on your scroll.`]);
   }
   // Its finds go in the room's sack marked as its own (SackItem.find), so its window shows just them and the
   // room's own chest or sack stays shut and keeps its own contents (till 2026-12-06 the find set the room

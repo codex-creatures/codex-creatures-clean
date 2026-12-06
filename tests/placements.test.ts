@@ -70,7 +70,9 @@ function differences(name: string, run0: DungeonRun): string[] {
       // (And a money stash's mark, 2026-11-23, which only picks its sack's cloth: compared without it. Likewise a
       // golden chest room's chest's mark, 2026-11-27, which only picks the chest's look.)
       .map(({ money, ...t }) => (void money, t))
-      .map(({ golden, ...t }) => (void golden, t));
+      .map(({ golden, ...t }) => (void golden, t))
+      // (And a barred pocket's bars, gate and chest, world version 25, and a vending machine, 24: after phase 2a, left out.)
+      .filter((t) => !t.pocket && !["bars", "gate", "gate-open", "vendor"].includes(t.def));
     const same = (what: string, a: unknown, b: unknown) => { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${name}, ${state}: ${what} differ`); };
     same("wall torches", now.sconces, before.sconces);
     same("candles", now.candles, before.candles);

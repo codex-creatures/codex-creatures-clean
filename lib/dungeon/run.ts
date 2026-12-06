@@ -52,6 +52,7 @@ import { PACK_SHARE, packsAt, packMembers } from "./packs";
 import { LADDERS, PLAN_PRICES, ladderOf, type Ladder } from "../items/plans";
 import { TOOLS, MATERIALS, SCHEMATICS, materialBundle, materialDrop, toolDrop, schematicDrop, type MaterialKey, type ToolKey, type SchematicKey } from "../items/materials";
 import { dropTrinkets, trinketOffer, type Vend, type VendEffects } from "./vend";
+import type { Pocket } from "./pocket";
 
 export const PARTY_SIZE = 5;
 export const TEAM_SIZE = 3;
@@ -1032,6 +1033,8 @@ export type Room = {
   pulled?: true;       // …and you've pulled it
   vault?: true;        // (World version 20) the sealed room a lever opens: a mini boss and a better chest (vault.ts)
   unsealed?: true;     // …and its lever has been pulled: its doorways are open
+  pocket?: Pocket;     // (World version 25) a barred pocket in this room, holding a chest; its lever opens the gate (pocket.ts)
+  pocketOpen?: true;   // …and its lever has been pulled: the gate stands open (its chest: this room's sack, once opened)
   money?: boolean;     // a money stash (MONEY_STASH): its gold is in its sack
   container?: "sack" | "chest" | "strongbox"; // a beaten fight's loot: a sack (ordinary fights), a rickety chest (mini bosses, the Cyclops) or a strongbox (the Hydra, the Warden)
   quest?: "club" | "thief"; // part of the first quest (lib/quest.ts)

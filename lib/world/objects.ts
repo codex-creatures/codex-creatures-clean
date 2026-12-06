@@ -163,6 +163,11 @@ const DEFS: ObjectDef[] = [
   def("club", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 0.6, collision: "walk-over", interact: usable("take") }), legacyVisual({ base: CLUB_ART }, { width: SACK_U })),
   // (v20) The lever that opens a sealed room (lib/dungeon/vault.ts): drawn in 3D on the wall above its spot
   // (components/WalkView3D.tsx Lever), used from the floor in front; nothing blocks walking.
+  // (v25) A barred pocket's bars and gate (lib/dungeon/pocket.ts), drawn by components/WalkView3D.tsx (POCKET_ART): solid
+  // while locked (they block walking, never sight or light); the gate open, nothing to walk round.
+  def("bars", floorThing({ footprint: { w: 1, d: 1 }, kind: "prop", height: 1.2 }), { art: {}, bounds: { left: 0.5, right: 0.5, up: 1.2, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
+  def("gate", floorThing({ footprint: { w: 1, d: 1 }, kind: "prop", height: 1.2 }), { art: {}, bounds: { left: 0.5, right: 0.5, up: 1.2, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
+  def("gate-open", floorThing({ footprint: { w: 1, d: 1 }, kind: "prop", height: 1.2, collision: "walk-over" }), { art: {}, bounds: { left: 0.5, right: 0.5, up: 1.2, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   def("lever", { ...floorThing({ footprint: { w: 1, d: 1 }, kind: "interactable", height: 1, collision: "walk-over", interact: usable("pull") }) },
     { art: {}, bounds: { left: 0.2, right: 0.2, up: 1.2, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   // (v24) The vending machine (lib/dungeon/vend.ts): against its room's top wall, a prop recipe (lib/props/recipes/vendor.json, drawn by

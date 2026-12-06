@@ -248,6 +248,8 @@ refused below v16.
 v17, the user, 2026-11-17: no nests in rooms' corners (`CORNER_THEMES_V17`), and the corner crates searchable (`search: true`).
 v18, the user, 2026-11-20: 6e also lays out a stockroom's stores (the same pass, its own counts): its rickety chest
 v24, the user, 2026-12-06: 6h places a room's vending machine (lib/dungeon/vend.ts, `vendor:<room>`, pass 67) against the
+v25, the user, 2026-12-06: pass 0 marks a barred pocket's floor and bars as taken (lib/dungeon/pocket.ts `pocketTiles`), so
+nothing is placed in it; its bars, gate and chest stand where `Room.pocket` says (walkWorld.ts thingsOf), not placed.
 room's top wall as 6g's lever is (off the doors by `BOOKCASE_DOOR_GAP`, else just off the doorway, and off the wall
 torches), wherever its 2 × 1 footprint fits; a room with no fit simply has no machine to use (no problem reported).
 `vendor` is refused below v24.

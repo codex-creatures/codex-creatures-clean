@@ -609,3 +609,10 @@ item icons are: Pro Flash 64 × 64, seed 7, items/void_scythe.png as the style i
 | stockroom.png | edbdfde4-5bc4-460a-a42b-e608e3f715f7 |
 | mystery-box.png | 70e850d7-08ed-4ca5-8f3f-fcbb4c6355e9 |
 | reanimate-ritual.png | fe552d86-d3d7-4734-985c-78ab244f2fa3 |
+
+## The barred pocket (2026-12-06; world version 25; in the game for the user to judge)
+
+| File | Source |
+|---|---|
+| props/pocket/bars.png | job cd959a47-fc26-4559-b3e5-976ffe2fe11c (Pro Flash 48 × 56, seed 7, the dungeon palette, chest3d/side.png as the style image) |
+| props/pocket/gate.png | job 27266aed-6d4f-400e-8c16-0bb26d4b73cf (the same settings: the gate, padlocked, hinged on its left) |
