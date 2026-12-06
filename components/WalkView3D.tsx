@@ -43,7 +43,7 @@ import { Stick, Warmth, WalkScroll } from "@/components/WalkParts";
 import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
-import { dungeonCells, shadeOf, WALL_HEIGHT, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
+import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
@@ -1034,38 +1034,32 @@ export function PocketBars({ x, y, gate, open, stretch, colour }: { x: number; y
   );
 }
 
-// The lever (world version 20, lib/dungeon/vault.ts): big, almost comical, on the wall (the user, 2026-12-06: "a large
-// almost comical lever with a red handle"), built from two recipes as the game's other 3D props are (lib/props/recipes/
-// lever.json, the wall plate and hub; lever-arm.json, the arm and its big red knob; see them in /lab/propreview). The arm
-// turns about the hub, across the wall: up and to the left till it's pulled, then over and down to the right (a swing seen
-// from above: the camera squashes up and down on a wall to half, but not left and right). The knob glows (the lever lights
-// the floor by it too: torch.ts LEVER_RADIUS), so it's seen from across a room. Its plate is a block a
-// third of a tile deep, so all of it stands clear of the wall (nearer than that, the wall hid it). `pivot`: the hub's middle in the plate's
-// recipe; `arm`: from the pivot to the knob's middle, `top` to its top; `up`: the arm's lean left of upright while
-// locked; `down`: its angle below level, to the right, once pulled.
-const LEVER = { pivot: [0, 50 / 48, 25 / 48] as [number, number, number], arm: 56 / 48, top: 66 / 48, up: (35 * Math.PI) / 180, down: (40 * Math.PI) / 180,
-  glow: 0.8, glowColour: "#ff5a3a", ease: 6, knobLight: [0.32, 0.16, 0.1] as [number, number, number] };
+// The lever (world version 20, lib/dungeon/vault.ts): a classic upright lever in a slotted iron plate on the wall (the
+// user, 2026-12-07: "a classic vertical lever, maybe one that is slightly lit"), built from two recipes as the game's other
+// 3D props are (lib/props/recipes/lever.json, the plate; lever-arm.json, the arm and its red knob; see them in
+// /lab/pocket), every face pixel art at 48 a unit. The arm turns about the axle across the slot: standing up, leaning a
+// little out, till it's pulled, then down and out towards you (from the game's camera both read as a big move: up the
+// screen, then down it). The knob's red is never darker than its picture (its parts glow) and lights the iron round it a
+// little (`knobLight`), and the lever lights the floor by it (torch.ts LEVER_RADIUS). The plate is a block a third of a
+// tile deep: nearer the wall than that, the wall hid it. `pivot`: the axle in the plate's recipe; `top`: the knob's top
+// from it; `up` and `down`: the arm's turn out from upright, locked and pulled.
+const LEVER = { pivot: [0, 32 / (48 * Math.cos(DEFAULT_PITCH)), 21 / 48] as [number, number, number], top: 46 / 48, up: (12 * Math.PI) / 180, down: (140 * Math.PI) / 180,
+  ease: 6, knobLight: [0.14, 0.07, 0.04] as [number, number, number] };
 const KNOB_LIGHT = new THREE.Color(...LEVER.knobLight);
-const leverAngle = (down: boolean) => (down ? -Math.PI / 2 - LEVER.down : LEVER.up);
 export function BigLever({ x, y, down, stretch, colour }: { x: number; y: number; down: boolean; stretch: number; colour?: () => THREE.Color }) {
   const arm = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
-    const g = arm.current;
-    if (g) g.rotation.z += (leverAngle(down) - g.rotation.z) * Math.min(1, dt * LEVER.ease);
+    const g = arm.current, to = down ? LEVER.down : LEVER.up;
+    if (g) g.rotation.x += (to - g.rotation.x) * Math.min(1, dt * LEVER.ease);
   });
   const plate = recipeOf("lever"), handle = recipeOf("lever-arm"), pitch = Math.acos(Math.min(1, 1 / stretch));
-  // Its iron catches the knob's red glow (`knobLight` on top of the light where it stands), so the plate and arm read on a
-  // dark wall rather than only the knob.
   const lit = useMemo(() => new THREE.Color(), []);
   const tint = colour && (() => lit.copy(colour()).add(KNOB_LIGHT));
   return (
     <group position={[x, 0, y]}>
       {plate && <PropRecipe3D recipe={plate} pitch={pitch} stretch={stretch} tint={tint} lit={!tint} />}
-      <group ref={arm} position={LEVER.pivot} rotation={[0, 0, leverAngle(down)]}>
+      <group ref={arm} position={LEVER.pivot} rotation={[down ? LEVER.down : LEVER.up, 0, 0]}>
         {handle && <PropRecipe3D recipe={handle} pitch={pitch} stretch={stretch} tint={tint} lit={!tint} />}
-        <mesh raycast={() => null} position={[0, LEVER.arm, 0.3]} renderOrder={3}>
-          <planeGeometry args={[LEVER.glow, LEVER.glow]} /><meshBasicMaterial map={GLOW_TEX()} color={LEVER.glowColour} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} />
-        </mesh>
       </group>
     </group>
   );

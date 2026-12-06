@@ -8,18 +8,21 @@
       "id": "stile-hinge",
       "kind": "box",
       "at": [0.041667, 0, 0],
-      "size": [0.083333, 1.916667, 0.083333],
+      "size": [0.083333, 1.746047, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [40, 7, 4, 13]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
@@ -27,18 +30,21 @@
       "id": "stile-latch",
       "kind": "box",
       "at": [0.708333, 0, 0],
-      "size": [0.083333, 1.916667, 0.083333],
+      "size": [0.083333, 1.746047, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [40, 7, 4, 13]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
@@ -46,191 +52,215 @@
       "id": "rail-low",
       "kind": "box",
       "at": [0.375, 0, 0],
-      "size": [0.75, 0.083333, 0.083333],
+      "size": [0.75, 0.125988, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "band",
       "kind": "box",
-      "at": [0.375, 0.958333, 0],
-      "size": [0.75, 0.083333, 0.083333],
+      "at": [0.375, 1.448864, 0],
+      "size": [0.75, 0.125988, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "rail-high",
       "kind": "box",
-      "at": [0.375, 1.833334, 0],
-      "size": [0.75, 0.083333, 0.083333],
+      "at": [0.375, 1.620059, 0],
+      "size": [0.75, 0.125988, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-1",
       "kind": "cylinder",
-      "at": [0.1875, 0.083333, 0],
-      "size": [0.083333, 1.75, 0.083333],
+      "at": [0.1875, 0.125988, 0],
+      "size": [0.083333, 1.494071, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-2",
       "kind": "cylinder",
-      "at": [0.375, 0.083333, 0],
-      "size": [0.083333, 1.75, 0.083333],
+      "at": [0.375, 0.125988, 0],
+      "size": [0.083333, 1.494071, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-3",
       "kind": "cylinder",
-      "at": [0.5625, 0.083333, 0],
-      "size": [0.083333, 1.75, 0.083333],
+      "at": [0.5625, 0.125988, 0],
+      "size": [0.083333, 1.494071, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "hinge-0",
       "kind": "box",
-      "at": [0, 0.291667, 0],
-      "size": [0.104167, 0.125, 0.125],
+      "at": [0, 0.440959, 0.020833],
+      "size": [0.083333, 0.377964, 0.104167],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [40, 7, 4, 13]
         },
         "top": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
+        },
+        "front": {
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [0, 5, 4, 12],
+          "fit": "fill"
         }
       }
     },
     {
       "id": "hinge-1",
       "kind": "box",
-      "at": [0, 1.625, 0],
-      "size": [0.104167, 0.125, 0.125],
+      "at": [0, 1.305089, 0.020833],
+      "size": [0.083333, 0.377964, 0.104167],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [40, 7, 4, 13]
         },
         "top": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
+        },
+        "front": {
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [0, 5, 4, 12],
+          "fit": "fill"
         }
       }
     },
     {
       "id": "lock",
       "kind": "box",
-      "at": [0.625, 0.833333, 0.0625],
-      "size": [0.1875, 0.208333, 0.083333],
+      "at": [0.604167, 1.196887, 0.041667],
+      "size": [0.25, 0.503953, 0.083333],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#b49a5a"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [40, 7, 4, 13]
+        },
+        "top": {
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
+        },
+        "bottom": {
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         },
         "front": {
-          "colour": "#d0b878"
-        },
-        "top": {
-          "colour": "#d0b878"
-        }
-      }
-    },
-    {
-      "id": "lock-shackle",
-      "kind": "cylinder",
-      "at": [0.625, 1.041667, 0.104167],
-      "size": [0.125, 0.104167, 0.125],
-      "light": "toon",
-      "outline": true,
-      "sides": 8,
-      "hole": 0.6,
-      "faces": {
-        "side": {
-          "colour": "#5a5d55"
-        },
-        "top": {
-          "colour": "#6d695e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [16, 21, 12, 16],
+          "fit": "fill"
         }
       }
     }

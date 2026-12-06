@@ -616,3 +616,12 @@ item icons are: Pro Flash 64 × 64, seed 7, items/void_scythe.png as the style i
 |---|---|
 | props/pocket/bars.png | job cd959a47-fc26-4559-b3e5-976ffe2fe11c (Pro Flash 48 × 56, seed 7, the dungeon palette, chest3d/side.png as the style image) |
 | props/pocket/gate.png | job 27266aed-6d4f-400e-8c16-0bb26d4b73cf (the same settings: the gate, padlocked, hinged on its left) |
+
+## The lever in 3D (2026-12-07; a draft in /lab/pocket for the user to judge)
+
+Faces for its prop recipes (lib/props/recipes/lever.json, lever-arm.json), Pro Flash, seed 7, the dungeon palette.
+
+| File | Source |
+|---|---|
+| props/lever3d/plate.png | job 979e3f0b-4e9b-4182-b595-b0ed4a860a47 (36 × 48 canvas, props/lever/up.png as the style image; the plate drawn 19 × 30 at 8, 8, used as drawn) |
+| props/lever3d/knob.png | job 41c7dcf6-e3c0-472e-a12d-4ce9b6398dbc (16 × 16, the flame reds; a ball, its middle wrapped round the knob) |

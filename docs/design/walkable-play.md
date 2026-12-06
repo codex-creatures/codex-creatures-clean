@@ -484,11 +484,14 @@ version 20 to 24 keep their sealed room as above.
 - **The chest** (the user: "2x mini boss loot rolled"): `POCKET_LOOT` mini bosses rolled at the room's depth, each one's
   gold, a piece of each foe's gear that drops, and its potions and scrolls (`pocketLoot`), rolled as it's opened, the gold
   in one heap. (A mini boss's gear doesn't always drop, so now and then the chest holds none.)
-- **Art (🧪 draft, /lab/pocket):** built as prop recipes, as the vending machine is: the bars a tile wide and the walls' height
-  (lib/props/recipes/pocket-bars.json), the gate a frame and a leaf hung on its left post (pocket-gate.json, pocket-gate-leaf.json),
-  its leaf swinging 75° into the pocket with its padlock gone once pulled. The lever: a deep iron block on the wall (lever.json,
-  a third of a tile deep, or the wall hides it in the game's view) and an arm with a big glowing red knob (lever-arm.json) that
-  swings across the wall, up-left while locked, down-right once pulled (WalkView3D `BigLever`, `PocketBars`).
+- **Art (🧪 draft, /lab/pocket):** built as prop recipes, as the vending machine is, every face pixel art at 48 a unit:
+  the bars a tile wide and the walls' height (lib/props/recipes/pocket-bars.json), the gate a frame and a leaf hung on its
+  left post (pocket-gate.json, pocket-gate-leaf.json), all painted with crops of the gate drawing (props/pocket/gate.png),
+  its padlock and hinges the drawing's own; the leaf swings 75° into the pocket, its padlock gone, once pulled. The lever
+  (the user, 2026-12-07: "a classic vertical lever, maybe one that is slightly lit"): a slotted iron plate (PixelLab,
+  props/lever3d/plate.png, at its own size) on an iron block a third of a tile deep (nearer the wall, the game's view hides
+  it), an iron arm and a red knob that glows a little (props/lever3d/knob.png); upright while locked, down and out once
+  pulled (WalkView3D `BigLever`, `PocketBars`).
 - Rolled once, as the run starts, from the run's seed (`pocket:<seed>`), so nothing else the run rolls moves.
 
 

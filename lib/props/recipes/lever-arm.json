@@ -5,135 +5,122 @@
   "name": "Lever: the arm",
   "parts": [
     {
-      "id": "strap",
-      "kind": "box",
-      "at": [0, -0.104167, -0.041667],
-      "size": [0.1875, 0.291667, 0.0625],
-      "light": "toon",
-      "outline": true,
-      "faces": {
-        "*": {
-          "colour": "#30322c"
-        },
-        "top": {
-          "colour": "#4a4d45"
-        },
-        "bottom": {
-          "colour": "#1c1d15"
-        }
-      }
-    },
-    {
       "id": "shaft",
       "kind": "cylinder",
-      "at": [0, 0.083333, 0],
-      "size": [0.125, 0.875, 0.125],
+      "at": [0, -0.0625, 0],
+      "size": [0.083333, 0.708333, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#6d695e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
-      "id": "grip-ring",
+      "id": "collar",
       "kind": "cylinder",
-      "at": [0, 0.916667, 0],
-      "size": [0.208333, 0.0625, 0.208333],
+      "at": [0, 0.5, 0],
+      "size": [0.125, 0.0625, 0.125],
       "light": "toon",
       "outline": true,
-      "sides": 10,
+      "sides": 8,
       "faces": {
         "side": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "knob-low",
       "kind": "cylinder",
-      "at": [0, 0.979167, 0],
-      "size": [0.291667, 0.083333, 0.291667],
+      "at": [0, 0.645833, 0],
+      "size": [0.145833, 0.0625, 0.145833],
       "light": "toon",
       "outline": true,
-      "sides": 14,
+      "sides": 12,
       "taper": 1.43,
       "glow": true,
       "faces": {
-        "*": {
-          "colour": "#962814"
-        },
         "side": {
-          "colour": "#962814"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 3, 10, 10]
         },
         "top": {
-          "colour": "#d65c20"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 2, 10, 6]
         },
         "bottom": {
-          "colour": "#563e2d"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 9, 10, 4]
         }
       }
     },
     {
       "id": "knob",
       "kind": "cylinder",
-      "at": [0, 1.0625, 0],
-      "size": [0.416667, 0.229167, 0.416667],
+      "at": [0, 0.708333, 0],
+      "size": [0.208333, 0.1875, 0.208333],
       "light": "toon",
       "outline": true,
-      "sides": 14,
+      "sides": 12,
       "glow": true,
       "faces": {
-        "*": {
-          "colour": "#962814"
-        },
         "side": {
-          "colour": "#962814"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 3, 10, 10]
         },
         "top": {
-          "colour": "#d65c20"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 2, 10, 6]
         },
         "bottom": {
-          "colour": "#563e2d"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 9, 10, 4]
         }
       }
     },
     {
       "id": "knob-high",
       "kind": "cylinder",
-      "at": [0, 1.291667, 0],
-      "size": [0.416667, 0.083333, 0.416667],
+      "at": [0, 0.895833, 0],
+      "size": [0.208333, 0.0625, 0.208333],
       "light": "toon",
       "outline": true,
-      "sides": 14,
-      "taper": 0.7,
+      "sides": 12,
+      "taper": 0.6,
       "glow": true,
       "faces": {
-        "*": {
-          "colour": "#962814"
-        },
         "side": {
-          "colour": "#962814"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 3, 10, 10]
         },
         "top": {
-          "colour": "#d65c20"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 2, 10, 6]
         },
         "bottom": {
-          "colour": "#563e2d"
+          "src": "/sprites/props/lever3d/knob.png",
+          "crop": [3, 9, 10, 4]
         }
       }
     }

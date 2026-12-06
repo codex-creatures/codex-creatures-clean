@@ -8,136 +8,157 @@
       "id": "rail-foot",
       "kind": "box",
       "at": [0, 0, 0],
-      "size": [1, 0.104167, 0.125],
+      "size": [1, 0.157485, 0.125],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "band",
       "kind": "box",
-      "at": [0, 1, 0],
-      "size": [1, 0.083333, 0.104167],
+      "at": [0, 1.511858, 0],
+      "size": [1, 0.157485, 0.104167],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "rail-top",
       "kind": "box",
-      "at": [0, 2.125, 0],
-      "size": [1, 0.125, 0.125],
+      "at": [0, 2.061018, 0],
+      "size": [1, 0.188982, 0.125],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#30322c"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "top": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#1c1d15"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-0",
       "kind": "cylinder",
-      "at": [-0.375, 0.104167, 0],
-      "size": [0.083333, 2.020833, 0.083333],
+      "at": [-0.375, 0.157485, 0],
+      "size": [0.083333, 1.903533, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-1",
       "kind": "cylinder",
-      "at": [-0.125, 0.104167, 0],
-      "size": [0.083333, 2.020833, 0.083333],
+      "at": [-0.125, 0.157485, 0],
+      "size": [0.083333, 1.903533, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-2",
       "kind": "cylinder",
-      "at": [0.125, 0.104167, 0],
-      "size": [0.083333, 2.020833, 0.083333],
+      "at": [0.125, 0.157485, 0],
+      "size": [0.083333, 1.903533, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     },
     {
       "id": "bar-3",
       "kind": "cylinder",
-      "at": [0.375, 0.104167, 0],
-      "size": [0.083333, 2.020833, 0.083333],
+      "at": [0.375, 0.157485, 0],
+      "size": [0.083333, 1.903533, 0.083333],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4a4d45"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [15, 6, 2, 14]
         },
         "top": {
-          "colour": "#5a5d55"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 1, 40, 4]
         },
         "bottom": {
-          "colour": "#22221e"
+          "src": "/sprites/props/pocket/gate.png",
+          "crop": [4, 5, 4, 1]
         }
       }
     }
