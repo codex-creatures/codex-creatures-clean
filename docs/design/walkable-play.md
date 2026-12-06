@@ -393,7 +393,7 @@ history), loot into your bag, the chief's cages, the haul, retreat, losing.
   **The way to the boss** (world version 16): pairs of standing torches either side of the line from the
   boss room's way in to where the boss stands (`BOSS_TORCH_STEP` 3 panels apart, `BOSS_TORCH_SIDE` 2 out),
   unlit; once your torch reaches one, they light a pair at a time from the door up (`CHAIN_STEP` 0.45 s,
-  walkSim.ts). ✅ (2026-11-17) Rooms' corner barrels, crates and pots, a storehouse's barrels, the dynamite (glowing on the floor till it's taken) and a library's lectern are 3D models (`DECOR_3D`, components/Decor3D.tsx); from world version 17 a corner crate can be searched once (tapped from across the room, you walk up to it: from 2026-11-27, as with anything else you use), `CORNER_FIND` of the time holding one material bundle or consumable (`cornerCrateFind`, 🧪), and corners hold no nests. ✅ A storehouse's crates are the Materials Crate in 3D since 2026-11-16 (`PROPS_3D["store-crates"]`:
+  walkSim.ts). ✅ (2026-11-17) Rooms' corner barrels, crates and pots, a storehouse's barrels, the dynamite (glowing on the floor till it's taken) and a library's lectern are 3D models (`DECOR_3D`, components/Decor3D.tsx); from world version 17 a corner crate can be searched once (tapped from across the room, you walk up to it: from 2026-11-27, as with anything else you use), `CORNER_FIND` of the time holding one material bundle or consumable (`cornerCrateFind`, 🧪), and corners hold no nests. Its find (and a bookcase's, below) is marked as its own in the room's sack (`SackItem.find`): its window, "The crates", shows just those, the room's own chest or sack stays shut with its own contents, and tapping the searched crate again shows what you left or put in it (the user, 2026-12-06: a crate searched beside a chest drew the chest open and the two shared one loot window; a bookcase with a codex left in it wouldn't open again). Searched, the pair of crates stays a pair with the top one open (it turned into one plain open crate till 2026-12-06). ✅ A storehouse's crates are the Materials Crate in 3D since 2026-11-16 (`PROPS_3D["store-crates"]`:
   the chest's boxes in a crate's faces, standing open and bare once searched). ✅ Their own picture since 2026-11-16 (`WALK_STANDING_TORCH`, 1.2 u tall, one flame drawn on its bowl).
 - **Flares, walking** (the user, 2026-11-06): lighting one shows the scroll on top as ever,
   and your light reaches twice as far (`FLARE_REACH`) for the next `FLARE_WALK` 90 tiles
@@ -492,7 +492,9 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
   `VEND_ON` 50 gold in to turn it on (you need a free slot in your bag); its three things show with their prices,
   rolled when the run was made, each step of a range as likely as another (`VEND_PRICES`; the price says nothing
   about what you get). **Buy one thing and its light goes off for good** (`Room.vend.sold`). Gold spent counts in
-  the run's `spent`.
+  the run's `spent`. Each row says one line ("Donate health from an alive creature to reanimate a fallen one"), with
+  the whole story behind its "i" (`VEND_RITUAL`, `VEND_BOX`, `VEND_POTIONS[].detail`; the user, 2026-12-06: "reduce
+  the text on items to stop over explaining, just add an i button"); prices and your gold show the gold coin sprite.
   - 💀 **Reanimate Ritual** (100–250, steps of 25): a knocked-out creature of yours (you pick) comes back at full
     health but hits `RITUAL_WEAKER` 20% less hard for the rest of the run (`DungeonRun.vend.weakened`; Fighter.dealt);
     another of yours (you pick) pays `RITUAL_COST` 20% of its max HP, never below 1 HP. Greyed out when nobody's
@@ -501,7 +503,7 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
     Refused if the bag's full.
   - A **potion** (🧪 100–300, steps of 50), which one shown before you pay, drunk on the spot: **Frenzy** (your creatures
     deal and take `FRENZY` 30% more for the run), **Full Heal** (everyone still standing to full; the fallen stay down),
-    or **Extreme Prejuice** (the race chart cuts both ways twice as deep for the run, your side and the foes' alike:
+    or **Extreme Predijuice** (the race chart cuts both ways twice as deep for the run, your side and the foes' alike:
     effective ×2, resisted ×½, `VEND_RACE`, instead of 1.25 / 0.8).
 - **The trinkets** are this run's only: a consumable item carrying `trinket`, stowed in the bag like a tool
   (`loot:<id>`), gone when the run ends (run.ts endRun `dropTrinkets`; the Den's bag emptier skips them too), never
@@ -534,7 +536,8 @@ the walk in `lib/world/walkSim.ts`, what you tap in `walkWorld.ts thingsOf`, dra
   hardly met them once the Labyrinth had doubled to 60 rooms; 4 is about what the old witch rooms
   came to at that size), **1 merchant and 1 librarian**, wandering. They no
   longer take up a room of their own: each starts in a room that isn't hostile (the boss's lair
-  left out), as far from the others as can be (🧪 one of the `START_APART` = 3 rooms farthest from
+  left out, and from 2026-12-06 the entrance: the user, "you can spam start and leave to get lots of
+  encounters"), as far from the others as can be (🧪 one of the `START_APART` = 3 rooms farthest from
   those placed before; v21), and walks the whole dungeon, but keeps out of any room with creatures in it.
   - **As built:** each is a room of the run of their own, `person~witch0`, `person~witch1`,
     `person~merchant`, `person~librarian` (like a big room's second den), holding their game or

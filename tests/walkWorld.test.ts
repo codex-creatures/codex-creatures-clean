@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { walkSetup } from "./walkBaseline";
-import { thingsOf, tapsThing, tappedThing, tappedOnRay, inReach, approach, guardedChestSpot, usableNear, guarding, foeStarts, cageGuardSpot, type Thing } from "../lib/world/walkWorld";
+import { thingsOf, tapsThing, tappedThing, tappedOnRay, inReach, approach, guardedChestSpot, usableNear, guarding, foeStarts, cageGuardSpot, clearSpot, LOOT_CLEAR, type Thing } from "../lib/world/walkWorld";
 import { startWalk, restartLoop, stepWalk, soundAlarm } from "../lib/world/walkSim";
 import { findPath, walkable, type CanStep } from "../lib/dungeon/walk";
 import type { Pt } from "../lib/dungeon/floorplan";
@@ -48,6 +48,21 @@ describe("things you use, out of the walk screen (world-spec §5.4)", () => {
       expect(bad).toEqual([]);
     });
   }
+});
+
+describe("a beaten room's loot keeps clear of the room's crates (the user, 2026-12-06)", () => {
+  const floors = [{ x: 2, y: 2, w: 9, h: 7 }], centre = { x: 6, y: 5 };
+  it("lies where you stood when that's clear, else the first clear floor tile toward the room's middle", () => {
+    expect(clearSpot({ x: 3, y: 3 }, [{ x: 9, y: 8 }], floors, centre)).toEqual({ x: 3, y: 3 });
+    expect(clearSpot({ x: 3, y: 3 }, [{ x: 2, y: 2 }], floors, centre)).toEqual({ x: 4, y: 4 }); // the crate diagonal to it
+    expect(clearSpot({ x: 3, y: 5 }, [{ x: 2, y: 5 }, { x: 4, y: 5 }], floors, centre)).toEqual({ x: 6, y: 5 }); // boxed in: along to the first tile a clear tile from the crate
+    // Nowhere clear on the way (crates all along the row): where you stood, as before.
+    expect(clearSpot({ x: 3, y: 5 }, [2, 3, 4, 5, 6, 7].map((x) => ({ x, y: 4 })), floors, centre)).toEqual({ x: 3, y: 5 });
+  });
+  it(`LOOT_CLEAR keeps the next tile over, straight or diagonal, too close`, () => {
+    expect(LOOT_CLEAR).toBeGreaterThan(Math.SQRT2);
+    expect(LOOT_CLEAR).toBeLessThanOrEqual(2);
+  });
 });
 
 describe("a mini boss's or boss's chest is there from the start, guarded (the user, 2026-11-07)", () => {

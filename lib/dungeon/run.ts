@@ -515,7 +515,10 @@ export function cornerCrateFind(rng: Rng = Math.random): SackItem[] {
 }
 
 // backpack: the rugged backpack (in the Cyclops' chest, the first time you beat it).
-export type SackItem = { potion: PotionKey } | { gold: number } | { gear: Drop } | { backpack: true };
+// `find`: it came out of a corner crate or a bookcase against the wall (walked runs), not the room's own chest or
+// sack: the crate's window shows just those, and the room's container stays shut till it's opened itself (the
+// user, 2026-12-06: a crate searched by a chest opened the chest too, and the two shared one loot window).
+export type SackItem = ({ potion: PotionKey } | { gold: number } | { gear: Drop } | { backpack: true }) & { find?: "box" | "shelf" };
 
 // Room for more in the bag? Adds what fits; returns the new bag.
 export function addToBag(bag: BagEntry[], items: BagEntry[], size: number): BagEntry[] {

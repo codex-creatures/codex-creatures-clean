@@ -55,3 +55,5 @@ export const HEALING_POOL = prop("healing_pool", 68, 37, 110);
 
 // A bookcase's find, in its loot window (the walk's bookcase picture).
 export const BOOKCASE_LOOT = withArt(["."], { src: "/sprites/den/bookcase-2.png", w: 76, h: 86, size: 40 });
+// A corner crate's find, in its loot window (the walk's corner crates picture).
+export const CRATES_LOOT = withArt(["."], { src: "/sprites/walk/decor/crates.png", w: 34, h: 42, size: 24 });

@@ -207,7 +207,11 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
     if (guards && !r.done) {
       out.push(thingOf({ key: id, room: id, ...guardedSpot(layout, placed, id, r, dungeon), def: "loot-chest", state: "shut", open: false, guarded: true, ...(r.golden ? { golden: true as const } : {}) }));
     } else if (r.container && r.done && (r.container !== "sack" || !looted(r))) {
-      const at = guards ? guardedSpot(layout, placed, id, r, dungeon) : spots?.[id] ?? roomCentre(layout.rooms[parentOf(id)]);
+      // (Where you stood when they spotted you can be right beside a corner's crates: the loot is nudged off anything
+      // solid in the room, toward its middle: clearSpot.)
+      const lr = layout.rooms[parentOf(id)];
+      const blockers = [...out.filter((t) => t.solid), ...(placed.decor ?? []).filter((d) => d.room === id).map((d) => placed.spot(d.id)!)];
+      const at = guards ? guardedSpot(layout, placed, id, r, dungeon) : spots?.[id] ? clearSpot(spots[id], blockers, floorsOf(lr), roomCentre(lr)) : roomCentre(lr);
       out.push(thingOf({ key: id, room: id, ...at, def: r.container !== "sack" ? "loot-chest" : "loot-sack", state: shut(r.opened), open: !!r.opened, ...emptied(r), ...(r.golden ? { golden: true as const } : {}) }));
     }
     // (World version 14) A bookcase against the wall, to search once; a storehouse's finds on its floor, with a "!"
@@ -249,6 +253,23 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
     });
     return out;
   })];
+}
+
+// Where a beaten room's loot lies: where you stood when its foes spotted you (`at`), unless that's within
+// LOOT_CLEAR of something solid in the room (a corner's crates, a table): then a tile at a time toward the
+// room's middle, to the first floor tile that's clear (the user, 2026-12-06: a chest dropped beside a crate
+// stood half over it, and a tap opened either). None clear: where you stood, as before.
+export const LOOT_CLEAR = 1.5; // tiles (centre to centre: the next tile over, straight or diagonal, is too close)
+export function clearSpot(at: Pt, blockers: Pt[], floors: { x: number; y: number; w: number; h: number }[], centre: Pt): Pt {
+  const clear = (p: Pt) => !blockers.some((b) => Math.hypot(b.x - p.x, b.y - p.y) < LOOT_CLEAR);
+  const onFloor = (p: Pt) => floors.some((f) => p.x >= f.x && p.x < f.x + f.w && p.y >= f.y && p.y < f.y + f.h);
+  if (clear(at)) return at;
+  let p = { ...at };
+  for (let n = 0; n < 12 && (p.x !== centre.x || p.y !== centre.y); n++) {
+    p = { x: p.x + Math.sign(centre.x - p.x), y: p.y + Math.sign(centre.y - p.y) };
+    if (onFloor(p) && clear(p)) return p;
+  }
+  return at;
 }
 
 // The cells nothing may walk into: solid things, campfires, solid decor. (A

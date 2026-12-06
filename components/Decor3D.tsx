@@ -45,12 +45,12 @@ function Piece({ kind, stretch, colour, open }: { kind: Decor3DKind; stretch: nu
     <group position={[-0.38, 0, 0]}><Barrel stretch={stretch} lid={`${GAME}/barrel-lid.png`} colour={colour} /></group>
     <group position={[0.38, 0, 0.06]} rotation={[0, 0.7, 0]}><Barrel stretch={stretch} lid={`${GAME}/barrel-lid.png`} colour={colour} /></group>
   </>);
-  if (kind === "crates") return open
-    ? <Crate inside="materials" open colour={colour} outline edges empty />
-    : (<>
-      <Crate inside="materials" open={false} colour={colour} outline edges />
-      <group position={[0.1, 0.79, -0.05]} rotation={[0, 0.35, 0]} scale={0.8}><Crate inside="materials" open={false} colour={colour} outline edges /></group>
-    </>);
+  // A corner's two crates, one on the other. Searched, the top one stands open and bare: the pair stays a pair
+  // (till 2026-12-06 it turned into one plain open crate: the user, "some of the stacked boxes turn into a generic opened box").
+  if (kind === "crates") return (<>
+    <Crate inside="materials" open={false} colour={colour} outline edges />
+    <group position={[0.1, 0.79, -0.05]} rotation={[0, 0.35, 0]} scale={0.8}><Crate inside="materials" open={open} colour={colour} outline edges empty={open} /></group>
+  </>);
   // (World version 18) A stockroom's stacked crates (the user, 2026-11-20): two side by side and a third across
   // them; searched, the top one stands open, bare.
   if (kind === "stack") return (<>
