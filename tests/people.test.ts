@@ -47,6 +47,7 @@ describe("people who wander", () => {
       // Starting in a room with no creatures in it, never the lair (the librarian in the library, if there is one).
       expect(roomAt(plan, p.at)).toBe(p.room);
       expect(p.room).not.toBe(walk.layout.boss);
+      expect(p.room).not.toBe(walk.layout.start); // (nor the entrance: the user, 2026-12-06)
       expect(hostile(p.room, room)).toBe(false);
       if (p.kind === "librarian" && library) expect(p.room).toBe(library);
     }

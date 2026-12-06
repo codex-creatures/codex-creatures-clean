@@ -94,7 +94,8 @@ function floorTile(plan: Floorplan, id: string, rng: Rng, mid: Pt): Pt {
 // rooms: the run's rooms as rolled (to keep out of the ones with creatures).
 export function rollPeople(map: DungeonMap, layout: Layout, plan: Floorplan, rooms: Record<string, Room>, rng: Rng, dungeon: DungeonId, bindle: boolean): { rooms: Record<string, Room>; people: Person[] } {
   const ids = Object.keys(layout.rooms).sort();
-  const calm = ids.filter((id) => id !== layout.boss && !hostile(id, (k) => rooms[k]));
+  // (Never the entrance either, the user, 2026-12-06: starting a run and leaving again was a way to meet them over and over.)
+  const calm = ids.filter((id) => id !== layout.boss && id !== layout.start && !hostile(id, (k) => rooms[k]));
   const library = ids.find((id) => map.nodes[id]?.kind === "library");
   const centre = (id: string) => roomCentre(layout.rooms[id]);
   // Where the others start (the librarian's library first, as it's fixed), to keep away from.
