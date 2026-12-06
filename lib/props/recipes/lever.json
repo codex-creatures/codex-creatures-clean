@@ -1,0 +1,246 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "lever",
+  "name": "Lever: the wall plate",
+  "parts": [
+    {
+      "id": "plate",
+      "kind": "box",
+      "at": [0, 0.416667, 0],
+      "size": [0.75, 1.25, 0.333333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#4a4d45"
+        },
+        "front": {
+          "colour": "#646256"
+        },
+        "top": {
+          "colour": "#6d695e"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "plate-face",
+      "kind": "box",
+      "at": [0, 0.541667, 0.333333],
+      "size": [0.583333, 1, 0.020833],
+      "light": "toon",
+      "outline": false,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#8a8778"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#8a8778"
+        }
+      }
+    },
+    {
+      "id": "bracket-top",
+      "kind": "box",
+      "at": [0, 1.625, 0],
+      "size": [0.833333, 0.083333, 0.375],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "bracket-foot",
+      "kind": "box",
+      "at": [0, 0.375, 0],
+      "size": [0.833333, 0.083333, 0.375],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rivet-0",
+      "kind": "box",
+      "at": [-0.291667, 1.541667, 0.333333],
+      "size": [0.0625, 0.0625, 0.041667],
+      "light": "toon",
+      "outline": false,
+      "faces": {
+        "*": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rivet-1",
+      "kind": "box",
+      "at": [0.291667, 1.541667, 0.333333],
+      "size": [0.0625, 0.0625, 0.041667],
+      "light": "toon",
+      "outline": false,
+      "faces": {
+        "*": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rivet-2",
+      "kind": "box",
+      "at": [-0.291667, 0.520833, 0.333333],
+      "size": [0.0625, 0.0625, 0.041667],
+      "light": "toon",
+      "outline": false,
+      "faces": {
+        "*": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rivet-3",
+      "kind": "box",
+      "at": [0.291667, 0.520833, 0.333333],
+      "size": [0.0625, 0.0625, 0.041667],
+      "light": "toon",
+      "outline": false,
+      "faces": {
+        "*": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "notch-up",
+      "kind": "box",
+      "at": [-0.229167, 1.3125, 0.333333],
+      "size": [0.0625, 0.145833, 0.020833],
+      "light": "toon",
+      "outline": false,
+      "turn": [0, 0, 35],
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        },
+        "top": {
+          "colour": "#0e0f0c"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "notch-down",
+      "kind": "box",
+      "at": [0.291667, 0.729167, 0.333333],
+      "size": [0.0625, 0.145833, 0.020833],
+      "light": "toon",
+      "outline": false,
+      "turn": [0, 0, -130],
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        },
+        "top": {
+          "colour": "#0e0f0c"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "hub",
+      "kind": "cylinder",
+      "at": [0, 1.041667, 0.333333],
+      "size": [0.375, 0.125, 0.375],
+      "light": "toon",
+      "outline": true,
+      "turn": [90, 0, 0],
+      "sides": 12,
+      "faces": {
+        "side": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "hub-cap",
+      "kind": "cylinder",
+      "at": [0, 1.041667, 0.458333],
+      "size": [0.208333, 0.0625, 0.208333],
+      "light": "toon",
+      "outline": true,
+      "turn": [90, 0, 0],
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#6d695e"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    }
+  ]
+}

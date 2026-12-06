@@ -1,8 +1,10 @@
 "use client";
 // app/lab/pocket/page.dev.tsx — 🧪 the lever and the barred pocket it opens (lib/dungeon/pocket.ts, world version 25),
-// drawn by the game's own 3D view (components/WalkView3D.tsx) on a made-up Labyrinth run held in memory: jump to the
-// lever's room or the pocket's, pull the lever (the button, or walk up to it and tap it) and see the gate swing open,
-// then walk in and open the chest. Everything's shown as seen. Nothing is saved.
+// two ways. "Models": the lever and a stretch of bars with the gate, on their own, built from their recipes
+// (lib/props/recipes/lever*.json, pocket-*.json) by the game's own code, turned freely, pulled and opened with a button.
+// "In the game": the game's own 3D view (components/WalkView3D.tsx) on a made-up Labyrinth run held in memory: jump to
+// the lever's room or the pocket's, pull the lever (the button, or walk up to it and tap it) and see the gate swing
+// open, then walk in and open the chest. Everything's shown as seen. Nothing is saved.
 // Dev tool: Three.js is loaded on this page only.
 
 import { useMemo, useState } from "react";
@@ -11,8 +13,10 @@ import { newWalkRun } from "@/lib/world/migrate";
 import { startWalkRun, walkInto, walkKeep, walkRoom } from "@/lib/dungeon/walkRun";
 import { dungeonOf, type DungeonRun, type Room } from "@/lib/dungeon/run";
 import { pocketLoot } from "@/lib/dungeon/pocket";
+import type { Light } from "./PocketModels";
 
 
+const PocketModels = dynamic(() => import("./PocketModels"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 const WalkView3D = dynamic(() => import("@/components/WalkView3D"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
 const TEAM = [
@@ -61,6 +65,14 @@ function PocketLab() {
   const [startIn, setStartIn] = useState<string | undefined>(() => findPair(first.run)?.lever);
   const [startAt, setStartAt] = useState(() => { const p = findPair(first.run); return p ? standBy(first.run, p.lever) : undefined; });
   const [log, setLog] = useState<string[]>([]);
+  const [view, setView] = useState<"models" | "game">("models");
+  // The models' own state (apart from the run's): pulled, the light on them, the background, wireframe, the camera.
+  const [mPulled, setMPulled] = useState(false);
+  const [light, setLight] = useState<Light>("torch");
+  const [bg, setBg] = useState("#1a1a1f");
+  const [wire, setWire] = useState(false);
+  const [gameAngle, setGameAngle] = useState(true);
+  const [reset, setReset] = useState(0);
   const say = (s: string) => setLog((l) => [s, ...l].slice(0, 5));
   const pair = useMemo(() => findPair(run), [run]);
   const room = pair ? walkRoom(run, pair.lever) : undefined, host = pair ? walkRoom(run, pair.host) : undefined;
@@ -86,6 +98,23 @@ function PocketLab() {
     <main style={{ minHeight: "100vh", background: "#0a0a12", color: "#eee", padding: 12, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
       <div style={{ flex: "1 1 240px", maxWidth: 340, display: "flex", flexDirection: "column", gap: 8 }}>
         <h1 className="pixel-font" style={{ fontSize: 20, color: "#f1d9a0", margin: 0 }}>The lever and the pocket</h1>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button style={btn(view === "models")} onClick={() => setView("models")}>Models</button>
+          <button style={btn(view === "game")} onClick={() => setView("game")}>In the game</button>
+        </div>
+        {view === "models" ? <>
+          <p style={{ fontSize: 13, opacity: 0.75, margin: 0 }}>The lever, then bars, the gate and bars, built from their recipes. Drag to turn, scroll or pinch to zoom, right-drag to slide.</p>
+          <button style={btn(mPulled)} onClick={() => setMPulled(!mPulled)}>{mPulled ? "Push the lever back up" : "Pull the lever"}</button>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {(["white", "torch", "dim"] as Light[]).map((l) => <button key={l} style={btn(light === l)} onClick={() => setLight(l)}>{l === "white" ? "Plain" : l === "torch" ? "Torchlit" : "Dim"}</button>)}
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            {[["#1a1a1f", "Dark"], ["#808080", "Grey"]].map(([c, n]) => <button key={c} style={btn(bg === c)} onClick={() => setBg(c)}>{n}</button>)}
+            <button style={btn(wire)} onClick={() => setWire(!wire)}>Wireframe</button>
+            <button style={btn(gameAngle)} onClick={() => { setGameAngle(!gameAngle); setReset((k) => k + 1); }}>Game&apos;s angle</button>
+            <button style={btn(false)} onClick={() => setReset((k) => k + 1)}>Reset view</button>
+          </div>
+        </> : <>
         <p style={{ fontSize: 13, opacity: 0.75, margin: 0 }}>A made-up Labyrinth run (seed {seed}). Tap to walk, or WASD. Everything&apos;s shown as seen. Nothing is saved.</p>
         {pair ? <>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -100,7 +129,13 @@ function PocketLab() {
         <button style={btn(false)} onClick={another}>Another run</button>
         <p style={{ fontSize: 12, opacity: 0.6, margin: 0 }}>Once the gate&apos;s open, walk in and tap the chest to open it (twice a mini boss&apos;s loot).</p>
         <div style={{ fontSize: 12, opacity: 0.75 }}>{log.map((l, i) => <div key={i}>{l}</div>)}</div>
+        </>}
       </div>
+      {view === "models" ? (
+        <div style={{ position: "relative", flex: "1 1 360px", maxWidth: 720, aspectRatio: "1 / 1", borderRadius: 8, overflow: "hidden", border: "1px solid #333" }}>
+          <PocketModels pulled={mPulled} light={light} bg={bg} wire={wire} reset={reset} game={gameAngle} />
+        </div>
+      ) : (
       <div className="game-screen" style={{ height: "calc(100dvh - 24px)", width: "min(100%, calc((100dvh - 24px) * 9 / 16))", border: "1px solid #333" }}>
         <div className="screen-scale" style={{ position: "relative" }}>
           <WalkView3D key={n} walk={run.walk!} map={run.map} dungeon={dungeonOf(run)} here={here} room={(id) => walkRoom(run, id)} busy={false}
@@ -110,6 +145,7 @@ function PocketLab() {
                 onLever={() => { if (!pulled) pull(true); }} seeAll startIn={startIn} startAt={startAt} />
         </div>
       </div>
+      )}
     </main>
   );
 }

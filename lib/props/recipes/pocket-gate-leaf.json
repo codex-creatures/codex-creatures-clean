@@ -1,0 +1,238 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "pocket-gate-leaf",
+  "name": "Pocket: the gate's leaf",
+  "parts": [
+    {
+      "id": "stile-hinge",
+      "kind": "box",
+      "at": [0.041667, 0, 0],
+      "size": [0.083333, 1.916667, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "stile-latch",
+      "kind": "box",
+      "at": [0.708333, 0, 0],
+      "size": [0.083333, 1.916667, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rail-low",
+      "kind": "box",
+      "at": [0.375, 0, 0],
+      "size": [0.75, 0.083333, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "band",
+      "kind": "box",
+      "at": [0.375, 0.958333, 0],
+      "size": [0.75, 0.083333, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rail-high",
+      "kind": "box",
+      "at": [0.375, 1.833334, 0],
+      "size": [0.75, 0.083333, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "bar-1",
+      "kind": "cylinder",
+      "at": [0.1875, 0.083333, 0],
+      "size": [0.083333, 1.75, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "bar-2",
+      "kind": "cylinder",
+      "at": [0.375, 0.083333, 0],
+      "size": [0.083333, 1.75, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "bar-3",
+      "kind": "cylinder",
+      "at": [0.5625, 0.083333, 0],
+      "size": [0.083333, 1.75, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "hinge-0",
+      "kind": "box",
+      "at": [0, 0.291667, 0],
+      "size": [0.104167, 0.125, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#22221e"
+        },
+        "top": {
+          "colour": "#30322c"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "hinge-1",
+      "kind": "box",
+      "at": [0, 1.625, 0],
+      "size": [0.104167, 0.125, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#22221e"
+        },
+        "top": {
+          "colour": "#30322c"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "lock",
+      "kind": "box",
+      "at": [0.625, 0.833333, 0.0625],
+      "size": [0.1875, 0.208333, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#b49a5a"
+        },
+        "front": {
+          "colour": "#d0b878"
+        },
+        "top": {
+          "colour": "#d0b878"
+        }
+      }
+    },
+    {
+      "id": "lock-shackle",
+      "kind": "cylinder",
+      "at": [0.625, 1.041667, 0.104167],
+      "size": [0.125, 0.104167, 0.125],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "hole": 0.6,
+      "faces": {
+        "side": {
+          "colour": "#5a5d55"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    }
+  ]
+}

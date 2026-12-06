@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "pocket-gate",
+  "name": "Pocket: the gate's frame",
+  "parts": [
+    {
+      "id": "rail-foot",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [1, 0.104167, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rail-top",
+      "kind": "box",
+      "at": [0, 2.125, 0],
+      "size": [1, 0.125, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "post-w",
+      "kind": "box",
+      "at": [-0.4375, 0, 0],
+      "size": [0.125, 2.125, 0.145833],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#4a4d45"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#5a5d55"
+        }
+      }
+    },
+    {
+      "id": "post-e",
+      "kind": "box",
+      "at": [0.4375, 0, 0],
+      "size": [0.125, 2.125, 0.145833],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#4a4d45"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#5a5d55"
+        }
+      }
+    }
+  ]
+}

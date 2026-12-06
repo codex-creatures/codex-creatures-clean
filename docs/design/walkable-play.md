@@ -484,8 +484,11 @@ version 20 to 24 keep their sealed room as above.
 - **The chest** (the user: "2x mini boss loot rolled"): `POCKET_LOOT` mini bosses rolled at the room's depth, each one's
   gold, a piece of each foe's gear that drops, and its potions and scrolls (`pocketLoot`), rolled as it's opened, the gold
   in one heap. (A mini boss's gear doesn't always drop, so now and then the chest holds none.)
-- **Art:** the bars and gate are PixelLab pictures (public/sprites/props/pocket/, 48 × 56: a tile wide at 48 a unit;
-  WalkView3D `POCKET_ART`), standing across its front; the open gate turned on its hinge.
+- **Art (🧪 draft, /lab/pocket):** built as prop recipes, as the vending machine is: the bars a tile wide and the walls' height
+  (lib/props/recipes/pocket-bars.json), the gate a frame and a leaf hung on its left post (pocket-gate.json, pocket-gate-leaf.json),
+  its leaf swinging 75° into the pocket with its padlock gone once pulled. The lever: a deep iron block on the wall (lever.json,
+  a third of a tile deep, or the wall hides it in the game's view) and an arm with a big glowing red knob (lever-arm.json) that
+  swings across the wall, up-left while locked, down-right once pulled (WalkView3D `BigLever`, `PocketBars`).
 - Rolled once, as the run starts, from the run's seed (`pocket:<seed>`), so nothing else the run rolls moves.
 
 

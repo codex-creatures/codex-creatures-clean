@@ -1,0 +1,145 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "pocket-bars",
+  "name": "Pocket: bars",
+  "parts": [
+    {
+      "id": "rail-foot",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [1, 0.104167, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "band",
+      "kind": "box",
+      "at": [0, 1, 0],
+      "size": [1, 0.083333, 0.104167],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "rail-top",
+      "kind": "box",
+      "at": [0, 2.125, 0],
+      "size": [1, 0.125, 0.125],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#30322c"
+        },
+        "top": {
+          "colour": "#4a4d45"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "bar-0",
+      "kind": "cylinder",
+      "at": [-0.375, 0.104167, 0],
+      "size": [0.083333, 2.020833, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "bar-1",
+      "kind": "cylinder",
+      "at": [-0.125, 0.104167, 0],
+      "size": [0.083333, 2.020833, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "bar-2",
+      "kind": "cylinder",
+      "at": [0.125, 0.104167, 0],
+      "size": [0.083333, 2.020833, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "bar-3",
+      "kind": "cylinder",
+      "at": [0.375, 0.104167, 0],
+      "size": [0.083333, 2.020833, 0.083333],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4a4d45"
+        },
+        "top": {
+          "colour": "#5a5d55"
+        },
+        "bottom": {
+          "colour": "#22221e"
+        }
+      }
+    }
+  ]
+}
