@@ -925,10 +925,12 @@ export const VENDOR_BEAM = { reach: 3.2, half: 0.4, spread: 0.9, dust: 0.9 };
 const vendorMix = (t: number) => VENDOR_LIGHTS.map((_, i) => 0.7 + 0.3 * Math.cos(t * VENDOR.turn + (i * TAU) / 3));
 // The colour it's giving off just now: the three, each by how bright it is (as 0–1 numbers, sRGB as STONE's colours are;
 // and as a Three.js colour, for the dust).
+// (Each colour weighted 0–1, squared so the brightest leads; never negative. The weights were the glows' cosines, whose
+// sum is about nothing at all: dividing by it threw the colour far out of range, which the screen showed as solid red.)
 export function vendorGlowRgb(t: number): [number, number, number] {
-  const k = vendorMix(t).map((v) => (v - 0.7) / 0.3), sum = k.reduce((a, b) => a + b, 0) || 1, out: [number, number, number] = [0, 0, 0];
-  VENDOR_LIGHTS.forEach((c, i) => { const n = parseInt(c.slice(1), 16); out[0] += ((n >> 16) / 255) * (k[i] / sum); out[1] += (((n >> 8) & 255) / 255) * (k[i] / sum); out[2] += ((n & 255) / 255) * (k[i] / sum); });
-  return out;
+  const k = vendorMix(t).map((v) => ((v - 0.4) / 0.6) ** 2), sum = k.reduce((a, b) => a + b, 0), out: [number, number, number] = [0, 0, 0];
+  VENDOR_LIGHTS.forEach((c, i) => { const n = parseInt(c.slice(1), 16), w = k[i] / sum; out[0] += ((n >> 16) / 255) * w; out[1] += (((n >> 8) & 255) / 255) * w; out[2] += ((n & 255) / 255) * w; });
+  return out.map((v) => Math.min(1, Math.max(0, v))) as [number, number, number];
 }
 export function vendorGlowNow(t: number): THREE.Color {
   const [r, g, b] = vendorGlowRgb(t);
