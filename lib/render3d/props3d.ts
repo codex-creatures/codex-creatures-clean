@@ -89,6 +89,30 @@ export function tableArt() {
     deck: { width: F.deck.w / ART_PER_U, depth: F.deck.h / flat },
   };
 }
+// ── A chair (world version 26, the user, 2026-12-08: "a chair that can be found with a table"): the table's own wood,
+// a seat on four legs and a back of two posts and two rails, half the table's height to sit on. No art of its own: its
+// faces are crops of the table's (the leg's column for the legs and posts, the top for the seat, the edge band for the
+// rails). Faces south (z +) as every prop; the walk view turns it to face its table and tucks it CHAIR.tuck towards it.
+// Sized in the table's art pixels, as every prop is (the user, 2026-12-08: "the same px density"): ART_PER_U across and
+// deep on its top, ART_PER_U × cos(ART_PITCH) up its faces (the table's legs: 15 px, 0.625 u), so no picture is stretched.
+export const CHAIR_PX = {
+  seat: { w: 22, d: 18, h: 3 }, // px: the seat (its top a crop of the table's top, its edge of the table's edge band)
+  leg: { w: 4, h: 8 },          // px: a leg (a crop of the table's leg column)
+  post: 10,                     // px: each back post above the seat
+  rail: { h: 3, d: 2 },         // px: each back rail
+};
+export const CHAIR = (() => {
+  const P = CHAIR_PX, up = ART_PER_U * Math.cos(ART_PITCH), flat = ART_PER_U * Math.sin(ART_PITCH);
+  const legH = P.leg.h / up, seatH = P.seat.h / up, postH = P.post / up;
+  return {
+    seat: { w: P.seat.w / ART_PER_U, d: P.seat.d / flat, h: seatH, at: legH + seatH }, // u: the seat, and its top's height
+    leg: P.leg.w / ART_PER_U, legH, postH,                                             // u: legs' and posts' thickness, heights
+    back: legH + seatH + postH,                                                        // u: the back's top (objects.ts CHAIR_TALL)
+    rail: P.rail.h / up, railD: P.rail.d / ART_PER_U,                                  // u: each back rail's height and depth
+    tuck: 0.22,                                                                        // u: drawn this much nearer its table
+  };
+})();
+
 // The glow of the rarest card in a deck lying on a table (the user, 2026-11-11): its rarity's colour, out
 // to half a candle's reach, half as bright.
 export const DECK_GLOW = { share: 0.5, strength: 0.5 };
@@ -101,7 +125,7 @@ export const deckGlowRadius = (t: ReturnType<typeof tableArt>) => Math.min(t.dec
 // chest for now (the user, 2026-11-11): a storehouse's rickety one, and a mini boss's or boss's loot,
 // till they get their own painted faces.
 // A cards room's deck is drawn on a table (the user, 2026-11-11), in runs of every world version.
-export type Prop3DKind = "chest" | "stash" | "bookcase" | "table" | "crate";
+export type Prop3DKind = "chest" | "stash" | "bookcase" | "table" | "crate" | "chair";
 // A storehouse's crates are the Materials Crate (the user, 2026-11-16), opened once searched.
 export const PROPS_3D: Record<string, Prop3DKind> = { "store-crates": "crate", chest: "chest", "rickety-chest": "chest", "loot-chest": "chest", sack: "stash", "loot-sack": "stash", bookcase: "bookcase", table: "table", "card-deck": "table" };
 export const prop3dOf = (def: string): Prop3DKind | undefined => PROPS_3D[def];

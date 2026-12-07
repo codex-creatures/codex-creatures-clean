@@ -59,7 +59,11 @@
 // 25: the barred pocket (lib/dungeon/pocket.ts; the user, 2026-12-06) in place of the far sealed room: a room 10–14 in
 //    holds a 4 × 4 pocket against its north wall behind iron bars and a gate the lever opens (Room.pocket; its wall in the
 //    layout's inner rock; its floor kept clear by place.ts pass 0): new runs only (older runs keep their sealed room).
-export const WALK_V = 25;
+// 26: themed spots and open alcoves (the user, 2026-12-08): a room's table comes as a dining spot, a study nook or a
+//    guard post, with chairs pulled up (`chair:<room>:<n>`, any quarter turn, some knocked over: place.ts pass
+//    6b, THEMES); and ALCOVE_CHANCE of rooms hold an open 4 × 4 alcove (lib/dungeon/alcove.ts; Room.alcove; its wall in
+//    the layout's inner rock) with crates, the room's vending machine or a small chest: new runs only.
+export const WALK_V = 26;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

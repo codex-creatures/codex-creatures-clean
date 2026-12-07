@@ -90,8 +90,9 @@ export const rollPrice = (p: { from: number; to: number; step: number }, rng: Rn
 
 // A room's machine, or none: VEND_CHANCE of rooms (the entrance VEND_START). Its prices, its potion and
 // what's in its box are all settled now (from the run's seed and the room's id).
-export function rollVend(start: boolean, rng: Rng): Vend | null {
-  if (rng() >= (start ? VEND_START : VEND_CHANCE)) return null;
+// `always`: one whatever the chance says (an alcove holding a machine: alcove.ts), its prices rolled the same way.
+export function rollVend(start: boolean, rng: Rng, always = false): Vend | null {
+  if (rng() >= (start ? VEND_START : VEND_CHANCE) && !always) return null;
   return {
     ritual: rollPrice(VEND_PRICES.ritual, rng), box: rollPrice(VEND_PRICES.box, rng), potion: rollPrice(VEND_PRICES.potion, rng),
     kind: VEND_POTION_KEYS[Math.floor(rng() * VEND_POTION_KEYS.length)], prize: TRINKET_KEYS[Math.floor(rng() * TRINKET_KEYS.length)],

@@ -499,7 +499,6 @@ version 20 to 24 keep their sealed room as above.
   pulled (never leaning out: an arm out towards you was drawn over you as you stood to pull it) (WalkView3D `BigLever`, `PocketBars`).
 - Rolled once, as the run starts, from the run's seed (`pocket:<seed>`), so nothing else the run rolls moves.
 
-
 ## 7c. ✅ The vending machine (the user, 2026-12-06; world version 24; built 2026-12-06)
 
 A humming machine with purple, gold and blue lights turning, found in walked runs (every dungeon; not the
@@ -558,6 +557,34 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
     buys it for `NUGGET_PRICE` 500.
 - Saved in the rooms (`Room.vend`) and the run (`DungeonRun.vend`). Old runs have none. 🧪 To play-test: the potion's
   prices, the sunglasses' reach, the hats' share, and whether 10% of rooms is too many machines.
+
+## 7d. ✅ Themed spots and open alcoves (the user, 2026-12-08; world version 26; built 2026-12-08)
+
+The user: rooms should "look a little like a place that people used to sit at tables", "a chair that can be found with a
+table", and "pocket rooms in other rooms too, so that it feels more alive… sometimes it can have some boxes or a vending
+machine". The numbers are 🧪, Claude's, unless marked the user's.
+- **Themed spots** (lib/world/place.ts `THEMES`): a room that rolls a table (25% of rooms, as before) gets one of three
+  spots, by weight: a **dining spot** (55: a table, 1–4 chairs round it, now and then one knocked over), a **guard post**
+  (25: a table by a wall, 1–2 chairs, a crate to search or a barrel beside it) or a **study nook** (20: a bookcase against
+  the top wall, a chair with its back to it and a table in front; the bookcase searched and holding a codex as any
+  against a wall). The user picked them (and a card table, dropped: below).
+  Chairs face their table and are in the way, nothing to use. The candle on a table as before (70%).
+  - **The deck of cards** lies on any of their tables at the old odds (`TABLE_DECK` 5% of tables), one deck a room at most
+    (the user, 2026-12-08: "keep current rules… only one would spawn in a room with multiple tables", after a card-table
+    theme made decks three times as common).
+- **Chairs** have no art of their own: built in 3D from the table's PixelLab faces (Props3D `Chair`, props3d.ts `CHAIR`),
+  a seat on four legs and a back of two posts and two rails, drawn tucked a little towards the table; a knocked-over one
+  lies on its back, fallen away from it.
+- **Open alcoves** (lib/dungeon/alcove.ts; the user picked an open front and an even mix): the barred pocket's 4 × 4 nook
+  against a room's north wall, with its wall of rock down the inner side but no bars, in half the rooms it fits in
+  (`ALCOVE_CHANCE`; it keeps 2 tiles off the doors and the room's middle, `ALCOVE_GAPS`; never the entrance, the boss's, a
+  large room, the lever's or the pocket's): about one or two a run. Each holds, as likely as each other (the user's
+  "even mix"): **crates and barrels** (3–4; the crates searched as a corner's are), **the room's vending machine** (one
+  rolled for it if it had none, its prices rolled as any machine's), or **a small chest** holding a chest room's finds
+  (opened once; its window shows only its own finds, so it never mixes with the room's own chest or loot).
+- Rolled once as the run starts, from the run's seed and each room's id (`alcove:<seed>:<room>`); placed by the world's
+  rules (place.ts pass 0 and 6b). Runs made before version 26 have neither.
+
 
 ## 8. ✅ People who wander, and the locators (the user, 2026-11-10; decision 39; built 2026-11-10)
 

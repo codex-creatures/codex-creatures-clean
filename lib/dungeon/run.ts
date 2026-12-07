@@ -53,6 +53,7 @@ import { LADDERS, PLAN_PRICES, ladderOf, type Ladder } from "../items/plans";
 import { TOOLS, MATERIALS, SCHEMATICS, materialBundle, materialDrop, toolDrop, schematicDrop, type MaterialKey, type ToolKey, type SchematicKey } from "../items/materials";
 import { dropTrinkets, trinketOffer, type Vend, type VendEffects } from "./vend";
 import type { Pocket } from "./pocket";
+import type { Alcove } from "./alcove";
 
 export const PARTY_SIZE = 5;
 export const TEAM_SIZE = 3;
@@ -519,7 +520,7 @@ export function cornerCrateFind(rng: Rng = Math.random): SackItem[] {
 // `find`: it came out of a corner crate or a bookcase against the wall (walked runs), not the room's own chest or
 // sack: the crate's window shows just those, and the room's container stays shut till it's opened itself (the
 // user, 2026-12-06: a crate searched by a chest opened the chest too, and the two shared one loot window).
-export type SackItem = ({ potion: PotionKey } | { gold: number } | { gear: Drop } | { backpack: true }) & { find?: "box" | "shelf" };
+export type SackItem = ({ potion: PotionKey } | { gold: number } | { gear: Drop } | { backpack: true }) & { find?: "box" | "shelf" | "alcove" };
 
 // Room for more in the bag? Adds what fits; returns the new bag.
 export function addToBag(bag: BagEntry[], items: BagEntry[], size: number): BagEntry[] {
@@ -1035,6 +1036,8 @@ export type Room = {
   unsealed?: true;     // …and its lever has been pulled: its doorways are open
   pocket?: Pocket;     // (World version 25) a barred pocket in this room, holding a chest; its lever opens the gate (pocket.ts)
   pocketOpen?: true;   // …and its lever has been pulled: the gate stands open (its chest: this room's sack, once opened)
+  alcove?: Alcove;     // (World version 26) an open alcove in this room: crates, its vending machine or a small chest (alcove.ts)
+  alcoveOpened?: true; // …its chest opened (what it held: this room's sack, SackItem.find "alcove")
   money?: boolean;     // a money stash (MONEY_STASH): its gold is in its sack
   container?: "sack" | "chest" | "strongbox"; // a beaten fight's loot: a sack (ordinary fights), a rickety chest (mini bosses, the Cyclops) or a strongbox (the Hydra, the Warden)
   quest?: "club" | "thief"; // part of the first quest (lib/quest.ts)

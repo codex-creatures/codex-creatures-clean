@@ -206,7 +206,7 @@ Distilled on 2026-11-09 from the phase designs in world-spec §8 (kept word for 
 [archive/2026-11-09/world-spec.md](../archive/2026-11-09/world-spec.md), §8). This is what the code
 does now; the archive holds why, the options weighed and the approval gates. Each world version is
 for new runs only: **a run keeps the rules it was made with for good** (see
-[persistence.md](persistence.md#world-versions)). New runs are made at `PLACED_V` 12
+[persistence.md](persistence.md#world-versions)). New runs are made at `PLACED_V` 26
 (lib/world/place.ts). (v9, decision 39: a library's broken bookcases in a row along its top, its
 lectern at its middle, a campfire's stash two tiles east of the fire; the people who wander aren't
 placed: lib/dungeon/people.ts starts them. v10, the user's play-test, 2026-11-11, after one stood in
@@ -250,6 +250,17 @@ v18, the user, 2026-11-20: 6e also lays out a stockroom's stores (the same pass,
 v24, the user, 2026-12-06: 6h places a room's vending machine (lib/dungeon/vend.ts, `vendor:<room>`, pass 67) against the
 v25, the user, 2026-12-06: pass 0 marks a barred pocket's floor and bars as taken (lib/dungeon/pocket.ts `pocketTiles`), so
 nothing is placed in it; its bars, gate and chest stand where `Room.pocket` says (walkWorld.ts thingsOf), not placed.
+v26, the user, 2026-12-08: pass 0 also lays out an open alcove (lib/dungeon/alcove.ts, its own stream, pass 68): the room's
+vending machine at its back (`vendor:<room>`; 6h then skips it), or `ALCOVE_BOXES` 3–4 crates (`ALCOVE_CRATE` 60% searchable)
+and barrels along its back and outer walls (`decor:<room>:alcove:<k>`), then marks its floor taken. Pass 6b's table comes
+as a themed spot (`THEMES`, by weight: dining 55, guard post 25, study 20; 🧪), on the same stream right
+after the room's table roll: a table where 6b's rule allows (a guard post's by a wall; the panels with floor all round
+tried first), chairs on the panels beside it, the long sides first (`chair:<room>:<n>`, 2 × 2 subcells, solid, as near the
+table as fits and turned to face it; `CHAIR_TIPPED` 15% knocked over), `DINING_CHAIRS` 1–4,
+`GUARD_CHAIRS` 1–2 and a crate or barrel beside (`decor:<room>:post:0`); its candle and then its deck rolled as v13's
+(`TABLE_CANDLE`, `TABLE_DECK`), one deck a room at most. A study is a top-wall bookcase (`shelf:<room>`, 6c's rule and codex chance), a chair in front of it
+and the table in front of that; with no wall it fits by, a dining spot instead. Pass 6c skips a room whose study placed
+its bookcase.
 room's top wall as 6g's lever is (off the doors by `BOOKCASE_DOOR_GAP`, else just off the doorway, and off the wall
 torches), wherever its 2 × 1 footprint fits; a room with no fit simply has no machine to use (no problem reported).
 `vendor` is refused below v24.

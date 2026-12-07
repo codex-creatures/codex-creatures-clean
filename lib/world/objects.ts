@@ -68,7 +68,7 @@ export type ObjectDef = {
 export type Instance = {
   id: string; def: string; room: string;     // stable identity, and what it is
   sx: number; sy: number;                    // its anchor subcell (lib/world/grid.ts), whole numbers
-  rot?: 0 | 1 | 2 | 3;                       // quarter turns (missing: 0; only a table turns, a quarter, from world version 15)
+  rot?: 0 | 1 | 2 | 3;                       // quarter turns (missing: 0; a table a quarter, from world version 15; a chair any, from 26)
   wall?: "north" | "east" | "west" | "south"; // a wall thing: the wall beside the floor subcell sx, sy ("south": world version 3 on)
   start?: "lit";                             // the state generation gave it (a wall torch that starts lit)
   facing?: number;                           // a creature: the way generation set it looking
@@ -79,6 +79,7 @@ export type Instance = {
   deck?: true;                               // a table (world version 13): a deck of cards lies on it (the room's `deck`)
   codex?: true;                              // a bookcase against a wall (world version 14): a codex is tucked in it
   search?: true;                             // a crate in a room's corner (world version 17): searched once, sometimes holding a find
+  tipped?: true;                             // a chair (world version 26): knocked over on its side
 };
 
 // How a foe starts out, as generation rolled it (lib/dungeon/foes.ts): it
@@ -135,6 +136,7 @@ const WALK_OVER = { collision: "walk-over" as const, height: 0.3, sortDy: -0.6 }
 // A rickety table (world version 12, the user, 2026-11-11): furniture, some with a candle on, and the deck
 // of cards on one. Drawn in 3D (components/Props3D.tsx); its front picture stands in for it in the 2D view.
 export const TABLE_ART: ArtRef = { src: "/sprites/props/table3d/front.png?v=2", w: 60, h: 20 };
+export const CHAIR_TALL = 0.88; // u: a chair's back, at its top (props3d.ts CHAIR.back: 0.875)
 export const TABLE_TOP = 0.83; // u: how high its top is (props3d.ts tableArt; a candle on it stands there)
 // (World version 14, the user, 2026-11-14) A storehouse's finds lying on its floor, to pick up: Klutz's
 // dynamite (its own picture since 2026-11-16; it was Klutz's crate) and the rugged backpack.
@@ -153,6 +155,10 @@ const DEFS: ObjectDef[] = [
   def("loot-sack", floorThing({ footprint: { w: 2, d: 2 }, kind: "interactable", height: 0.6, collision: "walk-over", interact: usable("open") }), legacyVisual({ shut: propRef(BURLAP_SACK), open: propRef(BURLAP_SACK_OPEN) }, { width: SACK_U })),
   def("loot-chest", floorThing({ footprint: { w: 3, d: 2 }, kind: "interactable", interact: usable("open") }), legacyVisual({ shut: propRef(RICKETY_CHEST), open: propRef(RICKETY_CHEST_OPEN) }, { width: OBJECT_U })),
   def("table", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, height: TABLE_TOP }), legacyVisual({ base: TABLE_ART }, { width: OBJECT_U })),
+  // (World version 26, the user, 2026-12-08) A chair pulled up to a table (a themed spot: place.ts THEMES), turned to face it
+  // (`rot`: 0 faces south, 1 west, 2 north, 3 east), now and then knocked over (`tipped`). Built in 3D from the table's wood
+  // (components/Props3D.tsx Chair); in the way, nothing to use.
+  def("chair", floorThing({ footprint: { w: 2, d: 2 }, height: CHAIR_TALL }), { art: {}, bounds: { left: 0.25, right: 0.25, up: CHAIR_TALL, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   def("card-deck", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, clearFront: true, kind: "interactable", interact: usable("play") }), legacyVisual({ base: propRef(CARD_DECK) }, { width: OBJECT_U })),
   def("pool", floorThing({ footprint: { w: 3, d: 3 }, clearance: 1, kind: "interactable", height: 0.3, interact: usable("drink") }), legacyVisual({ base: ref(WALK_POOL) }, { width: legacyU(WALK_POOL.size), lift: 0.35 })),
   // (World version 9, decision 39) a library's broken bookcases, searched like a stash, and its locator lectern.

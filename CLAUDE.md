@@ -55,7 +55,7 @@ own: everything else runs in the browser.
      card's `soulStone`, where missing means "roll it on load" and `null` means none).
    - Exported save files must stay importable: bump `SAVE_FILE_VERSION` (lib/saveFile.ts) only
      together with a reader for the older version.
-   - **Walkable runs carry a world version** (`WALK_V` in lib/world/version.ts, now 25). A run keeps the placement rules it
+   - **Walkable runs carry a world version** (`WALK_V` in lib/world/version.ts, now 26). A run keeps the placement rules it
      was made with for good: pin the current version before changing placement rules, and make new
      rules a new world version ([docs/world/persistence.md](docs/world/persistence.md)).
    - **Never write saves on the user's real addresses** while testing: http://localhost:3000, the
@@ -153,7 +153,7 @@ kill theirs.
   `pvp` (the portal: friends, teams, Ranked), `settings`,
   `start` (title screen: components/OnlineStart.tsx online, components/LocalStart.tsx without),
   `privacy` (update it whenever online features change what's stored). `lab/*` are dev tools
-  outside the phone frame. Six are on the live site (`page.tsx`): `/lab/pocket` (the lever and the barred pocket, 2026-12-07; it writes no saves), `/lab/models`, `/lab/pvp` (the PvP balance lab, live since 2026-11-25 for play-testing; it writes no saves), `/lab/propreview`, `/lab/fx` (the attack effects, 2026-12-01) and `/lab/variants` (cursed and blessed creatures, 2026-12-03); the rest are `page.dev.tsx`, seen by `npm run dev` only (the user, 2026-11-24) (`/lab/placement`, `/lab/three` the 3D walk view's modes, `/lab/chest` the 3D chest draft, `/lab/hero` the 3D hero draft, `/lab/art` the placeholder art drafts, `/lab/props` every 3D thing in the Labyrinth, `/lab/den` the new Den, `/lab/models` its 3D things one at a time, turned freely, `/lab/propbuilder` props built from recipes, lib/props, `/lab/propreview` them lit to walk round…).
+  outside the phone frame. Seven are on the live site (`page.tsx`): `/lab/chairs` (the chairs at tables, standing or knocked over, 2026-12-08; it writes no saves), `/lab/pocket` (the lever and the barred pocket, 2026-12-07; it writes no saves), `/lab/models`, `/lab/pvp` (the PvP balance lab, live since 2026-11-25 for play-testing; it writes no saves), `/lab/propreview`, `/lab/fx` (the attack effects, 2026-12-01) and `/lab/variants` (cursed and blessed creatures, 2026-12-03); the rest are `page.dev.tsx`, seen by `npm run dev` only (the user, 2026-11-24) (`/lab/placement`, `/lab/three` the 3D walk view's modes, `/lab/chest` the 3D chest draft, `/lab/hero` the 3D hero draft, `/lab/art` the placeholder art drafts, `/lab/props` every 3D thing in the Labyrinth, `/lab/den` the new Den, `/lab/models` its 3D things one at a time, turned freely, `/lab/propbuilder` props built from recipes, lib/props, `/lab/propreview` them lit to walk round…).
 - `hooks/useGameState.ts`: the game state, plus load/save. `hooks/useDropGeneration.ts`: scan drops.
 - `lib/`: the rules, kept pure where possible and tested.
   - `combat/` (engine, battle, teamBattle, AIs, loadout); `creatures/` (species and moves, levels,

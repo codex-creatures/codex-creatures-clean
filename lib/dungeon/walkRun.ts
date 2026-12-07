@@ -18,6 +18,7 @@
 
 import { seeded } from "../creatures/soulStones";
 import { addPocket } from "./pocket";
+import { addAlcoves } from "./alcove";
 import { addVault } from "./vault";
 import { addVendors } from "./vend";
 import { goldenChestRoom, withMoney, withPack, makeRoom, leaveRoom, wonAtTop, rollBookcases, type Cage, type DungeonId, type DungeonRun, type Room } from "./run";
@@ -109,6 +110,8 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
   const vended = addVendors(map, rooms, start, seed, seeded);
   Object.assign(rooms, vended.rooms);
   start = vended.start;
+  // Open alcoves (lib/dungeon/alcove.ts; world version 26), the same way, in rooms the lever and its pocket left alone.
+  if (vault !== "sealed") { const a = addAlcoves(map, layout, rooms, seed, seeded); Object.assign(rooms, a.rooms); layout = a.layout; }
   const fires = placeCampfires(layoutFloorplan(layout), map, (id) => roomCentre(layout.rooms[id]), rng, dungeon === 0 ? CAMPFIRE_CHANCE : 0);
   const people = wander ? rollPeople(map, layout, layoutFloorplan(layout), rooms, rng, dungeon, bindle) : null;
   if (people) Object.assign(rooms, people.rooms);

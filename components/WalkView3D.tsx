@@ -44,8 +44,8 @@ import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
-import { prop3dOf, bookcaseBroken, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
-import { Prop3D, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
+import { prop3dOf, bookcaseBroken, CHAIR, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
+import { Prop3D, ChairAs, CHAIR_FALL, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
 import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
@@ -75,6 +75,7 @@ const ART_PER_U = 48;                  // the kit's art pixels a unit across (Ki
 const HOLD_DRAG = 10;                  // 🧪 px a held finger moves before you follow it (less, and it's a tap)
 const LIGHT_POOL = 8;                  // 🧪 real lights besides your torch, given to the nearest lit ones (a fixed number: changing it recompiles shaders)
 const AMBIENT = 0.5;                   // 🧪 how much of a remembered, unlit place you still see (a cool, dim light)
+const CHAIR_YAW = [0, -Math.PI / 2, Math.PI, Math.PI / 2]; // a chair's turn (Thing.face: south, west, north, east) as its yaw
 const TORCH = { colour: "#ffc68a", power: 34, height: 1.8, decay: 1.6 }; // 🧪 your torch: a bright core, then falling off
 const FIRE = { colour: "#ffa255", power: 22, height: 1.3, decay: 1.6 }; // 🧪 wall torches, candles, campfires
 // A light's own flicker (ambience.ts flame), from where it is: the same light flickers its own way all visit.
@@ -445,6 +446,15 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (t.def === "vendor") {
       out.push(<group key={t.key} position={[t.x, 0, t.y]}><VendingMachine on={!!t.glow} sold={t.open} stretch={stretch} colour={shade && (() => shade(t.x, t.y))} /></group>);
       if (!t.open && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={VENDOR.h + 0.4} />);
+      continue;
+    }
+    // (World version 26) A chair at a table (place.ts THEMES): turned to face it and drawn tucked in towards it; one knocked
+    // over lies as CHAIR_FALL says (Props3D ChairAs; both ways in /lab/chairs).
+    if (t.def === "chair") {
+      const yaw = CHAIR_YAW[t.face ?? 0], cx = t.x + Math.sin(yaw) * CHAIR.tuck, cz = t.y + Math.cos(yaw) * CHAIR.tuck;
+      out.push(<group key={t.key} position={[cx, 0, cz]} rotation={[0, yaw, 0]}>
+        <ChairAs fall={t.tipped ? CHAIR_FALL : "up"} colour={shade && (() => shade(t.x, t.y))} />
+      </group>);
       continue;
     }
     if (!a) continue;

@@ -12,7 +12,7 @@ import * as THREE from "three";
 import { useFrame } from "@react-three/fiber";
 import { chestArt, OPEN_ANGLE, ART_FACES, GOLDEN_FACES, ART_PER_U, CHEST_NUDGE, crateFaces, type ChestFaces, type CrateKind3D } from "@/lib/render3d/chest3d";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
-import { BARREL, bookcaseArt, BOOKCASE_FACES, sackOutline, sackOpenOutline, SACK_SIDES, SACK_CLOTH, SACK_NECK, SACK_TALL, MONEY_CLOTH, MONEY_CORD, MONEY_COIN, MONEY_SPILL, MONEY_HEAP, BROKEN_BOOKCASE_FACES, tableArt, TABLE_FACES, DECK_TALL, LEG_IN, DECK_AT, DECK_GLOW, deckGlowRadius, type Prop3DKind, type BookcaseFaces } from "@/lib/render3d/props3d";
+import { BARREL, bookcaseArt, BOOKCASE_FACES, sackOutline, sackOpenOutline, SACK_SIDES, SACK_CLOTH, SACK_NECK, SACK_TALL, MONEY_CLOTH, MONEY_CORD, MONEY_COIN, MONEY_SPILL, MONEY_HEAP, BROKEN_BOOKCASE_FACES, tableArt, TABLE_FACES, DECK_TALL, LEG_IN, DECK_AT, DECK_GLOW, deckGlowRadius, CHAIR, CHAIR_PX, type Prop3DKind, type BookcaseFaces } from "@/lib/render3d/props3d";
 import { CANDLE_RADIUS } from "@/lib/dungeon/torch";
 
 const OUTLINE_U = 1 / ART_PER_U; // the outline: an art pixel
@@ -118,6 +118,7 @@ export function bases(mats: THREE.Material[]) {
 // deck with a Legendary in it does (the user, 2026-11-16).
 export function Prop3D({ kind, open = false, colour, outline = true, edges = true, deck = false, glow, broken = false, golden = false, empty = false, money = false }: { kind: Prop3DKind; open?: boolean; colour?: Tint; outline?: boolean; edges?: boolean; deck?: boolean; glow?: string; broken?: boolean; golden?: boolean; money?: boolean; empty?: boolean }) {
   if (kind === "table") return <Table colour={colour} outline={outline} deck={deck} glow={glow} />;
+  if (kind === "chair") return <Chair colour={colour} outline={outline} />;
   if (kind === "bookcase") return broken ? <Bookcase colour={colour} outline={outline} edges={false} faces={BROKEN_BOOKCASE_FACES} /> : <Bookcase colour={colour} outline={outline} edges={edges} />;
   if (kind === "stash") return <Sack open={open} colour={colour} outline={outline} money={money} />;
   // (A storehouse's crate: once searched it stands open, bare inside.)
@@ -265,6 +266,57 @@ function Table({ colour, outline, deck, glow }: { colour?: Tint; outline: boolea
       </group>}
     </>
   );
+}
+
+// A chair (world version 26): the table's wood (lib/render3d/props3d.ts CHAIR), a seat on four legs, two posts up from
+// its back legs and two rails across them. Faces south (z +).
+function Chair({ colour, outline }: { colour?: Tint; outline: boolean }) {
+  const C = CHAIR, P = CHAIR_PX;
+  const geo = useMemo(() => {
+    // Crops of the table's pictures, each exactly as many pixels as its face is wide and tall (CHAIR_PX): nothing stretched.
+    const F = TABLE_FACES.front, T = TABLE_FACES.top, x0 = 10, lx = F.leg.x[0] + 1, ly = F.leg.y[0];
+    const edge = (w: number, h: number): Part => ({ w: F.w, h: F.h, x0, x1: x0 + w, y0: 1, y1: 1 + h });
+    const leg = (h: number): Part => ({ w: F.w, h: F.h, x0: lx, x1: lx + P.leg.w, y0: ly, y1: ly + h });
+    const seatSide = edge(Math.round(C.seat.d * ART_PER_U), P.seat.h), seatFront = edge(P.seat.w, P.seat.h);
+    const top: Part = { w: T.w, h: T.h, x0: 8, x1: 8 + P.seat.w, y0: 6, y1: 6 + P.seat.d };
+    const railFront = edge(P.seat.w, P.rail.h), railSide = edge(P.rail.d, P.rail.h), railTop = edge(P.seat.w, P.rail.d);
+    return {
+      seat: paintedBox(C.seat.w, C.seat.h, C.seat.d, [seatSide, seatSide, top, top, seatFront, seatFront]),
+      leg: paintedBox(C.leg, C.legH, C.leg, Array(6).fill(leg(P.leg.h))),
+      post: paintedBox(C.leg, C.postH, C.leg, Array(6).fill(leg(P.post))),
+      rail: paintedBox(C.seat.w, C.rail, C.railD, [railSide, railSide, railTop, railTop, railFront, railFront]),
+    };
+  }, [C, P]);
+  const flat = !!colour;
+  const mats = useMemo(() => {
+    const make = flat ? makeFlat : makeLit, wood = make({ map: loaded(TABLE_FACES.front.src) }), top = make({ map: loaded(TABLE_FACES.top.src) }), dark = make({ color: DARK });
+    const all = [wood, top, dark];
+    return { seat: [wood, wood, top, dark, wood, wood], wood: [wood, wood, wood, dark, wood, wood], all, base: bases(all) };
+  }, [flat]);
+  useTint(mats.all, mats.base, colour);
+  const lx = C.seat.w / 2 - C.leg / 2, lz = C.seat.d / 2 - C.leg / 2, bz = -lz;
+  return (
+    <>
+      {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
+        <Solid key={`${sx}${sz}`} geometry={geo.leg} material={mats.wood} at={[sx * lx, C.legH / 2, sz * lz]} size={[C.leg, C.legH, C.leg]} outline={outline} />
+      )))}
+      <Solid geometry={geo.seat} material={mats.seat} at={[0, C.legH + C.seat.h / 2, 0]} size={[C.seat.w, C.seat.h, C.seat.d]} outline={outline} />
+      {[-1, 1].map((sx) => <Solid key={sx} geometry={geo.post} material={mats.wood} at={[sx * lx, C.seat.at + C.postH / 2, bz]} size={[C.leg, C.postH, C.leg]} outline={outline} />)}
+      {/* (Two rails: one at the top of the posts, one halfway down.) */}
+      {[C.postH - C.rail / 2, C.postH / 2].map((y) => <Solid key={y} geometry={geo.rail} material={mats.wood} at={[0, C.seat.at + y, bz]} size={[C.seat.w, C.rail, C.railD]} outline={outline} />)}
+    </>
+  );
+}
+
+// A chair as it stands in a room: upright, or knocked over, on its back (fallen away from its table) or on its side.
+// Its middle stays roughly over its footprint either way. (The walk view and /lab/chairs both draw it with this.)
+export type ChairFall = "up" | "back" | "side";
+export const CHAIR_FALL: ChairFall = "back"; // how a knocked-over chair lies in the game (/lab/chairs shows both)
+export function ChairAs({ fall, colour, outline = true }: { fall: ChairFall; colour?: Tint; outline?: boolean }) {
+  const chair = <Prop3D kind="chair" colour={colour} outline={outline} />;
+  if (fall === "back") return <group position={[0, CHAIR.seat.d / 2, CHAIR.seat.at * 0.4]} rotation={[-Math.PI / 2, 0, 0]}>{chair}</group>;
+  if (fall === "side") return <group position={[CHAIR.back * 0.45, CHAIR.seat.w / 2, 0]} rotation={[0, 0, Math.PI / 2]}>{chair}</group>;
+  return chair;
 }
 
 // A soft round glow on the floor (added to what's there, so it shows in the dark), as a candle's light

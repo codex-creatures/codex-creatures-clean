@@ -45,25 +45,26 @@ const tilesOf = (r: Rect): Pt[] => { const out: Pt[] = []; for (let y = r.y; y <
 
 // The pocket in one corner of a room's top floor ("left" or "right"), or null if it won't fit: it must lie on the
 // floor, keep off the doors and the room's middle and any rock already inside, and leave the rest of the room's
-// floor all reachable from its doors.
-export function pocketIn(fp: Floorplan, layout: Layout, id: string, side: "left" | "right"): Pocket | null {
+// floor all reachable from its doors. `alcove` (an open alcove, alcove.ts): no bars, its wall only as deep as its floor, kept
+// `alcove.door` tiles off the doors and `alcove.middle` off the room's middle instead.
+export function pocketIn(fp: Floorplan, layout: Layout, id: string, side: "left" | "right", alcove?: { door: number; middle: number }): Pocket | null {
   const floors = fp.rooms[id];
   if (!floors?.length) return null;
   const f = floors.reduce((a, b) => (b.y < a.y ? b : a));
   if (f.w < POCKET_W + 1 + 4 || f.h < POCKET_D + 1 + 3) return null; // (room to walk round it)
   const ix = side === "left" ? f.x : f.x + f.w - POCKET_W;
   const inside = { x: ix, y: f.y, w: POCKET_W, h: POCKET_D };
-  const wall = { x: side === "left" ? ix + POCKET_W : ix - 1, y: f.y, w: 1, h: POCKET_D + 1 };
+  const wall = { x: side === "left" ? ix + POCKET_W : ix - 1, y: f.y, w: 1, h: POCKET_D + (alcove ? 0 : 1) };
   const bars = Array.from({ length: POCKET_W }, (_, i) => ({ x: ix + i, y: f.y + POCKET_D }));
   const gate = bars[side === "left" ? POCKET_W - 2 : 1];
   const chest = { x: ix + (POCKET_W - 1) / 2, y: f.y + 0.2 };
-  const used = [...tilesOf(inside), ...tilesOf(wall), ...bars];
+  const used = [...tilesOf(inside), ...tilesOf(wall), ...(alcove ? [] : bars)];
   const onFloor = (p: Pt) => floors.some((r) => p.x >= r.x && p.x < r.x + r.w && p.y >= r.y && p.y < r.y + r.h);
   if (!used.every((p) => onFloor(p) && fp.tiles[p.y * fp.w + p.x] !== ROCK)) return null;
   const doors = fp.doors.filter((d) => d.room === id);
-  if (used.some((p) => doors.some((d) => Math.hypot(d.x - p.x, d.y - p.y) < POCKET_DOOR_GAP))) return null;
+  if (used.some((p) => doors.some((d) => Math.hypot(d.x - p.x, d.y - p.y) < (alcove?.door ?? POCKET_DOOR_GAP)))) return null;
   const mid = roomCentre(layout.rooms[id]);
-  if (used.some((p) => Math.hypot(mid.x - p.x, mid.y - p.y) < POCKET_MIDDLE_GAP)) return null;
+  if (used.some((p) => Math.hypot(mid.x - p.x, mid.y - p.y) < (alcove?.middle ?? POCKET_MIDDLE_GAP))) return null;
   // Everything else on the room's floor, every door included, still reachable from its first door (one piece, not split).
   const blocked = new Set(used.map((p) => p.y * fp.w + p.x));
   const open = (p: Pt) => onFloor(p) && fp.tiles[p.y * fp.w + p.x] !== ROCK && !blocked.has(p.y * fp.w + p.x);

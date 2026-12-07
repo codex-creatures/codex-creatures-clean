@@ -53,6 +53,7 @@
 
 import { roomCentre, layoutFloorplan } from "../dungeon/layout";
 import { pocketTiles } from "../dungeon/pocket";
+import { alcoveTiles, ALCOVE_BOXES, ALCOVE_CRATE } from "../dungeon/alcove";
 import { ROCK, type Floorplan, type Pt, type Rect } from "../dungeon/floorplan";
 import {
   SCONCE_EVERY, TUNNEL_SCONCE_CHANCE, SCONCE_LIT_SHARE, CANDLE_CHANCE, CANDLE_NEAR, CANDLE_CLEAR, SCONCE_RADIUS, CANDLE_RADIUS, torchLit,
@@ -75,7 +76,21 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 25;         // the world version a new run is placed at (the barred pocket: version.ts)
+export const PLACED_V = 26;         // the world version a new run is placed at (themed spots and open alcoves: version.ts)
+// (v26) Themed spots (the user, 2026-12-08: "a chair that can be found with a table … somewhere someone can sit"): a room's
+// table (still TABLE_CHANCE of rooms) comes as one of these, by weight, each with chairs pulled up facing it. A dining spot
+// (DINING_CHAIRS round it, now and then one knocked over), a guard post (a table by a wall, GUARD_CHAIRS, a crate or barrel
+// beside it), or a study nook (a bookcase against the top wall, a chair with its back to it and a table in front). Any of
+// their tables may hold the deck of cards, at TABLE_DECK as before, one deck a room at most (the user, 2026-12-08: "keep
+// current rules… only one would spawn in a room with multiple tables"). 🧪
+export const THEMES_V = 26;
+export const THEMES: [Theme, number][] = [["dining", 55], ["guard", 25], ["study", 20]];
+export type Theme = "dining" | "guard" | "study";
+export const DINING_CHAIRS: [number, number] = [1, 4];
+export const GUARD_CHAIRS: [number, number] = [1, 2];
+export const CHAIR_TIPPED = 0.15;   // …of the chairs, knocked over
+export const POST_CRATE = 0.6;      // …a guard post's box: a crate to search (else a barrel)
+const ALCOVE_PASS = 68;             // (v26) an open alcove's crates and barrels (lib/dungeon/alcove.ts)
 // (v23) A room with no room for all its foes DOOR_CLEAR tiles from its doors lets the rest start this near one instead.
 export const DOOR_RELAX_V = 23;
 export const DOOR_CLEAR_NEAR = 2;
@@ -365,6 +380,35 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   }
   // (v25) A barred pocket's floor and bars (pocket.ts): its own, nothing else stands there.
   if (v >= 25) for (const id of parents) { const p = room(id)?.pocket; if (p) for (const t of pocketTiles(p)) markStone(o, t, "pocket"); }
+  // (v26) An open alcove (lib/dungeon/alcove.ts): the room's vending machine at its back, or its crates and barrels along
+  // its back and outer walls. (Its floor is kept to itself once the wall torches are in, before 6. A chest stands where
+  // Room.alcove says.)
+  for (const id of v >= THEMES_V ? parents : []) {
+    const r = room(id), a = r?.alcove;
+    if (!a) continue;
+    const I = a.inside, back = I.y, outer = a.side === "left" ? I.x : I.x + I.w - 1;
+    const first = (def: ReturnType<typeof objectDef>, panels: Pt[], key: string) => {
+      for (const q of panels) { const at = spotsIn(fp, def, q).find((s) => tryAt(def, s, key, id)); if (at) return at; }
+      return null;
+    };
+    if (a.fill === "vendor" && r.vend) {
+      const vendor = objectDef("vendor"), vid = `vendor:${id}`, at = first(vendor, [{ x: I.x + 1, y: back }, { x: I.x + 2, y: back }], vid);
+      if (at) { put(vendor, at, vid); placed.push({ id: vid, def: "vendor", room: id, ...at, size: { ...vendor.footprint } }); }
+    }
+    if (a.fill === "boxes") {
+      const rng = passRng(walk.seed, id, ALCOVE_PASS), want = ALCOVE_BOXES[0] + Math.floor(rng() * (ALCOVE_BOXES[1] - ALCOVE_BOXES[0] + 1));
+      const spots = [...Array.from({ length: I.w }, (_, i) => ({ x: I.x + i, y: back })), { x: outer, y: back + 1 }, { x: outer, y: back + 2 }];
+      for (let k = 0; k < want && spots.length; ) {
+        const q = spots.splice(Math.floor(rng() * spots.length), 1)[0];
+        const kind = rng() < ALCOVE_CRATE ? "crates" : "barrels", d = objectDef(kind), did = `decor:${id}:alcove:${k}`;
+        const at = first(d, [q], did);
+        if (!at) continue;
+        put(d, at, did);
+        placed.push({ id: did, def: kind, room: id, ...at, size: { ...d.footprint }, ...(kind === "crates" ? { search: true as const } : {}) });
+        k++;
+      }
+    }
+  }
   const fire = objectDef("campfire");
   for (const [n, f] of (walk.fires ?? []).entries()) {
     const at = anchorOf(f);
@@ -581,6 +625,10 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   };
   const lighting = v5 ? mountedCandles() : undefined;
 
+  // (v26) An open alcove's floor, kept to itself from here on, as a pocket's is (taken any sooner, the wall torch over its
+  // back row would lose its slot).
+  for (const id of v >= THEMES_V ? parents : []) { const a = room(id)?.alcove; if (a) for (const t of alcoveTiles(a)) markStone(o, t, "alcove"); }
+
   // 6. (v5) Floor candles: placed objects, unlit, as many as the room's size and kind give.
   const fc = objectDef("floor-candle");
   for (const id of lighting ? parents : []) {
@@ -671,9 +719,105 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   // 2026-11-11). Off the doors, the kept paths and spots, and the panels in front of a wall torch; every
   // valid panel tried, in a random order, before it's left out. (A cards room's deck stands on its own table.)
   const table = objectDef("table");
+  // (v26) A themed spot (THEMES): its table, chairs pulled up facing it, and the rest of its theme. The tables keep the
+  // old rules for where they may stand (off the doors, the kept paths and spots, and the panels in front of a wall torch).
+  const chair = objectDef("chair"), chairsIn = new Map<string, number>();
+  const torchPanels = (id: string) => placed.filter((i) => i.room === id && (i.def === "sconce" || i.def === "sconce-side")).map((i) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) }));
+  const tableAt = (id: string, p: Pt, turn: boolean): { at: Sub; x: number; y: number } | null => {
+    const def = turn ? { ...table, footprint: { w: table.footprint.d, d: table.footprint.w } } : table, tid = `table:${id}`;
+    const at = spotsIn(fp, def, p).find((a) => tryAt(def, a, tid, id));
+    if (!at) return null;
+    put(def, at, tid);
+    return { at, x: at.sx + def.footprint.w / 2, y: at.sy + def.footprint.d / 2 };
+  };
+  // (Its candle, then its deck, rolled as v13's are; one deck a room, should a room ever have more than one table.)
+  const pushTable = (id: string, { at }: { at: Sub }, turn: boolean, rng: Rng) => {
+    const candle = rng() < TABLE_CANDLE, deck = rng() < TABLE_DECK && !placed.some((i) => i.room === id && i.deck);
+    placed.push({ id: `table:${id}`, def: "table", room: id, sx: at.sx, sy: at.sy, size: { ...table.footprint }, ...(turn ? { rot: 1 as const } : {}),
+      ...(candle ? { holds: "candle" as const } : {}), ...(deck ? { deck: true as const } : {}) });
+  };
+  // A chair on panel q, as near the table (its footprint's middle `t`, in subcells) as it fits, turned to face it.
+  const chairAt = (id: string, q: Pt, t: { x: number; y: number }, tip: boolean): boolean => {
+    if (rock(q)) return false;
+    const n = chairsIn.get(id) ?? 0, cid = `chair:${id}:${n}`, { w, d } = chair.footprint;
+    const gap = (a: Sub) => Math.hypot(a.sx + w / 2 - t.x, a.sy + d / 2 - t.y);
+    const at = spotsIn(fp, chair, q).sort((a, b) => gap(a) - gap(b)).find((a) => tryAt(chair, a, cid, id));
+    if (!at) return false;
+    const dx = t.x - (at.sx + w / 2), dy = t.y - (at.sy + d / 2);
+    const rot = (Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 1) : dy > 0 ? 0 : 2) as 0 | 1 | 2 | 3;
+    put(chair, at, cid);
+    placed.push({ id: cid, def: "chair", room: id, ...at, size: { ...chair.footprint }, ...(rot ? { rot } : {}), ...(tip ? { tipped: true as const } : {}) });
+    chairsIn.set(id, n + 1);
+    return true;
+  };
+  // Up to `want` chairs round a table on panel p: its long sides first, then its ends, each way in a random order.
+  const chairsRound = (id: string, p: Pt, t: { x: number; y: number }, turn: boolean, want: number, rng: Rng) => {
+    const pair = (a: Pt, b: Pt) => (rng() < 0.5 ? [a, b] : [b, a]);
+    const ns = pair({ x: p.x, y: p.y - 1 }, { x: p.x, y: p.y + 1 }), ew = pair({ x: p.x - 1, y: p.y }, { x: p.x + 1, y: p.y });
+    let n = 0;
+    for (const q of turn ? [...ew, ...ns] : [...ns, ...ew]) if (n < want && chairAt(id, q, t, rng() < CHAIR_TIPPED)) n++;
+    return n;
+  };
+  const count = (rng: Rng, [lo, hi]: [number, number]) => lo + Math.floor(rng() * (hi - lo + 1));
+  const themeOf = (rng: Rng): Theme => {
+    let roll = rng() * THEMES.reduce((s, [, w]) => s + w, 0);
+    for (const [k, w] of THEMES) if ((roll -= w) < 0) return k;
+    return THEMES[0][0];
+  };
+  const themedSpot = (id: string, rng: Rng) => {
+    const doors = fp.doors.filter((d) => d.room === id), torches = torchPanels(id);
+    const free = roomPanels(fp.rooms[id]).filter((p) => !doors.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < CANDLE_CLEAR) && !torches.some((q) => q.x === p.x && q.y === p.y));
+    const open = (p: Pt) => STEPS.filter((s) => !rock({ x: p.x + s.x, y: p.y + s.y })).length;
+    // (Shuffled, then the panels with floor all round first, so the chairs have somewhere to go.)
+    const order = (list: Pt[], need: number) => { const s = list.map((p) => ({ p, k: rng() })).sort((a, b) => a.k - b.k).map((x) => x.p); return [...s.filter((p) => open(p) >= need), ...s.filter((p) => open(p) < need)]; };
+    let theme = themeOf(rng);
+    if (theme === "study") {
+      // A bookcase against the top wall (as 6c's: off the doors and the wall torches), a chair in front of it and a
+      // table in front of that, the chair facing the table (its back to the shelves).
+      const dIn = doorsInside(o, fp.rooms[id], id), sid = `shelf:${id}`, tid = `table:${id}`;
+      const walls = roomPanels(fp.rooms[id]).filter((p) => rock({ x: p.x, y: p.y - 1 }) && !rock({ x: p.x, y: p.y + 1 }) && !rock({ x: p.x, y: p.y + 2 })
+        && !dIn.some((q) => Math.max(Math.abs(q.x - p.x), Math.abs(q.y - p.y)) <= BOOKCASE_DOOR_GAP) && !torches.some((q) => q.x === p.x && Math.abs(q.y - p.y) <= 1));
+      for (const p of order(walls, 0)) {
+        const desk = { x: p.x, y: p.y + 2 }, at = spotsIn(fp, shelf, p).find((a) => tryAt(shelf, a, sid, id));
+        if (!at || !spotsIn(fp, table, desk).some((a) => tryAt(table, a, tid, id))) continue;
+        put(shelf, at, sid);
+        placed.push({ id: sid, def: "bookcase", room: id, ...at, size: { ...shelf.footprint }, ...(rng() < SHELF_CODEX ? { codex: true as const } : {}) });
+        const t = tableAt(id, desk, false)!;
+        pushTable(id, t, false, rng);
+        chairAt(id, { x: p.x, y: p.y + 1 }, t, false);
+        return;
+      }
+      theme = "dining"; // (no wall it fits by: a dining spot instead)
+    }
+    const turn = rng() < TABLE_TURNED;
+    const want = count(rng, theme === "guard" ? GUARD_CHAIRS : DINING_CHAIRS);
+    // (A guard post stands by a wall.)
+    const spots = theme === "guard" ? free.filter((p) => open(p) < 4) : free;
+    for (const p of order(spots, theme === "guard" ? 2 : Math.min(want, 4))) {
+      const t = tableAt(id, p, turn);
+      if (!t) continue;
+      pushTable(id, t, turn, rng);
+      chairsRound(id, p, t, turn, want, rng);
+      if (theme === "guard") {
+        // Its box: a crate to search, or a barrel, on a panel beside the table.
+        const kind = rng() < POST_CRATE ? "crates" : "barrels", d = objectDef(kind), did = `decor:${id}:post:0`;
+        for (const s of AROUND) {
+          const q = { x: p.x + s.x, y: p.y + s.y }, at = rock(q) ? null : spotsIn(fp, d, q).find((a) => tryAt(d, a, did, id));
+          if (!at) continue;
+          put(d, at, did);
+          placed.push({ id: did, def: kind, room: id, ...at, size: { ...d.footprint }, ...(kind === "crates" ? { search: true as const } : {}) });
+          break;
+        }
+      }
+      return;
+    }
+    report.omitted.push({ id: `table:${id}`, room: id, what: "no valid spot for a table" });
+  };
+  const shelf = objectDef("bookcase");
   for (const id of v >= 12 ? parents : []) {
     const r = room(id), rng = passRng(walk.seed, id, TABLE_PASS);
     if (id === layout.start || id === layout.boss || !r || !TABLE_ROOMS.has(r.kind) || rng() >= TABLE_CHANCE) continue;
+    if (v >= THEMES_V) { themedSpot(id, rng); continue; }
     // (v15) Turned: its footprint the other way round, saved unturned with its quarter turn (grid.ts turned).
     const turn = v >= 15 && rng() < TABLE_TURNED, def = turn ? { ...table, footprint: { w: table.footprint.d, d: table.footprint.w } } : table;
     const doors = fp.doors.filter((d) => d.room === id);
@@ -695,8 +839,8 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
   // 6c. (v14) Bookcases against a wall: now and then a room has one, its back to the room's top wall
   // (the art faces you), off the doors (BOOKCASE_DOOR_GAP), the kept paths and spots, and the wall
   // torches; sometimes a floor candle beside it; now and then a codex in it (the user, 2026-11-14).
-  const shelf = objectDef("bookcase");
   for (const id of v >= 14 ? parents : []) {
+    if (v >= THEMES_V && placed.some((i) => i.id === `shelf:${id}`)) continue; // (a study nook's already)
     const r = room(id), rng = passRng(walk.seed, id, SHELF_PASS);
     if (id === layout.start || id === layout.boss || !r || !SHELF_ROOMS.has(r.kind) || rng() >= SHELF_CHANCE) continue;
     const doors = doorsInside(o, fp.rooms[id], id);
@@ -865,6 +1009,7 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
       && !doors.some((d) => Math.max(Math.abs(d.x - q.x), Math.abs(d.y - q.y)) <= gap)
       && !torches.some((t) => t.x === q.x && Math.abs(t.y - q.y) <= 1));
     const vid = `vendor:${id}`;
+    if (placed.some((i) => i.id === vid)) continue; // (v26: in its alcove already)
     let at: Sub | null = null;
     for (const gap of [BOOKCASE_DOOR_GAP, 0]) {
       const list = wall(gap);

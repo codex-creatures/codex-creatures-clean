@@ -100,7 +100,9 @@ export default function DungeonPage() {
   const [owned, setOwned] = useState<OwnedCreature[]>([]);
   const [lootOpen, setLootOpen] = useState(false); // an opened chest or sack, in its window with your bag
   // …a bookcase's or a corner crate's finds (SackItem.find), titled as it and showing just them (till the window shuts).
-  const [lootFrom, setLootFrom] = useState<"bookcase" | "box" | null>(null);
+  const [lootFrom, setLootFrom] = useState<"bookcase" | "box" | "alcove" | null>(null);
+  // (A crate's, the bookcase's or an alcove's chest's window: just their own finds, SackItem.find.)
+  const findOf = (from: typeof lootFrom) => (from === "bookcase" ? "shelf" as const : from);
   const closeLoot = () => { setLootOpen(false); setLootFrom(null); };
   const [notes, setNotes] = useState<string[]>([]);
   // Creatures that just levelled up: their show plays over the room (LevelUpShow).
@@ -445,6 +447,13 @@ export default function DungeonPage() {
       setLootOpen(true);
       return;
     }
+    const sack = chestFinds();
+    // (On top of anything a corner crate or the bookcase in the room gave up and you left: SackItem.find.)
+    updateRun((r) => (r.current ? { ...r, current: { ...r.current, sack: [...(r.current.sack ?? []), ...sack], opened: true, done: true } } : r));
+    setLootOpen(true);
+  }
+  // A chest room's chest's finds (an alcove's small chest holds the same: walkAlcove).
+  function chestFinds(): SackItem[] {
     // Barcode-style drops. (When the barcode merchant outcome arrives, it must be left out here.)
     const drops: Drop[] = [];
     while (drops.length < CHEST_DROPS) {
@@ -453,13 +462,10 @@ export default function DungeonPage() {
     }
     if (Math.random() < CHEST_CODEX_CHANCE) drops[drops.length - 1] = codexDrop(randomCodexMove());
     // (Where people wander, now and then a locator on top: people.ts LOCATOR_FIND.)
-    const sack = [...capSack([...drops.map((d): SackItem => (d.dropType === "reward" ? { gold: d.amount } : { gear: d })), ...toolFinds(CHEST_TOOLS)]),
+    return [...capSack([...drops.map((d): SackItem => (d.dropType === "reward" ? { gold: d.amount } : { gear: d })), ...toolFinds(CHEST_TOOLS)]),
       ...(loadDungeon().run?.walk?.people ? locatorFinds() : []),
       // …and the Den's schematics you want next, now and then (lib/items/plans.ts; none in the Encampment).
       ...planFinds("chest", dungeonOf(loadDungeon().run ?? {}), game.wantedPlans())];
-    // (On top of anything a corner crate or the bookcase in the room gave up and you left: SackItem.find.)
-    updateRun((r) => (r.current ? { ...r, current: { ...r.current, sack: [...(r.current.sack ?? []), ...sack], opened: true, done: true } } : r));
-    setLootOpen(true);
   }
 
   // A codex takes a bag slot: no room, no sale (sell something to him first).
@@ -697,7 +703,7 @@ export default function DungeonPage() {
     const loot = { ...(cur.meta.loot ?? {}) };
     let item: SackItem | null = null;
     // (Put into a crate's or a bookcase's window: it's theirs, shown there again.)
-    const find = lootFrom === "bookcase" ? { find: "shelf" as const } : lootFrom === "box" ? { find: "box" as const } : {};
+    const find = lootFrom ? { find: findOf(lootFrom)! } : {};
     if (isPotionEntry(entry)) item = { potion: entry, ...find };
     else {
       const it = itemOf(entry, cur.meta);
@@ -786,7 +792,7 @@ export default function DungeonPage() {
     update({
       meta: intoBag ? { ...cur.meta, bag: [...cur.meta.bag, gearEntry(old!.id)] } : cur.meta,
       run: { ...cur.run, loot: [...cur.run.loot, dropLabel(it)], got: [...got, { drop: it }],
-        current: { ...cur.run.current, sack: intoChest ? [...rest, { gear: old!, ...(lootFrom === "bookcase" ? { find: "shelf" as const } : lootFrom === "box" ? { find: "box" as const } : {}) }] : rest } },
+        current: { ...cur.run.current, sack: intoChest ? [...rest, { gear: old!, ...(lootFrom ? { find: findOf(lootFrom)! } : {}) }] : rest } },
     });
     game.equipItem(creatureId, slot, it.id);
     if (isClub(it)) game.questFoundClub();
@@ -1204,6 +1210,19 @@ export default function DungeonPage() {
       ...(found.length ? { sack: [...(r.current.sack ?? []), ...found] } : {}) } } : r));
     if (found.length) { setLootFrom("box"); setLootOpen(true); }
     else setNotes([NOTHING_HERE[Math.floor(Math.random() * NOTHING_HERE.length)]]);
+  }
+  // (World version 26) Walked up to an open alcove's small chest (lib/dungeon/alcove.ts): a chest room's finds, its own in
+  // the room's sack (SackItem.find "alcove"), so the room's own chest or loot stays as it is.
+  function walkAlcove(id: string, st: WalkState) {
+    battle.clear();
+    updateRun((r) => walkTo(walkKeep(r, st), id));
+    const c = loadDungeon().run?.current;
+    if (!c?.alcove?.chest) return;
+    if (!c.alcoveOpened) {
+      const found = chestFinds().map((x): SackItem => ({ ...x, find: "alcove" }));
+      updateRun((r) => (r.current ? { ...r, current: { ...r.current, alcoveOpened: true, sack: [...(r.current.sack ?? []), ...found] } } : r));
+    }
+    if ((loadDungeon().run?.current?.sack ?? []).some((x) => x.find === "alcove")) { setLootFrom("alcove"); setLootOpen(true); }
   }
   // (World version 14) Walked up to a storehouse's find on its floor: Klutz's dynamite, or the rugged backpack.
   function walkPickup(id: string, what: "dynamite" | "backpack" | "club", st: WalkState) {
@@ -1648,7 +1667,7 @@ export default function DungeonPage() {
         onTapClose={walkPanel ? () => setWalkPanel(false) : undefined}
         been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} goal={goal} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
         team={run.team.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp }] : []; })} hp={run.hp}
-        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onBars={walkBars} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
+        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onBars={walkBars} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onAlcove={walkAlcove} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
         <button className="pixel-btn" onClick={walkHome} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3 }}>🏠 Head home</button>
       )}
@@ -1704,12 +1723,12 @@ export default function DungeonPage() {
       {run.inside && (
         <>
           {viewGear && gearView(viewGear)}
-          {lootOpen && run.current?.opened && (() => {
+          {lootOpen && (run.current?.opened || lootFrom) && (() => {
             const c = run.current!;
             const bag = lab.meta.bag ?? [];
             // The club teaches looting: into your bag, then onto a creature.
             // A crate's or the bookcase's window shows just their finds (SackItem.find); `at` maps its rows back to the sack.
-            const view = (c.sack ?? []).map((x, i) => ({ x, i })).filter(({ x }) => !lootFrom || x.find === (lootFrom === "bookcase" ? "shelf" : "box"));
+            const view = (c.sack ?? []).map((x, i) => ({ x, i })).filter(({ x }) => !lootFrom || x.find === findOf(lootFrom));
             const at = (i: number) => view[i]?.i ?? i;
             const clubAt = (c.sack ?? []).findIndex((x) => "gear" in x && isClub(x.gear as CreatureOrItemDrop));
             const clubInBag = bag.findIndex((e) => isClub(itemOf(e)));
@@ -1719,12 +1738,12 @@ export default function DungeonPage() {
               : { step: "done" as const, i: -1 };
             return (
               <LootWindow
-                name={lootFrom === "bookcase" ? "The bookcase" : lootFrom === "box" ? "The crates" : c.quest === "club" ? "On the floor" : c.kind === "chest" ? "The chest" : c.container === "strongbox" ? "The strongbox" : c.container === "chest" ? "The rickety chest" : c.kind === "stash" ? (c.money ? "The money stash" : "The stash")
+                name={lootFrom === "bookcase" ? "The bookcase" : lootFrom === "box" ? "The crates" : lootFrom === "alcove" ? "The chest" : c.quest === "club" ? "On the floor" : c.kind === "chest" ? "The chest" : c.container === "strongbox" ? "The strongbox" : c.container === "chest" ? "The rickety chest" : c.kind === "stash" ? (c.money ? "The money stash" : "The stash")
                   : c.kind === "library" ? "The shelves" : c.kind === "storehouse" || c.kind === "stockroom" ? "The stores" : "The sack"}
-                sprite={lootFrom === "bookcase" ? BOOKCASE_LOOT : lootFrom === "box" ? CRATES_LOOT : c.quest === "club" ? WEAPON_SPRITES.klutz_club : c.kind === "chest" ? TREASURE_CHEST_OPEN : c.container === "strongbox" ? STRONGBOX_OPEN : c.container === "chest" ? RICKETY_CHEST_OPEN : c.money ? MONEY_SACK_OPEN : BURLAP_SACK_OPEN}
+                sprite={lootFrom === "bookcase" ? BOOKCASE_LOOT : lootFrom === "box" ? CRATES_LOOT : lootFrom === "alcove" ? TREASURE_CHEST_OPEN : c.quest === "club" ? WEAPON_SPRITES.klutz_club : c.kind === "chest" ? TREASURE_CHEST_OPEN : c.container === "strongbox" ? STRONGBOX_OPEN : c.container === "chest" ? RICKETY_CHEST_OPEN : c.money ? MONEY_SACK_OPEN : BURLAP_SACK_OPEN}
                 items={view.map((v) => v.x)} bag={bag.map((e) => slotLook(e, isPotionEntry(e) ? undefined : itemOf(e)))}
                 slots={bagSize(lab.meta)} bagName={bagName(lab.meta)}
-                onTake={(i) => takeFromSack(at(i))} onTakeAll={() => takeAllFromSack(lootFrom ? (x) => x.find === (lootFrom === "bookcase" ? "shelf" : "box") : undefined)}
+                onTake={(i) => takeFromSack(at(i))} onTakeAll={() => takeAllFromSack(lootFrom ? (x) => x.find === findOf(lootFrom) : undefined)}
                 onSwap={(i, b) => swapFromSack(at(i), b)} onPutBack={putInSack} onMove={moveInBag}
                 party={wholeParty} onEquip={(i, id) => { const e = loadDungeon().meta.bag[i]; if (e) askEquip(e, id); }}
                 onDrink={(i, id) => { const e = loadDungeon().meta.bag[i]; if (e && isPotionEntry(e)) drink(e, id); }}

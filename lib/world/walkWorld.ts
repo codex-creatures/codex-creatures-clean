@@ -121,7 +121,8 @@ export function foeStarts(placed: Placements, ids: string[], room: (id: string) 
 // which of its pictures; solid and npc come from the definition.
 export type Thing = { key: string; room: string; x: number; y: number; def: string; state?: string; open: boolean; solid: boolean;
   cage?: number; flag?: boolean; npc?: boolean; glow?: boolean; inert?: boolean; guarded?: boolean; deck?: true; golden?: true; money?: true /* a money stash's sack (run.ts MONEY_STASH) */;
-  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pocket?: true /* a barred pocket's chest (v25) */; bars?: true /* a barred pocket's bars or gate, shut: tapped, a line says a lever might open it */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
+  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pocket?: true /* a barred pocket's chest (v25) */; bars?: true /* a barred pocket's bars or gate, shut: tapped, a line says a lever might open it */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true;
+  alcove?: true /* an open alcove's chest (v26) */; face?: 1 | 2 | 3 /* a chair turned (v26: 1 west, 2 north, 3 east; missing: south) */; tipped?: true /* a chair knocked over (v26) */ }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
 const thingOf = (t: Omit<Thing, "solid" | "npc">): Thing => {
   const d = objectDef(t.def);
   return { ...t, solid: d.collision === "solid", ...(d.kind === "npc" ? { npc: true } : {}) };
@@ -234,6 +235,11 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
       out.push(thingOf({ key: id, room: id, ...P.chest, def: "chest", state: shut(r.opened), open: !!r.opened, pocket: true,
         ...(r.opened && (r.sack?.length ?? 0) === 0 ? { empty: true as const } : {}), ...(open ? {} : { inert: true as const }) }));
     }
+    // (World version 26) An open alcove's small chest (lib/dungeon/alcove.ts): opened once; what it held is its own in the
+    // room's sack (SackItem.find "alcove"), so it never mixes with the room's own chest or loot.
+    const ac = (placed.v ?? 0) >= 26 ? r.alcove?.chest : undefined;
+    if (ac) out.push(thingOf({ key: `alcove:${id}`, room: id, ...ac, def: "chest", state: shut(r.alcoveOpened), open: !!r.alcoveOpened, alcove: true,
+      ...(r.alcoveOpened && !(r.sack ?? []).some((x) => x.find === "alcove") ? { empty: true as const } : {}) }));
     // (World version 24) The vending machine (lib/dungeon/vend.ts): tapped till it's sold out; its light's on once paid for.
     const vendor = r.vend ? placed.spot(`vendor:${id}`) : null;
     if (vendor) out.push(thingOf({ key: `vendor:${id}`, room: id, ...vendor, def: "vendor", state: r.vend!.sold ? "sold" : r.vend!.on ? "on" : "off", open: !!r.vend!.sold, vend: true, glow: !r.vend!.sold, ...(r.vend!.sold ? { inert: true as const } : {}) }));
@@ -245,7 +251,7 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
       const at = placed.spot(d.id)!, n = d.id.startsWith("crate:") ? Number(d.id.slice(d.id.lastIndexOf(":") + 1)) : undefined;
       // (World version 17) A corner crate to search: once searched it stands open.
       if (n === undefined && d.search) out.push(thingOf({ key: d.id, room: id, ...at, def: d.def, open: !!r.boxesSearched?.includes(d.id), box: true }));
-      else if (n === undefined) out.push(thingOf({ key: d.id, room: id, ...at, def: d.def, open: false, inert: true }));
+      else if (n === undefined) out.push(thingOf({ key: d.id, room: id, ...at, def: d.def, open: false, inert: true, ...(d.rot ? { face: d.rot } : {}), ...(d.tipped ? { tipped: true as const } : {}) }));
       else if (r.crates) out.push(thingOf({ key: d.id, room: id, ...at, def: d.def, open: !!r.searched?.includes(n), crate: n }));
     }
     const guardedFind = hasFight(r) && !r.done;

@@ -49,6 +49,7 @@ export type WalkPlayProps = {
   onPickup?: (id: string, what: "dynamite" | "backpack" | "club", state: WalkState) => void; // …a storehouse's find on its floor (world version 14), Klutz's Club (the first quest's run)
   onCrate?: (id: string, crate: number, state: WalkState) => void; // …one of a storehouse's crates or barrels (world version 16)
   onBox?: (id: string, key: string, state: WalkState) => void; // …a crate in a room's corner (world version 17)
+  onAlcove?: (id: string, state: WalkState) => void; // …an open alcove's small chest (world version 26)
   onHeal: (gains: Record<string, number>, state: WalkState) => void;
   onKeep: (state: WalkState) => void;
   onAlarm?: (on: boolean) => void;     // foes have seen you ("!", then they come at you) till the fight starts, or not
@@ -122,6 +123,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
     : t.cage !== undefined ? props.current.onCage?.(t.room, t.cage, st) : t.deck ? props.current.onDeck?.(t.room, st)
     : t.crate !== undefined ? props.current.onCrate?.(t.room, t.crate, st)
     : t.box ? props.current.onBox?.(t.room, t.key, st)
+    : t.alcove ? props.current.onAlcove?.(t.room, st)
     : t.lever ? props.current.onLever?.(t.room, st)
     : t.bars ? props.current.onBars?.(t.room, st)
     : t.vend ? props.current.onVend?.(t.room, st)

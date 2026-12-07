@@ -1,0 +1,72 @@
+// lib/dungeon/alcove.ts — open alcoves (the user, 2026-12-08; world version 26): the barred pocket's shape (pocket.ts),
+// with no bars, in ordinary rooms, so the Labyrinth feels lived in.
+// - Where: ALCOVE_CHANCE of the rooms of ALCOVE_KINDS it fits in (never the entrance, the boss's, a large room, the lever's or the
+//   barred pocket's), in the room's top left or right corner, wherever pocketIn says the 4 × 4 nook fits (off the doors
+//   and the room's middle, the rest of the room left in one piece). Its wall of rock goes into the layout, as the pocket's.
+// - What it holds (the user's "even mix"), ALCOVE_FILL: crates and barrels (the crates searched as a corner's are), the
+//   room's vending machine (it has one rolled for it if it hadn't), or a small chest holding a chest room's finds
+//   (rolled as it's opened: app/dungeon/page.tsx walkAlcove; its own finds in the room's sack, SackItem.find "alcove").
+// Rolled once as the run starts (walkRun.ts startWalkRun), each room from the run's seed and its id (`alcove:<seed>:<room>`),
+// so nothing else the run rolls moves. Placed by lib/world/place.ts (pass 0: its crates or machine, then its floor kept
+// to itself); its chest stands where `Room.alcove` says (walkWorld.ts thingsOf), not placed.
+
+import type { Layout } from "./layout";
+import type { DungeonMap } from "./map";
+import { ROCK, type Floorplan, type Rect, type Pt } from "./floorplan";
+import { layoutFloorplan } from "./layout";
+import { pocketIn } from "./pocket";
+import { rollVend } from "./vend";
+import { SCONCE_EVERY } from "./torch";
+import type { Room } from "./run";
+
+export const ALCOVE_CHANCE = 0.5;  // 🧪 of the rooms a 4 × 4 nook fits in (most rooms are too small, or have a doorway by a top corner)
+export const ALCOVE_KINDS = new Set(["easy", "hard", "miniboss", "chest", "stash", "pool", "treasure", "merchant", "witch", "empty"]);
+export type AlcoveFill = "boxes" | "vendor" | "chest";
+export const ALCOVE_FILL: AlcoveFill[] = ["boxes", "vendor", "chest"]; // each as likely (the user: "even mix")
+export const ALCOVE_BOXES: [number, number] = [3, 4];                    // 🧪 crates and barrels in one
+export const ALCOVE_GAPS = { door: 2, middle: 2 };                     // 🧪 tiles it keeps off the doors and the room's middle (the barred pocket keeps 3)
+export const ALCOVE_CRATE = 0.6;                                         // 🧪 of them a crate to search (else a barrel)
+
+// An alcove, as saved in its room (Room.alcove): `inside` its floor, `wall` the rock down its inner side, `side` which
+// corner it's in, `fill` what it holds, and (holding a chest) where the chest stands.
+export type Alcove = { inside: Rect; wall: Rect; side: "left" | "right"; fill: AlcoveFill; chest?: Pt };
+type Rng = () => number;
+
+const tilesOf = (r: Rect): Pt[] => { const out: Pt[] = []; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) out.push({ x, y }); return out; };
+// The tiles it keeps to itself: its floor (place.ts marks them taken once its own things are in).
+export const alcoveTiles = (a: Alcove): Pt[] => tilesOf(a.inside);
+
+// Where the wall torches go along a room's top walls (lib/world/place.ts pass 5's spots, worked out the same way): an
+// alcove's wall never stands under one, or the torch would lose its place.
+function torchSpots(fp: Floorplan, id: string): Set<number> {
+  const out = new Set<number>(), rock = (x: number, y: number) => x < 0 || y < 0 || x >= fp.w || y >= fp.h || fp.tiles[y * fp.w + x] === ROCK;
+  for (const r of fp.rooms[id] ?? []) {
+    const spots: number[] = [];
+    for (let x = r.x + 1; x < r.x + r.w - 1; x++) if ([-1, 0, 1].every((dx) => rock(x + dx, r.y - 1))) spots.push(x);
+    const n = Math.max(1, Math.round(r.w / SCONCE_EVERY));
+    for (let i = 0; spots.length && i < n; i++) out.add(spots[Math.min(spots.length - 1, Math.floor(((i + 0.5) / n) * spots.length))]);
+  }
+  return out;
+}
+
+// A run's alcoves, added to its rooms and its layout. `seeded` rolls each room's from its own text.
+export function addAlcoves(map: DungeonMap, layout: Layout, rooms: Record<string, Room>, seed: number, seeded: (text: string) => Rng): { rooms: Record<string, Room>; layout: Layout } {
+  const fp = layoutFloorplan(layout), out = { ...rooms }, laid = { ...layout.rooms };
+  for (const id of Object.keys(layout.rooms).sort()) {
+    const r = rooms[id];
+    if (!r || id === map.start || id === map.boss || map.nodes[id]?.large || r.pocket || r.vault || r.lever || !ALCOVE_KINDS.has(r.kind)) continue;
+    const torches = torchSpots(fp, id);
+    const fits = (["left", "right"] as const).flatMap((side) => { const p = pocketIn(fp, layout, id, side, ALCOVE_GAPS); return p && !torches.has(p.wall.x) ? [{ side, p }] : []; });
+    if (fits.length === 0) continue;
+    const rng = seeded(`alcove:${seed}:${id}`);
+    if (rng() >= ALCOVE_CHANCE) continue;
+    const fill = ALCOVE_FILL[Math.floor(rng() * ALCOVE_FILL.length)];
+    const { side, p } = fits[Math.floor(rng() * fits.length)];
+    const alcove: Alcove = { inside: p.inside, wall: p.wall, side, fill, ...(fill === "chest" ? { chest: p.chest } : {}) };
+    // (Holding the machine: the room's own, else one rolled for it, its prices from the same stream.)
+    const vend = fill === "vendor" ? r.vend ?? rollVend(false, rng, true) ?? undefined : r.vend;
+    out[id] = { ...r, alcove, ...(vend ? { vend } : {}) };
+    laid[id] = { ...laid[id], inner: [...(laid[id].inner ?? []), p.wall] };
+  }
+  return { rooms: out, layout: { ...layout, rooms: laid } };
+}

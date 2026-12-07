@@ -64,6 +64,7 @@ const SEARCH_V = 17;         // (a corner crate to search)
 const CORNERS_V = 16;        // (a storehouse's crates, groups of decor in corners, the boss's standing torches)
 const STOCK_V = 18;          // (a stockroom's stacked crates)
 const LEVER_V = 20;          // (the lever that opens a sealed room: lib/dungeon/vault.ts)
+const CHAIRS_V = 26;         // (chairs at tables, in themed spots: any quarter turn, sometimes knocked over)
 const CORNER_DEFS = new Set(["store-crates", "store-barrels", "standing-torch", "barrels", "crates", "fallen-pillar", "skull", "nest", "pots"]);
 const FINDS = new Set(["dynamite", "backpack"]);
 
@@ -101,7 +102,9 @@ export function placedProblem(placed: unknown, v = LEGACY_WALK_V): string | null
     if (p.search !== undefined && (p.def !== "crates" || p.search !== true || v < SEARCH_V)) return `${p.id}: a search it can't have`;
     if (!whole(p.sx) || !whole(p.sy)) return `${p.id}: subcells aren't whole numbers`;
     if (p.rot !== undefined && ![0, 1, 2, 3].includes(p.rot as number)) return `${p.id}: unknown turn`;
-    if (p.rot !== undefined && p.rot !== 0 && (p.def !== "table" || p.rot !== 1 || v < TURNED_V)) return `${p.id}: a turn it can't have`;
+    if (p.def === "chair" && v < CHAIRS_V) return `${p.id}: a chair in a world version ${v} run`;
+    if (p.tipped !== undefined && (p.def !== "chair" || p.tipped !== true)) return `${p.id}: knocked over, which it can't be`;
+    if (p.rot !== undefined && p.rot !== 0 && p.def !== "chair" && (p.def !== "table" || p.rot !== 1 || v < TURNED_V)) return `${p.id}: a turn it can't have`;
     if (p.wall !== undefined && !(v >= FIRST_PLACED_V ? WALLS_V3 : WALLS).has(p.wall as string)) return `${p.id}: unknown wall`;
     if (p.size !== undefined && (v < FIRST_PLACED_V || !sizeOk(p.size))) return `${p.id}: unknown size`;
     if (p.start !== undefined && p.start !== "lit") return `${p.id}: unknown starting state`;

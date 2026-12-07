@@ -1,0 +1,49 @@
+"use client";
+// app/lab/chairs/page.tsx — 🧪 the chairs of world version 26's themed spots (lib/world/place.ts THEMES), drawn by the
+// game's own code (components/Props3D.tsx ChairAs): one on its own, or a table with chairs round it facing it, as a
+// dining spot has them; standing, or knocked over on its back or on its side (the user, 2026-12-08: "lab me the chairs
+// both up and sideways"). Turn it any way. Nothing is saved. Three.js is loaded on this page only.
+
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import type { ChairFall } from "@/components/Props3D";
+
+const ChairScene = dynamic(() => import("./ChairScene"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
+
+const FALLS: [ChairFall, string][] = [["up", "Standing"], ["back", "On its back"], ["side", "On its side"]];
+// Which way a chair on its own faces, as the game turns them (place.ts: a chair faces its table; WalkView3D CHAIR_YAW).
+const TURNS: [number, string][] = [[0, "Facing you"], [Math.PI / 2, "Side-on"], [Math.PI, "Facing away"]];
+const BACKGROUNDS = [["#1a1a1f", "Dark"], ["#808080", "Grey"], ["#f4f4f4", "Light"]] as const;
+
+export default function ChairsLab() {
+  const [fall, setFall] = useState<ChairFall>("up");
+  const [table, setTable] = useState(true);
+  const [yaw, setYaw] = useState(0);
+  const [bg, setBg] = useState<string>(BACKGROUNDS[0][0]);
+  const [reset, setReset] = useState(0);
+  const btn = (on: boolean) => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
+  return (
+    <div style={{ background: "#111", color: "#f1d9a0", minHeight: "100vh", padding: 16, fontFamily: "sans-serif" }}>
+      <h1 style={{ fontSize: 18, margin: "0 0 4px" }}>Chairs</h1>
+      <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 8px", maxWidth: 560 }}>
+        As the Labyrinth builds them, from the table&apos;s wood. Drag to turn, scroll or pinch to zoom. With the table, the
+        chairs at its ends are side-on and the knocked-over one is the chair at the front; on its own, turn it with the
+        buttons under the picture. In the game a knocked-over chair lies on its back today.
+      </p>
+      <div style={{ position: "relative", width: "100%", maxWidth: 560, aspectRatio: "1 / 1", borderRadius: 8, overflow: "hidden" }}>
+        <ChairScene fall={fall} table={table} yaw={yaw} bg={bg} reset={reset} />
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560 }}>
+        {FALLS.map(([k, name]) => <button key={k} style={btn(fall === k)} onClick={() => setFall(k)}>{name}</button>)}
+      </div>
+      {!table && <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560 }}>
+        {TURNS.map(([y, name]) => <button key={name} style={btn(yaw === y)} onClick={() => setYaw(y)}>{name}</button>)}
+      </div>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560 }}>
+        <button style={btn(table)} onClick={() => setTable(!table)}>At a table</button>
+        {BACKGROUNDS.map(([c, name]) => <button key={c} style={btn(bg === c)} onClick={() => setBg(c)}>{name}</button>)}
+        <button style={btn(false)} onClick={() => setReset((n) => n + 1)}>Reset view</button>
+      </div>
+    </div>
+  );
+}
