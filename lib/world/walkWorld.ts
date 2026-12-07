@@ -134,6 +134,8 @@ export const shelfHasCodex = (walk: WalkRun | undefined, id: string) => !!walk?.
 export const dynamiteOnFloor = (walk: WalkRun | undefined, id: string) => !!walk?.placed?.some((i) => i.id === `dynamite:${id}`);
 // Where a placed thing stands (its subcell), by its id: for the labs, which mustn't read a run's placements themselves.
 export const placedAt = (walk: WalkRun | undefined, id: string): { sx: number; sy: number } | undefined => { const i = walk?.placed?.find((p) => p.id === id); return i && { sx: i.sx, sy: i.sy }; };
+// …and every one whose id starts so (a room's chairs, `chair:<room>:`), for the labs too.
+export const placedLike = (walk: WalkRun | undefined, prefix: string): { id: string; sx: number; sy: number }[] => (walk?.placed ?? []).filter((p) => p.id.startsWith(prefix)).map((p) => ({ id: p.id, sx: p.sx, sy: p.sy }));
 // Looted: opened, with nothing left in it. A chest stays, open and empty; a sack goes (the user, 2026-11-14).
 const looted = (r: Room) => !!r.opened && (r.sack?.length ?? 0) === 0;
 const emptied = (r: Room) => (looted(r) ? { empty: true as const } : {});

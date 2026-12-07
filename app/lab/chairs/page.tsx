@@ -8,6 +8,8 @@ import { useState } from "react";
 import dynamic from "next/dynamic";
 import type { ChairFall } from "@/components/Props3D";
 
+// "In the game": the game's own 3D view on a made-up run (./InGame.tsx), built in the browser only.
+const InGame = dynamic(() => import("./InGame"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Building a run…</p> });
 const ChairScene = dynamic(() => import("./ChairScene"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
 const FALLS: [ChairFall, string][] = [["up", "Standing"], ["back", "On its back"], ["side", "On its side"]];
@@ -20,12 +22,18 @@ export default function ChairsLab() {
   const [table, setTable] = useState(true);
   const [yaw, setYaw] = useState(0);
   const [game, setGame] = useState(true);
+  const [view, setView] = useState<"models" | "game">("models");
   const [bg, setBg] = useState<string>(BACKGROUNDS[0][0]);
   const [reset, setReset] = useState(0);
   const btn = (on: boolean) => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
   return (
     <div style={{ background: "#111", color: "#f1d9a0", minHeight: "100vh", padding: 16, fontFamily: "sans-serif" }}>
       <h1 style={{ fontSize: 18, margin: "0 0 4px" }}>Chairs</h1>
+      <div style={{ display: "flex", gap: 8, margin: "0 0 8px" }}>
+        <button style={btn(view === "models")} onClick={() => setView("models")}>Models</button>
+        <button style={btn(view === "game")} onClick={() => setView("game")}>In the game</button>
+      </div>
+      {view === "game" ? <InGame /> : <>
       <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 8px", maxWidth: 560 }}>
         As the Labyrinth builds them, from the table&apos;s wood. Drag to turn, scroll or pinch to zoom. With the table, the
         chairs at its ends are side-on and the knocked-over one is the chair at the front; on its own, turn it with the
@@ -48,6 +56,7 @@ export default function ChairsLab() {
         {BACKGROUNDS.map(([c, name]) => <button key={c} style={btn(bg === c)} onClick={() => setBg(c)}>{name}</button>)}
         <button style={btn(false)} onClick={() => setReset((n) => n + 1)}>Reset view</button>
       </div>
+      </>}
     </div>
   );
 }
