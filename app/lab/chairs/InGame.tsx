@@ -2,7 +2,7 @@
 // app/lab/chairs/InGame.tsx — 🧪 world version 26's themed spots and open alcoves in the game's own 3D view
 // (components/WalkView3D.tsx) on a made-up Labyrinth run held in memory, as /lab/pocket shows the lever: jump to a
 // dining spot, a guard post, a study nook, or an alcove holding crates, the machine or a chest, then walk about (tap, or
-// WASD). The room you jump to is cleared of foes. Everything's shown as seen. Nothing is saved.
+// WASD). The run holds no foes. Everything's shown as seen. Nothing is saved.
 
 import { useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -10,6 +10,8 @@ import { newWalkRun } from "@/lib/world/migrate";
 import { startWalkRun, walkInto, walkKeep, walkRoom } from "@/lib/dungeon/walkRun";
 import { dungeonOf, type DungeonRun, type Room } from "@/lib/dungeon/run";
 import { panelOfSubcell } from "@/lib/world/grid";
+import { layoutFloorplan } from "@/lib/dungeon/layout";
+import { ROCK } from "@/lib/dungeon/floorplan";
 import { placedAt, placedLike } from "@/lib/world/walkWorld";
 
 const WalkView3D = dynamic(() => import("@/components/WalkView3D"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
@@ -44,20 +46,29 @@ function spotsOf(run: DungeonRun): Partial<Record<Kind, Spot>> {
   }
   return out;
 }
-// A change to one room, wherever it's kept (where you are, or the rest of the run).
-function withRoom(run: DungeonRun, id: string, f: (r: Room) => Room): DungeonRun {
-  if (id === run.path[run.path.length - 1] && run.current) return { ...run, current: f(run.current) };
-  const r = run.walk?.rooms[id];
-  return r && run.walk ? { ...run, walk: { ...run.walk, rooms: { ...run.walk.rooms, [id]: f(r) } } } : run;
-}
 // (From the seed on, the first run with every kind: a dungeon run has 60 rooms, so most do.)
 function rollWithAll(seed: number): { run: DungeonRun; seed: number } {
   for (let s = seed; s < seed + 30; s++) { const run = rollRun(s); if (KINDS.every(([k]) => spotsOf(run)[k])) return { run, seed: s }; }
   return { run: rollRun(seed), seed };
 }
 
-// Into a spot's room, cleared of foes so standing there never starts a fight.
-const enter = (base: DungeonRun, s: Spot) => walkInto(withRoom(base, s.room, (x) => ({ ...x, done: true, enemies: undefined })), s.room);
+// Every room cleared of foes: one that spots you would hold you still (the "!") for a fight the lab never starts.
+const calm = (x: Room): Room => (x.enemies ? { ...x, done: true, enemies: undefined } : x);
+function noFoes(run: DungeonRun): DungeonRun {
+  const rooms = Object.fromEntries(Object.entries(run.walk!.rooms).map(([id, x]) => [id, calm(x)]));
+  return { ...run, current: run.current && calm(run.current), walk: { ...run.walk!, rooms } };
+}
+// Into a spot's room, stood on the nearest open floor to where it says (never on rock or a thing standing there).
+function enter(base: DungeonRun, s: Spot): DungeonRun { return walkInto(noFoes(base), s.room); }
+function standNear(run: DungeonRun, at: { x: number; y: number }): { x: number; y: number } {
+  const fp = layoutFloorplan(run.walk!.layout), taken = new Set(placedLike(run.walk, "").map((i) => `${panelOfSubcell(i.sx)},${panelOfSubcell(i.sy)}`));
+  const open = (x: number, y: number) => x >= 0 && y >= 0 && x < fp.w && y < fp.h && fp.tiles[y * fp.w + x] !== ROCK && !taken.has(`${x},${y}`);
+  const x0 = Math.round(at.x), y0 = Math.round(at.y);
+  for (let r = 0; r < 6; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    if (Math.max(Math.abs(dx), Math.abs(dy)) === r && open(x0 + dx, y0 + dy)) return { x: x0 + dx, y: y0 + dy };
+  }
+  return at;
+}
 
 export default function InGame() {
   // (The page opens on the first run's dining spot.)
@@ -68,7 +79,7 @@ export default function InGame() {
   const [kind, setKind] = useState<Kind>("dining");
   const [n, setN] = useState(0);
   const [startIn, setStartIn] = useState<string | undefined>(first.spot.room);
-  const [startAt, setStartAt] = useState<{ x: number; y: number } | undefined>(first.spot.at);
+  const [startAt, setStartAt] = useState<{ x: number; y: number } | undefined>(() => standNear(first.run, first.spot.at));
   const [building, setBuilding] = useState(false);
   const busy = useRef<"waiting" | number | null>(null);
   const drawn = () => { if (typeof busy.current === "number" && ++busy.current >= 2) { busy.current = null; setBuilding(false); } };
@@ -82,7 +93,7 @@ export default function InGame() {
     if (!s) return;
     setKind(k);
     setRun(enter(base, s));
-    setStartIn(s.room); setStartAt(s.at); setN((q) => q + 1);
+    setStartIn(s.room); setStartAt(standNear(base, s.at)); setN((q) => q + 1);
   };
   const another = () => rebuild(() => { const next = rollWithAll(seed + 1); setSeed(next.seed); go(next.run, kind in spotsOf(next.run) ? kind : "dining"); });
 
