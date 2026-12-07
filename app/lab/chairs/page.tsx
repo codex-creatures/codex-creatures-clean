@@ -19,6 +19,7 @@ export default function ChairsLab() {
   const [fall, setFall] = useState<ChairFall>("up");
   const [table, setTable] = useState(true);
   const [yaw, setYaw] = useState(0);
+  const [game, setGame] = useState(true);
   const [bg, setBg] = useState<string>(BACKGROUNDS[0][0]);
   const [reset, setReset] = useState(0);
   const btn = (on: boolean) => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
@@ -28,10 +29,12 @@ export default function ChairsLab() {
       <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 8px", maxWidth: 560 }}>
         As the Labyrinth builds them, from the table&apos;s wood. Drag to turn, scroll or pinch to zoom. With the table, the
         chairs at its ends are side-on and the knocked-over one is the chair at the front; on its own, turn it with the
-        buttons under the picture. In the game a knocked-over chair lies on its back today.
+        buttons under the picture. In the game a knocked-over chair lies on its back today. Game camera: looking down at 60° as the Labyrinth&apos;s camera does,
+        where every art pixel shows square, 48 a unit; turned any other way, standing faces&apos; pixels look taller than wide (the
+        table&apos;s too), as the art is laid for that camera.
       </p>
       <div style={{ position: "relative", width: "100%", maxWidth: 560, aspectRatio: "1 / 1", borderRadius: 8, overflow: "hidden" }}>
-        <ChairScene fall={fall} table={table} yaw={yaw} bg={bg} reset={reset} />
+        <ChairScene fall={fall} table={table} yaw={yaw} bg={bg} reset={reset} game={game} />
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560 }}>
         {FALLS.map(([k, name]) => <button key={k} style={btn(fall === k)} onClick={() => setFall(k)}>{name}</button>)}
@@ -40,6 +43,7 @@ export default function ChairsLab() {
         {TURNS.map(([y, name]) => <button key={name} style={btn(yaw === y)} onClick={() => setYaw(y)}>{name}</button>)}
       </div>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560 }}>
+        <button style={btn(game)} onClick={() => setGame(!game)}>Game camera</button>
         <button style={btn(table)} onClick={() => setTable(!table)}>At a table</button>
         {BACKGROUNDS.map(([c, name]) => <button key={c} style={btn(bg === c)} onClick={() => setBg(c)}>{name}</button>)}
         <button style={btn(false)} onClick={() => setReset((n) => n + 1)}>Reset view</button>
