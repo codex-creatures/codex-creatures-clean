@@ -197,7 +197,7 @@ function PocketLab() {
                 goal={pair && host?.pocketOpen && !host.opened ? pair.host : undefined} seen={pair ? [pair.host] : undefined}
                 onEnter={(id, st) => setRun((r) => walkInto(walkKeep(r, st), id))} onSpotted={(id) => say(`Seen by ${id}'s foes (no fights here)`)}
                 onObject={openChest} onCage={() => {}} onHeal={() => {}} onKeep={(st) => setRun((r) => walkKeep(r, st))}
-                onLever={() => { if (!pulled) pull(true); }} seeAll startIn={startIn} startAt={startAt} onStats={drawn} />
+                onLever={() => { if (!pulled) pull(true); }} onBars={() => setNote("Hmm... Looks like a lever might have opened this.")} seeAll startIn={startIn} startAt={startAt} onStats={drawn} />
           {note && (
             <div onClick={() => setNote(null)} className="pixel-font" style={{ position: "absolute", left: "4cqw", right: "4cqw", top: "3cqh", zIndex: 6, padding: "2cqh 3cqw",
               background: "rgba(20,16,12,0.92)", border: "1px solid #6b5a40", borderRadius: 6, color: "#f1d9a0", fontSize: "3.6cqw", lineHeight: 1.35 }}>{note}</div>

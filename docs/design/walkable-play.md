@@ -480,7 +480,8 @@ version 20 to 24 keep their sealed room as above.
   kept clear of everything else (place.ts pass 0); a wall torch above its back row may light it.
 - **Locked till the lever's pulled:** the bars and the gate are solid things (they block walking, never sight or light), so
   you see the chest through them from the moment you walk in, with a line saying a lever opens them; the scroll shows a 🔒
-  on the room. Pulled (`Room.pocketOpen`), the gate swings back and you walk in.
+  on the room. Tapped (or walked up to and used), the shut bars or gate say "Hmm... Looks like a lever might have opened
+  this." (the user's words, 2026-12-07). Pulled (`Room.pocketOpen`), the gate swings back and you walk in.
 - **Pulling it, guided** (the user, 2026-12-07: "I'm not aware it's pulled, so guide me"): the arm slams down, the lever
   shakes, sparks fly from its axle and its knob flashes (WalkView3D `PULL`); the line says which way the gate lies; then,
   1.2 s later (`PULL_SCROLL_MS`, so you see the pull first), the scroll opens by itself at the pocket's room, ringed in
@@ -494,8 +495,8 @@ version 20 to 24 keep their sealed room as above.
   its padlock and hinges the drawing's own; the leaf swings 75° into the pocket, its padlock gone, once pulled. The lever
   (the user, 2026-12-07: "a classic vertical lever, maybe one that is slightly lit"): a slotted iron plate (PixelLab,
   props/lever3d/plate.png, at its own size) on an iron block a third of a tile deep (nearer the wall, the game's view hides
-  it), an iron arm and a red knob that glows a little (props/lever3d/knob.png); upright while locked, down and out once
-  pulled (WalkView3D `BigLever`, `PocketBars`).
+  it), an iron arm and a red knob that glows a little (props/lever3d/knob.png); upright while locked, hanging straight down once
+  pulled (never leaning out: an arm out towards you was drawn over you as you stood to pull it) (WalkView3D `BigLever`, `PocketBars`).
 - Rolled once, as the run starts, from the run's seed (`pocket:<seed>`), so nothing else the run rolls moves.
 
 

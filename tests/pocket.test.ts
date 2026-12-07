@@ -8,7 +8,7 @@ import { ROCK } from "../lib/dungeon/floorplan";
 import { reachableFrom, LEVER_DEPTH, VAULT_DEPTH } from "../lib/dungeon/vault";
 import { pocketLoot, pocketTiles, POCKET_W, POCKET_D, POCKET_LOOT } from "../lib/dungeon/pocket";
 import { placeWalk } from "../lib/world/place";
-import { thingsOf, roomIds } from "../lib/world/walkWorld";
+import { thingsOf, roomIds, tapsThing } from "../lib/world/walkWorld";
 import { placementsOfWalk } from "../lib/world/migrate";
 import { panelOfSubcell } from "../lib/world/grid";
 import { WALK_V } from "../lib/world/version";
@@ -78,11 +78,15 @@ describe("the barred pocket (world version 25)", () => {
     const shut = things(R.walk);
     expect(shut.filter((t) => t.def === "bars")).toHaveLength(POCKET_W - 1);
     expect(shut.filter((t) => t.def === "gate").every((t) => t.solid)).toBe(true);
-    expect(shut.filter((t) => t.def === "bars").every((t) => t.solid && t.inert)).toBe(true);
+    // (Shut bars and gate can be tapped or walked up to, for the line a lever might open them: the user, 2026-12-07.)
+    expect(shut.filter((t) => t.def === "bars" || t.def === "gate").every((t) => t.solid && t.bars && !t.inert)).toBe(true);
+    const bar = shut.find((t) => t.def === "bars")!;
+    expect(tapsThing(bar, { x: bar.x, y: bar.y })).toBe(true);
     expect(shut.find((t) => t.pocket)?.inert).toBe(true);
     const opened = { ...R.walk!, rooms: { ...R.walk!.rooms, [H]: { ...R.walk!.rooms[H], pocketOpen: true as const } } };
     const open = things(opened);
     expect(open.find((t) => t.def === "gate-open")?.solid).toBe(false);
+    expect(open.filter((t) => t.def === "bars" || t.def === "gate-open").every((t) => t.inert && !t.bars)).toBe(true);
     expect(open.find((t) => t.pocket)?.inert).toBeUndefined();
   }, 60_000);
 

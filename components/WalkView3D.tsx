@@ -1038,13 +1038,14 @@ export function PocketBars({ x, y, gate, open, stretch, colour }: { x: number; y
 // The lever (world version 20, lib/dungeon/vault.ts): a classic upright lever in a slotted iron plate on the wall (the
 // user, 2026-12-07: "a classic vertical lever, maybe one that is slightly lit"), built from two recipes as the game's other
 // 3D props are (lib/props/recipes/lever.json, the plate; lever-arm.json, the arm and its red knob; see them in
-// /lab/pocket), every face pixel art at 48 a unit. The arm turns about the axle across the slot: standing up, leaning a
-// little out, till it's pulled, then down and out towards you (from the game's camera both read as a big move: up the
-// screen, then down it). The knob's red is never darker than its picture (its parts glow), and the lever gives off a
+// /lab/pocket), every face pixel art at 48 a unit. The arm turns about the axle across the slot: straight up till it's
+// pulled, then hanging straight down (a big move up and down the screen from the game's camera). Never leaning out: you
+// pull it standing on the tile in front, and an arm out towards you was drawn over you (the user, 2026-12-07: "it clips
+// through you and you can see the red handle"); upright or hanging, its knob stays behind you. The knob's red is never darker than its picture (its parts glow), and the lever gives off a
 // little light (torch.ts LEVER_RADIUS) that falls on the floor and on its own iron, pixel by pixel (PropRecipe3D `field`). The plate is a block a third of a
 // tile deep: nearer the wall than that, the wall hid it. `pivot`: the axle in the plate's recipe; `top`: the knob's top
 // from it; `up` and `down`: the arm's turn out from upright, locked and pulled.
-const LEVER = { pivot: [0, 32 / (48 * Math.cos(DEFAULT_PITCH)), 21 / 48] as [number, number, number], top: 46 / 48, up: (12 * Math.PI) / 180, down: (140 * Math.PI) / 180,
+const LEVER = { pivot: [0, 32 / (48 * Math.cos(DEFAULT_PITCH)), 21 / 48] as [number, number, number], top: 46 / 48, up: 0, down: Math.PI,
   ease: 6 };
 // The pull, so you see it happen (the user, 2026-12-07: "I'm not aware it's pulled"): the arm slams down fast, the
 // lever shakes as it lands (`shake` u, dying over `shakeFor` s), sparks fly from the axle (`sparks` of them, out and

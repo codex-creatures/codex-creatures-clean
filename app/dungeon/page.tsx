@@ -1129,6 +1129,12 @@ export default function DungeonPage() {
     setNotes([note]);
     setVendOpen(false);
   }
+  // (World version 25) A pocket's shut bars or gate, tapped or walked up to (the user's words, 2026-12-07).
+  const BARS_LINE = "Hmm... Looks like a lever might have opened this.";
+  function walkBars(id: string, st: WalkState) {
+    updateRun((r) => walkTo(walkKeep(r, st), id));
+    setNotes([BARS_LINE]);
+  }
   const PULL_SCROLL_MS = 1200;
   // (World version 20) Pulled the lever on a room's wall (lib/dungeon/vault.ts): it stays down, the sealed room it
   // opens is unsealed (its doorways clear) and shown on the scroll, and a line says which way it lies.
@@ -1642,7 +1648,7 @@ export default function DungeonPage() {
         onTapClose={walkPanel ? () => setWalkPanel(false) : undefined}
         been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)} lit={run.lit} seen={run.seen} goal={goal} scroll={walkScroll} onScrollClose={() => setWalkScroll(false)}
         team={run.team.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, rarity: c.rarity, creatureId: c.creatureId, maxHp: c.fighter.maxHp }] : []; })} hp={run.hp}
-        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
+        onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onBars={walkBars} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
         <button className="pixel-btn" onClick={walkHome} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3 }}>🏠 Head home</button>
       )}

@@ -121,7 +121,7 @@ export function foeStarts(placed: Placements, ids: string[], room: (id: string) 
 // which of its pictures; solid and npc come from the definition.
 export type Thing = { key: string; room: string; x: number; y: number; def: string; state?: string; open: boolean; solid: boolean;
   cage?: number; flag?: boolean; npc?: boolean; glow?: boolean; inert?: boolean; guarded?: boolean; deck?: true; golden?: true; money?: true /* a money stash's sack (run.ts MONEY_STASH) */;
-  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pocket?: true /* a barred pocket's chest (v25) */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
+  shelf?: true; lever?: true /* the lever that opens a sealed room (v20) */; vend?: true /* a room's vending machine (v24): `glow` while its light is on, `open` once sold out */; pocket?: true /* a barred pocket's chest (v25) */; bars?: true /* a barred pocket's bars or gate, shut: tapped, a line says a lever might open it */; pickup?: "dynamite" | "backpack" | "club"; empty?: true; turned?: true; crate?: number; box?: true }; // crate: a storehouse's crate or barrel, to search (v16) // turned: a table end-on (v15) // golden: a golden chest (locked till a Gold Key opens it); inert: drawn, not tapped; guarded: opening it sets its guards on you; deck: a table's deck of cards (v13); shelf: a bookcase against a wall, to search (v14); pickup: a storehouse's find on its floor (v14); empty: an open chest with nothing left in it
 const thingOf = (t: Omit<Thing, "solid" | "npc">): Thing => {
   const d = objectDef(t.def);
   return { ...t, solid: d.collision === "solid", ...(d.kind === "npc" ? { npc: true } : {}) };
@@ -227,7 +227,9 @@ export function thingsOf(layout: Layout, placed: Placements, ids: string[], room
       const P = r.pocket, open = !!r.pocketOpen;
       P.bars.forEach((b, i) => {
         const gate = b.x === P.gate.x && b.y === P.gate.y;
-        out.push(thingOf({ key: `bars:${id}:${i}`, room: id, x: b.x, y: b.y, def: gate ? (open ? "gate-open" : "gate") : "bars", state: gate && open ? "open" : "shut", open: gate && open, inert: true }));
+        // (Shut, they can be tapped or walked up to: a line says a lever might open them. The user, 2026-12-07.)
+        out.push(thingOf({ key: `bars:${id}:${i}`, room: id, x: b.x, y: b.y, def: gate ? (open ? "gate-open" : "gate") : "bars", state: gate && open ? "open" : "shut", open: gate && open,
+          ...(open ? { inert: true as const } : { bars: true as const }) }));
       });
       out.push(thingOf({ key: id, room: id, ...P.chest, def: "chest", state: shut(r.opened), open: !!r.opened, pocket: true,
         ...(r.opened && (r.sack?.length ?? 0) === 0 ? { empty: true as const } : {}), ...(open ? {} : { inert: true as const }) }));
@@ -371,7 +373,7 @@ export const inReach = (t: Thing, you: Pt) => {
 export function approach(plan: Floorplan, t: Thing, from: Pt, can: CanStep): Pt[] | null {
   let best: Pt[] | null = null;
   const p = usedFrom(t);
-  for (const { dx, dy } of objectDef(t.def).interact?.points ?? (t.box ? AROUND : [])) {
+  for (const { dx, dy } of objectDef(t.def).interact?.points ?? (t.box || t.bars ? AROUND : [])) {
     const n = { x: p.x + dx, y: p.y + dy };
     if ((dx || dy || !t.solid) && walkable(plan, n.x, n.y)) {
       const way = findPath(plan, from, n, can);

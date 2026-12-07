@@ -43,6 +43,7 @@ export type WalkPlayProps = {
   onDeck?: (id: string, state: WalkState) => void; // walked up to a deck of cards on a room's table (world version 13)
   onShelf?: (id: string, state: WalkState) => void; // …a bookcase against a room's wall (world version 14)
   onLever?: (id: string, state: WalkState) => void; // …the lever that opens a sealed room (world version 20)
+  onBars?: (id: string, state: WalkState) => void; // …a barred pocket's bars or gate, shut (world version 25)
   onVend?: (id: string, state: WalkState) => void;  // …a room's vending machine (world version 24; lib/dungeon/vend.ts)
   dim?: number;                        // how far your torch reaches, as a share of the usual (the Enchanted Sunglasses; missing: 1)
   onPickup?: (id: string, what: "dynamite" | "backpack" | "club", state: WalkState) => void; // …a storehouse's find on its floor (world version 14), Klutz's Club (the first quest's run)
@@ -122,6 +123,7 @@ export function useWalkPlay(P0: WalkPlayProps) {
     : t.crate !== undefined ? props.current.onCrate?.(t.room, t.crate, st)
     : t.box ? props.current.onBox?.(t.room, t.key, st)
     : t.lever ? props.current.onLever?.(t.room, st)
+    : t.bars ? props.current.onBars?.(t.room, st)
     : t.vend ? props.current.onVend?.(t.room, st)
     : t.shelf ? props.current.onShelf?.(t.room, st) : t.pickup ? props.current.onPickup?.(t.room, t.pickup, st) : props.current.onObject(t.room, st));
 
