@@ -332,3 +332,52 @@ describe("the Speed Scroll, shut", () => {
     } finally { scroll.open = true; }
   });
 });
+
+// World version 26 (held back from new runs: version.ts NEW_RUNS_V): an open alcove's small chest, and a corner crate's
+// find, on the real screen. Each opens a loot window of just its own finds, whether or not the room's own loot has been
+// opened, and taking them leaves the room's own loot (and its "opened") as they were. (Not pinned: checked as it goes.)
+describe("an open alcove's chest and a corner crate, on the Labyrinth screen", () => {
+  it("each shows its own finds, apart from the room's own loot", async () => {
+    seedSave();
+    const ids = JSON.parse(localStorage.getItem(SAVE_KEY)!).inventory.map((d: { id: string }) => d.id);
+    const run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1, false, true, true, 26), 26), inside: true };
+    const walk = run.walk!;
+    // Two beaten dens, their own loot sacks left shut: one given an alcove with a chest, one to search a crate in.
+    const [withAlcove, withCrate] = Object.keys(walk.rooms).filter((id) => walk.rooms[id].kind === "easy" && walk.layout.rooms[id]).slice(0, 2);
+    const L = walk.layout.rooms[withAlcove], own = { gold: 7 };
+    for (const id of [withAlcove, withCrate]) walk.rooms[id] = { ...walk.rooms[id], done: true, enemies: undefined, container: "sack", sack: [own], opened: false };
+    walk.rooms[withAlcove] = { ...walk.rooms[withAlcove], alcove: { inside: { x: L.x, y: L.y, w: 4, h: 4 }, wall: { x: L.x + 4, y: L.y, w: 1, h: 4 }, side: "left", fill: "chest", chest: { x: L.x + 1.5, y: L.y + 0.2 } } };
+    saveDungeon({ meta: { runs: 1, clears: 0, injuries: {}, bag: [], loot: {} }, run });
+    await mount();
+    type Props = { onAlcove: (id: string, st: object) => void; onBox: (id: string, key: string, st: object) => void };
+    const props = () => walkProps.last as unknown as Props;
+    const state = { at: walk.at, room: walk.room, line: walk.line, people: walk.people };
+    // The alcove's chest: a chest room's finds, in a window of their own ("The chest"); the den's sack stays shut.
+    await act(async () => { props().onAlcove(withAlcove, state); }); await settle();
+    let c = loadDungeon().run!.current!;
+    expect(runPosition(loadDungeon().run!)).toBe(withAlcove);
+    expect(c.alcoveOpened).toBe(true);
+    expect(c.opened).toBeFalsy();
+    expect((c.sack ?? []).filter((x) => x.find === "alcove").length).toBeGreaterThan(0);
+    expect(text()).toContain("The chest");
+    await tap("Take all");
+    c = loadDungeon().run!.current!;
+    expect(c.sack).toContainEqual(own);              // the den's own loot, untouched
+    expect(c.opened).toBeFalsy();
+    // Opened again: it stays opened, and rolls nothing new.
+    const after = (c.sack ?? []).length;
+    await act(async () => { props().onAlcove(withAlcove, state); }); await settle();
+    expect((loadDungeon().run!.current!.sack ?? []).length).toBe(after);
+    // A corner crate in the other den: searched till one holds something (most hold nothing), its window shows though
+    // the den's own sack was never opened (before 2026-12-08 the window waited on the room's container being open).
+    let found = false;
+    for (let k = 0; k < 40 && !found; k++) {
+      await act(async () => { props().onBox(withCrate, `decor:${withCrate}:0:${k}`, state); }); await settle();
+      found = (loadDungeon().run!.current!.sack ?? []).some((x) => x.find === "box");
+    }
+    expect(found).toBe(true);
+    expect(loadDungeon().run!.current!.opened).toBeFalsy();
+    expect(text()).toContain("The crates");
+    await unmount();
+  }, 60_000);
+});
