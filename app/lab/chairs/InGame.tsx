@@ -28,27 +28,27 @@ type Kind = "dining" | "guard" | "study" | "boxes" | "vendor" | "chest";
 const KINDS: [Kind, string][] = [["dining", "Dining spot"], ["guard", "Guard post"], ["study", "Study nook"], ["boxes", "Alcove: crates"], ["vendor", "Alcove: machine"], ["chest", "Alcove: chest"]];
 type Spot = { room: string; at: { x: number; y: number } };
 
-// Each kind's first room in the run, and where to stand to look at it (two tiles south of the table, or of the alcove's
+// Every room of each kind in the run, and where to stand to look at it (two tiles south of the table, or of the alcove's
 // mouth), worked out from the run's saved placements (as the screen reads them: placedAt).
-function spotsOf(run: DungeonRun): Partial<Record<Kind, Spot>> {
-  const out: Partial<Record<Kind, Spot>> = {}, walk = run.walk!;
+function spotsOf(run: DungeonRun): Record<Kind, Spot[]> {
+  const out: Record<Kind, Spot[]> = { dining: [], guard: [], study: [], boxes: [], vendor: [], chest: [] }, walk = run.walk!;
   const has = (id: string) => !!placedAt(walk, id);
   for (const id of Object.keys(walk.layout.rooms).sort()) {
     const r = walkRoom(run, id), a = r?.alcove;
-    if (a && !out[a.fill]) out[a.fill] = { room: id, at: { x: a.inside.x + a.inside.w / 2 - 0.5, y: a.inside.y + a.inside.h + 1 } };
+    if (a) out[a.fill].push({ room: id, at: { x: a.inside.x + a.inside.w / 2 - 0.5, y: a.inside.y + a.inside.h + 1 } });
     const t = placedAt(walk, `table:${id}`);
     if (!t || !has(`chair:${id}:0`)) continue;
     // (A study's chair stands between its bookcase and its table.)
     const shelf = placedAt(walk, `shelf:${id}`);
     const study = !!shelf && placedLike(walk, `chair:${id}:`).some((i) => i.sy > shelf.sy && i.sy < t.sy);
     const kind: Kind = has(`decor:${id}:post:0`) ? "guard" : study ? "study" : "dining";
-    if (!out[kind]) out[kind] = { room: id, at: { x: panelOfSubcell(t.sx), y: panelOfSubcell(t.sy) + 2 } };
+    out[kind].push({ room: id, at: { x: panelOfSubcell(t.sx), y: panelOfSubcell(t.sy) + 2 } });
   }
   return out;
 }
 // (From the seed on, the first run with every kind: a dungeon run has 60 rooms, so most do.)
 function rollWithAll(seed: number): { run: DungeonRun; seed: number } {
-  for (let s = seed; s < seed + 30; s++) { const run = rollRun(s); if (KINDS.every(([k]) => spotsOf(run)[k])) return { run, seed: s }; }
+  for (let s = seed; s < seed + 30; s++) { const run = rollRun(s); if (KINDS.every(([k]) => spotsOf(run)[k].length)) return { run, seed: s }; }
   return { run: rollRun(seed), seed };
 }
 
@@ -72,11 +72,12 @@ function standNear(run: DungeonRun, at: { x: number; y: number }): { x: number; 
 
 export default function InGame() {
   // (The page opens on the first run's dining spot.)
-  const [first] = useState(() => { const f = rollWithAll(1), s = spotsOf(f.run).dining!; return { ...f, run: enter(f.run, s), spot: s }; });
+  const [first] = useState(() => { const f = rollWithAll(1), s = spotsOf(f.run).dining[0]; return { ...f, run: enter(f.run, s), spot: s }; });
   const [seed, setSeed] = useState(first.seed);
   const [run, setRun] = useState<DungeonRun>(first.run);
   const spots = useMemo(() => spotsOf(run), [run]);
   const [kind, setKind] = useState<Kind>("dining");
+  const [at, setAt] = useState(0); // which of that kind (pressing its button again goes on to the next)
   const [n, setN] = useState(0);
   const [startIn, setStartIn] = useState<string | undefined>(first.spot.room);
   const [startAt, setStartAt] = useState<{ x: number; y: number } | undefined>(() => standNear(first.run, first.spot.at));
@@ -88,23 +89,27 @@ export default function InGame() {
     busy.current = "waiting"; setBuilding(true);
     setTimeout(() => { work(); busy.current = 0; }, 150);
   };
-  const go = (base: DungeonRun, k: Kind) => {
-    const s = spotsOf(base)[k];
+  const go = (base: DungeonRun, k: Kind, i = 0) => {
+    const list = spotsOf(base)[k], s = list[i % Math.max(1, list.length)];
     if (!s) return;
-    setKind(k);
+    setKind(k); setAt(i % list.length);
     setRun(enter(base, s));
     setStartIn(s.room); setStartAt(standNear(base, s.at)); setN((q) => q + 1);
   };
-  const another = () => rebuild(() => { const next = rollWithAll(seed + 1); setSeed(next.seed); go(next.run, kind in spotsOf(next.run) ? kind : "dining"); });
+  const another = () => rebuild(() => { const next = rollWithAll(seed + 1); setSeed(next.seed); go(next.run, spotsOf(next.run)[kind].length ? kind : "dining"); });
 
   const btn = (on: boolean) => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
   const here = run.path[run.path.length - 1];
   return (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
       <div style={{ flex: "1 1 220px", maxWidth: 340, display: "flex", flexDirection: "column", gap: 8 }}>
-        <p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>A made-up Labyrinth run (seed {seed}), by torchlight. Tap to walk, or WASD. Nothing is saved.</p>
+        <p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>A made-up Labyrinth run (seed {seed}), by torchlight. Tap to walk, or WASD. Press a kind again for its next one. Nothing is saved.</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-          {KINDS.map(([k, name]) => <button key={k} disabled={!spots[k]} style={{ ...btn(kind === k), opacity: spots[k] ? 1 : 0.4 }} onClick={() => rebuild(() => go(run, k))}>{name}</button>)}
+          {/* (Each press of the kind you're on goes to its next one in the run: "2/5".) */}
+          {KINDS.map(([k, name]) => { const total = spots[k].length, mine = kind === k; return (
+            <button key={k} disabled={!total} style={{ ...btn(mine), opacity: total ? 1 : 0.4 }} onClick={() => rebuild(() => go(run, k, mine ? at + 1 : 0))}>
+              {name} {total ? `${mine ? at + 1 : "–"}/${total}` : "0"}
+            </button>); })}
         </div>
         <button style={btn(false)} onClick={another}>Another run</button>
       </div>
