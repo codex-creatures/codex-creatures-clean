@@ -136,7 +136,7 @@ const WALK_OVER = { collision: "walk-over" as const, height: 0.3, sortDy: -0.6 }
 // A rickety table (world version 12, the user, 2026-11-11): furniture, some with a candle on, and the deck
 // of cards on one. Drawn in 3D (components/Props3D.tsx); its front picture stands in for it in the 2D view.
 export const TABLE_ART: ArtRef = { src: "/sprites/props/table3d/front.png?v=2", w: 60, h: 20 };
-export const CHAIR_TALL = 0.88; // u: a chair's back, at its top (props3d.ts CHAIR.back: 0.875)
+export const CHAIR_TALL = 0.96; // u: a chair's back, at its top (props3d.ts CHAIR.back, its pictures' pixels: 0.96 for sample A)
 export const TABLE_TOP = 0.83; // u: how high its top is (props3d.ts tableArt; a candle on it stands there)
 // (World version 14, the user, 2026-11-14) A storehouse's finds lying on its floor, to pick up: Klutz's
 // dynamite (its own picture since 2026-11-16; it was Klutz's crate) and the rugged backpack.

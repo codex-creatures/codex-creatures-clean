@@ -89,29 +89,47 @@ export function tableArt() {
     deck: { width: F.deck.w / ART_PER_U, depth: F.deck.h / flat },
   };
 }
-// ── A chair (world version 26, the user, 2026-12-08: "a chair that can be found with a table"): the table's own wood,
-// a seat on four legs and a back of two posts and two rails, half the table's height to sit on. No art of its own: its
-// faces are crops of the table's (the leg's column for the legs and posts, the top for the seat, the edge band for the
-// rails). Faces south (z +) as every prop; the walk view turns it to face its table and tucks it CHAIR.tuck towards it.
-// Sized in the table's art pixels, as every prop is (the user, 2026-12-08: "the same px density"): ART_PER_U across and
-// deep on its top, ART_PER_U × cos(ART_PITCH) up its faces (the table's legs: 15 px, 0.625 u), so no picture is stretched.
-export const CHAIR_PX = {
-  seat: { w: 22, d: 18, h: 3 }, // px: the seat (its top a crop of the table's top, its edge of the table's edge band)
-  leg: { w: 4, h: 8 },          // px: a leg (a crop of the table's leg column)
-  post: 10,                     // px: each back post above the seat
-  rail: { h: 3, d: 2 },         // px: each back rail
+// ── A chair (world version 26, the user, 2026-12-08: "a chair that can be found with a table"): a seat on four legs and a
+// back of two posts and rails, every face a crop of the chair's own PixelLab pictures (props/chair3d: the chair from the
+// front, and its seat from above; 🧪 samples A–C for the user to pick in /lab/chairs). Sized from those pixels at the
+// props' density (the user: "the same px density"): ART_PER_U across, ART_PER_U × cos(ART_PITCH) up a face, × sin along
+// a top, so nothing is stretched. The left post's and leg's columns serve both sides. Faces south (z +); the walk view
+// turns it to face its table and tucks it CHAIR_TUCK towards it.
+type Span = [number, number];
+export type ChairFaces = {
+  front: string; top: string;          // the pictures
+  seat: { x: Span; y: Span };          // px: the seat's front edge in the front picture
+  leg: { x: Span; y: Span };           // px: the left front leg
+  post: { x: Span; y: Span };          // px: the left back post, above the seat
+  rails: Span[]; railX: Span;          // px: the back rails' rows, and how far across they run
+  topAt: { x: number; y: number };     // px: where the seat's planks start in the top picture
 };
-export const CHAIR = (() => {
-  const P = CHAIR_PX, up = ART_PER_U * Math.cos(ART_PITCH), flat = ART_PER_U * Math.sin(ART_PITCH);
-  const legH = P.leg.h / up, seatH = P.seat.h / up, postH = P.post / up;
+const CHAIR_V = 1;
+const chairPics = (k: string) => ({ front: `/sprites/props/chair3d/${k}-front.png?v=${CHAIR_V}`, top: `/sprites/props/chair3d/${k}-top.png?v=${CHAIR_V}` });
+export const CHAIR_SAMPLES = {
+  a: { ...chairPics("a"), seat: { x: [4, 22], y: [13, 18] }, leg: { x: [5, 9], y: [18, 24] }, post: { x: [6, 9], y: [1, 13] }, rails: [[4, 6], [8, 10]], railX: [6, 20], topAt: { x: 1, y: 1 } },
+  b: { ...chairPics("b"), seat: { x: [1, 19], y: [10, 15] }, leg: { x: [3, 6], y: [15, 22] }, post: { x: [2, 6], y: [0, 10] }, rails: [[1, 3], [5, 7]], railX: [2, 17], topAt: { x: 1, y: 1 } },
+  c: { ...chairPics("c"), seat: { x: [7, 24], y: [15, 19] }, leg: { x: [8, 12], y: [19, 24] }, post: { x: [8, 12], y: [3, 15] }, rails: [[6, 8], [10, 12]], railX: [8, 23], topAt: { x: 1, y: 1 } },
+} satisfies Record<string, ChairFaces>;
+export type ChairSample = keyof typeof CHAIR_SAMPLES;
+export const CHAIR_PICK: ChairSample = "a"; // 🧪 the game's, till the user picks
+export const CHAIR_TUCK = 0.22;              // u: drawn this much nearer its table than its footprint's middle
+// A chair's sizes from its pictures' pixels. The seat is as deep as its edge picture lets its sides be drawn unstretched.
+export function chairArt(F: ChairFaces) {
+  const up = ART_PER_U * Math.cos(ART_PITCH), flat = ART_PER_U * Math.sin(ART_PITCH), len = (s: Span) => s[1] - s[0];
+  const seatPx = len(F.seat.x), deepRows = Math.min(18, Math.floor((seatPx * flat) / ART_PER_U));
+  const seat = { w: seatPx / ART_PER_U, d: deepRows / flat, h: len(F.seat.y) / up, sidePx: Math.round((deepRows / flat) * ART_PER_U), topRows: deepRows };
+  const legH = len(F.leg.y) / up, at = legH + seat.h;
+  const mid = (F.seat.x[0] + F.seat.x[1]) / 2;
   return {
-    seat: { w: P.seat.w / ART_PER_U, d: P.seat.d / flat, h: seatH, at: legH + seatH }, // u: the seat, and its top's height
-    leg: P.leg.w / ART_PER_U, legH, postH,                                             // u: legs' and posts' thickness, heights
-    back: legH + seatH + postH,                                                        // u: the back's top (objects.ts CHAIR_TALL)
-    rail: P.rail.h / up, railD: P.rail.d / ART_PER_U,                                  // u: each back rail's height and depth
-    tuck: 0.22,                                                                        // u: drawn this much nearer its table
+    seat: { ...seat, at }, leg: len(F.leg.x) / ART_PER_U, legH, legX: (mid - (F.leg.x[0] + F.leg.x[1]) / 2) / ART_PER_U,
+    post: len(F.post.x) / ART_PER_U, postH: (F.seat.y[0] - F.post.y[0]) / up, postX: (mid - (F.post.x[0] + F.post.x[1]) / 2) / ART_PER_U,
+    rails: F.rails.map((r) => ({ y: at + (F.seat.y[0] - (r[0] + r[1]) / 2) / up, h: len(r) / up })), railW: len(F.railX) / ART_PER_U, railD: 2 / ART_PER_U,
+    back: at + (F.seat.y[0] - F.post.y[0]) / up,
   };
-})();
+}
+// The game's chair (for the fallen chair's lie, objects.ts CHAIR_TALL and the lab), with its tuck.
+export const CHAIR = { ...chairArt(CHAIR_SAMPLES[CHAIR_PICK]), tuck: CHAIR_TUCK };
 
 // The glow of the rarest card in a deck lying on a table (the user, 2026-11-11): its rarity's colour, out
 // to half a candle's reach, half as bright.

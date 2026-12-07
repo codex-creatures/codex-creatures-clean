@@ -44,7 +44,7 @@ import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
 import { artFor, type Anim } from "@/lib/sprites/art";
 import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
-import { prop3dOf, bookcaseBroken, CHAIR, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
+import { prop3dOf, bookcaseBroken, CHAIR, type ChairFaces, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, ChairAs, CHAIR_FALL, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
 import { Decor3D } from "@/components/Decor3D";
 import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
@@ -108,8 +108,9 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   grey: true, lean: 0.03, fov: 20, south: "low", wall: WALL_HEIGHT, unseen: "black",
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
-export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, goal, onScrollClose, sparkle = false, ...play }: WalkPlayProps & {
-  sparkle?: boolean;                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
+export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, goal, onScrollClose, sparkle = false, chairArt, ...play }: WalkPlayProps & {
+  sparkle?: boolean;
+  chairArt?: ChairFaces;               // the lab: which chair art sample to draw (/lab/chairs; missing: the game's)                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
   been: string[];                      // rooms you've stood in (the scroll's marks)
   cleared: string[];                   // …and the ones finished (crossed out)
   lit?: string[]; seen?: string[];     // rooms a flare or a clairvoyance scroll showed (the run's)
@@ -198,7 +199,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
         <Canvas key={view.perspective ? "p" : "o"} resize={{ offsetSize: true }} orthographic={!view.perspective} flat shadows={view.shadows ? "basic" : false}
           gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.info.autoReset = false; /* (counted by hand: read, then reset, each frame) */ }}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
-          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room} sparkle={sparkle}
+          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room} sparkle={sparkle} chairArt={chairArt}
             busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} />
         </Canvas>
       </div>
@@ -220,8 +221,8 @@ function tracked(kinds: LocatorKey[] | undefined, sim: WalkSim, layout: Layout, 
 }
 
 // ── The world, in the scene ───────────────────────────────────────────────
-function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, sparkle = false }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void; sparkle?: boolean;
+function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, sparkle = false, chairArt }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void; sparkle?: boolean; chairArt?: ChairFaces;
   things: () => Thing[]; room: (id: string) => Room | undefined; busy: boolean; frame: React.RefObject<Frame | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; onStats?: (s: Stats3D) => void; life: FloorLifeSpots;
 }) {
@@ -339,7 +340,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
     state.gl.info.reset();
   });
 
-  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, sparkle };
+  const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, sparkle, chairArt };
   if (view.stone) return (
     <>
       <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} things={things} />
@@ -410,9 +411,9 @@ export const FLAME_COLOUR = "#ffd27a";
 const GEM_UP = 1.3;                    // u: a "!" over the healing gem
 const SHAKE_U = 0.09;                  // u: the picture's shake as a tunnel falls in (the 2D view's 3 art pixels at 32 a unit)
 const RUBBLE = { colours: ["#5b5560", "#6f6872", "#48434d"], size: 0.22, drop: 3 }; // the 2D view's stones; fallen from `drop` u up
-function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade, sparkle = false }: {
+function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room, stretch, closed, sconces = true, shade, sparkle = false, chairArt }: {
   sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed?: string[]; frame: React.RefObject<Frame | null>; things: Thing[]; closed: Uint8Array;
-  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color; sparkle?: boolean;
+  room: (id: string) => Room | undefined; stretch: number; sconces?: boolean; shade?: (x: number, y: number) => THREE.Color; sparkle?: boolean; chairArt?: ChairFaces;
 }) {
   const seen = (x: number, y: number) => sim.known[Math.round(y) * live.w + Math.round(x)] === 1;
   const lightNow = (x: number, y: number) => sim.lightNow[Math.round(y) * live.w + Math.round(x)] === 1;
@@ -453,7 +454,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (t.def === "chair") {
       const yaw = CHAIR_YAW[t.face ?? 0], cx = t.x + Math.sin(yaw) * CHAIR.tuck, cz = t.y + Math.cos(yaw) * CHAIR.tuck;
       out.push(<group key={t.key} position={[cx, 0, cz]} rotation={[0, yaw, 0]}>
-        <ChairAs fall={t.tipped ? CHAIR_FALL : "up"} colour={shade && (() => shade(t.x, t.y))} />
+        <ChairAs fall={t.tipped ? CHAIR_FALL : "up"} colour={shade && (() => shade(t.x, t.y))} faces={chairArt} />
       </group>);
       continue;
     }

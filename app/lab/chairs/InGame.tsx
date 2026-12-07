@@ -13,6 +13,7 @@ import { panelOfSubcell } from "@/lib/world/grid";
 import { layoutFloorplan } from "@/lib/dungeon/layout";
 import { ROCK } from "@/lib/dungeon/floorplan";
 import { placedAt, placedLike } from "@/lib/world/walkWorld";
+import { CHAIR_SAMPLES, type ChairSample } from "@/lib/render3d/props3d";
 
 const WalkView3D = dynamic(() => import("@/components/WalkView3D"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
@@ -72,7 +73,7 @@ function standNear(run: DungeonRun, at: { x: number; y: number }): { x: number; 
   return at;
 }
 
-export default function InGame() {
+export default function InGame({ art }: { art: ChairSample }) {
   // (The page opens on the first run's dining spot.)
   const [first] = useState(() => { const f = rollWithAll(1), s = spotsOf(f.run).dining[0]; return { ...f, run: enter(f.run, s), spot: s }; });
   const [seed, setSeed] = useState(first.seed);
@@ -126,7 +127,7 @@ export default function InGame() {
             been={run.path} cleared={run.cleared} scroll={false} onScrollClose={() => {}} team={TEAM} hp={run.hp}
             onEnter={(id, st) => setRun((r) => walkInto(walkKeep(r, st), id))} onSpotted={() => {}}
             onObject={() => {}} onCage={() => {}} onHeal={() => {}} onKeep={(st) => setRun((r) => walkKeep(r, st))}
-            seeAll startIn={startIn} startAt={startAt} onStats={drawn} />}
+            seeAll startIn={startIn} startAt={startAt} onStats={drawn} chairArt={CHAIR_SAMPLES[art]} />}
         </div>
       </div>
     </div>

@@ -576,9 +576,11 @@ machine". The numbers are 🧪, Claude's, unless marked the user's.
   - **The deck of cards** lies on any of their tables at the old odds (`TABLE_DECK` 5% of tables), one deck a room at most
     (the user, 2026-12-08: "keep current rules… only one would spawn in a room with multiple tables", after a card-table
     theme made decks three times as common).
-- **Chairs** have no art of their own: built in 3D from the table's PixelLab faces (Props3D `Chair`, props3d.ts `CHAIR`),
-  a seat on four legs and a back of two posts and two rails, drawn tucked a little towards the table; a knocked-over one
-  lies on its back, fallen away from it.
+- **Chairs** (🧪 art to pick): built in 3D (Props3D `Chair`) from their own PixelLab pictures, the chair from the front
+  and its seat from above (props/chair3d; samples A, B and C in /lab/chairs, A in the game till the user picks:
+  props3d.ts `CHAIR_SAMPLES`, `CHAIR_PICK`), every face a crop at the props' density (48 a unit across, 24 up a face):
+  a seat on four legs, two posts and the rails between; drawn tucked a little towards the table; a knocked-over one lies on
+  its back, fallen away from it.
 - **Open alcoves** (lib/dungeon/alcove.ts; the user picked an open front and an even mix): the barred pocket's 4 × 4 nook
   against a room's north wall, with its wall of rock down the inner side but no bars, in half the rooms it fits in
   (`ALCOVE_CHANCE`; it keeps 2 tiles off the doors and the room's middle, `ALCOVE_GAPS`; never the entrance, the boss's, a
