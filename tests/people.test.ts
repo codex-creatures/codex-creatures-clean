@@ -12,7 +12,7 @@ import { newWalkRun } from "../lib/world/migrate";
 import { placeWalk, BOOKCASE_DOOR_GAP } from "../lib/world/place";
 import { placementsOfWalk } from "../lib/world/migrate";
 import { roomIds, thingsOf } from "../lib/world/walkWorld";
-import { WALK_V } from "../lib/world/version";
+import { NEW_RUNS_V } from "../lib/world/version";
 import { isLocator } from "../lib/items/materials";
 import { createBattle, resolveRound } from "../lib/combat/battle";
 import { buildFighter } from "../lib/combat/loadout";
@@ -34,7 +34,7 @@ describe("people who wander", () => {
   });
 
   it("a new Cyclops run: the current world version, 4 witches, a merchant and a librarian, each a room of their own off the scroll", () => {
-    expect(RUN.walk!.v).toBe(WALK_V);
+    expect(RUN.walk!.v).toBe(NEW_RUNS_V); // (the version new runs are made at: WALK_V, but while one is held back)
     const walk = RUN.walk!;
     expect(walk.people!.map((p) => p.kind).sort()).toEqual([...PEOPLE].sort());
     for (const id of Object.keys(walk.layout.rooms)) expect(["witch", "merchant", "librarian"]).not.toContain(RUN.map.nodes[id].kind);

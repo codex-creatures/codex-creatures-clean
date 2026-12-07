@@ -54,6 +54,7 @@
 import { roomCentre, layoutFloorplan } from "../dungeon/layout";
 import { pocketTiles } from "../dungeon/pocket";
 import { alcoveTiles, ALCOVE_BOXES, ALCOVE_CRATE } from "../dungeon/alcove";
+import { NEW_RUNS_V } from "./version";
 import { ROCK, type Floorplan, type Pt, type Rect } from "../dungeon/floorplan";
 import {
   SCONCE_EVERY, TUNNEL_SCONCE_CHANCE, SCONCE_LIT_SHARE, CANDLE_CHANCE, CANDLE_NEAR, CANDLE_CLEAR, SCONCE_RADIUS, CANDLE_RADIUS, torchLit,
@@ -76,7 +77,7 @@ import {
 import { navBlocked, canStand, oneSolidPerPanel, claimedBy, claim, type PanelClaims } from "./policy";
 
 export const FIRST_PLACED_V = 3;    // the first world version placed by these rules (2b-1)
-export const PLACED_V = 26;         // the world version a new run is placed at (themed spots and open alcoves: version.ts)
+export const PLACED_V = NEW_RUNS_V; // the world version a new run is placed at (version.ts: 25 while 26 is held back)
 // (v26) Themed spots (the user, 2026-12-08: "a chair that can be found with a table … somewhere someone can sit"): a room's
 // table (still TABLE_CHANCE of rooms) comes as one of these, by weight, each with chairs pulled up facing it. A dining spot
 // (DINING_CHAIRS round it, now and then one knocked over), a guard post (a table by a wall, GUARD_CHAIRS, a crate or barrel

@@ -558,7 +558,11 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
 - Saved in the rooms (`Room.vend`) and the run (`DungeonRun.vend`). Old runs have none. 🧪 To play-test: the potion's
   prices, the sunglasses' reach, the hats' share, and whether 10% of rooms is too many machines.
 
-## 7d. ✅ Themed spots and open alcoves (the user, 2026-12-08; world version 26; built 2026-12-08)
+## 7d. 🚧 Themed spots and open alcoves (the user, 2026-12-08; world version 26; built 2026-12-08, held back)
+
+⚠️ Live for a few hours on 2026-12-08, then held back from new runs (version.ts `NEW_RUNS_V` 25, the user) till they've
+signed off the chair art (PixelLab samples to come), its size in play, and tests of the alcove chest. Runs made at 26 meanwhile keep
+working as they are. See it in /lab/chairs.
 
 The user: rooms should "look a little like a place that people used to sit at tables", "a chair that can be found with a
 table", and "pocket rooms in other rooms too, so that it feels more alive… sometimes it can have some boxes or a vending

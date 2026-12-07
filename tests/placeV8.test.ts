@@ -33,7 +33,7 @@ const cases = RUNS.map(([d, s]) => { const run = made(d, s); return { d, s, run,
 describe("world version 8: wall torches, not wall candles", () => {
   it("new runs are made at v8 or later (9: people who wander), with no wall candles at all", () => {
     expect(PLACED_V).toBeGreaterThanOrEqual(8);
-    expect(WALK_V).toBe(PLACED_V);
+    expect(WALK_V).toBeGreaterThanOrEqual(PLACED_V); // (equal, but while a version's held back from new runs: version.ts NEW_RUNS_V)
     for (const { run } of cases) {
       expect(run.walk!.v).toBe(PLACED_V);
       expect(run.walk!.placed!.some((i) => MOUNTED_DEFS.includes(i.def))).toBe(false);

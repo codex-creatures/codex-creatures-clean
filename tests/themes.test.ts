@@ -10,13 +10,14 @@ import { placeWalk, THEMES_V, PLACED_V } from "../lib/world/place";
 import { thingsOf, roomIds } from "../lib/world/walkWorld";
 import { placementsOfWalk, placedProblem } from "../lib/world/migrate";
 import { panelOfSubcell } from "../lib/world/grid";
-import { WALK_V } from "../lib/world/version";
+import { WALK_V, NEW_RUNS_V } from "../lib/world/version";
 
 function seeded(seed: number) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
-const run = (seed: number, dungeon: 0 | 1 | 2 | 4 = 1) => startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(seed), dungeon);
+// (Made at world version 26, held back from the game's new runs for now: version.ts NEW_RUNS_V.)
+const run = (seed: number, dungeon: 0 | 1 | 2 | 4 = 1) => startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(seed), dungeon, false, dungeon !== 0, dungeon !== 0, THEMES_V);
 const panelOf = (i: { sx: number; sy: number }) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) });
 
 // What's wrong with a run's themed spots and alcoves, and how many of each it had.
@@ -65,9 +66,12 @@ function check(r: DungeonRun, name: string) {
 }
 
 describe("themed spots and open alcoves (world version 26)", () => {
-  it("is the world version new runs are made at", () => {
-    expect(PLACED_V).toBe(THEMES_V);
+  it("is a world version the game reads; new runs are made at it only once it's signed off", () => {
     expect(WALK_V).toBe(THEMES_V);
+    expect(PLACED_V).toBe(NEW_RUNS_V);
+    expect(PLACED_V).toBeLessThanOrEqual(WALK_V);
+    // (Held back: a new game run gets no alcoves.)
+    expect(Object.values(startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(5), 1).walk!.rooms).some((r) => r.alcove)).toBe(NEW_RUNS_V >= THEMES_V);
   });
 
   const sweep = (seeds: number[]) => {
@@ -99,7 +103,7 @@ describe("themed spots and open alcoves (world version 26)", () => {
     }
     expect(r).not.toBeNull();
     const R = r!, walk = R.walk!;
-    const things = (rooms: typeof walk.rooms) => thingsOf(walk.layout, placementsOfWalk({ ...walk, v: WALK_V, rooms }, R.map, dungeonOf(R), (k) => rooms[k]), roomIds(walk.layout, R.map), (k) => rooms[k], [], {}, dungeonOf(R)).filter((t) => t.room === id);
+    const things = (rooms: typeof walk.rooms) => thingsOf(walk.layout, placementsOfWalk({ ...walk, v: THEMES_V, rooms }, R.map, dungeonOf(R), (k) => rooms[k]), roomIds(walk.layout, R.map), (k) => rooms[k], [], {}, dungeonOf(R)).filter((t) => t.room === id);
     const shut = things(walk.rooms).find((t) => t.alcove);
     expect(shut).toMatchObject({ key: `alcove:${id}`, def: "chest", open: false, solid: true });
     expect(shut?.inert).toBeUndefined();

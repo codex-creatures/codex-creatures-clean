@@ -228,7 +228,7 @@ export function canRecover(run: DungeonRun | null | undefined): boolean {
   const walk = run?.walk;
   if (!run || !walk || unsupportedRun(run)) return false;
   const v = walk.v ?? 0;
-  return (v === 0 || LEGACY_V.includes(v as number) || (v as number) >= FIRST_PLACED_V && (v as number) <= PLACED_V) && problemOf(run) !== null;
+  return (v === 0 || LEGACY_V.includes(v as number) || (v as number) >= FIRST_PLACED_V && (v as number) <= WALK_V) && problemOf(run) !== null;
 }
 
 // Mending a damaged run, only when the player asks (the Labyrinth screen's
@@ -255,10 +255,11 @@ export const placedRun = (run: DungeonRun): DungeonRun => withPlacements(run).ru
 // A new walkable run, as it's made: placed by phase 2b's rules (place.ts) and
 // saved at PLACED_V (world version 5). Placed once, here; a run that already has its
 // placements (or a version) is left to migrateWalkRun.
-export function newWalkRun(run: DungeonRun): DungeonRun {
+// `v`: the world version to place it at (the labs may ask for one held back from new runs: version.ts NEW_RUNS_V).
+export function newWalkRun(run: DungeonRun, v = PLACED_V): DungeonRun {
   const walk = run.walk;
   if (!walk || walk.v !== undefined || walk.placed !== undefined) return placedRun(run);
-  const m = made({ ...run, walk: { ...walk, v: PLACED_V } }, "migrated");
+  const m = made({ ...run, walk: { ...walk, v } }, "migrated");
   if (m.outcome === "damaged") console.warn(`Walkable run ${run.id}: ${m.problem}`);
   return withCrates(withFloorFinds(withDecks(m.run)));
 }

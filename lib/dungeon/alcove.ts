@@ -19,6 +19,7 @@ import { rollVend } from "./vend";
 import { SCONCE_EVERY } from "./torch";
 import type { Room } from "./run";
 
+export const ALCOVES_V = 26;       // the world version they come in (walkRun.ts startWalkRun rolls them only for runs made at it)
 export const ALCOVE_CHANCE = 0.5;  // 🧪 of the rooms a 4 × 4 nook fits in (most rooms are too small, or have a doorway by a top corner)
 export const ALCOVE_KINDS = new Set(["easy", "hard", "miniboss", "chest", "stash", "pool", "treasure", "merchant", "witch", "empty"]);
 export type AlcoveFill = "boxes" | "vendor" | "chest";

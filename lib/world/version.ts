@@ -64,6 +64,9 @@
 //    6b, THEMES); and ALCOVE_CHANCE of rooms hold an open 4 × 4 alcove (lib/dungeon/alcove.ts; Room.alcove; its wall in
 //    the layout's inner rock) with crates, the room's vending machine or a small chest: new runs only.
 export const WALK_V = 26;
+// The world version new runs are made at (≤ WALK_V). Below WALK_V while a version is held back (the user, 2026-12-08:
+// 26 rolled back from new runs till they've signed it off); runs already made at 26 keep loading and playing as they are.
+export const NEW_RUNS_V = 25;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

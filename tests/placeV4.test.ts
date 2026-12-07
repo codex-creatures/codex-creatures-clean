@@ -189,7 +189,7 @@ describe("runs placed at world version 4 (2b-2 stage A)", () => {
   it("a v4 run is saved at v4, once, with sound placements", () => {
     const run = rolled(0, 21);
     expect(run.walk!.v).toBe(4);
-    expect(WALK_V).toBe(PLACED_V);
+    expect(WALK_V).toBeGreaterThanOrEqual(PLACED_V); // (equal, but while a version's held back from new runs: version.ts NEW_RUNS_V)
     expect(quiet(() => newWalkRun(run))).toEqual(run);
   });
   it("rolled runs keep every promise (subcells, clearances, the policy, doors, paths, access, foes and their bodies)", () => {

@@ -18,7 +18,7 @@ import { panelKey } from "../lib/world/occupancy";
 import { navBlocked } from "../lib/world/policy";
 import { footprintPanels, panelOfSubcell } from "../lib/world/grid";
 import { objectDef, type Instance } from "../lib/world/objects";
-import { WALK_V, unsupportedRun } from "../lib/world/version";
+import { WALK_V, NEW_RUNS_V, unsupportedRun } from "../lib/world/version";
 
 // Phase 2b-1 (docs/world-spec.md §8, signed off by the user 2026-11-08): new
 // runs are placed by lib/world/place.ts, as world version 3, every floor thing
@@ -432,7 +432,7 @@ describe("a deck of cards on a table (world version 13)", () => {
     let decks = 0;
     for (let s = 0; s < 40; s++) {
       const run = newWalkRun(startWalkRun(["a", "b"], ["a", "b"], { a: 1, b: 1 }, 4, [], false, seeded(s * 131 + 1), 0, false, false));
-      expect(run.walk!.v).toBe(WALK_V);
+      expect(run.walk!.v).toBe(NEW_RUNS_V); // (the version new runs are made at: WALK_V, but while one is held back)
       for (const i of run.walk!.placed!) {
         if (i.def === "table") expect(!!run.walk!.rooms[i.room]?.deck).toBe(!!i.deck);
         if (i.deck) decks++;
