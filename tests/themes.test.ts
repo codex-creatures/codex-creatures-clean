@@ -16,7 +16,7 @@ function seeded(seed: number) {
   let s = seed;
   return () => ((s = (s * 16807) % 2147483647) / 2147483647);
 }
-// (Made at world version 26, held back from the game's new runs for now: version.ts NEW_RUNS_V.)
+// (Made at world version 26 whatever new runs are made at: version.ts NEW_RUNS_V.)
 const run = (seed: number, dungeon: 0 | 1 | 2 | 4 = 1) => startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(seed), dungeon, false, dungeon !== 0, dungeon !== 0, THEMES_V);
 const panelOf = (i: { sx: number; sy: number }) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) });
 

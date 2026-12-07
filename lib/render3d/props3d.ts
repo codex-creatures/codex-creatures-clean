@@ -112,7 +112,7 @@ export const CHAIR_SAMPLES = {
   c: { ...chairPics("c"), seat: { x: [7, 24], y: [15, 19] }, leg: { x: [8, 12], y: [19, 24] }, post: { x: [8, 12], y: [3, 15] }, rails: [[6, 8], [10, 12]], railX: [8, 23], topAt: { x: 1, y: 1 } },
 } satisfies Record<string, ChairFaces>;
 export type ChairSample = keyof typeof CHAIR_SAMPLES;
-export const CHAIR_PICK: ChairSample = "a"; // 🧪 the game's, till the user picks
+export const CHAIR_PICK: ChairSample = "a"; // the game's (the user, 2026-12-08: "go with A")
 export const CHAIR_TUCK = 0.22;              // u: drawn this much nearer its table than its footprint's middle
 // A chair's sizes from its pictures' pixels. The seat is as deep as its edge picture lets its sides be drawn unstretched.
 export function chairArt(F: ChairFaces) {

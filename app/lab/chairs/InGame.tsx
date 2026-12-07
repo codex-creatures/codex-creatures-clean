@@ -23,7 +23,7 @@ const TEAM = [
   { id: "c", name: "Moss Wolf", rarity: "common" as const, creatureId: "moss_wolf", maxHp: 50 },
 ];
 const seeded = (seed: number) => { let s = seed; return () => ((s = (s * 16807) % 2147483647) / 2147483647); };
-// (At world version 26, held back from new runs in the game till it's signed off: version.ts NEW_RUNS_V.)
+// (At world version 26 whatever new runs are made at, so the lab always shows it: version.ts NEW_RUNS_V.)
 const V = 26;
 const rollRun = (seed: number) => newWalkRun(startWalkRun(["a", "b", "c"], ["a", "b", "c"], { a: 1, b: 1, c: 1 }, 1, [{}, {}], false, seeded(seed), 1, false, true, true, V), V);
 

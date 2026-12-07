@@ -333,7 +333,7 @@ describe("the Speed Scroll, shut", () => {
   });
 });
 
-// World version 26 (held back from new runs: version.ts NEW_RUNS_V): an open alcove's small chest, and a corner crate's
+// World version 26: an open alcove's small chest, and a corner crate's
 // find, on the real screen. Each opens a loot window of just its own finds, whether or not the room's own loot has been
 // opened, and taking them leaves the room's own loot (and its "opened") as they were. (Not pinned: checked as it goes.)
 describe("an open alcove's chest and a corner crate, on the Labyrinth screen", () => {

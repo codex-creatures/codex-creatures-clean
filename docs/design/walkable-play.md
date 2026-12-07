@@ -558,11 +558,9 @@ scroll map, which has no objects). lib/dungeon/vend.ts; the user's numbers unles
 - Saved in the rooms (`Room.vend`) and the run (`DungeonRun.vend`). Old runs have none. 🧪 To play-test: the potion's
   prices, the sunglasses' reach, the hats' share, and whether 10% of rooms is too many machines.
 
-## 7d. 🚧 Themed spots and open alcoves (the user, 2026-12-08; world version 26; built 2026-12-08, held back)
+## 7d. ✅ Themed spots and open alcoves (the user, 2026-12-08; world version 26; built and released 2026-12-08)
 
-⚠️ Live for a few hours on 2026-12-08, then held back from new runs (version.ts `NEW_RUNS_V` 25, the user) till they've
-signed off the chair art (PixelLab samples to come), its size in play, and tests of the alcove chest. Runs made at 26 meanwhile keep
-working as they are. See it in /lab/chairs.
+(Held back from new runs for part of the day, `NEW_RUNS_V` 25, till the user picked the chair art, A, and signed it off.)
 
 The user: rooms should "look a little like a place that people used to sit at tables", "a chair that can be found with a
 table", and "pocket rooms in other rooms too, so that it feels more alive… sometimes it can have some boxes or a vending
@@ -576,8 +574,8 @@ machine". The numbers are 🧪, Claude's, unless marked the user's.
   - **The deck of cards** lies on any of their tables at the old odds (`TABLE_DECK` 5% of tables), one deck a room at most
     (the user, 2026-12-08: "keep current rules… only one would spawn in a room with multiple tables", after a card-table
     theme made decks three times as common).
-- **Chairs** (🧪 art to pick): built in 3D (Props3D `Chair`) from their own PixelLab pictures, the chair from the front
-  and its seat from above (props/chair3d; samples A, B and C in /lab/chairs, A in the game till the user picks:
+- **Chairs** (art A, the user's pick): built in 3D (Props3D `Chair`) from their own PixelLab pictures, the chair from the front
+  and its seat from above (props/chair3d; samples A, B and C in /lab/chairs, A the game's:
   props3d.ts `CHAIR_SAMPLES`, `CHAIR_PICK`), every face a crop at the props' density (48 a unit across, 24 up a face):
   a seat on four legs, two posts and the rails between; drawn tucked a little towards the table; a knocked-over one lies on
   its back, fallen away from it.
