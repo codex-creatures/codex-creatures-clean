@@ -295,6 +295,59 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     play the charge round as a person would): 5 Epics in Epic gear beat it about half the time, losing about 4 of
     their 5 (the Hydra, 3 Epics Lv 16 in Epic gear: about two thirds). Its HP went up 25% after the first sim (80%).
   - ✅ Art (the user's pick, 2026-11-21): `public/sprites/creatures/minotaur.png`, sample 1 of `art/minotaur-samples/`, trimmed.
+- 📌 **DRAFT: The Brood Mother, the Abyss's boss** (the user, 2026-12-09: "draft me the abyss which is actually the
+  brood mother"). **Not built.** What's marked the user's is decided; every number is Claude's 🧪 proposal to review; ❓
+  is open. She takes the Warden's pack's place as the Abyss's boss.
+  - **The user's design:**
+    - A spider boss with **a lot of HP**.
+    - **Spawns 2 spiders every 2–3 of her attacks** (her brood).
+    - **Poisons.**
+    - **Heals a little every time one of her babies attacks.**
+    - **The Abyss holds only the groups that patrol** (creature packs), so you need resistance to many races.
+    - **Costs more to go in**, and **golden chests come more often** there.
+  - **The fight** (🧪, Claude's proposal; 5 against 5, as the Abyss is fought now):
+    - She starts **alone on the field**; you aim at her or at any spider, as at the Hydra's heads.
+    - **Her turn:** Venom Bite (a bite that also poisons, `BROOD_POISON` 3% of max HP a round for 10 rounds; a
+      creature already poisoned isn't poisoned again, as the Hydra's breath) or Leg Strike (a heavier plain hit),
+      even odds, and every boss's **Cleanse** when she's carrying bleed, venom, poison or burn.
+    - **The brood:** after every 2 or 3 of her attacks (rolled each time), she **hatches 2 spiderlings** instead of
+      attacking. At most `BROOD_MAX` 4 on the field at once (she hatches only enough to reach it).
+    - **Spiderlings:** small, fast melee biters (`BROOD_HP` about a tenth of a Minotaur's health each); every
+      spiderling acts each round, after her.
+    - **Each spiderling attack that lands heals her `BROOD_HEAL` 1.5% of her max HP.** With 4 out, that's 6% a round,
+      so leaving the brood alone lets her outheal you: kill them, or burst her down.
+    - **She falls, the fight's won** (the brood scatters).
+    - **Her HP:** `BOSS_TOUGHER` hp ×2 on a Minotaur-sized body ("a lot of HP"), damage ×1 (the brood and the poison
+      bring the damage). Lv 26 (the Warden was 25).
+    - To be set by sim (tests/bossSim.test.ts), as the Hydra and the Minotaur were: aim for about half of five Epics
+      in Epic gear, Lv 24, beating her, harder than the Minotaur.
+  - **The dungeon** (🧪, Claude's proposal):
+    - **The Abyss becomes walkable** (it's Speed Scroll only today): the Deep Labyrinth's walked layout, as the
+      Minotaur's, the Brood Mother waiting at the top as the Hydra does.
+    - **Foes Lv 18–28 by depth** (15–26 now, the same as the Minotaur's), every piece of their gear a rarity up, as now.
+    - **Only patrols:** every den and every brute's room is a pack (`PACK_SHARE` 1 for the Abyss, 0.45 now) that walks
+      about as one. ❓ Mixed-race patrols (Claude's suggestion, for the user's "resistant to a lot of different races"):
+      in the Abyss a patrol's members are picked from every species, **no two of one race**, instead of the themed
+      packs (Forest Watch, Restless Dead…).
+    - ❓ Mini bosses (the "?" rooms'), the card witch, the merchant and the librarian: kept as they are, or gone too?
+    - **Entry 750 gold** (500 now).
+    - **Golden chests:** a chest room golden 30% of the time (15% now), and a mini boss's chest golden 20% (10% now).
+    - **Her chest:** the Warden's (5 Epic or Legendary, one Legendary at least, all enchanted, 1,200–1,600 gold,
+      2 essence crystals); ❓ more, for a harder boss?
+  - **Art samples** (art/broodmother-samples, 6 PixelLab generations; the user picks one pair):
+    1. pale violet, glowing green venom veins, her brood riding on her back;
+    2. black, covered in white egg sacs, web on her legs;
+    3. red and black striped, a crown of horns, long curved fangs.
+    Each with a matching spiderling.
+  - **What building it takes** (none started):
+    - Hatching fighters in the middle of a fight: new in the battle engine. Today a boss's parts are all there
+      from the start.
+    - Her turn and the brood's in lib/combat/bossAi.ts, the heal from the brood's hits, and the boss stage showing
+      up to 5 foes.
+    - The Abyss walkable, its patrol-only rooms, and its fee and golden-chest numbers.
+    - Sims to set her numbers; her art cut and set up; then the user plays her.
+  - ❓ **The Warden's pack:** retired with the Abyss's Speed Scroll, or kept somewhere (a mini boss)?
+  - ❓ **Wounds coming home** (decision 15) was meant to start with the Abyss: part of this, or later?
 - ✅ **Cleanse** (every boss; the user, 2026-11-23; `BOSS_CLEANSE` in lib/combat/bossAi.ts). Bleed, venom, poison and
   burns take a share of max HP a round whatever a boss's defences, and a boss can't leave the field to shake them
   off, so they beat every boss: in the 2026-11 audit's sims, parties with Obsidian Arrows, Rabid Bite or Choking Smog

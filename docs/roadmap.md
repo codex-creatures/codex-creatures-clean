@@ -51,7 +51,11 @@ interesting situations, real decisions, progression and surprises, not feel they
   4. Goals after the tavern questline: bounties for the Hydra and the Abyss on the quest board
      (the Cyclops bounty's machinery), and Den upgrades as material and gold sinks (the fireplace,
      📌 below; its art waits for PixelLab).
-  5. 📌 Wounds that come home from the Abyss (the user, 2026-11-24): its team heals in the pool,
+  5. 📌 **The Brood Mother** (the user, 2026-12-09; a draft awaiting their review: [labyrinth.md](design/labyrinth.md),
+     Bosses, "DRAFT: The Brood Mother"): the Abyss's new boss, a spider that hatches her brood, poisons and heals from
+     her babies' bites; the Abyss walkable, patrols only, dearer to enter, more golden chests. Art samples in
+     art/broodmother-samples.
+  6. 📌 Wounds that come home from the Abyss (the user, 2026-11-24): its team heals in the pool,
      so potions and rotating creatures matter between runs; every other dungeon keeps coming home
      at full health (decision 15).
 
