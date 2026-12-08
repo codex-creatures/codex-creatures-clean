@@ -381,3 +381,58 @@ describe("an open alcove's chest and a corner crate, on the Labyrinth screen", (
     await unmount();
   }, 60_000);
 });
+
+// An alcove's chest opened before its room's fight, its finds left in it: winning the fight adds the fight's loot to the
+// room and keeps them (it used to put the fight's loot in their place, so they were lost; a corner crate's too).
+describe("finds left in a room before its fight", () => {
+  it("are still there once the fight's won", async () => {
+    seedSave();
+    const ids = JSON.parse(localStorage.getItem(SAVE_KEY)!).inventory.map((d: { id: string }) => d.id);
+    const run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1, false, true, true, 26), 26), inside: true };
+    const walk = run.walk!;
+    const id = Object.keys(walk.rooms).find((k) => walk.rooms[k].kind === "easy" && (walk.rooms[k].enemies?.length ?? 0) > 0 && walk.layout.rooms[k])!;
+    const L = walk.layout.rooms[id];
+    walk.rooms[id] = { ...walk.rooms[id], alcove: { inside: { x: L.x, y: L.y, w: 4, h: 4 }, wall: { x: L.x + 4, y: L.y, w: 1, h: 4 }, side: "left", fill: "chest", chest: { x: L.x + 1.5, y: L.y + 0.2 } } };
+    saveDungeon({ meta: { runs: 1, clears: 0, injuries: {}, bag: [], loot: {} }, run });
+    await mount();
+    type Props = { onAlcove: (id: string, st: object) => void; onSpotted: (id: string, st: object) => void };
+    const props = () => walkProps.last as unknown as Props;
+    const state = { at: walk.at, room: walk.room, line: walk.line, people: walk.people };
+    await act(async () => { props().onAlcove(id, state); }); await settle();
+    const left = (loadDungeon().run!.current!.sack ?? []).filter((x) => x.find === "alcove");
+    expect(left.length).toBeGreaterThan(0);
+    await tap(document.querySelector("button[aria-label='Close']") as HTMLElement ?? document.body);
+    // Its foes see you: the fight (won at once here).
+    await act(async () => { props().onSpotted(id, state); }); await settle();
+    await tap(/Collect your reward/); await settle();
+    const c = loadDungeon().run!.current ?? loadDungeon().run!.walk!.rooms[id];
+    expect(c.done).toBe(true);
+    expect((c.sack ?? []).filter((x) => x.find === "alcove")).toEqual(left);
+    expect((c.sack ?? []).some((x) => "gold" in x && !x.find)).toBe(true); // (and the fight's own loot)
+    await unmount();
+  }, 60_000);
+});
+
+// A barred pocket's chest opened (its gate open) after a corner crate in its room was searched and its find left: the
+// find stays, beside the chest's loot (it used to be put out by it).
+describe("a crate's find left in a barred pocket's room", () => {
+  it("is still there once the pocket's chest is opened", async () => {
+    seedSave();
+    const ids = JSON.parse(localStorage.getItem(SAVE_KEY)!).inventory.map((d: { id: string }) => d.id);
+    const run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1)), inside: true };
+    const walk = run.walk!;
+    const host = Object.keys(walk.rooms).find((k) => walk.rooms[k].pocket)!;
+    expect(host).toBeTruthy();
+    const find = { potion: "lesser" as const, find: "box" as const };
+    walk.rooms[host] = { ...walk.rooms[host], pocketOpen: true, sack: [find], boxesSearched: [`decor:${host}:0:0`] };
+    saveDungeon({ meta: { runs: 1, clears: 0, injuries: {}, bag: [], loot: {} }, run });
+    await mount();
+    const props = () => walkProps.last as unknown as { onObject: (id: string, st: object) => void };
+    await act(async () => { props().onObject(host, { at: walk.at, room: walk.room, line: walk.line, people: walk.people }); }); await settle();
+    const c = loadDungeon().run!.current!;
+    expect(c.opened).toBe(true);
+    expect(c.sack).toContainEqual(find);
+    expect((c.sack ?? []).some((x) => "gold" in x)).toBe(true); // (and the chest's own loot)
+    await unmount();
+  }, 60_000);
+});

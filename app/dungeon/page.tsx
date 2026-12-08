@@ -1073,7 +1073,8 @@ export default function DungeonPage() {
     else if (c.pocket && c.pocketOpen && !c.opened) {
       const r = loadDungeon().run!;
       const sack = pocketLoot(dungeonOf(r), roomDepth(r.map, runPosition(r)), Math.random);
-      updateRun((x) => (x.current ? { ...x, current: { ...x.current, sack, opened: true } } : x));
+      // (On top of anything a corner crate in the room gave up and you left: SackItem.find. They used to be put out by it.)
+      updateRun((x) => (x.current ? { ...x, current: { ...x.current, sack: [...(x.current.sack ?? []).filter((i) => i.find), ...sack], opened: true } } : x));
       setNotes(["🗝️ The chest behind the bars creaks open."]);
       setLootOpen(true);
     }
@@ -1446,7 +1447,10 @@ export default function DungeonPage() {
     const top = toHaul;
     if (atTheTop(r) && r.walk) winds.push(r.current?.cages?.length ? "🔓 Open the cages, then head home." : "🏠 Take the chest, then head home.");
     updateRun((x) => {
-      const done = markDone({ ...after(x), hp, battle: undefined, current: x.current ? { ...x.current, sack, container, opened: top } : x.current });
+      // (On top of what a corner crate, the bookcase or an alcove's chest in the room gave up before the fight and you left:
+      // SackItem.find. They used to be put out by the fight's loot and lost.)
+      const kept = (x.current?.sack ?? []).filter((i) => i.find);
+      const done = markDone({ ...after(x), hp, battle: undefined, current: x.current ? { ...x.current, sack: [...kept, ...sack], container, opened: top } : x.current });
       return top ? leaveRoom(leavePending(done)) : done;
     });
     setNotes([...xpNotes, ...winds]);
