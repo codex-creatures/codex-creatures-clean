@@ -441,3 +441,15 @@ describe("a deck of cards on a table (world version 13)", () => {
     expect(decks).toBeGreaterThan(0);
   }, 120_000);
 });
+
+// New runs are made at the newest world version the game reads. NEW_RUNS_V may be set below WALK_V only to hold a
+// version back from new runs on purpose (as 26 was for part of 2026-12-08, till the user signed it off); then name it
+// here, in the same commit, and take it out again on release. Anything else is a slip: new runs left on old rules.
+const HELD_BACK: number[] = []; // world versions held back from new runs right now (none)
+describe("the world version new runs are made at", () => {
+  it("is the newest the game reads, unless one is held back on purpose", () => {
+    const expected = HELD_BACK.length ? Math.min(...HELD_BACK) - 1 : WALK_V;
+    expect(NEW_RUNS_V).toBe(expected);
+    expect(newWalkRun(startWalkRun(["a"], ["a"], { a: 1 }, 2, [], false, seeded(7), 0)).walk!.v).toBe(expected);
+  });
+});
