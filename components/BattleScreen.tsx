@@ -124,10 +124,13 @@ export type Match = {
 
 // The animation currently playing. Indexes say which creature (team index)
 // when a side has two on the field.
+// One target's hit in an attack step.
+export type Hit = { targetIndex?: number; damage: number; precise: boolean; missed: boolean; crippled: boolean; evaded?: boolean; landed?: Landed; ignited?: boolean };
 export type Fx =
   | { id: number; kind: "attack"; side: SideKey; damage: number; precise: boolean; missed: boolean; crippled: boolean;
       attackerIndex?: number; targetIndex?: number; evaded?: boolean; landed?: Landed; ignited?: boolean;
-      caption: string; move: string; style: Skill["type"] } // caption: who used it ("Foe's Moss Wolf used"); move: what, in its style's colour
+      caption: string; move: string; style: Skill["type"]; // caption: who used it ("Foe's Moss Wolf used"); move: what, in its style's colour
+      hits?: Hit[] } // a move that hits everyone (a barrage): every target's hit, shown at once (the user, 2026-12-10)
   | { id: number; kind: "swap" | "sendIn" | "faint"; side: SideKey }
   | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string } // move: a move used on itself (Meditate…)
   | { id: number; kind: "lineup"; side: SideKey; text?: string };
@@ -336,17 +339,29 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
     let shown = cloneBattle(before);
     setView(shown);
     let n = 0;
-    for (const e of after.log.slice(before.log.length)) {
+    const evs = after.log.slice(before.log.length), done_ = new Set<number>();
+    for (let k = 0; k < evs.length; k++) {
+      const e = evs[k];
+      if (done_.has(k)) continue;
       if (e.type === "round" || e.type === "end" || e.type === "pass") continue;
+      // A move that hits everyone (a barrage) plays once, every target showing its hit at the same time; what its hits
+      // set off (a faint, a burst) follows (the user, 2026-12-10: AoE moves were too slow, a full step a target).
+      const aoe = e.type === "attack" && e.skill.effect?.kind === "barrage"
+        ? evs.flatMap((x, j) => (j > k && x.type === "attack" && x.side === e.side && x.attacker === e.attacker && x.skill.name === e.skill.name && !done_.has(j) ? [j] : []))
+        : [];
+      const hits: Hit[] | undefined = aoe.length && e.type === "attack" ? [e, ...aoe.map((j) => evs[j] as typeof e)].map((x) => ({
+        targetIndex: x.targetIndex, damage: x.damage, precise: x.precise, missed: x.missed, crippled: x.crippled, evaded: x.evaded, ignited: x.ignited,
+        landed: hitLanding(x.skill, after.sides[x.side === "A" ? "B" : "A"].team[x.targetIndex ?? after.sides[x.side === "A" ? "B" : "A"].active]) })) : undefined;
       if (e.type === "ground") { shown = cloneBattle(shown); applyEvent(shown, e); setView(shown); continue; } // (the pool shows as it changes)
       shown = cloneBattle(shown);
       applyEvent(shown, e);
+      for (const j of aoe) { applyEvent(shown, evs[j]); done_.add(j); }
       setView(shown);
       setFx(e.type === "attack"
         ? { id: ++n, kind: "attack", side: e.side, damage: e.damage, precise: e.precise, missed: e.missed, crippled: e.crippled,
             attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, ignited: e.ignited, caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used`,
             move: e.skill.name, style: e.skill.type,
-            landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]) }
+            landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]), hits }
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
             ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
@@ -852,22 +867,31 @@ export function FloatText({ float, top }: { float: Float; top?: number }) {
 // How long floating text stays up (.float-text in globals.css). Longer than a
 // step, so it stays after the battle has moved on to the next thing.
 const FLOAT_MS = 1900;
-// A creature's floating text, kept on screen for FLOAT_MS after its step
-// (a newer one on the same creature replaces it). id: the step's fx id.
+// A creature's floating text, kept on screen for FLOAT_MS after its step. id: the step's fx id. Several in quick
+// succession (the Brood Mother's spiderlings biting) stack, each new one above the last, all on screen at once (the user,
+// 2026-12-10: "the individual values all appear but like text stacked on top of each other").
+const FLOAT_STACK = 22; // px between stacked floats
+const FLOAT_MAX = 6;    // the most stacked at once (the oldest goes)
 export function LingeringFloat({ float, id, top }: { float: Float | null; id?: number; top?: number }) {
   const key = float && id !== undefined ? `${id}:${float.text}` : null;
   const [last, setLast] = useState<string | null>(null);
-  const [shown, setShown] = useState<{ float: Float; n: number } | null>(null);
+  const [shown, setShown] = useState<{ float: Float; n: number }[]>([]);
   if (key !== last) {
     setLast(key);
-    if (float && key) setShown({ float, n: (shown?.n ?? 0) + 1 });
+    if (float && key) setShown([...shown, { float, n: (shown.at(-1)?.n ?? 0) + 1 }].slice(-FLOAT_MAX));
   }
+  const newest = shown.at(-1);
   useEffect(() => {
-    if (!shown) return;
-    const t = setTimeout(() => setShown((s) => (s === shown ? null : s)), FLOAT_MS);
+    if (!newest) return;
+    // (Each fades on its own, .float-text; the stack is cleared once the newest has run its course.)
+    const t = setTimeout(() => setShown((s) => s.filter((x) => x.n > newest.n)), FLOAT_MS);
     return () => clearTimeout(t);
-  }, [shown]);
-  return shown ? <FloatText key={shown.n} float={shown.float} top={top} /> : null;
+  }, [newest]);
+  return <>{shown.map((x, k) => (
+    <div key={x.n} style={{ position: "absolute", inset: 0, pointerEvents: "none", transform: `translateY(${-k * FLOAT_STACK}px)` }}>
+      <FloatText float={x.float} top={top} />
+    </div>
+  ))}</>;
 }
 
 // Which animation a creature plays for the current step, and any floating text.
@@ -877,11 +901,12 @@ export function fighterFx(side: SideKey, slot: number, fx: Fx | null): { anim: s
   let float: Float | null = null;
   if (fx) {
     if (fx.kind === "attack" && fx.side === side && isMe(fx.attackerIndex)) anim = side === "A" ? "anim-lunge-right" : "anim-lunge-left";
-    if (fx.kind === "attack" && fx.side !== side && isMe(fx.targetIndex)) {
-      anim = fx.missed ? "anim-dodge" : "anim-hit";
-      float = fx.missed ? { text: "MISS", color: "#bbb" }
-        : { text: `-${fx.damage}${fx.ignited ? " ×2 IGNITED!" : fx.precise ? " PRECISE!" : ""}${fx.crippled ? " CRIPPLED!" : ""}`, color: fx.ignited ? "#ff9b4d" : fx.precise ? "#ffd84a" : fx.crippled ? "#d7a6ff" : STYLE_COLOR[fx.style],
-            sub: fx.landed && LANDED_TEXT[fx.landed] };
+    const hit = fx.kind === "attack" && fx.side !== side ? (fx.hits ? fx.hits.find((h) => isMe(h.targetIndex)) : isMe(fx.targetIndex) ? fx : undefined) : undefined;
+    if (fx.kind === "attack" && hit) {
+      anim = hit.missed ? "anim-dodge" : "anim-hit";
+      float = hit.missed ? { text: "MISS", color: "#bbb" }
+        : { text: `-${hit.damage}${hit.ignited ? " ×2 IGNITED!" : hit.precise ? " PRECISE!" : ""}${hit.crippled ? " CRIPPLED!" : ""}`, color: hit.ignited ? "#ff9b4d" : hit.precise ? "#ffd84a" : hit.crippled ? "#d7a6ff" : STYLE_COLOR[fx.style],
+            sub: hit.landed && LANDED_TEXT[hit.landed] };
     }
     if ((fx.kind === "swap" || fx.kind === "sendIn" || fx.kind === "lineup") && fx.side === side) anim = "anim-swapin";
     if (fx.kind === "faint" && fx.side === side) anim = "anim-faint";
@@ -889,7 +914,7 @@ export function fighterFx(side: SideKey, slot: number, fx: Fx | null): { anim: s
       anim = fx.text === "RISES AGAIN!" ? "anim-swapin" : fx.text.includes("VENOM") || fx.text.includes("POISON") ? "anim-hit" : "";
       float = { text: fx.text, color: fx.color };
     }
-    if (fx.kind === "attack" && fx.side !== side && isMe(fx.targetIndex) && fx.missed && fx.evaded) float = { text: "MIRAGE!", color: "#c7b8ff" };
+    if (fx.kind === "attack" && hit?.missed && hit.evaded) float = { text: "MIRAGE!", color: "#c7b8ff" };
   }
   return { anim, float };
 }

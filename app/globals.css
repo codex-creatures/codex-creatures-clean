@@ -261,6 +261,13 @@ body {
   background: repeating-linear-gradient(35deg, transparent 0 9px, rgba(235,235,225,0.22) 9px 10px), repeating-linear-gradient(-35deg, transparent 0 9px, rgba(235,235,225,0.22) 9px 10px);
   mask-image: linear-gradient(to top, #000 40%, transparent); }
 .ground-silk span { font-size: 11px; color: #ecebe0; text-shadow: 0 1px 0 #000; margin-bottom: 2px; }
+/* A spiderling killed (components/BossStage.tsx): it flips on its back, legs up, and fades. */
+.brood-dead { animation: brood-dead 0.7s ease-in forwards; }
+@keyframes brood-dead {
+  0%   { transform: rotate(0deg); opacity: 1; }
+  45%  { transform: translateY(-6px) rotate(180deg); opacity: 1; }
+  100% { transform: translateY(2px) rotate(180deg); opacity: 0; filter: grayscale(1) brightness(0.6); }
+}
 .ground-caltrops { position: absolute; bottom: 9%; width: 34%; aspect-ratio: 5; transform: translateX(-50%); pointer-events: none; opacity: 0.9;
   background-image: radial-gradient(circle, #c9c5b8 0 1.5px, transparent 2px); background-size: 14px 9px; mask-image: radial-gradient(ellipse, #000 55%, transparent 72%); }
 /* The cloud set alight (Flame Spit): it flares orange as the shot lands, flickers, and burns out. */

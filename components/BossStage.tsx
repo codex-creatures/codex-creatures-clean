@@ -73,12 +73,16 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
   // How a part reacts to this step: lunging, flinching, or nothing.
   const reaction = (i: number) => {
     if (fx?.kind === "attack" && fx.side === side.key && (fx.attackerIndex ?? side.active) === i) return "boss-attack";
-    if (fx?.kind === "attack" && fx.side !== side.key && (fx.targetIndex ?? side.active) === i) return fx.missed ? "boss-dodge" : "boss-hit";
+    if (fx?.kind === "attack" && fx.side !== side.key) {
+      const hit = fx.hits ? fx.hits.find((h) => (h.targetIndex ?? side.active) === i) : (fx.targetIndex ?? side.active) === i ? fx : undefined; // (a barrage: every part it hits)
+      if (hit) return hit.missed ? "boss-dodge" : "boss-hit";
+    }
     return "";
   };
   // The damage (or MISS, or effect) floating up off a part this step.
   // (A step naming no part means the one in front.)
   const float = (i: number) => {
+    if (fx?.kind === "attack" && fx.hits && fx.side !== side.key) return fighterFx(side.key, i, fx).float; // (a barrage: each part its own hit)
     const at = fx?.kind === "attack" ? fx.targetIndex : fx?.kind === "effect" ? fx.index : undefined;
     return (at ?? side.active) === i ? fighterFx(side.key, i, fx).float : null;
   };
@@ -178,14 +182,15 @@ function BroodBody({ side, infos, fx, target, onTarget, reaction, float }: {
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", width: "100%", gap: 2, marginTop: -6 }}>
         {BROOD.SLOTS.map((i) => {
-          const f = t[i], out = !!f && !f.hidden && f.hp > 0;
+          // (One just killed stays a moment, flipped on its back and fading, till it's cleared at the round's end.)
+          const f = t[i], out = !!f && !f.hidden && f.hp > 0, dead = !!f && !f.hidden && f.hp <= 0 && !down;
           return (
             <div key={i} onClick={out ? aim(i) : undefined} role={out && aim(i) ? "button" : undefined} aria-label={out && aim(i) ? "Aim at this spiderling" : undefined}
-              style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0, minHeight: 44, visibility: out ? "visible" : "hidden", cursor: out && aim(i) ? "pointer" : undefined }}>
-              {f && <FighterLabel f={f} side={side.key} mi={infos?.[i]} />}
+              style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0, minHeight: 44, visibility: out || dead ? "visible" : "hidden", cursor: out && aim(i) ? "pointer" : undefined }}>
+              {f && <div style={{ visibility: dead ? "hidden" : undefined }}><FighterLabel f={f} side={side.key} mi={infos?.[i]} /></div>}
               <LingeringFloat float={float(i)} id={fx?.id} top={0} />
               <div key={reaction(i) ? `r-${fx!.id}` : "r"} data-fx-spot={`B${i}`} className={reaction(i)}>
-                <div className="boss-scuttle" style={glow(i)}>
+                <div className={dead ? "brood-dead" : "boss-scuttle"} style={glow(i)}>
                   <PixelSprite sprite={creatureSprite("brood_spiderling")} scale={size("brood_spiderling")} style={fit("brood_spiderling")} />
                 </div>
               </div>

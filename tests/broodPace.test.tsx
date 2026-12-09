@@ -27,3 +27,26 @@ describe("the brood's pace", () => {
     expect([BROOD_MS.bite, BROOD_MS.feed, BROOD_MS.out].every((ms) => seen.has(ms))).toBe(true);
   });
 });
+
+// (The user, 2026-12-10: AoE moves show their effect once, every target its hit at the same time; floats stack.)
+import { act } from "react";
+import { createRoot } from "react-dom/client";
+import { fighterFx, LingeringFloat, type Fx } from "@/components/BattleScreen";
+
+describe("hits shown at once, and stacked", () => {
+  it("a barrage's step gives each target its own hit", () => {
+    const fx: Fx = { id: 1, kind: "attack", side: "A", damage: 5, precise: false, missed: false, crippled: false, targetIndex: 1, caption: "", move: "Fissure", style: "melee",
+      hits: [{ targetIndex: 1, damage: 5, precise: false, missed: false, crippled: false }, { targetIndex: 2, damage: 7, precise: false, missed: false, crippled: false }, { targetIndex: 3, damage: 0, precise: false, missed: true, crippled: false }] };
+    expect(fighterFx("B", 1, fx).float?.text).toBe("-5");
+    expect(fighterFx("B", 2, fx).float?.text).toBe("-7");
+    expect(fighterFx("B", 3, fx).float?.text).toBe("MISS");
+    expect(fighterFx("B", 4, fx).float).toBeNull();
+  });
+  it("floats in quick succession on one creature stack, all on screen", async () => {
+    const host = document.createElement("div"); document.body.appendChild(host);
+    const root = createRoot(host);
+    for (let id = 1; id <= 3; id++) await act(async () => root.render(<LingeringFloat float={{ text: `-${id}`, color: "#fff" }} id={id} />));
+    expect([...host.querySelectorAll(".float-text")].map((e) => e.textContent)).toEqual(["-1", "-2", "-3"]);
+    await act(async () => root.unmount()); host.remove();
+  });
+});
