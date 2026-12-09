@@ -377,7 +377,8 @@ export type BattleEvent =
   // Anything else that changes a creature: a self move, a venom tick, a
   // corpse rising. hp and statuses are the creature's values afterwards.
   | { type: "effect"; side: SideKey; index: number; name: string; text: string; hp: number; statuses: StatusEffect[];
-      kind: "self" | "venom" | "poison" | "illness" | "revive" | "item" | "set" | "ability" | "stumble" | "fear" | "heal" | "poisoned" | "regrow" | "blood" | "burst" | "bleed" | "burn" | "curse"; damage?: number }
+      kind: "self" | "venom" | "poison" | "illness" | "revive" | "item" | "set" | "ability" | "stumble" | "fear" | "heal" | "poisoned" | "regrow" | "blood" | "burst" | "bleed" | "burn" | "curse"; damage?: number;
+      reflected?: true } // damage (or a status) turned back on the one who dealt it: shown as ↩ and the number
   // What lies under a side's field now (after a change).
   | { type: "ground"; side: SideKey; ground: GroundEffect[] }
   // A boss changes who's on the field (new phase), or a partner takes over.
@@ -1041,7 +1042,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
             }
           }
           state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: took.length ? `is struck by its own ${took.join(", ")}: ${target.name} reflects it` : `has it turned back: ${target.name} reflects it`,
-            hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
+            hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", reflected: true });
         }
       }
       if (changed.length) state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: changed.join(" · ").toLowerCase(), hp: target.hp, statuses: target.statuses.map((s) => ({ ...s })), kind: "ability" });
@@ -1062,7 +1063,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(raw * flame)));
         if (back > 0) {
           actor.hp -= back;
-          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is burned by ${target.name}'s flames (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is burned by ${target.name}'s flames (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back, reflected: true });
           if (actor.hp <= 0) knockedOut(state, key, actorIdx);
         }
       }
@@ -1071,7 +1072,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         const back = Math.min(actor.hp - bossMinHp(state, key, actorIdx), Math.max(1, Math.round(damage * SPIKED_REFLECT)));
         if (back > 0) {
           actor.hp -= back;
-          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is cut by ${target.name}'s ${SOUL_STONES.spiked_plating.name} (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", damage: back });
+          state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is cut by ${target.name}'s ${SOUL_STONES.spiked_plating.name} (${back} damage)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability", reflected: true, damage: back });
           if (actor.hp <= 0) knockedOut(state, key, actorIdx);
         }
       }
@@ -1122,7 +1123,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (back > 0) {
           actor.hp -= back;
           state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `takes ${back} damage reflected by ${SET_BONUS.arcane_nullifier.name}`,
-            hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "set", damage: back });
+            hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "set", damage: back, reflected: true });
           if (actor.hp <= 0) { knockedOut(state, key, actorIdx); break; }
         }
       }

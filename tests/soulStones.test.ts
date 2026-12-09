@@ -219,7 +219,7 @@ describe("the second five (the user, 2026-12-01)", () => {
     const s = createBattle([brute()], [wall("spiked_plating")]);
     resolveRound(s, { A: { kind: "attack", skillName: "Slash" }, B: { kind: "attack", skillName: "Meditate" } });
     const back = Math.max(1, Math.round(hitsOn(s, "A")[0] * SPIKED_REFLECT));
-    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("Spiked Plating"))).toBe(true);
+    expect(s.log.some((e) => e.type === "effect" && e.side === "A" && e.text.includes("Spiked Plating") && e.reflected && e.damage === back)).toBe(true); // (shown as ↩ and the number)
     expect(activeOf(s.sides.A).maxHp - activeOf(s.sides.A).hp).toBe(back);
     const r = createBattle([caster()], [wall("spiked_plating")]);
     resolveRound(r, { A: { kind: "attack", skillName: "Piercing Shot" }, B: { kind: "attack", skillName: "Meditate" } });

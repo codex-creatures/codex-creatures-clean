@@ -88,6 +88,8 @@ const FX_TAIL_MS = 150; // a move's step: its effect, then this beat before the 
 // The Brood Mother's brood plays fast (the user, 2026-12-10): the spiderlings' bites land one right after another, her
 // feeding on each straight after it, and the brood scuttles out in a blink. (The rules are as they were: only the pace.)
 export const BROOD_MS = { bite: 280, feed: 180, out: 220 };
+// What the top of the screen says as her spiderlings bite you, in her lair or out on patrol (the user, 2026-12-10).
+export const BROOD_CAPTION = "The brood feasts on you for their mother";
 export function broodStep(e: BattleEvent, after: BattleState): number | undefined {
   if (!("side" in e) || after.sides[e.side]?.boss?.kind !== "broodmother") return undefined;
   if (e.type === "attack" && e.attacker === "Spiderling") return BROOD_MS.bite;
@@ -130,6 +132,7 @@ export type Fx =
   | { id: number; kind: "attack"; side: SideKey; damage: number; precise: boolean; missed: boolean; crippled: boolean;
       attackerIndex?: number; targetIndex?: number; evaded?: boolean; landed?: Landed; ignited?: boolean;
       caption: string; move: string; style: Skill["type"]; // caption: who used it ("Foe's Moss Wolf used"); move: what, in its style's colour
+      bare?: boolean; // the caption alone, without the move's name (the brood's bites)
       hits?: Hit[] } // a move that hits everyone (a barrage): every target's hit, shown at once (the user, 2026-12-10)
   | { id: number; kind: "swap" | "sendIn" | "faint"; side: SideKey }
   | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string } // move: a move used on itself (Meditate…)
@@ -359,14 +362,15 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
       setView(shown);
       setFx(e.type === "attack"
         ? { id: ++n, kind: "attack", side: e.side, damage: e.damage, precise: e.precise, missed: e.missed, crippled: e.crippled,
-            attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, ignited: e.ignited, caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used`,
+            attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, ignited: e.ignited,
+            ...(e.side === "B" && e.attacker === "Spiderling" ? { caption: BROOD_CAPTION, bare: true } : { caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used` }),
             move: e.skill.name, style: e.skill.type,
             landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]), hits }
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
             ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
-            text: e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
-            color: e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" || (e.kind === "burst" && e.text.includes("cloud")) ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
+            text: e.reflected ? (e.damage ? `↩ -${e.damage}` : "↩") : e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
+            color: e.reflected ? "#ffffff" : e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" || (e.kind === "burst" && e.text.includes("cloud")) ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
         : { id: ++n, kind: e.type, side: e.side });
       if (e.type === "attack") buzz(attackHaptic(e)); // (Settings → Vibration; off unless switched on)
       // A move's step lasts as long as its effect (components/BattleFx.tsx), so they play one at a time.
@@ -488,7 +492,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
     if (!replaying || !fx || !("caption" in fx) || !fx.caption) return;
     const n = ++moveSeen.current;
     const said: string = fx.caption;
-    setMoveNote({ caption: said, ...(fx.kind === "attack" ? { move: fx.move, style: fx.style } : {}), n });
+    setMoveNote({ caption: said, ...(fx.kind === "attack" && !fx.bare ? { move: fx.move, style: fx.style } : {}), n });
     const t = window.setTimeout(() => setMoveNote((m) => (m?.n === n ? null : m)), MOVE_NOTE_MS);
     return () => window.clearTimeout(t);
   }, [fx, replaying]);

@@ -241,4 +241,11 @@ describe("the Brood Mother's Web Snare (the user, 2026-12-09)", () => {
     expect(Math.min(...levels)).toBe(Math.max(BROOD_LEVEL_MIN, 22 - BROOD_LEVEL_DROP - BROOD_LEVEL_SPREAD));
     expect(Math.max(...levels)).toBe(22 - BROOD_LEVEL_DROP + BROOD_LEVEL_SPREAD);
   });
+
+  it("her patrolling spiderlings are quick, but not the quickest", async () => {
+    const { makeEnemy, enemyFighter, BROOD_PATROL_AGILITY } = await import("../lib/dungeon/run");
+    const e = makeEnemy("rare", "epic", [], Math.random, 13, "brood_spiderling");
+    const plain = buildFighter(CREATURE_BY_ID.brood_spiderling, e.gear.find((p) => p.slot === "weapon")?.stats, e.gear.find((p) => p.slot === "armor")?.stats, e.moves, e.proficiency, undefined, undefined, 13);
+    expect(enemyFighter(e).armor.agil).toBe(plain.armor.agil + BROOD_PATROL_AGILITY);
+  });
 });

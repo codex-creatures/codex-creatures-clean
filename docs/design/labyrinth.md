@@ -344,7 +344,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     2026-12-10, the user: "I think we add more"; about 11 patrols a run), or (`BROOD_PAIR` 30%) two moving as one, fought
     together; they always walk. They're her small fry (the user: "lower level and hp, around 140 hp on average, but have some
     variance on the level you can find"): each 🧪 9 below its den's level, give or take 4, never under Lv 5
-    (`BROOD_LEVEL_DROP`, `BROOD_LEVEL_SPREAD`, `BROOD_LEVEL_MIN`): Lv 5–21, about 140 HP on average (60–250) with their gear. **Each bite of theirs that lands adds 1% to her max HP for
+    (`BROOD_LEVEL_DROP`, `BROOD_LEVEL_SPREAD`, `BROOD_LEVEL_MIN`): Lv 5–21, about 140 HP on average (60–250) with their gear. Quick (the user: "high agility but not huge"): 🧪 +65
+    agility in the fight (`BROOD_PATROL_AGILITY`, run.ts), about 150 on average to your Lv 20–26 Epics' and Legendaries' 128, so
+    they mostly bite first and a quick creature can kill one before it does. As any spiderling bites you, the top of the
+    screen says "The brood feasts on you for their mother" (`BROOD_CAPTION`). **Each bite of theirs that lands adds 1% to her max HP for
     the boss fight** (the user), up to 🧪 +50% (`BROOD_GROWTH_MAX`; `DungeonRun.broodBites`, `broodGrowth`, `broodGrown`).
   - Her chest is the Warden's (the user: "as is"), below. Art (the user's pick, 2026-12-09): sample 1 of
     art/broodmother-samples, `creatures/brood_mother.png` and `brood_spiderling.png`, trimmed; her head

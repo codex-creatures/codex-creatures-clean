@@ -996,12 +996,18 @@ export function wardenPack(rng: Rng = Math.random, dungeon: DungeonId = 2): Enem
   return pack;
 }
 
+// The Brood Mother's patrolling spiderlings are quick (the user, 2026-12-10: "high agility but not huge": sometimes you'll
+// kill one before it bites): this much agility on top of their gear's, taking them from about 84 on average to about 150
+// (your Epics and Legendaries at Lv 20–26: about 128, the quickest 200+). Added in the fight only: their gear and loot
+// are as rolled. (The boss fight's spiderlings have their own build: lib/creatures/bosses.ts.)
+export const BROOD_PATROL_AGILITY = 65;
 export function enemyFighter(e: Enemy): Fighter {
   const t = CREATURE_BY_ID[e.creatureId];
   const w = e.gear.find((p) => p.slot === "weapon");
   const a = e.gear.find((p) => p.slot === "armor");
   const built = buildFighter(t, w?.stats, a?.stats, e.moves, e.proficiency, undefined, w?.key as ItemKey | undefined, e.level ?? REF_LEVEL);
-  const f = { ...built, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}) };
+  const quick = e.creatureId === "brood_spiderling" ? { armor: { ...built.armor, agil: built.armor.agil + BROOD_PATROL_AGILITY } } : {};
+  const f = { ...built, ...quick, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}) };
   if (!e.hpMult) return f;
   const maxHp = Math.round(f.maxHp * e.hpMult);
   return { ...f, maxHp, hp: maxHp, hpMult: e.hpMult };
