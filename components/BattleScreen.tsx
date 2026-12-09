@@ -48,7 +48,7 @@ import { spriteWidth, type Sprite } from "@/lib/sprites/pixels";
 import { artFor, flipToFace, fineWidth, fineHeight } from "@/lib/sprites/art";
 import { sizeHeight, smallerHeight } from "@/lib/creatures/sizes";
 import Glyph from "./Glyph";
-import { loadTavern } from "@/lib/tavern";
+import { loadTavern, TAVERN_FIELD, type TavernQuest } from "@/lib/tavern";
 import { trainingIds } from "@/lib/trainingPit";
 import { MOVE_FX, fxHitMs, moveFx, moveFxMs, withIgnite } from "@/lib/fx/moveFx";
 import BattleFx, { type FxShow } from "./BattleFx";
@@ -135,9 +135,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // (scaleUp), or those above it brought down to it. A creature in the
 // Training Pit is away training (lib/trainingPit.ts), so it isn't listed
 // (withAway: it is, marked away, for a picker to show greyed out).
-export function loadOwnedCreatures(atLevel?: number, scaleUp = true, withAway = false): OwnedCreature[] {
-  const save = loadSave();
-  const away = new Set(trainingIds(loadTavern()));
+// raw: another save slot's game, as stored (loadSave), in place of the one being played.
+export function loadOwnedCreatures(atLevel?: number, scaleUp = true, withAway = false, raw?: Record<string, unknown>): OwnedCreature[] {
+  const save = loadSave(raw);
+  const away = new Set(trainingIds(raw ? ((raw[TAVERN_FIELD] ?? {}) as TavernQuest) : loadTavern()));
   const inv = save?.inventory ?? [];
   const teams = readTeams(save?.teams);
   const favs = new Set(hasTeams(teams) ? teams.flat() : save?.favoriteIds ?? []);

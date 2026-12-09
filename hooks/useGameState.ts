@@ -122,12 +122,13 @@ type SaveState = {
 // A new player's first creature (a Lv 3 Rare): lib/creatures/starter.ts.
 export { starterCreature, STARTER_LEVEL } from "@/lib/creatures/starter";
 
-// Also used read-only by the battle and dungeon screens.
-export function loadSave(): SaveState | null {
+// Also used read-only by the battle and dungeon screens. raw: another save slot's game, as stored (read, never written:
+// /lab/brood fights with a parked slot's team).
+export function loadSave(raw?: Record<string, unknown>): SaveState | null {
   if (typeof window === "undefined") return null;
   let parsed: Record<string, unknown> = {};
   try {
-    parsed = readSave();
+    parsed = raw ? structuredClone(raw) : readSave();
   } catch {}
   const obj = (v: unknown) => (v && typeof v === "object" ? v : {});
   // Klutz used to be one of your creatures; older saves drop him (his gear

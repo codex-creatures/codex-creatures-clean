@@ -1,7 +1,7 @@
 "use client";
 // app/lab/brood/page.tsx — 🧪 you against the Brood Mother (the user, 2026-12-09: "let me see the drafts in a lab of me vs
 // the boss"), on the game's own fight screen (components/BattleScreen.tsx) and her own rules (lib/combat/bossAi.ts BROOD):
-// your creatures, as they are in your save (read, never written), or a test party; her grown by her brood's bites
+// your creatures, from any of your save slots (read, never written; the one you play stays as it is), or a test party; her grown by her brood's bites
 // (lib/dungeon/run.ts broodGrowth: 0, +25% or +50%). Built (page.tsx) so it can be played on the live site: it writes no
 // saves and keeps no fight in the battle history.
 
@@ -12,6 +12,7 @@ import { bossTeam, broodGrown, BOSS_PARTS_OF } from "@/lib/creatures/bosses";
 import { CREATURE_BY_ID } from "@/lib/creatures/creatureData";
 import { makeEnemy, enemyFighter, bossLevel } from "@/lib/dungeon/run";
 import type { Fighter } from "@/lib/combat/engine";
+import { readSlots, slotGame } from "@/lib/saveSlots";
 
 const TEAM = 5;
 const GROWTH: [number, string][] = [[0, "As she starts"], [0.25, "+25% (bitten 25×)"], [0.5, "+50% (the most)"]];
@@ -26,8 +27,18 @@ const hers: MemberInfo[] = BOSS_PARTS_OF.broodmother.map((p) => ({ rarity: CREAT
 
 function BroodLab() {
   const battle = usePlayableBattle(undefined, { history: false });
-  const [owned] = useState<OwnedCreature[]>(() => loadOwnedCreatures().sort((a, b) => (b.fighter.level ?? 1) - (a.fighter.level ?? 1)));
-  const [mine, setMine] = useState<string[]>(() => owned.slice(0, TEAM).map((c) => c.id));
+  // Any save slot's creatures (the user, 2026-12-10: "using testing's team"): read from it, never switched to or written.
+  const [slots] = useState(() => { try { return readSlots(localStorage); } catch { return null; } });
+  const [slotId, setSlotId] = useState(() => slots?.active ?? null);
+  const ownedOf = (id: string | null) => {
+    const raw = slots && id && id !== slots.active ? slotGame(localStorage, slots, id)?.data.progress ?? undefined : undefined;
+    const team = loadOwnedCreatures(undefined, true, false, raw);
+    // Its saved team first (the creatures in its teams), then the rest, highest level first.
+    return team.sort((a, b) => Number(b.roster) - Number(a.roster) || (b.fighter.level ?? 1) - (a.fighter.level ?? 1));
+  };
+  const [owned, setOwned] = useState<OwnedCreature[]>(() => ownedOf(slotId));
+  const [mine, setMine] = useState<string[]>(() => owned.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id));
+  const pickSlot = (id: string) => { const o = ownedOf(id); setSlotId(id); setOwned(o); setMine(o.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id)); };
   const [who, setWho] = useState<"mine" | "test">(owned.length ? "mine" : "test");
   const [growth, setGrowth] = useState(0);
   const toggle = (id: string) => setMine((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < TEAM ? [...m, id] : m));
@@ -65,6 +76,12 @@ function BroodLab() {
         <button style={BTN(who === "mine")} disabled={!owned.length} onClick={() => setWho("mine")}>Your creatures</button>
         <button style={BTN(who === "test")} onClick={() => setWho("test")}>A test party</button>
       </div>
+      {who === "mine" && slots && slots.slots.length > 1 && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+          <span style={{ fontSize: 13, color: "#aaa" }}>From save:</span>
+          {slots.slots.map((sl) => <button key={sl.id} style={BTN(slotId === sl.id)} onClick={() => pickSlot(sl.id)}>{sl.name}</button>)}
+        </div>
+      )}
       {who === "mine" ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6, marginBottom: 10 }}>
           {owned.map((c) => (
