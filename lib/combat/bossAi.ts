@@ -51,14 +51,15 @@
 
 import type { BattleAction, BattleEvent, BattleSide, BattleState, Combatant, GroundEffect, SideKey } from "./battle";
 
-export type BossKind = "cyclops" | "hydra" | "minotaur";
+export type BossKind = "cyclops" | "hydra" | "minotaur" | "broodmother";
 // The Hydra's: next: the head whose turn is next. breathAt: the round of its
 // first breath. cloudUntil: the last round its cloud hangs. regrow: rounds
 // until the heads that are down grow back. down: the heads that were down at
 // the end of last round. The Minotaur's: horns: the round it last lowered its horns.
 // fouled: rounds in a row that have ended with a bleed, venom, poison or burn on a part of it (BOSS_CLEANSE).
 // flame: the Hydra's Spitter spits fire on its next turn (after a breath).
-export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; flame?: boolean; regrow?: number; down?: number[]; horns?: number; fouled?: number };
+// The Brood Mother's: hatchIn: her attacks still to come before she hatches her brood again.
+export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; flame?: boolean; regrow?: number; down?: number[]; horns?: number; fouled?: number; hatchIn?: number };
 // 🧪 Claude's numbers, by sim (docs/design/labyrinth.md).
 export const BOSS_CLEANSE = { move: "Cleanse", after: 1, washes: ["venom", "poison", "bleed", "burn"] };
 
@@ -88,6 +89,21 @@ export const MINOTAUR = {
   // 🧪 each move's weight in the roll (one it can't use is rolled again: the same as leaving it out)
   ROLL: [["Horn Charge", 1], ["Kick", 1], ["Water Body", 1], ["Labrys Cleave", 1], ["Horn Jab", 1]] as [string, number][],
 };
+// The Brood Mother (the Abyss's boss; the user, 2026-12-09): she starts alone, the spiderling slots hidden at 0 HP. After
+// every 2 or 3 of her attacks (HATCH_EVERY, rolled each time) she hatches HATCH_COUNT spiderlings instead, up to as many as
+// she has slots on the field at once; a slot whose spiderling was killed hatches again. Each spiderling bite that lands
+// heals her HEAL of her max HP. She falls, the brood scatters and the fight's won. 🧪 Claude's numbers (docs/design/labyrinth.md).
+export const BROOD = {
+  MOTHER: 0, SLOTS: [1, 2, 3, 4],
+  HATCH_EVERY: [2, 3] as [number, number],
+  HATCH_COUNT: 2,
+  HEAL: 0.005,         // (1.5% at first: by sim, the party could never outdamage her healing, 2026-12-09)
+  VENOM_CHANCE: 0.5,   // Venom Bite vs Leg Strike (Leg Strike when the target's already poisoned)
+};
+const rollHatch = () => BROOD.HATCH_EVERY[0] + Math.floor(Math.random() * (BROOD.HATCH_EVERY[1] - BROOD.HATCH_EVERY[0] + 1));
+// The spiderlings out now (hatched and standing).
+export const broodOut = (side: BattleSide): number[] => BROOD.SLOTS.filter((i) => side.team[i] && !side.team[i].hidden && side.team[i].hp > 0);
+
 const HEAD_MOVES: Record<string, [quick: string, heavy: string]> = {
   "Fang Head": ["Snap", "Rending Bite"],
   "Spitter Head": ["Acid Spit", "Acid Torrent"],
@@ -96,7 +112,7 @@ const HEAD_MOVES: Record<string, [quick: string, heavy: string]> = {
 
 // Who is hidden at the start (revealed as the phases arrive).
 export function bossHiddenAtStart(kind: BossKind): number[] {
-  return kind === "cyclops" ? [...CYCLOPS.HANDS, CYCLOPS.EYE] : [];
+  return kind === "cyclops" ? [...CYCLOPS.HANDS, CYCLOPS.EYE] : kind === "broodmother" ? [...BROOD.SLOTS] : [];
 }
 
 // A new boss fight: its starting line-up and anything it rolls up front.
@@ -109,6 +125,11 @@ export function bossSetup(side: BattleSide, kind: BossKind) {
     side.boss.next = Math.floor(Math.random() * HYDRA.HEADS.length);
     side.boss.breathAt = HYDRA.BREATH_FROM + Math.floor(Math.random() * (HYDRA.BREATH_TO - HYDRA.BREATH_FROM + 1));
     side.boss.down = [];
+  }
+  if (kind === "broodmother") {
+    side.field = [BROOD.MOTHER, ...BROOD.SLOTS];
+    for (const i of BROOD.SLOTS) if (side.team[i]) side.team[i].hp = 0; // (unhatched: they don't count as standing)
+    side.boss.hatchIn = rollHatch();
   }
 }
 
@@ -130,6 +151,7 @@ function firstAffordable(f: Combatant, ...names: string[]): BattleAction {
 export function bossActions(state: BattleState, key: SideKey): { index: number; action: BattleAction }[] {
   const side = state.sides[key];
   if (side.boss?.kind === "hydra") return hydraTurn(state, side);
+  if (side.boss?.kind === "broodmother") return broodTurn(state, key, side);
   const foe = state.sides[key === "A" ? "B" : "A"];
   const target = foe.team[foe.active];
   const out: { index: number; action: BattleAction }[] = [];
@@ -180,6 +202,62 @@ export function bossActions(state: BattleState, key: SideKey): { index: number; 
   return out;
 }
 
+// The Brood Mother's round: she cleanses, hatches (her count run out and room on the field) or bites; then every
+// spiderling out bites.
+function broodTurn(state: BattleState, key: SideKey, side: BattleSide): { index: number; action: BattleAction }[] {
+  const boss = side.boss!, out: { index: number; action: BattleAction }[] = [];
+  const mother = side.team[BROOD.MOTHER];
+  if (mother.hp > 0) {
+    const foe = state.sides[key === "A" ? "B" : "A"], target = foe.team[foe.active];
+    const poisoned = target?.statuses.some((s) => s.id === "poison");
+    if (cleanses(side, mother)) out.push({ index: BROOD.MOTHER, action: attack(BOSS_CLEANSE.move) });
+    else if ((boss.hatchIn ?? 0) <= 0 && broodOut(side).length < BROOD.SLOTS.length && canUse(mother, "Hatch Brood")) out.push({ index: BROOD.MOTHER, action: attack("Hatch Brood") });
+    else {
+      boss.hatchIn = (boss.hatchIn ?? rollHatch()) - 1;
+      out.push({ index: BROOD.MOTHER, action: !poisoned && Math.random() < BROOD.VENOM_CHANCE ? firstAffordable(mother, "Venom Bite", "Leg Strike") : firstAffordable(mother, "Leg Strike", "Venom Bite") });
+    }
+  }
+  for (const i of broodOut(side)) out.push({ index: i, action: firstAffordable(side.team[i], "Brood Bite") });
+  return out;
+}
+
+// She hatches: up to HATCH_COUNT empty slots (never hatched, or their spiderling killed) fill.
+function hatch(state: BattleState, key: SideKey): { text: string; events: BattleEvent[] } {
+  const side = state.sides[key], boss = side.boss!;
+  boss.hatchIn = rollHatch();
+  const free = BROOD.SLOTS.filter((i) => side.team[i] && (side.team[i].hidden || side.team[i].hp <= 0)).slice(0, BROOD.HATCH_COUNT);
+  if (free.length === 0) return { text: "", events: [] };
+  const events: BattleEvent[] = [];
+  for (const i of free) {
+    const f = side.team[i];
+    f.hp = f.maxHp; f.hidden = false; f.statuses = []; f.cooldowns = undefined; f.streak = undefined; f.energy = 100;
+    events.push({ type: "effect", side: key, index: i, name: f.name, text: "hatches!", hp: f.hp, statuses: [], kind: "regrow" });
+  }
+  events.unshift({ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, reveal: free,
+    text: free.length === 1 ? "A spiderling bursts from her egg sac!" : "Two spiderlings burst from her egg sac!" });
+  return { text: free.length === 1 ? " — a spiderling hatches" : " — two spiderlings hatch", events };
+}
+
+// A spiderling's bite has landed: she feeds on it (BROOD.HEAL of her max HP). The events to log.
+export function bossFeeds(state: BattleState, key: SideKey, actorIdx: number): BattleEvent[] {
+  const side = state.sides[key];
+  if (side.boss?.kind !== "broodmother" || !BROOD.SLOTS.includes(actorIdx)) return [];
+  const m = side.team[BROOD.MOTHER];
+  if (m.hp <= 0 || m.hp >= m.maxHp) return [];
+  const healed = Math.min(m.maxHp - m.hp, Math.max(1, Math.round(m.maxHp * BROOD.HEAL)));
+  m.hp += healed;
+  return [{ type: "effect", side: key, index: BROOD.MOTHER, name: m.name, text: `feeds on her spiderling's bite (+${healed} HP)`, hp: m.hp, statuses: m.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed }];
+}
+
+// A boss creature has just fallen: the Brood Mother's brood scatters with her. The events to log.
+export function bossFallen(state: BattleState, key: SideKey, index: number): BattleEvent[] {
+  const side = state.sides[key];
+  if (side.boss?.kind !== "broodmother" || index !== BROOD.MOTHER) return [];
+  const out = broodOut(side);
+  for (const i of BROOD.SLOTS) if (side.team[i]) side.team[i].hp = 0;
+  return out.length ? [{ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, gone: out, hide: out, text: "With their mother dead, the spiderlings scatter into the dark!" }] : [];
+}
+
 // The Hydra's turn: the next head standing, left to right, breathes or bites.
 function hydraTurn(state: BattleState, side: BattleSide): { index: number; action: BattleAction }[] {
   const boss = side.boss!;
@@ -209,6 +287,7 @@ function breathes(state: BattleState, boss: BossState): boolean {
 // cloud: a cloud it lays under the foes (battle.ts lays it).
 export function bossSelfMove(state: BattleState, key: SideKey, skillName: string): { text: string; events: BattleEvent[]; cloud?: GroundEffect } {
   const boss = state.sides[key].boss;
+  if (boss?.kind === "broodmother" && skillName === "Hatch Brood") return hatch(state, key);
   if (boss?.kind !== "hydra" || skillName !== "Toxic Breath") return { text: "", events: [] };
   boss.cloudUntil = state.round + HYDRA.CLOUD_ROUNDS;
   boss.flame = true; // (the Spitter sets it alight next: hydraTurn)
@@ -247,6 +326,13 @@ export function bossEndOfRound(state: BattleState, key: SideKey): BattleEvent[] 
     boss.fouled = fouled ? (boss.fouled ?? 0) + 1 : 0;
   }
   if (boss?.kind === "hydra") return hydraEndOfRound(side, key);
+  if (boss?.kind === "broodmother") {
+    // Spiderlings killed this round go (hidden again: their slots can hatch anew); her body is what an untargeted hit hits.
+    const dead = BROOD.SLOTS.filter((i) => side.team[i] && !side.team[i].hidden && side.team[i].hp <= 0);
+    for (const i of dead) side.team[i].hidden = true;
+    if (side.team[BROOD.MOTHER].hp > 0) side.active = BROOD.MOTHER;
+    return dead.length ? [{ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, hide: dead }] : [];
+  }
   if (boss?.kind !== "cyclops") return [];
   const t = side.team;
 

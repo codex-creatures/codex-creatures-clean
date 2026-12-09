@@ -370,6 +370,15 @@ export const BOSS_MOVES: Skill[] = [
   // (Water Body gave way to Cleanse, 2026-11-23: a fight saved with it carries on with it.)
   { name: "Water Body",    damage: 0,  energyCost: 20, type: "magic",  dmgType: "arcane", self: true, effect: { kind: "cleanse" }, cooldown: 7,
     desc: "Water runs over it: it's washed clean of venom, poison, bleed and burns." },
+  // The Brood Mother (the Abyss's boss; the user, 2026-12-09; lib/combat/bossAi.ts BROOD): a poisoning bite, a heavy leg,
+  // and her hatching (two spiderlings every 2–3 of her attacks); her spiderlings' bite heals her each time it lands. 🧪
+  { name: "Venom Bite",    damage: 16, energyCost: 30, type: "melee",  dmgType: "pierce", effect: { kind: "poison", chance: 1, tick: 0.02, minRounds: 10, maxRounds: 10 },
+    desc: "A bite that poisons: 2% of max HP a round for 10 rounds." },
+  { name: "Leg Strike",    damage: 22, energyCost: 40, type: "melee",  dmgType: "force" },
+  { name: "Hatch Brood",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
+    desc: "Two spiderlings hatch and join the fight (four at most at once). Every bite of theirs that lands heals her." },
+  { name: "Brood Bite",    damage: 10, energyCost: 20, type: "melee",  dmgType: "pierce",
+    desc: "A spiderling's bite. Each one that lands heals the Brood Mother a little." },
   // Every boss's (the user, 2026-11-23; lib/combat/bossAi.ts BOSS_CLEANSE): Crystal Armour's ward, under a
   // name that says what it does.
   { name: "Cleanse",       damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true, effect: { kind: "ward", rounds: 3 },
@@ -501,6 +510,7 @@ export const BOSS_HP_PCT: Record<string, number> = {
   cyclops: 50, cyclops_hand: 50, cyclops_eye: 50,
   hydra_fang: 22, hydra_spitter: 22, hydra_hex: 22,
   minotaur: 15,
+  brood_mother: 15, brood_spiderling: 15, // 🧪 as the Minotaur's (her HP set by sim: bosses.ts BOSS_TOUGHER)
 };
 const BOSS_PARTS_RAW: CreatureTemplate[] = [
   { id: "cyclops", name: "Cyclops", rarity: "legendary", baseHp: 240, boss: true, cls: "melee", proficiency: NO_PROF,
@@ -526,6 +536,13 @@ const BOSS_PARTS_RAW: CreatureTemplate[] = [
   { id: "minotaur", name: "Minotaur", rarity: "legendary", baseHp: 750, boss: true, cls: "melee", proficiency: NO_PROF,
     skills: bossMoves("Horn Jab", "Labrys Cleave", "Horn Charge", "Kick", "Cleanse"),
     flavour: "Bull-headed and walls-high, it knows every turn of its maze. When it lowers its horns, someone falls." },
+  // The Brood Mother (the Abyss's boss; the user, 2026-12-09): one huge spider, hatching her brood as she fights.
+  { id: "brood_mother", name: "Brood Mother", rarity: "legendary", baseHp: 750, boss: true, cls: "melee", proficiency: NO_PROF,
+    skills: bossMoves("Venom Bite", "Leg Strike", "Hatch Brood", "Cleanse"),
+    flavour: "Her egg sac glows with venom, and her young ride on her back. Every bite of theirs feeds her." },
+  { id: "brood_spiderling", name: "Spiderling", rarity: "rare", baseHp: 24, boss: true, cls: "melee", proficiency: NO_PROF,
+    skills: bossMoves("Brood Bite"),
+    flavour: "Fresh from the egg, fast and hungry. What it bites, its mother feeds on." },
   // The first quest's thief (lib/quest.ts): the guided first fight.
   { id: "baby_cyclops", name: "Baby Cyclops", rarity: "rare", baseHp: 76, boss: true, cls: "melee", proficiency: NO_PROF,
     skills: bossMoves("Backhand", "Club Smash"),

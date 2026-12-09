@@ -33,7 +33,7 @@ import {
 } from "./engine";
 import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
-import { bossActions, bossEndOfRound, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
+import { bossActions, bossEndOfRound, bossFallen, bossFeeds, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
 import { ABSORBENT_MULT, SPIKED_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
   type SoulStoneKey } from "../creatures/soulStones";
@@ -371,7 +371,7 @@ export type BattleEvent =
   // What lies under a side's field now (after a change).
   | { type: "ground"; side: SideKey; ground: GroundEffect[] }
   // A boss changes who's on the field (new phase), or a partner takes over.
-  | { type: "lineup"; side: SideKey; active: number; partner: number | null; reveal?: number[]; gone?: number[]; text?: string }
+  | { type: "lineup"; side: SideKey; active: number; partner: number | null; reveal?: number[]; gone?: number[]; hide?: number[]; text?: string } // hide: gone from the screen (a Brood Mother's dead spiderlings)
   | { type: "pass"; side: SideKey; name: string }
   | { type: "faint"; side: SideKey; name: string }
   | { type: "sendIn"; side: SideKey; name: string; index: number }
@@ -1088,6 +1088,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       }
       if (armorFx.length) hit.armorFx = armorFx.join(" · ");
       if (target.hp <= 0 && !burntOut) knockedOut(state, foeKey, targetIdx);
+      // The Brood Mother feeds on her spiderlings' bites (bossAi.ts BROOD).
+      if (!missed && damage > 0 && state.sides[key].boss) state.log.push(...bossFeeds(state, key, actorIdx));
       // Feast: a knockout feeds it, a share of the fallen foe's max HP.
       if (fx?.kind === "feast" && !missed && target.hp <= 0 && actor.hp > 0) {
         const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, target.maxHp * fx.share)));
@@ -1320,6 +1322,7 @@ function knockedOut(state: BattleState, key: SideKey, index: number) {
   if (!corpse) {
     state.log.push({ type: "faint", side: key, name: f.name });
     for (const i of fieldOf(state.sides[other(key)])) victorious(state, other(key), i);
+    if (state.sides[key].boss) state.log.push(...bossFallen(state, key, index)); // (the Brood Mother's brood scatters with her)
     return;
   }
   f.hp = Math.max(1, Math.round(f.maxHp * (corpse.hp ?? 0.5)));

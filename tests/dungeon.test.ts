@@ -335,7 +335,8 @@ describe("a labyrinth run", () => {
     expect(sizes("hard", 10, 3)).toEqual([ABYSS_SQUADS.hard]);
     expect(sizes("miniboss", 10, 3)).toEqual([ABYSS_SQUADS.miniboss]);
     expect(sizes("hard", 10, 2)).toEqual([1]);
-    expect(sizes("boss", 15, 3)).toEqual([1 + ABYSS_SQUADS.guards]);
+    // (The Abyss's boss is the Brood Mother since 2026-12-09, the Warden's pack retired: no enemies, a boss.)
+    expect(makeRoom("boss", Math.random, 15, 3).boss).toBe("broodmother");
     expect(makeRoom("boss", Math.random, 15, 2).boss).toBe("hydra"); // (the Deep Labyrinth's boss)
   });
 
@@ -363,8 +364,9 @@ describe("a labyrinth run", () => {
     const { scrollOpen, CRAWLABLE } = await import("../lib/dungeon/run");
     const meta = { runs: 4, clears: 0, injuries: {}, bag: [] };
     const won = { ...startRun(party, party.slice(0, 3), {}, 4), status: "cleared" as const };
-    expect(CRAWLABLE.map((d) => scrollOpen(d, meta))).toEqual([false, false, false, false]);
-    expect(scrollOpen(3, meta)).toBe(true);
+    // (Every dungeon can be crawled since the Abyss was walkable, 2026-12-09: none is open on the scroll till beaten walking.)
+    expect(CRAWLABLE.map((d) => scrollOpen(d, meta))).toEqual(CRAWLABLE.map(() => false));
+    expect(CRAWLABLE).toContain(3);
     // Beaten on the scroll: still shut. Beaten walking: open, and counted once.
     expect(scrollOpen(1, endRun({ meta, run: won }).meta)).toBe(false);
     const walked = { ...won, walk: {} as DungeonRun["walk"] };
@@ -670,7 +672,7 @@ describe("entry fees", () => {
   it("charges every other dungeon from the first run, except Klutz's quest run", () => {
     for (const d of [1, 2, 3] as const) expect(entryFee(d, meta())).toBe(ENTRY_FEES[d]);
     expect(entryFee(1, meta(), true)).toBe(0);
-    expect(ENTRY_FEES).toEqual({ 0: 50, 1: 100, 2: 200, 3: 500, 4: 300 });
+    expect(ENTRY_FEES).toEqual({ 0: 50, 1: 100, 2: 200, 3: 750, 4: 300 }); // (the Abyss 750 since 2026-12-09: "it should cost more")
   });
 });
 

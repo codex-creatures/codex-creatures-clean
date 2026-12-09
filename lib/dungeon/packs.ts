@@ -17,7 +17,8 @@ export type Pack = { id: string; name: string; members: string[] };
 
 // 🧪 Of the dens and brutes' rooms with 2+ foes, by dungeon: more the harder it is (the user, 2026-12-02;
 // 25% everywhere till then). The Abyss isn't walked, so has none yet; its share is there for when it is.
-export const PACK_SHARE: Record<DungeonId, number> = { 0: 0.15, 1: 0.25, 2: 0.35, 4: 0.45, 3: 0.45 };
+// (The Abyss: every one, since it's walked: the user, 2026-12-09, "that labyrinth will only have the groups that patrol".)
+export const PACK_SHARE: Record<DungeonId, number> = { 0: 0.15, 1: 0.25, 2: 0.35, 4: 0.45, 3: 1 };
 
 export const PACKS: Pack[] = [
   { id: "forest",  name: "Forest Watch",   members: ["moss_wolf", "thicket_archer", "leafblade_scout", "aurelius", "gutsnout"] },

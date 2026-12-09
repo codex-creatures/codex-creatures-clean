@@ -49,7 +49,7 @@ import { vaultDrops, vaultSide } from "@/lib/dungeon/vault";
 import { pocketLoot } from "@/lib/dungeon/pocket";
 import { VEND_ON, TRINKETS, VEND_POTIONS, vendLit, vendSell, ritual, drinkVend, trinketDrop, trinketOf, canLeave, hasTrinket, sackGold, torchDim, partyHats, nuggetDistance, nuggetLine, vendMods, ritualFallen, ritualDonors } from "@/lib/dungeon/vend";
 import VendingWindow from "@/components/dungeon/VendingWindow";
-import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, enemyFighter, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack } from "@/lib/dungeon/run";
+import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, enemyFighter, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack, broodGrowth } from "@/lib/dungeon/run";
 import { countDaily } from "@/lib/daily";
 import { noteItemUsed, noteWin, updateChallenge, usedItemOn } from "@/lib/challenge";
 import { isCreatureDrop } from "@/lib/types";
@@ -60,7 +60,8 @@ import { countCampaign, drankOn, noteDrank, onlyEffective } from "@/lib/campaign
 import { comeHome, loadTavern, updateTavern, wantsStorehouse } from "@/lib/tavern";
 import DenFrame from "@/components/DenFrame";
 import { BattleView, loadOwnedCreatures, usePlayableBattle, MUTED, type Match, type MemberInfo, type OwnedCreature, type BagItem } from "@/components/BattleScreen";
-import { BOSS_PARTS_OF, bossTeam } from "@/lib/creatures/bosses";
+import { BOSS_PARTS_OF, bossTeam, broodGrown } from "@/lib/creatures/bosses";
+import { broodBitesIn } from "@/lib/dungeon/brood";
 import DungeonMapView from "@/components/DungeonMapView";
 import DungeonRoomView from "@/components/DungeonRoomView";
 import dynamic from "next/dynamic";
@@ -356,7 +357,9 @@ export default function DungeonPage() {
     }
     if (dungeon === 3) {
       const n = (lab.meta.abyssRuns ?? 0) + 1;
-      update({ meta: { ...meta, abyssRuns: n }, run: startRun(party, team, hp, n, Math.random, 3, dynamite, onBindle(lab.meta)) });
+      // Dungeon Crawling (since 2026-12-09: the Hydra's layout, patrols, the Brood Mother's brood: walkRun.ts) or Speed Scroll.
+      const run = walk ? newWalkRun(startWalkRun(party, team, hp, n, [], onBindle(lab.meta), Math.random, 3, dynamite)) : startRun(party, team, hp, n, Math.random, 3, dynamite, onBindle(lab.meta));
+      update({ meta: { ...meta, abyssRuns: n }, run });
       return;
     }
     if (deep) {
@@ -1290,7 +1293,7 @@ export default function DungeonPage() {
     updateRun((x) => ({ ...x, current: { ...x.current!, fighters: ids } }));
     if (room.enemies) game.markSeen(room.enemies.map((e) => e.creatureId));
     battle.start(
-      { A: fighters, B: (room.boss ? bossTeam(room.boss, bossLevel(dungeonOf(r))) : fightEnemies(room).map(enemyFighter)).map((f) => ({ ...f, ...foeMods })) },
+      { A: fighters, B: (room.boss ? broodGrown(bossTeam(room.boss, bossLevel(dungeonOf(r))), room.boss, broodGrowth(r)) : fightEnemies(room).map(enemyFighter)).map((f) => ({ ...f, ...foeMods })) },
       { A: mine, B: info },
       room.level ?? "hard",
       {
@@ -1309,6 +1312,8 @@ export default function DungeonPage() {
 
   // The fight is over: HP comes back to the party, and the winner's rewards.
   function finishFight(r: DungeonRun, m: Match) {
+    // (The Abyss) her spiderlings' bites that landed: each grows the Brood Mother for the boss fight (lib/dungeon/brood.ts).
+    if (r.current?.brood) { const bites = broodBitesIn(m.state.log); if (bites) updateRun((x) => ({ ...x, broodBites: (x.broodBites ?? 0) + bites })); }
     const ids = r.current?.fighters ?? [];
     const hp = { ...r.hp };
     const A = m.state.sides.A, B = m.state.sides.B;

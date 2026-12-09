@@ -8,7 +8,7 @@ import DenFrame from "@/components/DenFrame";
 import PixelSprite, { creatureSprite } from "@/components/PixelSprite";
 import { loadOwnedCreatures, type OwnedCreature } from "@/components/BattleScreen";
 import { gearMarks } from "@/components/CreatureMarks";
-import { HEAL_AT_HOME, hoursToFull, loadDungeon, poolLevel, saveDungeon, type DungeonSave } from "@/lib/dungeon/run";
+import { HEAL_AT_HOME, hoursToFull, loadDungeon, poolLevel, saveDungeon, bagItems, drinkInPool, isPotionEntry, type DungeonSave, type PotionKey } from "@/lib/dungeon/run";
 import { useGameState } from "@/hooks/useGameState";
 import { klutzStatus } from "@/lib/klutz";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
@@ -44,6 +44,12 @@ export default function PoolPage() {
   const level = poolLevel(lab.meta);
   const injured = owned.filter((c) => lab.meta.injuries[c.id] !== undefined);
   const away = new Set(lab.run?.party ?? []);
+  // The potions in your bag, to give a creature soaking here (the user, 2026-12-09).
+  const potions = bagItems((lab.meta.bag ?? []).filter(isPotionEntry));
+  const give = (id: string, key: PotionKey, maxHp: number) => {
+    const s = loadDungeon(), next = { ...s, meta: drinkInPool(s.meta, id, key, maxHp) };
+    saveDungeon(next); setLab(next);
+  };
 
   return (
     <DenFrame title="Healing Pool" icon="⛲">
@@ -54,7 +60,7 @@ export default function PoolPage() {
           <b> {Math.round(level.healPerHour * 100)}% of their health an hour</b>. Upgrades to the pool will come later.
         </p>
         {/* (The user, 2026-11-20: no testing label; it stays like this a while.) */}
-        {HEAL_AT_HOME && <p style={{ fontSize: 13, color: "#c8c4b8", margin: "6px 0 0" }}>Your creatures come home from the Labyrinth at full health.</p>}
+        {HEAL_AT_HOME && <p style={{ fontSize: 13, color: "#c8c4b8", margin: "6px 0 0" }}>Your creatures come home at full health, except from the Abyss: its wounds heal here. Give them a potion to speed it up.</p>}
       </div>
 
       {klutz.kind === "healing" && (
@@ -89,6 +95,15 @@ export default function PoolPage() {
                   <div style={{ fontSize: 12, color: MUTED, marginTop: 3 }}>
                     {away.has(c.id) ? "Away in the Labyrinth" : `${Math.round(hp * 100)}% · full in ${duration(hoursToFull(lab.meta, hp))}`}
                   </div>
+                </div>
+                {/* A potion from the bag, one button a kind (its space kept while there's none to give). */}
+                <div style={{ display: "flex", flexDirection: "column", gap: 4, visibility: potions.length && !away.has(c.id) ? "visible" : "hidden" }}>
+                  {(potions.length ? potions : [{ key: "lesser" as PotionKey, icon: "🧪", name: "Lesser Potion", count: 0 }]).map((p) => (
+                    <button key={p.key} className="chip" style={{ minHeight: 44, minWidth: 64 }} disabled={!potions.length || away.has(c.id)}
+                      onClick={() => give(c.id, p.key, c.fighter.maxHp)} aria-label={`Give ${c.name} a ${p.name}`} title={p.name}>
+                      {p.icon} ×{p.count}
+                    </button>
+                  ))}
                 </div>
               </div>
             );

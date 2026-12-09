@@ -20,6 +20,7 @@ the PNG here.
 | creatures/amber_wasp.png | gallery:8e760486-daef-4018-b3be-a15a4e0b4d6e |
 | creatures/aurelius.png | gallery:c29d5316-b647-4268-b754-884ace94a837 |
 | creatures/baby_cyclops.png | 6cfa1a7f-0a25-528b-861c-ba59c7a8e9e5 (with his club, 2026-11-20: edit_image_pro_flash of gallery:e7451478-247f-4c4e-bec7-754d61156141, the one with the box) |
+| creatures/brood_mother.png, creatures/brood_spiderling.png | the user's pick, sample 1 (2026-12-09): create_image_pixen, side view, trimmed. Mother 6f9d70ec-0d4e-4698-b93f-bae2fbbb0d81 (160×128, seed 11); spiderling 25beb069-3aa3-401e-8f36-1786e3d154d9 (64×64, seed 5). The other samples in art/broodmother-samples |
 | creatures/minotaur.png | a5c89281-70fe-4fc1-930b-9203be9c9868 (the user's pick of the samples, 2026-11-21: create_image_pixen 128×128, side view, trimmed). The other samples, in art/minotaur-samples/: 2 c65d0cb5-3b4e-4d85-92e6-3e38497b4252 (two axes), 3 e728aedd-e3b7-424b-b87c-15c2570f6b7f (head lowered) |
 | creatures/bellow_toad.png | gallery:2dd08335-9bf9-51b7-bc63-20ddbefcd7e5 (raw generation; trimmed + mirrored here) |
 | creatures/cave_bat.png | gallery:7a5a21a3-4c74-533e-9d12-c6efc97b48ed (the Cave Goblin, sample 11 of 16; raw generation; trimmed + mirrored here. The old Cave Bat: gallery:054e1aad-2c7f-4370-8ba2-bae183383893) |

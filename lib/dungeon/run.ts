@@ -60,7 +60,7 @@ export const TEAM_SIZE = 3;
 // Entry fees by dungeon, a gold sink that grows with the loot (the user,
 // 2026-10-31): the Encampment, the Labyrinth (Cyclops), the Deep Labyrinth
 // (Hydra), the Abyss, the Minotaur. Only the Encampment has free runs.
-export const ENTRY_FEES: Record<DungeonId, number> = { 0: 50, 1: 100, 2: 200, 3: 500, 4: 300 };
+export const ENTRY_FEES: Record<DungeonId, number> = { 0: 50, 1: 100, 2: 200, 3: 750, 4: 300 }; // (the Abyss 750: the user, 2026-12-09 "it should cost more"; 500 till then; the number Claude's 🧪)
 export const FREE_RUNS = 10; // your first Encampment runs cost nothing
 export const freeRunsLeft = (meta: DungeonMeta) => Math.max(0, FREE_RUNS - (meta.campRuns ?? 0));
 // What entering costs now: nothing while the Encampment's free runs last, or
@@ -136,7 +136,7 @@ export const DUNGEONS: Record<DungeonId, DungeonInfo> = {
        foes: [
          { upTo: Infinity, easy: ["uncommon", "rare", STEP_UP], hard: ["epic", "epic", STEP_UP], camp: ["epic", "epic", 0], miniboss: ["rare", "epic", 0.3] },
        ],
-       levels: [[5, 15, 19], [10, 17, 22], [Infinity, 19, 24]], maxLevel: 26, goldScale: 3, pack: ["epic", "rare"] },
+       levels: [[5, 18, 22], [10, 20, 25], [Infinity, 22, 26]], maxLevel: 28, goldScale: 3, pack: ["epic", "rare"] }, // (Lv 18–28 since 2026-12-09, above the Minotaur's 15–26: 🧪)
   // Between the Hydra and the Abyss: its foes Lv 15–26 (the user, 2026-12-02; Lv 11–21 till then: dens
   // 15–23 by depth, brutes 2 and mini bosses 3 above, up to 26), their gear halfway to the Abyss's, and
   // in fives (squadsOf). 🧪 Claude's numbers, bar the levels.
@@ -170,9 +170,15 @@ export const MINIBOSS_LEVELS = 3;
 // (A boss's strength is mostly its gear and its tricks; its level trims its HP and %s.)
 export const CYCLOPS_LEVEL = 6;  // the Labyrinth's boss
 export const WARDEN_LEVEL = 16;  // the Deep Labyrinth's boss, the Hydra (the Warden's pack's level when it was the boss here)
-export const ABYSS_WARDEN_LEVEL = 25; // the Abyss's (the same pack, stronger)
+export const ABYSS_WARDEN_LEVEL = 25; // the Abyss's boss till 2026-12-09 (the same pack, stronger): runs from before keep it
 export const MINOTAUR_LEVEL = 20; // the Minotaur's
-export const bossLevel = (dungeon: DungeonId) => (dungeon === 1 ? CYCLOPS_LEVEL : dungeon === 2 ? WARDEN_LEVEL : dungeon === 4 ? MINOTAUR_LEVEL : ABYSS_WARDEN_LEVEL);
+export const BROOD_LEVEL = 26;    // 🧪 the Abyss's boss since 2026-12-09, the Brood Mother (lib/combat/bossAi.ts BROOD)
+// Her brood patrols the Abyss (the user, 2026-12-09): each bite a spiderling lands on your creatures in its rooms adds
+// BROOD_GROWTH to her max HP for the boss fight, up to BROOD_GROWTH_MAX (DungeonRun.broodBites). 🧪 The cap is Claude's.
+export const BROOD_GROWTH = 0.01;
+export const BROOD_GROWTH_MAX = 0.5;
+export const broodGrowth = (run: { broodBites?: number }) => Math.min(BROOD_GROWTH_MAX, (run.broodBites ?? 0) * BROOD_GROWTH);
+export const bossLevel = (dungeon: DungeonId) => (dungeon === 1 ? CYCLOPS_LEVEL : dungeon === 2 ? WARDEN_LEVEL : dungeon === 4 ? MINOTAUR_LEVEL : BROOD_LEVEL);
 export function enemyLevel(dungeon: DungeonId, kind: RoomKind, depth: number, rng: Rng = Math.random): number {
   const D = DUNGEONS[dungeon];
   if (kind === "boss") return bossLevel(dungeon);
@@ -613,11 +619,13 @@ export const MINIBOSS_POTIONS: [number, number] = [1, 2];
 // gold, in place of the mini boss's gold, potions and extras (the foe's dropped gear as ever).
 // (The user, 2026-11-14: keys are meant to be carried into runs, waiting for a golden chest.)
 export const GOLDEN_CHEST = 0.1;
+// …and in a dungeon of its own (the Abyss: the user, 2026-12-09 "increased gold chest rates"; 🧪 Claude's number).
+export const GOLDEN_CHEST_IN: Partial<Record<DungeonId, number>> = { 3: 0.2 };
 // Ordinary chest rooms can be golden too (the user, 2026-11-21: "people seeing them and getting excited
 // to get a golden key"): never before room GOLDEN_FROM, then by dungeon, commoner the deeper the
 // Labyrinth (none in the Encampment). Same key, same finds (in place of the chest's own).
 export const GOLDEN_FROM = MINIBOSS_FROM;
-export const GOLDEN_CHEST_ROOM: Partial<Record<DungeonId, number>> = { 1: 0.05, 2: 0.1, 3: 0.15, 4: 0.15 };
+export const GOLDEN_CHEST_ROOM: Partial<Record<DungeonId, number>> = { 1: 0.05, 2: 0.1, 3: 0.3, 4: 0.15 }; // (the Abyss 0.3 since 2026-12-09, 0.15 before: 🧪)
 // Is a chest room this deep golden, for a roll in [0, 1)? (Walkable runs roll it from their seed: walkRun.ts.)
 export const goldenChestRoom = (dungeon: DungeonId, depth: number, roll: number) => depth >= GOLDEN_FROM && roll < (GOLDEN_CHEST_ROOM[dungeon] ?? 0);
 export const GOLDEN_DROPS = 5;
@@ -1033,6 +1041,7 @@ export type Room = {
   lever?: string;      // (World version 20) a lever on this room's wall, opening this sealed room (vault.ts)
   pulled?: true;       // …and you've pulled it
   vault?: true;        // (World version 20) the sealed room a lever opens: a mini boss and a better chest (vault.ts)
+  brood?: true;        // (the Abyss) a den holding the Brood Mother's spiderlings: they patrol, and their bites grow her (brood.ts)
   unsealed?: true;     // …and its lever has been pulled: its doorways are open
   pocket?: Pocket;     // (World version 25) a barred pocket in this room, holding a chest; its lever opens the gate (pocket.ts)
   pocketOpen?: true;   // …and its lever has been pulled: the gate stands open (its chest: this room's sack, once opened)
@@ -1106,7 +1115,7 @@ export function makeRoom(kind: RoomKind, rng: Rng = Math.random, depth = Infinit
   const room = rollRoom(kind, rng, depth, dungeon, backpack);
   if (room.enemies) rollEnemyDrops(room.enemies, rng);
   if (room.enemies) foeCodexes(room.enemies, dungeon);
-  if (kind === "miniboss" && rng() < GOLDEN_CHEST) room.golden = true; // (rolled last, so nothing else in the room moves)
+  if (kind === "miniboss" && rng() < (GOLDEN_CHEST_IN[dungeon] ?? GOLDEN_CHEST)) room.golden = true; // (rolled last, so nothing else in the room moves)
   return room;
 }
 
@@ -1318,8 +1327,8 @@ function rollRoom(kind: RoomKind, rng: Rng, depth: number, dungeon: DungeonId, b
       if (dungeon === 1) return { kind, boss: "cyclops", gold: bossGold(), done: false };
       if (dungeon === 2) return { kind, boss: "hydra", gold: bossGold(), done: false };
       if (dungeon === 4) return { kind, boss: "minotaur", gold: bossGold(), done: false };
-      // The Abyss: the Warden (a Legendary) and his Epic guards.
-      return { kind, enemies: wardenPack(rng, dungeon), level: "hard", gold: bossGold(), done: false };
+      // The Abyss: the Brood Mother (the user, 2026-12-09; the Warden's pack retired: a run rolled before keeps it).
+      return { kind, boss: "broodmother", gold: bossGold(), done: false };
     case "librarian": {
       // A few different codexes, each for a different race.
       const offers: string[] = [];
@@ -1358,6 +1367,7 @@ export type Illness = { id: string; left: number };
 
 export type DungeonRun = {
   id: string;
+  broodBites?: number;         // (the Abyss) bites her spiderlings have landed on your creatures this run: her max HP grows (broodGrowth)
   dungeon?: DungeonId;         // which dungeon (missing = 1)
   lastOnField?: string;        // the creature on the field when the last fight ended
   illness?: Illness;           // a creature the witch stabbed (a run saved before illnesses stacked: read by illnessesOf)
@@ -1559,6 +1569,7 @@ export type DungeonMeta = {
   clears: number;
   firstClearRun?: number;            // the run you first beat the boss on (for the trophy)
   injuries: Record<string, number>;  // creature id → share of HP left after a run (missing = full)
+  woundsKept?: true;                 // (2026-12-09) old wounds cleared once: from now on the Abyss's are kept (WOUNDS_HOME)
   bag: BagEntry[];                   // your bindle / backpack (kept between runs)
   bagSize?: number;                  // slots (missing = BINDLE)
   loot?: Record<string, Drop>;       // loot in the bag (by drop id), not yet home
@@ -1610,7 +1621,7 @@ export function runRecord(run: DungeonRun, now = Date.now()): RunRecord {
 }
 
 // Dungeon Crawling (walking it yourself: walkRun.ts) is built for these so far; the rest are Speed Scroll only.
-export const CRAWLABLE: DungeonId[] = [0, 1, 2, 4];
+export const CRAWLABLE: DungeonId[] = [0, 1, 2, 4, 3]; // (the Abyss since 2026-12-09)
 // Speed Scroll opens for a dungeon once you've beaten it crawling (the user, 2026-11-14), at the same
 // fee. Those that can't be crawled yet are Speed Scroll only, so always open.
 export const scrollOpen = (d: DungeonId, meta: DungeonMeta) => !CRAWLABLE.includes(d) || !!meta.walkClears?.includes(d);
@@ -1630,6 +1641,10 @@ export const POOL_LEVELS = [
 // Testing shortcut: everyone's back to full health as soon as you're home,
 // instead of waiting on the pool. Turn off to bring the pool's slow healing back.
 export const HEAL_AT_HOME = true;
+// …except these dungeons, whose wounds come home with you to heal in the pool (the user, 2026-12-09: the Abyss, decision 15's
+// plan). A creature hurt there stays hurt till the pool or a potion mends it; one that goes on another dungeon's run comes
+// home from that at full health, as everyone does.
+export const WOUNDS_HOME: DungeonId[] = [3];
 export const poolLevel = (meta: DungeonMeta) => POOL_LEVELS[Math.min(POOL_LEVELS.length, Math.max(1, meta.poolLevel ?? 1)) - 1];
 
 // Heal the injured for the time since the pool last ran. A creature at
@@ -1665,7 +1680,9 @@ export function loadDungeon(): DungeonSave {
     if (!parsed || typeof parsed !== "object" || !parsed.meta) return EMPTY;
     const loaded: DungeonSave = { meta: { ...EMPTY.meta, ...parsed.meta }, run: parsed.run ?? null };
     const soaked = soak(loaded.meta);
-    const save: DungeonSave = { ...loaded, meta: HEAL_AT_HOME ? { ...soaked, injuries: {} } : soaked };
+    // (Wounds were cleared on every load while everyone came home at full health; now the Abyss's come home and are kept.
+    // Once, on a save from before, any old ones are cleared: woundsKept.)
+    const save: DungeonSave = { ...loaded, meta: HEAL_AT_HOME && !soaked.woundsKept ? { ...soaked, injuries: {}, woundsKept: true } : soaked };
     // A run from a newer version of the game: handed back as stored, not to be played or ended here.
     if (unsupportedRun(save.run)) return { ...save, held: "newer" };
     // A run from before the map (hidden doors) can't carry on: the party comes home.
@@ -1711,7 +1728,18 @@ export function saveDungeon(save: DungeonSave) {
 // Until you first beat the Cyclops, everyone comes home from a run at full
 // health (Klutz patches them up). After that, wounds come home with you and
 // heal at the pool.
-export const freeHealing = (meta: DungeonMeta) => HEAL_AT_HOME || meta.clears === 0;
+export const freeHealing = (meta: DungeonMeta, dungeon: DungeonId = 1) => (HEAL_AT_HOME && !WOUNDS_HOME.includes(dungeon)) || meta.clears === 0;
+
+// A potion from the bag given to a creature soaking in the pool (the user, 2026-12-09): its heal (HP) on top of what it has,
+// as a share of its max HP; mended to full, it leaves the pool. Nothing if it isn't hurt or the bag hasn't one.
+export function drinkInPool(meta: DungeonMeta, id: string, key: PotionKey, maxHp: number): DungeonMeta {
+  const hp = meta.injuries[id], bag = meta.bag ?? [], at = bag.indexOf(key);
+  if (hp === undefined || at < 0 || maxHp <= 0) return meta;
+  const mended = Math.min(1, hp + POTIONS[key].heal / maxHp), injuries = { ...meta.injuries };
+  if (mended >= 1) delete injuries[id];
+  else injuries[id] = mended;
+  return { ...meta, injuries, bag: bag.filter((_, i) => i !== at) };
+}
 
 // A clear's time runs from going in to the boss falling (the user, 2026-12-02: the Wins leaderboards show
 // each player's record), so the haul and the walk home don't count. Every save after the boss falls
@@ -1735,7 +1763,7 @@ export function endRun(save0: DungeonSave, now = Date.now()): DungeonSave {
   const meta = dropTrinkets(soak(save0.meta, now));
   const save: DungeonSave = { ...save0, meta: { ...meta, history: [...(meta.history ?? []), runRecord(run, now)].slice(-RUN_HISTORY) } };
   const injuries = { ...save.meta.injuries };
-  const healed = freeHealing(save.meta);
+  const healed = freeHealing(save.meta, dungeonOf(run));
   for (const id of run.party) {
     if (!healed && (run.hp[id] ?? 1) < 1) injuries[id] = run.hp[id];
     else delete injuries[id];

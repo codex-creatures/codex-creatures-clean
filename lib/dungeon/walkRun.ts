@@ -19,6 +19,7 @@
 import { seeded } from "../creatures/soulStones";
 import { addPocket } from "./pocket";
 import { addAlcoves, ALCOVES_V } from "./alcove";
+import { withBrood } from "./brood";
 import { NEW_RUNS_V } from "../world/version";
 import { addVault } from "./vault";
 import { addVendors } from "./vend";
@@ -81,7 +82,7 @@ export const SECOND_DEN = 0.35;
 // (pocket.ts; the sealed room it replaced, vault.ts, is in runs made from version 20 to 24, and still made with
 // vault "sealed", for its tests).
 export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault: boolean | "sealed" = wander, world = NEW_RUNS_V): DungeonRun {
-  let layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 ? WALK_HYDRA : WALK_LABYRINTH, rng);
+  let layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 || dungeon === 3 ? WALK_HYDRA : WALK_LABYRINTH, rng);
   const map = dungeon === 0 ? campMap(layout, false, rng) : labyrinthMap(layout, false, dungeon, rng, dynamite, wander);
   const rooms = rollWalkRooms(map, rng, true, [], dungeon, bindle);
   if (wander) addWanderersRooms(map, rooms, rng);
@@ -103,7 +104,11 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
   for (const [id, r] of Object.entries(rooms)) {
     if (r.kind === "chest" && goldenChestRoom(dungeon, roomDepth(map, id), seeded(`golden:${seed}:${id}`)())) rooms[id] = { ...r, golden: true };
     else if (r.kind === "stash" || (r.kind === "campfire" && r.sack)) rooms[id] = withMoney(r, dungeon, seeded(`money:${seed}:${id}`));
-    else if (r.kind === "easy" || r.kind === "hard") rooms[id] = withPack(r, dungeon, roomDepth(map, id), seeded(`pack:${seed}:${id}`));
+    else if (r.kind === "easy" || r.kind === "hard") {
+      // (The Abyss: some dens hold the Brood Mother's spiderlings instead, brood.ts.)
+      const brood = withBrood(r, dungeon, seeded(`brood:${seed}:${id}`));
+      rooms[id] = brood !== r ? brood : withPack(r, dungeon, roomDepth(map, id), seeded(`pack:${seed}:${id}`));
+    }
   }
   if (vault === "sealed") Object.assign(rooms, addVault(map, layout, rooms, seed, dungeon));
   else if (vault) { const p = addPocket(map, layout, rooms, seed); Object.assign(rooms, p.rooms); layout = p.layout; }
@@ -150,7 +155,7 @@ function addWanderersRooms(map: DungeonMap, rooms: Record<string, Room>, rng: Rn
 }
 
 // The dungeons that can be walked so far: the Encampment, the Labyrinth (the Cyclops), the Deep Labyrinth (the Hydra).
-export type WalkDungeon = 0 | 1 | 2 | 4;
+export type WalkDungeon = 0 | 1 | 2 | 4 | 3;
 
 // A boss waiting for you to walk up to it (foes.ts placeWaiter): the
 // Encampment's chief, the Labyrinth's boss, the first quest's thief. (Not the Labyrinth's large

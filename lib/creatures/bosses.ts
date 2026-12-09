@@ -13,6 +13,7 @@ type Part = {
   id: string; name: string; label: string; weapon: Stats; armor: Stats; stance?: Fighter["stance"];
   weaponName: string; armorName: string; // shown where your creatures show their gear
   weakTo?: Fighter["cls"]; // its weak spot (Fighter.weakTo)
+  minion?: true;           // not made tougher by BOSS_TOUGHER's HP (the Brood Mother's spiderlings)
 };
 
 // Team order matters (see CYCLOPS in bossAi.ts): body, hand, hand, eye.
@@ -61,23 +62,45 @@ export const MINOTAUR_PARTS: Part[] = [
 // something of a damage race; the Cyclops is balanced as it is. Sims (tests/bossSim.test.ts, a Lv 21 Legendary and two Epics in Epic gear, the
 // hard AI; 20 to 25 fights each), the party's wins at 1× / 1.25× / 1.5× / 2× both: the Hydra 92% / 48% /
 // 24% / 0%, the Minotaur (five of them) 70% / 50% / 20% / 0%. (1.5× damage alone: 60% at both.)
+// The Brood Mother (the Abyss's boss; see BROOD in bossAi.ts): her, then her four spiderling slots, hatched as she fights.
+// 🧪 Claude's numbers, by sim (docs/design/labyrinth.md): she's built like the Minotaur, her spiderlings quick and brittle.
+const SPIDERLING: Part = { id: "brood_spiderling", name: "Spiderling", label: "Brood · Biter", weaponName: "Tiny fangs", armorName: "Soft shell",
+  weapon: { melee: 10 }, armor: { mDef: 40, rDef: 40, magDef: 40, agility: 150 }, minion: true };
+export const BROOD_PARTS: Part[] = [
+  { id: "brood_mother", name: "Brood Mother", label: "Boss · Melee Brute", weaponName: "Venom fangs", armorName: "Chitin plate",
+    weapon: { melee: 40 }, armor: { mDef: 90, rDef: 90, magDef: 80, agility: 85 } },
+  SPIDERLING, SPIDERLING, SPIDERLING, SPIDERLING,
+];
+
 export const BOSS_TOUGHER: Record<BossKind, { hp: number; damage: number }> = {
   cyclops:  { hp: 1, damage: 1 },
   hydra:    { hp: 1, damage: 1.5 },
   minotaur: { hp: 1, damage: 1.5 },
+  broodmother: { hp: 1, damage: 1 }, // (the user: "a lot of HP": her build has the most of any boss, 1,878 at Lv 26 to the Minotaur's 1,543, and her brood can grow her +50%; ×2 won no fights in sims, 2026-12-09)
 };
 
 // The parts of each boss, in team order.
-export const BOSS_PARTS_OF: Record<BossKind, Part[]> = { cyclops: CYCLOPS_PARTS, hydra: HYDRA_PARTS, minotaur: MINOTAUR_PARTS };
+export const BOSS_PARTS_OF: Record<BossKind, Part[]> = { cyclops: CYCLOPS_PARTS, hydra: HYDRA_PARTS, minotaur: MINOTAUR_PARTS, broodmother: BROOD_PARTS };
+
+// The Brood Mother grown by her brood's bites in the Abyss (lib/dungeon/run.ts broodGrowth): her max HP (and HP) up by
+// `share`; her spiderlings as they were. Any other boss as it is.
+export function broodGrown(team: Fighter[], kind: BossKind, share: number): Fighter[] {
+  if (kind !== "broodmother" || share <= 0) return team;
+  return team.map((f, i) => {
+    if (i !== 0) return f;
+    const hp = Math.round(f.maxHp * (1 + share));
+    return { ...f, hp, maxHp: hp, hpMult: (f.hpMult ?? 1) * (1 + share) };
+  });
+}
 
 // level: how strong it is (the Labyrinth's CYCLOPS_LEVEL; missing = REF_LEVEL). tougher: BOSS_TOUGHER's (a sim's own to compare).
 export function bossTeam(kind: BossKind, level?: number, tougher = BOSS_TOUGHER[kind]): Fighter[] {
   return BOSS_PARTS_OF[kind].map((p) => {
     const f = buildFighter(CREATURE_BY_ID[p.id], p.weapon, p.armor, undefined, undefined, undefined, undefined, level);
-    const hp = Math.round(f.maxHp * tougher.hp);
+    const hpMul = p.minion ? 1 : tougher.hp, hp = Math.round(f.maxHp * hpMul);
     // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse; each hit × its damage)
     const skills = CREATURE_BY_ID[p.id].skills.map((s) => (tougher.damage === 1 || s.damage <= 0 ? s : { ...s, mult: (s.mult ?? 1) * tougher.damage }));
     return { ...f, name: p.name, stance: p.stance ?? "neutral", ...(p.weakTo ? { weakTo: p.weakTo } : {}), skills,
-      ...(tougher.hp === 1 ? {} : { hp, maxHp: hp, hpMult: (f.hpMult ?? 1) * tougher.hp }) };
+      ...(hpMul === 1 ? {} : { hp, maxHp: hp, hpMult: (f.hpMult ?? 1) * hpMul }) };
   });
 }

@@ -38,13 +38,14 @@ export const SPECIES_SIZE: Record<string, SizeClass | CreatureSize> = {
   baby_cyclops: "medium",
   cyclops: "huge", hydra: "huge", hydra_spitter: "huge", hydra_hex: "huge", hydra_fang: "huge", // (the hydra: one beast, each head its own fighter)
   minotaur: "huge",
+  brood_mother: "huge", brood_spiderling: "small", // (the Abyss's, 2026-12-09: no run before its version holds them)
 };
 
 // (v19) Each look size's class. A big beast (4) takes a medium's room, a tunnel's width: as large, a
 // chief's fixed stand had no room for it in some rooms (the placer's sweep, 2026-11-26). Size 5 is large, as
 // the old large ones were; the bosses stay huge whatever their look size (the Hydra's heads are the whole beast).
 export const LOOK_CLASS: Record<LookSize, SizeClass> = { 1: "tiny", 2: "small", 3: "medium", 4: "medium", 5: "large" };
-const HUGE = new Set(["cyclops", "hydra", "hydra_spitter", "hydra_hex", "hydra_fang", "minotaur"]);
+const HUGE = new Set(["cyclops", "hydra", "hydra_spitter", "hydra_hex", "hydra_fang", "minotaur", "brood_mother"]);
 // (v19) The look sizes as they were when version 19 came in, where a look has changed since: placement
 // reads these, so a run already made keeps its foes' room (CLAUDE.md: a run keeps its placement rules).
 // The user, 2026-11-27: the Troglodyte Brute up to 5, the Glob down to 2, as looks.

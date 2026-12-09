@@ -67,10 +67,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     `minoRuns` / `minoClears`. 🧪 The numbers are Claude's.
   - **The Abyss:** opens after your first Minotaur clear (`abyssOpen`; the user, 2026-11-21: before, after the first Deep
     Labyrinth clear, 2026-10-26; anyone who has been into the Abyss keeps the way in). The Deep Labyrinth
-    again (same map, same creature rarities) with higher levels (Lv 15–26 by depth) and every piece
-    of enemy gear a rarity up; gold ×3. Its boss is the **Warden's pack** (a Legendary plus Epic
-    guards, Warden Lv 25; the user kept it here when the Hydra took the Deep Labyrinth). 🧪 The levels and gold
-    are Claude's numbers.
+    again (same map, same creature rarities) with higher levels (Lv 18–28 by depth since 2026-12-09; 15–26 till then) and every piece
+    of enemy gear a rarity up; gold ×3. Walked since 2026-12-09, patrols only (below). Its boss is **the Brood Mother**
+    (below; since 2026-12-09: till then the **Warden's pack**, a Legendary plus Epic guards, Warden Lv 25, retired by the
+    user). 🧪 The levels and gold are Claude's numbers.
     - **Fought 5 against 5** (the user, 2026-10-27): your whole party of 5 goes in, and foes come in
       matching numbers (`ABYSS_SQUADS`, `squadsOf`): dens 2 in the first 2 rooms, 2–3 to depth 4, 3–5
       deeper; brutes and mini bosses (and a storehouse's guard) come in pairs; encampments 3–5 (an
@@ -82,7 +82,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   than the dungeon takes sends its first ones. No bench and no picking at the map (it shows the team,
   to change who leads). Entering with nobody picked asks you to pick.
 - ✅ **PvP** (built 2026-11-01, waiting for its first two-player test): live duels with a friend, from the quest board. See §12.
-- ✅ **Entry** (`ENTRY_FEES`, `entryFee`, the user 2026-10-31: a gold sink that grows with the loot, and a nudge to scan): the Encampment 50 gold after its first 10 free runs (`FREE_RUNS`), the Labyrinth 100, the Deep Labyrinth 200, the Minotaur 300, the Abyss 500. No free Labyrinth runs; Klutz's quest run is free.
+- ✅ **Entry** (`ENTRY_FEES`, `entryFee`, the user 2026-10-31: a gold sink that grows with the loot, and a nudge to scan): the Encampment 50 gold after its first 10 free runs (`FREE_RUNS`), the Labyrinth 100, the Deep Labyrinth 200, the Minotaur 300, the Abyss 750 (500 till 2026-12-09). No free Labyrinth runs; Klutz's quest run is free.
 - ✅ **Room mix** (`ROOM_MIX`): creature den 40, healing pool 20, lurking brute 10, chest 10,
   stash 10, merchant 5, card witch 5.
   - **Mystery "?" rooms** (`MYSTERY_MIX`) are a gamble: 45% a mini boss, some good wanderers
@@ -206,9 +206,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     and may use it as a monetisation lever later. (The entrance's "Testing: heal now" and the
     pool's "Heal everyone now" were removed ahead of the alpha, 2026-11-24.)
   - ✅ **Everyone comes home at full health** (`HEAL_AT_HOME` in lib/dungeon/run.ts, on since
-    2026-10-19), in every dungeon for the alpha (the user, 2026-11-24). Set it to `false` to bring
-    the pool back.
-  - 📌 **The Abyss is meant to be the first dungeon whose wounds come home** (the user,
+    2026-10-19), in every dungeon for the alpha (the user, 2026-11-24), **but the Abyss** (`WOUNDS_HOME`, since
+    2026-12-09: its wounds come home, below). Set it to `false` to bring the pool back everywhere.
+  - ✅ (built 2026-12-09: Bosses, "Wounds come home from the Abyss") **The Abyss is meant to be the first dungeon whose wounds come home** (the user,
     2026-11-24): its team heals in the pool, the others' still at once. Not built: today the switch
     is one for every dungeon.
   - 🧪 Kept on for now (the user, 2026-10-20: healing after death "stays as it is now"; the other
@@ -295,59 +295,43 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     play the charge round as a person would): 5 Epics in Epic gear beat it about half the time, losing about 4 of
     their 5 (the Hydra, 3 Epics Lv 16 in Epic gear: about two thirds). Its HP went up 25% after the first sim (80%).
   - ✅ Art (the user's pick, 2026-11-21): `public/sprites/creatures/minotaur.png`, sample 1 of `art/minotaur-samples/`, trimmed.
-- 📌 **DRAFT: The Brood Mother, the Abyss's boss** (the user, 2026-12-09: "draft me the abyss which is actually the
-  brood mother"). **Not built.** What's marked the user's is decided; every number is Claude's 🧪 proposal to review; ❓
-  is open. She takes the Warden's pack's place as the Abyss's boss.
-  - **The user's design:**
-    - A spider boss with **a lot of HP**.
-    - **Spawns 2 spiders every 2–3 of her attacks** (her brood).
-    - **Poisons.**
-    - **Heals a little every time one of her babies attacks.**
-    - **The Abyss holds only the groups that patrol** (creature packs), so you need resistance to many races.
-    - **Costs more to go in**, and **golden chests come more often** there.
-  - **The fight** (🧪, Claude's proposal; 5 against 5, as the Abyss is fought now):
-    - She starts **alone on the field**; you aim at her or at any spider, as at the Hydra's heads.
-    - **Her turn:** Venom Bite (a bite that also poisons, `BROOD_POISON` 3% of max HP a round for 10 rounds; a
-      creature already poisoned isn't poisoned again, as the Hydra's breath) or Leg Strike (a heavier plain hit),
-      even odds, and every boss's **Cleanse** when she's carrying bleed, venom, poison or burn.
-    - **The brood:** after every 2 or 3 of her attacks (rolled each time), she **hatches 2 spiderlings** instead of
-      attacking. At most `BROOD_MAX` 4 on the field at once (she hatches only enough to reach it).
-    - **Spiderlings:** small, fast melee biters (`BROOD_HP` about a tenth of a Minotaur's health each); every
-      spiderling acts each round, after her.
-    - **Each spiderling attack that lands heals her `BROOD_HEAL` 1.5% of her max HP.** With 4 out, that's 6% a round,
-      so leaving the brood alone lets her outheal you: kill them, or burst her down.
-    - **She falls, the fight's won** (the brood scatters).
-    - **Her HP:** `BOSS_TOUGHER` hp ×2 on a Minotaur-sized body ("a lot of HP"), damage ×1 (the brood and the poison
-      bring the damage). Lv 26 (the Warden was 25).
-    - To be set by sim (tests/bossSim.test.ts), as the Hydra and the Minotaur were: aim for about half of five Epics
-      in Epic gear, Lv 24, beating her, harder than the Minotaur.
-  - **The dungeon** (🧪, Claude's proposal):
-    - **The Abyss becomes walkable** (it's Speed Scroll only today): the Deep Labyrinth's walked layout, as the
-      Minotaur's, the Brood Mother waiting at the top as the Hydra does.
-    - **Foes Lv 18–28 by depth** (15–26 now, the same as the Minotaur's), every piece of their gear a rarity up, as now.
-    - **Only patrols:** every den and every brute's room is a pack (`PACK_SHARE` 1 for the Abyss, 0.45 now) that walks
-      about as one. ❓ Mixed-race patrols (Claude's suggestion, for the user's "resistant to a lot of different races"):
-      in the Abyss a patrol's members are picked from every species, **no two of one race**, instead of the themed
-      packs (Forest Watch, Restless Dead…).
-    - ❓ Mini bosses (the "?" rooms'), the card witch, the merchant and the librarian: kept as they are, or gone too?
-    - **Entry 750 gold** (500 now).
-    - **Golden chests:** a chest room golden 30% of the time (15% now), and a mini boss's chest golden 20% (10% now).
-    - **Her chest:** the Warden's (5 Epic or Legendary, one Legendary at least, all enchanted, 1,200–1,600 gold,
-      2 essence crystals); ❓ more, for a harder boss?
-  - **Art samples** (art/broodmother-samples, 6 PixelLab generations; the user picks one pair):
-    1. pale violet, glowing green venom veins, her brood riding on her back;
-    2. black, covered in white egg sacs, web on her legs;
-    3. red and black striped, a crown of horns, long curved fangs.
-    Each with a matching spiderling.
-  - **What building it takes** (none started):
-    - Hatching fighters in the middle of a fight: new in the battle engine. Today a boss's parts are all there
-      from the start.
-    - Her turn and the brood's in lib/combat/bossAi.ts, the heal from the brood's hits, and the boss stage showing
-      up to 5 foes.
-    - The Abyss walkable, its patrol-only rooms, and its fee and golden-chest numbers.
-    - Sims to set her numbers; her art cut and set up; then the user plays her.
-  - ❓ **The Warden's pack:** retired with the Abyss's Speed Scroll, or kept somewhere (a mini boss)?
-  - ❓ **Wounds coming home** (decision 15) was meant to start with the Abyss: part of this, or later?
+- ✅ **The Brood Mother** (the Abyss's boss; the user's spec, 2026-12-09; `BROOD` in lib/combat/bossAi.ts, `BROOD_PARTS`
+  in lib/creatures/bosses.ts; built 2026-12-09). Lv 26 (`BROOD_LEVEL`), no race; she took the Warden's pack's place (the
+  user: "retire it"; a run rolled before keeps its Warden). 5 against 5, as the Abyss is fought.
+  - **The user's design:** a spider with **a lot of HP**, who **spawns 2 spiders every 2–3 attacks**, **poisons**, and
+    **heals a little every time one of her babies attacks**.
+  - **She starts alone**, four spiderling slots hidden. Each round she cleanses (every boss's **Cleanse**, below), or, when
+    her count runs out, **hatches 2 spiderlings** in place of attacking (after every 2 or 3 of her attacks, rolled each
+    time: `HATCH_EVERY`); up to **4 out at once**, a killed one's slot hatching again. Otherwise she bites: **Venom Bite**
+    (poisons, 🧪 2% of max HP a round for 10 rounds) or **Leg Strike** (heavier), even odds, Leg Strike on one already poisoned.
+  - **Every spiderling out bites each round** (Brood Bite), and **each bite that lands heals her 🧪 0.5% of her max HP**
+    (`BROOD.HEAL`, `bossFeeds`). Tap her or any spiderling to aim (`BroodBody` in components/BossStage.tsx: her big, a
+    row of four fixed spots at her feet).
+  - **She falls, the brood scatters** and the fight's won (`bossFallen`).
+  - 🧪 Her numbers are Claude's, by sim (tests/bossSim.test.ts, 40 fights each, the hard AI, Epics and Legendaries at
+    Lv 26): her build is the Minotaur's at her level, the most HP of any boss as each is fought (1,878 to the Minotaur's
+    1,543), `BOSS_TOUGHER` ×1 (×2 was proposed: no party won a fight); spiderlings brittle (about 60 HP) with a light bite;
+    healing 0.5% a bite (1.5% was proposed: the party could never outdamage it). **In Epic gear the party wins about 15%;
+    in Legendary gear, 50%**, in about 50 rounds: she wants the Minotaur's loot first, and a few tries. Focusing her,
+    or clearing the brood first, made no real difference in sims (13–17% in Epic gear); people may play it better.
+  - **Her brood patrols the Abyss** (the user: "her brood being found throughout the dungeon too… they spawn alone and patrol,
+    sometimes as groups of 2"; lib/dungeon/brood.ts): 🧪 `BROOD_SHARE` 25% of its dens hold one spiderling, or (`BROOD_PAIR`
+    30%) two moving as one, fought together; they always walk. **Each bite of theirs that lands adds 1% to her max HP for
+    the boss fight** (the user), up to 🧪 +50% (`BROOD_GROWTH_MAX`; `DungeonRun.broodBites`, `broodGrowth`, `broodGrown`).
+  - Her chest is the Warden's (the user: "as is"), below. Art (the user's pick, 2026-12-09): sample 1 of
+    art/broodmother-samples, `creatures/brood_mother.png` and `brood_spiderling.png`, trimmed. /lab/brood (dev only)
+    shows her lair with 0–4 spiderlings out.
+- ✅ **The Abyss, walked** (the user, 2026-12-09): Dungeon Crawling (`CRAWLABLE`), the Deep Labyrinth's walked layout as the
+  Minotaur's; foes 🧪 **Lv 18–28** by depth (15–26 till then); **only patrols**: every den and brute's room with 2+ foes is
+  a creature pack (`PACK_SHARE` 1), the themed packs kept (the user: they lean to a few races each, so you need a diverse
+  team); mini bosses, the card witch, the merchant and the librarian stay (the user). **Entry 750 gold** (500 till then; the
+  user: "it should cost more", 🧪 the number). **Golden chests** more often (the user): 🧪 a chest room 30% (15%), a mini
+  boss's chest 20% (10%: `GOLDEN_CHEST_IN`).
+- ✅ **Wounds come home from the Abyss** (the user, 2026-12-09; decision 15's plan): its team comes home hurt
+  (`WOUNDS_HOME`, `freeHealing`), every other dungeon's at full health as ever (a creature that goes on another run comes
+  home from it whole). The healing pool holds any number (it always did) and heals 25% an hour; **a potion from the bag
+  can be given to a creature soaking there** (`drinkInPool`; app/pool). Old wounds were cleared once on the first load
+  after (`DungeonMeta.woundsKept`).
 - ✅ **Cleanse** (every boss; the user, 2026-11-23; `BOSS_CLEANSE` in lib/combat/bossAi.ts). Bleed, venom, poison and
   burns take a share of max HP a round whatever a boss's defences, and a boss can't leave the field to shake them
   off, so they beat every boss: in the 2026-11 audit's sims, parties with Obsidian Arrows, Rabid Bite or Choking Smog
@@ -369,7 +353,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   did). The Cyclops's first is also the Rugged Backpack; the Hydra, the Minotaur and the Warden drop a strongbox.
   🧪 Claude's numbers, the user's yes ("as long as the increased challenge is in line with the loot"):
 
-  | | Cyclops (as it was) | Hydra | Minotaur | Warden |
+  | | Cyclops (as it was) | Hydra | Minotaur | Warden (the Brood Mother's since 2026-12-09) |
   |---|---|---|---|---|
   | Weapons and armour | 3–5, any rarity (a scan's odds) | 4–5: Rare 65 / Epic 30 / Legendary 5 (a golden chest's), one at least Epic | 5: Epic 85 / Legendary 15 | 5: Epic 60 / Legendary 40, one Legendary |
   | Enchanted (Rare or better) | 10% | 25% | 50% | all |

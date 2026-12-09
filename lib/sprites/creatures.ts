@@ -180,3 +180,7 @@ export const fightSprite = (id: string, yours: boolean): Sprite | undefined =>
 // The Minotaur (its own labyrinth's boss; the user's pick of the samples, 2026-11-21: art/minotaur-samples/minotaur-1.png, trimmed).
 export const MINOTAUR_ART = "/sprites/creatures/minotaur.png";
 CREATURE_SPRITES.minotaur = withArt(["."], { src: MINOTAUR_ART, w: 116, h: 118 });
+// The Brood Mother and her spiderlings (the Abyss's boss; the user's pick of the samples, 2026-12-09: art/broodmother-samples
+// mother-1.png and brood-1.png, trimmed).
+CREATURE_SPRITES.brood_mother = withArt(["."], { src: "/sprites/creatures/brood_mother.png", w: 147, h: 119 });
+CREATURE_SPRITES.brood_spiderling = withArt(["."], { src: "/sprites/creatures/brood_spiderling.png", w: 60, h: 57 });

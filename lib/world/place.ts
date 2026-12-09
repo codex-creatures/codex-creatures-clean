@@ -1090,7 +1090,8 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
     }
     const end = map.nodes[spawnOf(parentOf(id))] ? (id === parentOf(id) ? 0 : 1) : undefined;
     startsFor(id, count, rng, end, "foe", (i) => r.enemies?.[i]?.creatureId, v >= 22 && !!r.pack).forEach((f, i) => {
-      const foe: FoeStart = { ...(f.walks ? { walks: true as const } : {}), wait: f.wait, ...(end !== undefined ? { end } : {}) };
+      // (The Brood Mother's spiderlings always patrol, the first too: brood.ts. No run made before them has any.)
+      const foe: FoeStart = { ...(f.walks || r.brood ? { walks: true as const } : {}), wait: f.wait, ...(end !== undefined ? { end } : {}) };
       placed.push({ id: `${id}:foe:${i}`, def: "foe", room: id, ...anchorOf(f), facing: f.facing, foe });
     });
   }

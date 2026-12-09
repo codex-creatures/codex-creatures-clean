@@ -7,7 +7,7 @@ import { buildFighter } from "../lib/combat/loadout";
 import { newWitchGame, guess, walkAway, remaining, drawNext, odds, sitDown, isSeated, DECK, MAX_CORRECT, type WitchGame } from "../lib/dungeon/witch";
 import { startRun, curse, illnessTick, illnessesOf, stabTarget, makeRoom, enemyLevel, ILLNESS_DAMAGE, ILLNESS_ACTIONS, DEEP_ROUTE } from "../lib/dungeon/run";
 import { rollMap, routeLength } from "../lib/dungeon/map";
-import { DUNGEONS, ABYSS_WARDEN_LEVEL, endRun } from "../lib/dungeon/run";
+import { DUNGEONS, ABYSS_WARDEN_LEVEL, BROOD_LEVEL, bossLevel, endRun } from "../lib/dungeon/run";
 
 describe("creature levels", () => {
   it("level 1 is only its rolls; level 15 is the species plus its rolls", () => {
@@ -141,7 +141,7 @@ describe("the Deep Labyrinth", () => {
     expect(boss.enemies).toBeUndefined();
     expect(makeRoom("boss", Math.random, 8, 1).boss).toBe("cyclops");
   });
-  it("the Abyss: the Deep Labyrinth's climb with higher levels and rarer gear, and the Warden's pack at the top", () => {
+  it("the Abyss: the Deep Labyrinth's climb with higher levels and rarer gear, and the Brood Mother at the top", () => {
     const rank = (r: string) => ["common", "uncommon", "rare", "epic", "legendary"].indexOf(r);
     expect(DUNGEONS[3].spec).toEqual(DUNGEONS[2].spec);
     for (const [i, [upTo, min, max]] of DUNGEONS[3].levels.entries()) {
@@ -155,12 +155,13 @@ describe("the Deep Labyrinth", () => {
       expect(rank(g3)).toBe(rank(g2) + 1);         // …a rarity up in gear
     }
     const den = makeRoom("easy", Math.random, 10, 3);
-    expect(den.enemies!.every((e) => (e.level ?? 0) >= 17)).toBe(true);
+    expect(den.enemies!.every((e) => (e.level ?? 0) >= 20)).toBe(true); // (Lv 18–28 since 2026-12-09)
+    // At the top since 2026-12-09: the Brood Mother (the Warden's pack retired; a run rolled before keeps it).
     const boss = makeRoom("boss", Math.random, 15, 3);
-    expect(boss.boss).toBeUndefined();
-    expect(boss.enemies!.map((e) => CREATURE_BY_ID[e.creatureId].rarity)).toEqual(["legendary", "epic", "epic", "epic", "epic"]); // (4 guards: 5v5)
-    expect(boss.enemies!.map((e) => e.level)).toEqual([ABYSS_WARDEN_LEVEL, ...Array(4).fill(ABYSS_WARDEN_LEVEL - 1)]);
-    expect(boss.enemies!.map((e) => e.gear[0].rarity)).toEqual(["epic", "rare", "rare", "rare", "rare"]);
+    expect(boss.boss).toBe("broodmother");
+    expect(boss.enemies).toBeUndefined();
+    expect(bossLevel(3)).toBe(BROOD_LEVEL);
+    expect(ABYSS_WARDEN_LEVEL).toBe(25); // (kept for runs from before)
   });
   it("counts Abyss runs apart from the other two", () => {
     const run = { ...startRun(["a"], ["a"], {}, 1, Math.random, 3), status: "cleared" as const };

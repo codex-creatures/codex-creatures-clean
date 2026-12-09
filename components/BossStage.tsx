@@ -10,11 +10,13 @@
 // - With more than one on the field (the hands, the Hydra's heads) you tap
 //   the one to hit. A Hydra's head that's down stays where it fell, with the
 //   rounds until it grows back; its poison cloud hangs over the lair.
+// - The Brood Mother (BroodBody) stands big with four spots for her spiderlings
+//   in a row at her feet, each filled as one hatches and empty again once it's killed.
 
 import type { BattleSide, GroundEffect } from "@/lib/combat/battle";
 import GroundEffects from "./GroundEffects";
 import { fieldOf } from "@/lib/combat/battle";
-import { CYCLOPS } from "@/lib/combat/bossAi";
+import { CYCLOPS, BROOD } from "@/lib/combat/bossAi";
 import { BOSS_PARTS_OF, HYDRA_PARTS } from "@/lib/creatures/bosses";
 import { HYDRA_HEADS, hydraSprite } from "@/lib/sprites/creatures";
 import PixelSprite, { creatureSprite } from "./PixelSprite";
@@ -28,8 +30,8 @@ type Scene = "split" | "eye" | null;
 // On a narrow screen each is also capped to a share of the screen's width
 // (MAX_W), so the boss and your creature both fit in the lair.
 // (The Hydra is drawn whole, by HydraBody below.)
-const SCALE: Record<string, number> = { cyclops: 3, cyclops_hand: 1.8, cyclops_eye: 2.4 };
-const MAX_W: Record<string, string> = { cyclops: "40cqw", cyclops_hand: "20cqw", cyclops_eye: "18cqw" };
+const SCALE: Record<string, number> = { cyclops: 3, cyclops_hand: 1.8, cyclops_eye: 2.4, brood_mother: 3, brood_spiderling: 1.2 };
+const MAX_W: Record<string, string> = { cyclops: "40cqw", cyclops_hand: "20cqw", cyclops_eye: "18cqw", brood_mother: "28cqw", brood_spiderling: "13cqw" };
 // Standing on a diagonal, as in a room (the user, 2026-11-04): the boss
 // further back in its lair, raised (BOSS_BACK) and drawn at BOSS_DEPTH of its
 // size; your creature near and low in front (BattleScreen passes it in).
@@ -103,6 +105,10 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
         <div style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "center", height: "100%", ...BOSS_SIDE }}>
           <HydraBody side={side} infos={infos} fx={fx} target={target} onTarget={aiming ? onTarget : undefined} reaction={reaction} float={float} />
         </div>
+      ) : kind === "broodmother" ? (
+        <div style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "center", height: "100%", ...BOSS_SIDE }}>
+          <BroodBody side={side} infos={infos} fx={fx} target={target} onTarget={aiming ? onTarget : undefined} reaction={reaction} float={float} />
+        </div>
       ) : (
       <div style={{ position: "relative", display: "flex", alignItems: "flex-end", justifyContent: "center", gap: "4%", height: "100%", ...BOSS_SIDE }}>
 
@@ -143,6 +149,48 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
       {/* (The user, 2026-11-21: say plainly what the lowered horns mean. Below the move's own note at the top.) */}
       {horns && <div className="boss-clue pixel-font" style={{ top: 46, fontSize: 13 }}>🐂 The Minotaur charges up a huge swing! Next round it fells whoever stands in front of it. Choose who that is.</div>}
       {clue && <div key={`clue-${fx!.id}`} className="boss-clue pixel-font">{clue}</div>}
+    </div>
+  );
+}
+
+// The Brood Mother: her name and health over her, big in the middle, and a row of four fixed spots at her feet for her
+// spiderlings (an empty spot keeps its room: nothing shifts as they hatch and die). Tap her or a spiderling to aim.
+function BroodBody({ side, infos, fx, target, onTarget, reaction, float }: {
+  side: BattleSide; infos?: MemberInfo[]; fx: Fx | null; target?: number; onTarget?: (index: number) => void;
+  reaction: (i: number) => string; float: (i: number) => ReturnType<typeof fighterFx>["float"];
+}) {
+  const t = side.team, m = BROOD.MOTHER, mother = t[m], down = mother.hp <= 0;
+  const aim = (i: number) => (onTarget && t[i].hp > 0 && !t[i].hidden ? () => onTarget(i) : undefined);
+  const glow = (i: number): React.CSSProperties | undefined => (onTarget && i === target && t[i].hp > 0 ? { filter: "drop-shadow(0 0 6px #ffd66e)" } : undefined);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "100%" }}>
+      <div onClick={aim(m)} role={aim(m) ? "button" : undefined} aria-label={aim(m) ? "Aim at the Brood Mother" : undefined}
+        style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", minHeight: 44, cursor: aim(m) ? "pointer" : undefined }}>
+        <FighterLabel f={mother} side={side.key} mi={infos?.[m]} />
+        <LingeringFloat float={float(m)} id={fx?.id} top={0} />
+        <div key={reaction(m) ? `r-${fx!.id}` : "r"} data-fx-spot={`B${m}`} className={down ? "boss-dead" : reaction(m)} style={{ marginTop: 4 }}>
+          <div className={down ? "" : "boss-breathe"} style={glow(m)}>
+            <PixelSprite sprite={creatureSprite("brood_mother")} scale={size("brood_mother")} style={fit("brood_mother")} />
+          </div>
+        </div>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${BROOD.SLOTS.length}, 1fr)`, width: "100%", gap: 2, marginTop: -6 }}>
+        {BROOD.SLOTS.map((i) => {
+          const f = t[i], out = !!f && !f.hidden && f.hp > 0;
+          return (
+            <div key={i} onClick={out ? aim(i) : undefined} role={out && aim(i) ? "button" : undefined} aria-label={out && aim(i) ? "Aim at this spiderling" : undefined}
+              style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center", minWidth: 0, minHeight: 44, visibility: out ? "visible" : "hidden", cursor: out && aim(i) ? "pointer" : undefined }}>
+              {f && <FighterLabel f={f} side={side.key} mi={infos?.[i]} />}
+              <LingeringFloat float={float(i)} id={fx?.id} top={0} />
+              <div key={reaction(i) ? `r-${fx!.id}` : "r"} data-fx-spot={`B${i}`} className={reaction(i)}>
+                <div className="boss-scuttle" style={glow(i)}>
+                  <PixelSprite sprite={creatureSprite("brood_spiderling")} scale={size("brood_spiderling")} style={fit("brood_spiderling")} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

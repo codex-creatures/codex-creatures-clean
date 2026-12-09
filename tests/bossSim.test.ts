@@ -19,6 +19,7 @@ const CASES: { kind: BossKind; dungeon: 1 | 2 | 3 | 4; size: number; rarity: Rar
   { kind: "cyclops", dungeon: 1, size: 3, rarity: ["rare"], gear: "rare" },
   { kind: "hydra", dungeon: 2, size: 3, rarity: ["epic", "rare"], gear: "epic" },
   { kind: "minotaur", dungeon: 4, size: 5, rarity: ["epic"], gear: "epic" },
+  { kind: "broodmother", dungeon: 3, size: 5, rarity: ["epic"], gear: "epic" },
 ];
 const LEVEL = process.env.SIM_L ? Number(process.env.SIM_L) : undefined;
 const RARITY = process.env.SIM_R?.split(",") as Rarity[] | undefined;

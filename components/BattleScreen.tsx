@@ -210,6 +210,7 @@ function applyEvent(view: BattleState, e: BattleEvent) {
       const s = view.sides[e.side];
       for (const i of e.reveal ?? []) s.team[i].hidden = false;
       for (const i of e.gone ?? []) s.team[i].hp = 0;
+      for (const i of e.hide ?? []) s.team[i].hidden = true;
       s.active = e.active;
       s.partner = e.partner;
       break;

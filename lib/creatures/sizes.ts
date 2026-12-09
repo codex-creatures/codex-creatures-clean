@@ -17,13 +17,13 @@ export const SIZE_HEIGHT: Record<CreatureSize, number> = { 1: 0.25, 2: 0.42, 3: 
 const BY_SIZE: Record<CreatureSize, string[]> = {
   1: ["dust_sprite", "gleamling", "flicker_wisp", "labyrinth_sprite", "cyclops_hand"],
   2: ["cave_bat", "gutsnout", "moss_wolf", "plague_rat", "rattlebones", "skinwing", "amber_wasp",
-    "flame_imp", "gloom_gnome", "mole_hag", "rotgut_fly", "rust_beetle", "klutz", "cyclops_eye", "glob"],
+    "flame_imp", "gloom_gnome", "mole_hag", "rotgut_fly", "rust_beetle", "klutz", "cyclops_eye", "glob", "brood_spiderling"],
   3: ["grub_keeper", "leafblade_scout", "thicket_archer", "shambler", "bellow_toad", "cinder_husk", "deep_angler", "veilstalker", "tribal_marksman",
     "dreadpox", "mr_shadows", "swamp_witch", "the_watcher", "hollow_matriarch", "storm_phoenix", "sylvaran",
     "hydra_fang", "hydra_hex", "hydra_spitter"],
   4: ["baby_cyclops", "crystalback", "dustwraith", "gravewarden", "hexed_puppet", "tunnel_wyrm", "mazziki",
     "thunderhead", "void_serpent", "dire_wolf"],
-  5: ["aurelius", "crystal_golem", "ironhide", "pale_rider", "cyclops", "minotaur", "troglodyte_brute"],
+  5: ["aurelius", "crystal_golem", "ironhide", "pale_rider", "cyclops", "minotaur", "troglodyte_brute", "brood_mother"],
 };
 
 export const CREATURE_SIZE: Record<string, CreatureSize> = Object.fromEntries(
