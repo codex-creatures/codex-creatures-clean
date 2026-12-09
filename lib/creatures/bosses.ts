@@ -69,7 +69,7 @@ const SPIDERLING: Part = { id: "brood_spiderling", name: "Spiderling", label: "B
 export const BROOD_PARTS: Part[] = [
   { id: "brood_mother", name: "Brood Mother", label: "Boss · Melee Brute", weaponName: "Venom fangs", armorName: "Chitin plate",
     weapon: { melee: 40 }, armor: { mDef: 90, rDef: 90, magDef: 80, agility: 85 } },
-  SPIDERLING, SPIDERLING, SPIDERLING, SPIDERLING,
+  SPIDERLING, SPIDERLING, SPIDERLING, SPIDERLING, SPIDERLING, SPIDERLING, // (six in all: the user, 2026-12-10)
 ];
 
 export const BOSS_TOUGHER: Record<BossKind, { hp: number; damage: number }> = {

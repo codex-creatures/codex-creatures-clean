@@ -92,7 +92,9 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
       {ignite && <div className="boss-cloud-fire" />}
 
       <div className="boss-floor" />
-      <GroundEffects ground={ground} at={{ left: "66%", width: "58%", bottom: `calc(${BOSS_BACK} - 8%)`, zIndex: 0 }} />
+      <GroundEffects ground={ground?.filter((g) => g.kind !== "silk")} at={{ left: "66%", width: "58%", bottom: `calc(${BOSS_BACK} - 8%)`, zIndex: 0 }} />
+      {/* The Brood Mother's silk: over the whole floor, yours too. */}
+      <GroundEffects ground={ground?.filter((g) => g.kind === "silk")} at={{ left: "50%", width: "100%", bottom: 0, zIndex: 0 }} />
       {/* The body topples as its hands tear free. */}
       {scene === "split" && (
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "flex-end", justifyContent: "center", ...BOSS_SIDE }}>
@@ -153,8 +155,8 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
   );
 }
 
-// The Brood Mother: her name and health over her, big in the middle, and a row of four fixed spots at her feet for her
-// spiderlings (an empty spot keeps its room: nothing shifts as they hatch and die). Tap her or a spiderling to aim.
+// The Brood Mother: her name and health over her, big in the middle, and six fixed spots at her feet for her spiderlings,
+// two rows of three (an empty spot keeps its room: nothing shifts as they come out and die). Tap her or a spiderling to aim.
 function BroodBody({ side, infos, fx, target, onTarget, reaction, float }: {
   side: BattleSide; infos?: MemberInfo[]; fx: Fx | null; target?: number; onTarget?: (index: number) => void;
   reaction: (i: number) => string; float: (i: number) => ReturnType<typeof fighterFx>["float"];
@@ -174,7 +176,7 @@ function BroodBody({ side, infos, fx, target, onTarget, reaction, float }: {
           </div>
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(${BROOD.SLOTS.length}, 1fr)`, width: "100%", gap: 2, marginTop: -6 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", width: "100%", gap: 2, marginTop: -6 }}>
         {BROOD.SLOTS.map((i) => {
           const f = t[i], out = !!f && !f.hidden && f.hp > 0;
           return (

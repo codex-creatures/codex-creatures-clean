@@ -256,6 +256,11 @@ body {
 .ground-cloud { position: absolute; bottom: 4%; width: 44%; transform: translateX(-50%); pointer-events: none;
   display: flex; flex-direction: column; align-items: center; }
 .ground-cloud span { font-size: 11px; color: #c9a8e6; text-shadow: 0 1px 0 #000; }
+/* The Brood Mother's silk (bossAi.ts SILK): pale webbing over the floor, its rounds left on it. */
+.ground-silk { position: absolute; height: 30%; transform: translateX(-50%); pointer-events: none; display: flex; align-items: flex-end; justify-content: center;
+  background: repeating-linear-gradient(35deg, transparent 0 9px, rgba(235,235,225,0.22) 9px 10px), repeating-linear-gradient(-35deg, transparent 0 9px, rgba(235,235,225,0.22) 9px 10px);
+  mask-image: linear-gradient(to top, #000 40%, transparent); }
+.ground-silk span { font-size: 11px; color: #ecebe0; text-shadow: 0 1px 0 #000; margin-bottom: 2px; }
 .ground-caltrops { position: absolute; bottom: 9%; width: 34%; aspect-ratio: 5; transform: translateX(-50%); pointer-events: none; opacity: 0.9;
   background-image: radial-gradient(circle, #c9c5b8 0 1.5px, transparent 2px); background-size: 14px 9px; mask-image: radial-gradient(ellipse, #000 55%, transparent 72%); }
 /* The cloud set alight (Flame Spit): it flares orange as the shot lands, flickers, and burns out. */

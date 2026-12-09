@@ -1,10 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { createBattle, resolveRound, sendInReplacement, fieldOf, type BattleState } from "../lib/combat/battle";
 import { chooseAiAction, chooseAiReplacement } from "../lib/combat/thinkingAi";
-import { BROOD, broodOut } from "../lib/combat/bossAi";
+import { BROOD, SILK, broodOut, silkSide } from "../lib/combat/bossAi";
 import { bossTeam, BOSS_TOUGHER } from "../lib/creatures/bosses";
 import { buildFighter } from "../lib/combat/loadout";
-import { CREATURE_BY_ID as LIVE_BY_ID, PRE_V2_SPECIES } from "../lib/creatures/creatureData";
+import { CREATURE_BY_ID as LIVE_BY_ID, PRE_V2_SPECIES, MOVE_BY_NAME } from "../lib/creatures/creatureData";
 const CREATURE_BY_ID = { ...LIVE_BY_ID, ...PRE_V2_SPECIES };
 
 // The Brood Mother (the Abyss's boss; the user, 2026-12-09; lib/combat/bossAi.ts BROOD).
@@ -34,7 +34,7 @@ describe("the Brood Mother", () => {
     expect(tough[1].maxHp).toBe(her[1].maxHp);
   });
 
-  it("hatches two spiderlings after every 2 or 3 of her attacks, never more than four out at once", () => {
+  it("sends out two spiderlings after every 2 or 3 of her attacks, six in all", () => {
     const s = fight();
     let hatches = 0, attacksSince = 0, most = 0;
     for (let r = 0; r < 30 && !s.winner; r++) {
@@ -55,7 +55,7 @@ describe("the Brood Mother", () => {
     expect(most).toBe(BROOD.SLOTS.length);
   });
 
-  it("each spiderling bite that lands heals her a little (1.5% of her max HP)", () => {
+  it("each spiderling bite that lands heals her a little (BROOD.HEAL of her max HP)", () => {
     const s = fight();
     for (let r = 0; r < 10 && broodOut(B(s)).length === 0; r++) resolveRound(s, { A: slash, B: pass });
     expect(broodOut(B(s)).length).toBeGreaterThan(0);
@@ -179,4 +179,55 @@ describe("the Brood Mother's Web Snare (the user, 2026-12-09)", () => {
     expect(snares).toBeGreaterThan(0);
     expect([...lengths].every((n) => n >= 0 && n <= 2)).toBe(true);
   }, 60_000);
+
+  // (The user, 2026-12-10.)
+  const sweeper = (hp = 50000) => ({ ...hero(hp), skills: ["Slash", "Fissure", "Firebolt", "Blood Sacrifice"].map((n) => MOVE_BY_NAME[n]) });
+  const swept = () => createBattle([sweeper(), sweeper(), sweeper(), sweeper(), sweeper()], bossTeam("broodmother", 26), {}, "broodmother");
+  const bringOut = (s: BattleState, slots: number[], hp = 1) => {
+    for (const i of slots) Object.assign(B(s).team[i], { hidden: false, hp, statuses: [] });
+    B(s).boss!.spent = [...(B(s).boss!.spent ?? []), ...slots];
+  };
+
+  it("once all six have come out, no more come", () => {
+    const s = fight();
+    bringOut(s, [...BROOD.SLOTS], 0);
+    for (const i of BROOD.SLOTS) B(s).team[i].hidden = true; // (all six out and killed)
+    B(s).boss!.hatchIn = 0;
+    for (let r = 0; r < 8; r++) resolveRound(s, { A: slash, B: pass });
+    expect(broodOut(B(s))).toEqual([]);
+    expect(s.log.some((e) => e.type === "effect" && e.side === "B" && e.text === "scuttles out!")).toBe(false);
+  });
+
+  it("a spiderling killed bursts on your creature in front, more for each that bursts in the same round", () => {
+    const s = swept();
+    bringOut(s, [1, 2, 3]);
+    B(s).boss!.hatchIn = 9;
+    const me = s.sides.A.team[s.sides.A.active], from = s.log.length;
+    resolveRound(s, { A: { kind: "attack", skillName: "Fissure" }, B: pass });
+    const bursts = s.log.slice(from).filter((e) => e.type === "effect" && e.side === "A" && e.kind === "burst");
+    expect(bursts.map((e) => (e.type === "effect" ? e.damage : 0))).toEqual([1, 2, 3].map((n) => Math.round(me.maxHp * BROOD.BURST * n)));
+  });
+
+  it("spreads silk when something lies on the floor: it wipes it, and nothing else can be laid while it's there", () => {
+    const s = swept();
+    B(s).boss!.hatchIn = 9;
+    resolveRound(s, { A: { kind: "attack", skillName: "Blood Sacrifice" }, B: pass });
+    for (let r = 0; r < 3 && !silkSide(s); r++) resolveRound(s, { A: slash, B: pass });
+    expect(silkSide(s)).toBe("B");
+    expect([...(s.sides.A.ground ?? []), ...(B(s).ground ?? [])].map((g) => g.kind)).toEqual(["silk"]);
+    s.sides.A.team[s.sides.A.active].energy = 100;
+    resolveRound(s, { A: { kind: "attack", skillName: "Blood Sacrifice" }, B: pass });
+    expect(B(s).ground?.some((g) => g.kind === "blood")).toBeFalsy();
+  });
+
+  it("under silk your creature is slowed and she is quickened; a fire move burns it off", async () => {
+    const { silkPace } = await import("../lib/combat/bossAi");
+    const s = swept();
+    B(s).ground = [{ kind: "silk", move: "Spread Silk", rounds: SILK.ROUNDS }];
+    expect(silkPace(s, "A")).toBe(SILK.SLOW);
+    expect(silkPace(s, "B")).toBe(SILK.QUICK);
+    resolveRound(s, { A: { kind: "attack", skillName: "Firebolt" }, B: pass });
+    expect(silkSide(s)).toBeUndefined();
+    expect(silkPace(s, "A")).toBe(1);
+  });
 });

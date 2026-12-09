@@ -33,7 +33,7 @@ import {
 } from "./engine";
 import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
-import { bossActions, bossEndOfRound, bossFallen, bossFeeds, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, type BossKind, type BossState } from "./bossAi";
+import { bossActions, bossEndOfRound, bossFallen, bossFeeds, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, broodBurst, burnsSilk, silkPace, silkSide, BROOD, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
 import { ABSORBENT_MULT, SPIKED_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
   type SoulStoneKey } from "../creatures/soulStones";
@@ -116,13 +116,23 @@ export type GroundEffect =
   | { kind: "blood"; move: string; by: number; count: number; tick: number; entry: number; entries: number; burst: number; leech: number }
   | { kind: "cloud"; move: string; rounds: number; tick: number; tailMin: number; tailMax: number; boost?: number; onEntry?: boolean }
   | { kind: "caltrops"; move: string; entry: number }
-  | { kind: "gore"; move: string; rounds: number; amp: number };
+  | { kind: "gore"; move: string; rounds: number; amp: number }
+  | { kind: "silk"; move: string; rounds: number }; // the Brood Mother's Spread Silk (bossAi.ts SILK)
 export const CLOUD_BLOOD_BOOST = 0.5;
 type BloodPool = Extract<GroundEffect, { kind: "blood" }>;
 type GroundKind = GroundEffect["kind"];
 const groundOf = <K extends GroundKind>(s: BattleSide, kind: K) => s.ground?.find((g): g is Extract<GroundEffect, { kind: K }> => g.kind === kind);
 const clearGround = (s: BattleSide, kinds: GroundKind[]) => { s.ground = (s.ground ?? []).filter((g) => !kinds.includes(g.kind)); };
+const ALL_GROUND: GroundKind[] = ["blood", "cloud", "caltrops", "gore", "silk"];
 function layGround(state: BattleState, key: SideKey, g: GroundEffect) {
+  // Silk wipes whatever lies on the floor, either side, and nothing else can be laid on it (bossAi.ts SILK).
+  const silk = silkSide(state);
+  if (g.kind === "silk") for (const k of ["A", "B"] as SideKey[]) clearGroundLogged(state, k, ALL_GROUND);
+  else if (silk) {
+    const m = state.sides[silk].team[BROOD.MOTHER];
+    state.log.push({ type: "effect", side: silk, index: BROOD.MOTHER, name: m.name, text: "'s silk smothers it: nothing can lie on the floor", hp: m.hp, statuses: m.statuses.map((x) => ({ ...x })), kind: "ability" });
+    return;
+  }
   const s = state.sides[key];
   clearGround(s, [g.kind]);
   s.ground = [...(s.ground ?? []), g];
@@ -598,7 +608,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
   const attackers = turns
     .map((t) => {
       const actor = state.sides[t.key].team[t.index];
-      return { ...t, actor, agil: turnAgility(actor, t.action), first: pounces(actor, t.action) };
+      return { ...t, actor, agil: turnAgility(actor, t.action) * silkPace(state, t.key), first: pounces(actor, t.action) }; // (the Brood Mother's silk)
     })
     .sort((x, y) => (y.first - x.first) || (y.agil - x.agil) || (Math.random() - 0.5));
 
@@ -734,6 +744,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "self" });
       state.log.push(...(bossMove?.events ?? []));
       if (bossMove?.cloud) { layGround(state, other(key), bossMove.cloud); cloudPoison(state, other(key), state.sides[other(key)].active); }
+      if (bossMove?.silk) layGround(state, key, bossMove.silk);
       continue;
     }
 
@@ -898,6 +909,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         evaded: evaded || undefined, venom, pounced: pounced || undefined, ignited: burnt ? true : undefined, sealed, soaked, braced: brace ? true : undefined };
       const hitAt = state.log.length;
       state.log.push(hit);
+      // A fire move sets the Brood Mother's silk alight: it burns away (bossAi.ts SILK).
+      const silk = silkSide(state);
+      if (silk && burnsSilk(skill)) {
+        clearGroundLogged(state, silk, ["silk"]);
+        state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: "sets the silk alight: it burns away", hp: actor.hp, statuses: actor.statuses.map((x) => ({ ...x })), kind: "ability" });
+      }
       let burntOut = false; // (the burst below already knocked it out)
       // Emulate: the cloud goes up in flames, one more tick of it as fire (so Toxic too). The cloud is cleared
       // only now, after the hit, so a fight on screen shows the cloud still there as the shot lands, then gone as its fire hits.
@@ -1323,11 +1340,23 @@ function knockedOut(state: BattleState, key: SideKey, index: number) {
     state.log.push({ type: "faint", side: key, name: f.name });
     for (const i of fieldOf(state.sides[other(key)])) victorious(state, other(key), i);
     if (state.sides[key].boss) state.log.push(...bossFallen(state, key, index)); // (the Brood Mother's brood scatters with her)
+    const burst = state.sides[key].boss ? broodBurst(state, key, index) : 0;
+    if (burst) spiderBurst(state, other(key), burst);
     return;
   }
   f.hp = Math.max(1, Math.round(f.maxHp * (corpse.hp ?? 0.5)));
   f.statuses = f.statuses.filter((s) => s !== corpse);
   state.log.push({ type: "effect", side: key, index, name: f.name, text: `rises again with ${f.hp} HP!`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "revive" });
+}
+
+// A spiderling bursts as it dies (bossAi.ts BROOD.BURST): side `key`'s creature in front takes BURST × n of its max HP.
+function spiderBurst(state: BattleState, key: SideKey, n: number) {
+  const s = state.sides[key], f = s.team[s.active];
+  if (!f || f.hp <= 0 || f.hidden) return;
+  const damage = Math.min(f.hp, Math.max(1, Math.round(f.maxHp * BROOD.BURST * n)));
+  f.hp -= damage;
+  state.log.push({ type: "effect", side: key, index: s.active, name: f.name, text: `is splashed as the spiderling bursts (${damage} damage${n > 1 ? `, ×${n}` : ""})`, hp: f.hp, statuses: f.statuses.map((x) => ({ ...x })), kind: "burst", damage });
+  if (f.hp <= 0) knockedOut(state, key, s.active);
 }
 
 // The blood under side `key` takes share of creature `index`'s max HP (not
