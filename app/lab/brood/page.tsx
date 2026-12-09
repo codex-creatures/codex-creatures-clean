@@ -39,7 +39,7 @@ function BroodLab() {
   const [owned, setOwned] = useState<OwnedCreature[]>(() => ownedOf(slotId));
   const [mine, setMine] = useState<string[]>(() => owned.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id));
   const pickSlot = (id: string) => { const o = ownedOf(id); setSlotId(id); setOwned(o); setMine(o.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id)); };
-  const [who, setWho] = useState<"mine" | "test">(owned.length ? "mine" : "test");
+  const [who, setWho] = useState<"mine" | "test">(owned.length || (slots?.slots.length ?? 0) > 1 ? "mine" : "test");
   const [growth, setGrowth] = useState(0);
   const toggle = (id: string) => setMine((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < TEAM ? [...m, id] : m));
   const start = () => {
@@ -73,15 +73,18 @@ function BroodLab() {
         her quickened, nothing else on the floor; fire burns it off), and heals from every spiderling bite. Nothing is saved.
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-        <button style={BTN(who === "mine")} disabled={!owned.length} onClick={() => setWho("mine")}>Your creatures</button>
+        <button style={BTN(who === "mine")} disabled={!owned.length && (slots?.slots.length ?? 0) < 2} onClick={() => setWho("mine")}>Your creatures</button>
         <button style={BTN(who === "test")} onClick={() => setWho("test")}>A test party</button>
       </div>
-      {who === "mine" && slots && slots.slots.length > 1 && (
+      {/* (Always shown: the saves on this device and address; another device's saves aren't here.) */}
+      {who === "mine" && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
           <span style={{ fontSize: 13, color: "#aaa" }}>From save:</span>
-          {slots.slots.map((sl) => <button key={sl.id} style={BTN(slotId === sl.id)} onClick={() => pickSlot(sl.id)}>{sl.name}</button>)}
+          {slots?.slots.map((sl) => <button key={sl.id} style={BTN(slotId === sl.id)} onClick={() => pickSlot(sl.id)}>{sl.name}{sl.id === slots.active ? " (playing)" : ""}</button>)}
+          {(slots?.slots.length ?? 0) < 2 && <span style={{ fontSize: 12, color: "#888" }}>Only one save on this device and address: saves on another device or address aren&apos;t here.</span>}
         </div>
       )}
+      {who === "mine" && owned.length === 0 && <p style={{ fontSize: 13, color: "#aaa" }}>No creatures in this save.</p>}
       {who === "mine" ? (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: 6, marginBottom: 10 }}>
           {owned.map((c) => (
