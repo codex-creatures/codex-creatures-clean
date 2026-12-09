@@ -28,7 +28,7 @@ export const CHALLENGE_DAYS = 2;
 // The bosses it can name, easiest first (the Minotaur is dungeon 4, the Abyss 3).
 export type ChallengeBoss = 1 | 2 | 4 | 3;
 export const CHALLENGE_BOSSES: ChallengeBoss[] = [1, 2, 4, 3];
-export const BOSS_NAMES: Record<ChallengeBoss, string> = { 1: "the Cyclops", 2: "the Hydra", 4: "the Minotaur", 3: "the Abyss" };
+export const BOSS_NAMES: Record<ChallengeBoss, string> = { 1: "the Cyclops", 2: "the Hydra", 4: "the Minotaur", 3: "the Brood Mother" };
 
 export type Quirk = { kind: "race"; race: RaceV2 } | { kind: "clean" } | { kind: "rarity"; top: Rarity };
 export type Challenge = { dungeon: ChallengeBoss; quirk: Quirk };

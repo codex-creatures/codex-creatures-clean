@@ -96,7 +96,7 @@ export const KLUTZ_DESTS: Record<KlutzDest, { name: string; best: Rarity; levels
   0: { name: "The Encampment", best: "rare", levelsUp: 0, firstStrike: 0.1, lift: 0 },
   1: { name: "The Cyclops", best: "epic", levelsUp: 1, firstStrike: 0.2, lift: 0 },
   2: { name: "The Hydra", best: "legendary", levelsUp: 2, firstStrike: 0.3, lift: 0 },
-  3: { name: "The Abyss", best: "legendary", levelsUp: 3, firstStrike: 0.4, lift: 0.3 }, // lift: a roll goes up a rarity this often
+  3: { name: "The Brood Mother", best: "legendary", levelsUp: 3, firstStrike: 0.4, lift: 0.3 }, // lift: a roll goes up a rarity this often
 };
 // What sending him costs: your own entry fee (the user, 2026-11-21: it was half); the Encampment always free.
 export const destCost = (d: KlutzDest) => (d === 0 ? 0 : ENTRY_FEES[d]);

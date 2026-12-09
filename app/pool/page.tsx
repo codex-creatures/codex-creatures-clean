@@ -60,7 +60,7 @@ export default function PoolPage() {
           <b> {Math.round(level.healPerHour * 100)}% of their health an hour</b>. Upgrades to the pool will come later.
         </p>
         {/* (The user, 2026-11-20: no testing label; it stays like this a while.) */}
-        {HEAL_AT_HOME && <p style={{ fontSize: 13, color: "#c8c4b8", margin: "6px 0 0" }}>Your creatures come home at full health, except from the Abyss: its wounds heal here. Give them a potion to speed it up.</p>}
+        {HEAL_AT_HOME && <p style={{ fontSize: 13, color: "#c8c4b8", margin: "6px 0 0" }}>Your creatures come home at full health, except from the Brood Mother: wounds from there heal here. Give them a potion to speed it up.</p>}
       </div>
 
       {klutz.kind === "healing" && (

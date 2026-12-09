@@ -155,3 +155,28 @@ describe("the Abyss, walked (2026-12-09)", () => {
     expect(broodBitesIn([bite("Spiderling", "B"), bite("Spiderling", "B", true), bite("Spiderling", "B", false, 0), bite("Moss Wolf", "B"), bite("Spiderling", "A")])).toBe(1);
   });
 });
+
+describe("the Brood Mother's Web Snare (the user, 2026-12-09)", () => {
+  it("now and then snares your creature: it can't swap out for 1 to 3 rounds", async () => {
+    const { isValidAction } = await import("../lib/combat/battle");
+    const lengths = new Set<number>();
+    let snares = 0;
+    for (let k = 0; k < 40 && lengths.size < 3; k++) {
+      const s = fight();
+      for (let r = 0; r < 15 && !s.winner; r++) {
+        const from = s.log.length;
+        resolveRound(s, { A: slash, B: pass });
+        const snare = s.log.slice(from).find((e) => e.type === "attack" && e.side === "B" && e.skill.name === "Web Snare" && !e.missed);
+        if (!snare) continue;
+        snares++;
+        const me = s.sides.A.team[s.sides.A.active], seal = me.statuses.find((x) => x.id === "seal");
+        expect(seal).toBeDefined();
+        lengths.add(seal!.rounds - 1); // (it ticks once at the end of the round it lands)
+        expect(isValidAction(s, "A", { kind: "swap", to: (s.sides.A.active + 1) % 5 })).toBe(false);
+        break;
+      }
+    }
+    expect(snares).toBeGreaterThan(0);
+    expect([...lengths].every((n) => n >= 0 && n <= 2)).toBe(true);
+  }, 60_000);
+});

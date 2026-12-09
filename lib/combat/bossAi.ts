@@ -99,6 +99,7 @@ export const BROOD = {
   HATCH_COUNT: 2,
   HEAL: 0.005,         // (1.5% at first: by sim, the party could never outdamage her healing, 2026-12-09)
   VENOM_CHANCE: 0.5,   // Venom Bite vs Leg Strike (Leg Strike when the target's already poisoned)
+  SNARE_CHANCE: 0.3,   // Web Snare (off cooldown, on a creature not already snared) in place of a bite (the user's move, 2026-12-09)
 };
 const rollHatch = () => BROOD.HATCH_EVERY[0] + Math.floor(Math.random() * (BROOD.HATCH_EVERY[1] - BROOD.HATCH_EVERY[0] + 1));
 // The spiderlings out now (hatched and standing).
@@ -209,12 +210,13 @@ function broodTurn(state: BattleState, key: SideKey, side: BattleSide): { index:
   const mother = side.team[BROOD.MOTHER];
   if (mother.hp > 0) {
     const foe = state.sides[key === "A" ? "B" : "A"], target = foe.team[foe.active];
-    const poisoned = target?.statuses.some((s) => s.id === "poison");
+    const poisoned = target?.statuses.some((s) => s.id === "poison"), snared = target?.statuses.some((s) => s.id === "seal");
     if (cleanses(side, mother)) out.push({ index: BROOD.MOTHER, action: attack(BOSS_CLEANSE.move) });
     else if ((boss.hatchIn ?? 0) <= 0 && broodOut(side).length < BROOD.SLOTS.length && canUse(mother, "Hatch Brood")) out.push({ index: BROOD.MOTHER, action: attack("Hatch Brood") });
     else {
       boss.hatchIn = (boss.hatchIn ?? rollHatch()) - 1;
-      out.push({ index: BROOD.MOTHER, action: !poisoned && Math.random() < BROOD.VENOM_CHANCE ? firstAffordable(mother, "Venom Bite", "Leg Strike") : firstAffordable(mother, "Leg Strike", "Venom Bite") });
+      if (!snared && canUse(mother, "Web Snare") && Math.random() < BROOD.SNARE_CHANCE) out.push({ index: BROOD.MOTHER, action: attack("Web Snare") });
+      else out.push({ index: BROOD.MOTHER, action: !poisoned && Math.random() < BROOD.VENOM_CHANCE ? firstAffordable(mother, "Venom Bite", "Leg Strike") : firstAffordable(mother, "Leg Strike", "Venom Bite") });
     }
   }
   for (const i of broodOut(side)) out.push({ index: i, action: firstAffordable(side.team[i], "Brood Bite") });

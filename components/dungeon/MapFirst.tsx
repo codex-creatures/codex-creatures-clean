@@ -2,7 +2,7 @@
 // components/dungeon/MapFirst.tsx
 // At the entrance: one good look at the map before you go in. Moved out of app/dungeon/page.tsx as it was.
 
-import { nextRooms, fightingTeam, type DungeonRun } from "@/lib/dungeon/run";
+import { nextRooms, fightingTeam, dungeonOf, type DungeonRun } from "@/lib/dungeon/run";
 import { type OwnedCreature } from "@/components/BattleScreen";
 import DungeonMapView from "@/components/DungeonMapView";
 import { WalkFirstMap } from "@/components/WalkParts";
@@ -31,7 +31,7 @@ export default function MapFirst({ run, byId, onTeam, onStep, onEnter }: {
           </ul>
         </Help>
       </div>
-      {run.walk ? <WalkFirstMap walk={run.walk} map={run.map} /> : <DungeonMapView run={run} onEnter={firstRooms ? onEnter : undefined} />}
+      {run.walk ? <WalkFirstMap walk={run.walk} map={run.map} dungeon={dungeonOf(run)} /> : <DungeonMapView run={run} onEnter={firstRooms ? onEnter : undefined} />}
       <button className="pixel-btn" onClick={onStep} disabled={!ready} style={{ marginTop: 12, width: "100%", fontSize: 18, padding: "10px 0" }}>
         Enter
       </button>

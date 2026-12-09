@@ -207,7 +207,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
       {!scroll && <Stick onPush={W.push} />}
       {W.warming && !scroll && <Warmth team={team} warming={W.warming} />}
       {scroll && <WalkScroll map={play.map} layout={W.layout} plan={plan} known={sim.known} trail={sim.trail} progress={W.progress} cuts={sim.cuts}
-        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} locked={W.sealed} goal={goal} onClose={onScrollClose}
+        been={been} here={roomAt(plan, sim.me)} at={sim.me} cleared={cleared} lit={lit} seen={seen} locked={W.sealed} goal={goal} onClose={onScrollClose} dungeon={play.dungeon}
         people={tracked(play.walk.tracking, sim, W.layout, W.live, W.progress, play.room)} />}
     </div>
   );

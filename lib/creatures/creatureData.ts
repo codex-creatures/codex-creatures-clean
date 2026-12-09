@@ -55,7 +55,7 @@ export type MoveEffect =
   | { kind: "corpsify"; reviveHp: number }    // self: knocked out before the end of next round → back with this share of HP
   | { kind: "barrage" }                       // hits every enemy on the field
   // Special moves (SPECIAL_MOVES):
-  | { kind: "seal"; rounds: number; chance: number; extraChance?: number } // the target can't swap out for some rounds (extraChance: one round more)
+  | { kind: "seal"; rounds: number; chance: number; extraChance?: number; maxRounds?: number } // the target can't swap out for some rounds (extraChance: one round more; maxRounds: rounds to maxRounds, each as likely)
   | { kind: "meditate"; energy: number }      // self: extra energy back
   | { kind: "blessing"; heal: number }        // self: next round, after the attacks, whoever is on the field heals this share of max HP
   | { kind: "soak"; cut: number }             // the target's defences drop by this share until it leaves the field
@@ -375,6 +375,9 @@ export const BOSS_MOVES: Skill[] = [
   { name: "Venom Bite",    damage: 16, energyCost: 30, type: "melee",  dmgType: "pierce", effect: { kind: "poison", chance: 1, tick: 0.02, minRounds: 10, maxRounds: 10 },
     desc: "A bite that poisons: 2% of max HP a round for 10 rounds." },
   { name: "Leg Strike",    damage: 22, energyCost: 40, type: "melee",  dmgType: "force" },
+  // (The user, 2026-12-09: "a special attack which snares the creature preventing it from swapping for 1-3 turns".)
+  { name: "Web Snare",     damage: 12, energyCost: 35, type: "ranged", dmgType: "pierce", effect: { kind: "seal", rounds: 1, maxRounds: 3, chance: 1 }, cooldown: 4,
+    desc: "A sticky web: a light hit, and the creature hit can't swap out for 1 to 3 rounds." },
   { name: "Hatch Brood",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
     desc: "Two spiderlings hatch and join the fight (four at most at once). Every bite of theirs that lands heals her." },
   { name: "Brood Bite",    damage: 10, energyCost: 20, type: "melee",  dmgType: "pierce",
@@ -538,7 +541,7 @@ const BOSS_PARTS_RAW: CreatureTemplate[] = [
     flavour: "Bull-headed and walls-high, it knows every turn of its maze. When it lowers its horns, someone falls." },
   // The Brood Mother (the Abyss's boss; the user, 2026-12-09): one huge spider, hatching her brood as she fights.
   { id: "brood_mother", name: "Brood Mother", rarity: "legendary", baseHp: 750, boss: true, cls: "melee", proficiency: NO_PROF,
-    skills: bossMoves("Venom Bite", "Leg Strike", "Hatch Brood", "Cleanse"),
+    skills: bossMoves("Venom Bite", "Leg Strike", "Web Snare", "Hatch Brood", "Cleanse"),
     flavour: "Her egg sac glows with venom, and her young ride on her back. Every bite of theirs feeds her." },
   { id: "brood_spiderling", name: "Spiderling", rarity: "rare", baseHp: 24, boss: true, cls: "melee", proficiency: NO_PROF,
     skills: bossMoves("Brood Bite"),

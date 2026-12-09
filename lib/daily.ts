@@ -75,7 +75,7 @@ export const PRIMARY_QUESTS: DailyQuest[] = [
   { id: "camp",     name: "Camp raider",     task: "Beat the Encampment twice", event: "win:0", goal: 2, reward: "creature", pays: "A creature (up to Rare)" },
   { id: "hydra",    name: "Hydra hunter",    task: "Beat the Hydra",            event: "win:2", goal: 1, reward: "box",      loot: box("epic"), pays: `A box of ${DAILY_BOX} Rare+ gear, one at least Epic` },
   { id: "minotaur", name: "Bull by the horns", task: "Beat the Minotaur",       event: "win:4", goal: 1, reward: "box",      loot: box("epic", "epic"), pays: `A box of ${DAILY_BOX} Rare+ gear, two at least Epic` },
-  { id: "abyss",    name: "Into the Abyss",  task: "Beat the Abyss",            event: "win:3", goal: 1, reward: "box",      loot: box("legendary", "epic"), pays: `A box of ${DAILY_BOX} Rare+ gear, one Legendary and one at least Epic` },
+  { id: "abyss",    name: "Into the Nest",   task: "Beat the Brood Mother",          event: "win:3", goal: 1, reward: "box",      loot: box("legendary", "epic"), pays: `A box of ${DAILY_BOX} Rare+ gear, one Legendary and one at least Epic` },
 ];
 // The secondaries: something smaller.
 export const SECONDARY_QUESTS: DailyQuest[] = [

@@ -882,7 +882,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       // Seal: the target can't swap out for the next few rounds (+1: it ticks at the end of this one).
       let sealed: number | undefined;
       if (fx?.kind === "seal" && !missed && target.hp > 0 && Math.random() < fx.chance) {
-        sealed = fx.rounds + (fx.extraChance && Math.random() < fx.extraChance ? 1 : 0);
+        sealed = fx.maxRounds ? fx.rounds + Math.floor(Math.random() * (fx.maxRounds - fx.rounds + 1)) : fx.rounds + (fx.extraChance && Math.random() < fx.extraChance ? 1 : 0);
         target.statuses = [...target.statuses.filter((s) => s.id !== "seal"), { id: "seal", rounds: sealed + 1 }];
       }
       // Soak: defences down until it leaves the field (a new one replaces the old).

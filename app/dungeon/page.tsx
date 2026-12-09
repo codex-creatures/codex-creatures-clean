@@ -1824,7 +1824,7 @@ export default function DungeonPage() {
         <Sheet title={mapOpen === "pick" ? "🔮 Pick a room to look into" : mapOpen === "view" ? "📜 Your map" : mapOpen === "found" ? "📍 Your map: found them" : "🧨 Your map, by torchlight"} onClose={() => setMapOpen(null)}>
           {mapOpen === "pick" && <p style={{ fontSize: 13, color: MUTED, margin: "0 0 8px" }}>Tap any room: you&apos;ll see what&apos;s in it, and the rooms around it.</p>}
           {run.walk
-            ? <WalkMap key={mapOpen} walk={run.walk} map={run.map} here={runPosition(run)} been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)}
+            ? <WalkMap key={mapOpen} walk={run.walk} map={run.map} dungeon={dungeonOf(run)} here={runPosition(run)} been={run.path} cleared={run.cleared.filter((id) => walkRoom(run, id)?.done)}
               lit={run.lit} seen={run.seen} onPick={mapOpen === "pick" ? foresee : undefined} />
             : <DungeonMapView run={run} onPick={mapOpen === "pick" ? foresee : undefined} />}
         </Sheet>

@@ -2,8 +2,8 @@
 // components/DungeonHead.tsx
 // A dungeon as its boss's head in a medallion (the Labyrinth entrance's picker), wherever a dungeon is
 // named: Klutz's trips too (the user, 2026-11-27: "use the heads of each boss" in place of the emoji).
-// The Encampment's is the Baby Cyclops (the user, 2026-11-27: not the wolf); the Abyss's Warden is
-// different every time, so a shadow.
+// The Encampment's is the Baby Cyclops (the user, 2026-11-27: not the wolf). The Brood Mother's (2026-12-09; a shadowed
+// Warden before) is her own head picture, cut from her sprite (creatures/brood_mother_head.png).
 
 import type { DungeonId } from "@/lib/dungeon/run";
 import { MINOTAUR_ART } from "@/lib/sprites/creatures";
@@ -13,7 +13,7 @@ export const DUNGEON_HEAD: Record<DungeonId, { art: string; crop: string; shadow
   0: { art: "/sprites/creatures/baby_cyclops.png?v=2", crop: "50% 12%" },
   1: { art: "/sprites/creatures/cyclops.png", crop: "50% 10%" },
   2: { art: "/sprites/creatures/hydra/hydra-000.png", crop: "50% 15%" },
-  3: { art: "/sprites/creatures/aurelius.png", crop: "50% 15%", shadow: true },
+  3: { art: "/sprites/creatures/brood_mother_head.png", crop: "50% 50%" },
   4: { art: MINOTAUR_ART, crop: "50% 15%" },
 };
 

@@ -19,6 +19,9 @@ import { fromRuns } from "@/lib/world/walkWorld";
 import { loadTavern, wantsStorehouse } from "@/lib/tavern";
 import type { WalkState, Warming } from "@/lib/world/walkSim";
 import { ROOM_ART } from "@/components/DungeonMapView";
+import { DUNGEON_HEAD } from "@/components/DungeonHead";
+import type { DungeonId } from "@/lib/dungeon/run";
+const BOSS_MARK = 5.4; // the boss's lair's mark on the scroll, bigger than a room's (3.6) (the user, 2026-12-09)
 import { CreatureArt } from "@/components/CreaturePortrait";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { PartyMember } from "@/components/PartySlots";
@@ -115,11 +118,12 @@ const SCROLL_ROOM = 1 / 0.9; // zoomed out 10% past the walls, paper either side
 const SCROLL_SHEET = "/sprites/walk/scroll-frame.png", SCROLL_EDGE = [36, 12, 34, 12], SCROLL_PX = 1.6;
 const SCROLL_BORDER = SCROLL_EDGE.map((e) => `${e * SCROLL_PX}px`).join(" ");
 // people: who your locators find (decision 39), each shown by their icon where they stand, and nothing else.
-export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [], been, here, at, cleared, lit, seen, people = [], locked = [], goal, onClose, onPick }: {
+export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [], been, here, at, cleared, lit, seen, people = [], locked = [], goal, onClose, onPick, dungeon }: {
   map: DungeonMap; layout: WalkRun["layout"]; plan: ReturnType<typeof layoutFloorplan>; known: Uint8Array; trail: Pt[]; progress?: Progress; cuts?: number[];
   been: string[]; here: string | null; at?: Pt; cleared: string[]; lit?: string[]; seen?: string[]; people?: Person[]; onClose?: () => void; onPick?: (id: string) => void;
   locked?: string[];                   // rooms a lever hasn't opened yet (vault.ts): a padlock on their mark
   goal?: string;                       // a room to go to (a pocket a pulled lever opened): ringed in gold, and the scroll opens at it
+  dungeon?: DungeonId;                 // whose run it is: its boss's lair is marked with the boss's head (the user, 2026-12-09)
 }) {
   const [shown] = useState(() => {
     // What's drawn: what you've seen, and the rooms a clairvoyance scroll looked into (walls and all).
@@ -170,6 +174,8 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
         <polyline points={shown.trail.map((p) => `${p.x + 0.5},${p.y + 0.5}`).join(" ")} fill="none" stroke={INK.trail} strokeWidth={0.7} strokeDasharray="1.2 1.2" strokeLinejoin="round" />
         {shown.marks.map((m) => {
           const x = m.x * plan.w, y = m.y * plan.h, shut = locked.includes(m.id), art = !shut && m.kind && ROOM_ART[m.kind];
+          // The boss's lair (the user, 2026-12-09): its boss's head, on a bigger mark, once you know it's there.
+          const head = !shut && dungeon !== undefined && m.id === map.boss && m.kind ? DUNGEON_HEAD[dungeon] : undefined, r = head ? BOSS_MARK : 3.6;
           return (
             <g key={m.id} onClick={onPick ? () => onPick(m.id) : undefined} style={{ cursor: onPick ? "pointer" : undefined }}>
               {onPick && <circle cx={x} cy={y} r={6} fill="transparent" />}
@@ -185,8 +191,13 @@ export function WalkScroll({ map, layout, plan, known, trail, progress, cuts = [
                   <animate attributeName="stroke-opacity" values="0.45;1;0.45" dur="1.6s" repeatCount="indefinite" />
                 </circle>
               )}
-              <circle cx={x} cy={y} r={3.6} fill={INK.mark} stroke={m.here ? INK.you : INK.edge} strokeWidth={m.here ? 0.9 : 0.5} />
-              {art
+              <circle cx={x} cy={y} r={r} fill={INK.mark} stroke={m.here ? INK.you : INK.edge} strokeWidth={m.here ? 0.9 : 0.5} />
+              {head
+                ? <>
+                    <clipPath id={`head-${m.id}`}><circle cx={x} cy={y} r={r - 0.5} /></clipPath>
+                    <image href={head.art} x={x - r} y={y - r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMin slice" clipPath={`url(#head-${m.id})`} style={{ imageRendering: "pixelated" }} data-boss-head={dungeon} />
+                  </>
+                : art
                 ? <image href={art} x={x - 2.6} y={y - 2.6} width={5.2} height={5.2} style={{ imageRendering: "pixelated" }} />
                 : <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize={4.2} fontWeight="bold" fill={INK.text}>{shut ? "🔒" : m.kind ? ROOM_INFO[m.kind].icon : "?"}</text>}
               {cleared.includes(m.id) && <path d={`M${x - 3} ${y - 3}L${x + 3} ${y + 3}M${x + 3} ${y - 3}L${x - 3} ${y + 3}`} stroke={INK.cut} strokeWidth={0.9} />}
@@ -212,26 +223,26 @@ const lockedIn = (walk: WalkRun) => Object.keys(walk.rooms).filter((id) => (walk
 // The scroll in a window (the Labyrinth screen's map sheet, while walking): to
 // pick a room for a clairvoyance scroll (onPick), or to see what one or a
 // flare showed. Your walk as last kept.
-export function WalkMap({ walk, map, here, been, cleared, lit, seen, onPick }: {
-  walk: WalkRun; map: DungeonMap; here: string; been: string[]; cleared: string[]; lit?: string[]; seen?: string[]; onPick?: (id: string) => void;
+export function WalkMap({ walk, map, here, been, cleared, lit, seen, onPick, dungeon }: {
+  walk: WalkRun; map: DungeonMap; here: string; been: string[]; cleared: string[]; lit?: string[]; seen?: string[]; onPick?: (id: string) => void; dungeon?: DungeonId;
 }) {
   const plan = useMemo(() => layoutFloorplan(walk.layout), [walk.layout]);
   return (
     <div style={{ position: "relative", width: "100%", height: "60cqh" }}>
       <WalkScroll map={map} layout={walk.layout} plan={plan} known={fromRuns(walk.known, plan.w * plan.h)} trail={walk.trail ?? [walk.at]}
-        progress={{ room: walk.room, line: walk.line ?? Infinity }} cuts={walk.cuts} been={been} here={here} at={walk.at} cleared={cleared} lit={lit} seen={seen} locked={lockedIn(walk)} onPick={onPick} />
+        progress={{ room: walk.room, line: walk.line ?? Infinity }} cuts={walk.cuts} been={been} here={here} at={walk.at} cleared={cleared} lit={lit} seen={seen} locked={lockedIn(walk)} onPick={onPick} dungeon={dungeon} />
     </div>
   );
 }
 
 // The map at the entrance (the Labyrinth screen's MapFirst): the scroll before
 // you've walked anywhere, its marks only (no rooms or tunnels drawn yet).
-export function WalkFirstMap({ walk, map }: { walk: WalkRun; map: DungeonMap }) {
+export function WalkFirstMap({ walk, map, dungeon }: { walk: WalkRun; map: DungeonMap; dungeon?: DungeonId }) {
   const plan = useMemo(() => layoutFloorplan(walk.layout), [walk.layout]);
   return (
     <div style={{ position: "relative", width: "100%", height: "45cqh", margin: "0 auto" }}>
       <WalkScroll map={map} layout={walk.layout} plan={plan} known={new Uint8Array(0)} trail={[]}
-        been={[map.start]} here={map.start} cleared={[]} locked={lockedIn(walk)} />
+        been={[map.start]} here={map.start} cleared={[]} locked={lockedIn(walk)} dungeon={dungeon} />
     </div>
   );
 }

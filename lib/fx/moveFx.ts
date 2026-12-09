@@ -82,7 +82,7 @@ export const MOVE_FX: Record<string, MoveFx> = {
   "Hex Bolt": m("orb", "ghost"), "Withering Curse": m("hex", "ghost"),
   "Acid Spit": m("spit", "toxic"), "Acid Torrent": m("spit", "toxic", big), "Toxic Breath": m("cloud_toxic", "own"),
   "Water Body": m("wash", "own"), Cleanse: m("aura"),
-  "Venom Bite": m("bite", "toxic"), "Leg Strike": m("stab"), "Hatch Brood": m("aura"), "Brood Bite": m("bite", "plain", small),
+  "Venom Bite": m("bite", "toxic"), "Web Snare": m("spit", "plain"), "Leg Strike": m("stab"), "Hatch Brood": m("aura"), "Brood Bite": m("bite", "plain", small),
 };
 
 // A style's own effect, for a move not on the map.

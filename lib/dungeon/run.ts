@@ -60,7 +60,7 @@ export const TEAM_SIZE = 3;
 // Entry fees by dungeon, a gold sink that grows with the loot (the user,
 // 2026-10-31): the Encampment, the Labyrinth (Cyclops), the Deep Labyrinth
 // (Hydra), the Abyss, the Minotaur. Only the Encampment has free runs.
-export const ENTRY_FEES: Record<DungeonId, number> = { 0: 50, 1: 100, 2: 200, 3: 750, 4: 300 }; // (the Abyss 750: the user, 2026-12-09 "it should cost more"; 500 till then; the number Claude's 🧪)
+export const ENTRY_FEES: Record<DungeonId, number> = { 0: 50, 1: 100, 2: 200, 3: 500, 4: 300 }; // (the Brood Mother's 500: the user, 2026-12-09, after a few hours at 750)
 export const FREE_RUNS = 10; // your first Encampment runs cost nothing
 export const freeRunsLeft = (meta: DungeonMeta) => Math.max(0, FREE_RUNS - (meta.campRuns ?? 0));
 // What entering costs now: nothing while the Encampment's free runs last, or
@@ -132,7 +132,7 @@ export const DUNGEONS: Record<DungeonId, DungeonInfo> = {
        ],
        levels: [[5, 7, 11], [10, 9, 14], [Infinity, 11, 15]], maxLevel: 17, goldScale: 2, pack: ["rare", "uncommon"] },
   // Every fight a level band higher than the Deep Labyrinth, and every piece of gear a rarity up.
-  3: { name: "The Abyss", spec: { h: 500, rooms: 40, minRoute: DEEP_ROUTE, maxRoute: DEEP_ROUTE, large: 2 },
+  3: { name: "The Brood Mother", spec: { h: 500, rooms: 40, minRoute: DEEP_ROUTE, maxRoute: DEEP_ROUTE, large: 2 },
        foes: [
          { upTo: Infinity, easy: ["uncommon", "rare", STEP_UP], hard: ["epic", "epic", STEP_UP], camp: ["epic", "epic", 0], miniboss: ["rare", "epic", 0.3] },
        ],

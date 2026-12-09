@@ -672,7 +672,7 @@ describe("entry fees", () => {
   it("charges every other dungeon from the first run, except Klutz's quest run", () => {
     for (const d of [1, 2, 3] as const) expect(entryFee(d, meta())).toBe(ENTRY_FEES[d]);
     expect(entryFee(1, meta(), true)).toBe(0);
-    expect(ENTRY_FEES).toEqual({ 0: 50, 1: 100, 2: 200, 3: 750, 4: 300 }); // (the Abyss 750 since 2026-12-09: "it should cost more")
+    expect(ENTRY_FEES).toEqual({ 0: 50, 1: 100, 2: 200, 3: 500, 4: 300 }); // (the Brood Mother's 500: the user, 2026-12-09)
   });
 });
 

@@ -63,7 +63,7 @@ marked), the chief's camp in the boss's room. Filled from the bottom up. No mini
 live Encampment has none. Fights and pickups come with step 6.
 - **The scroll** (the user, 2026-11-05; `scrollMarks`, the Scroll button in `/lab/walk`):
   looked at **twice a run** (`SCROLL_LOOKS`), it shows a mark where each room's middle
-  is: its icon if you know what's there, else "?". Of the rooms and tunnels themselves it
+  is: its icon if you know what's there, else "?"; the boss's lair shows its boss's head on a bigger mark (the user, 2026-12-09: every boss). Of the rooms and tunnels themselves it
   shows only what your torch has lit, drawn like a treasure map: lit floors and walls, your
   trail dotted, and a **red line across each tunnel up that fell in behind you this run** (not
   the tunnels across: the user, 2026-11-09)

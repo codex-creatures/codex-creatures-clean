@@ -82,7 +82,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   than the dungeon takes sends its first ones. No bench and no picking at the map (it shows the team,
   to change who leads). Entering with nobody picked asks you to pick.
 - ✅ **PvP** (built 2026-11-01, waiting for its first two-player test): live duels with a friend, from the quest board. See §12.
-- ✅ **Entry** (`ENTRY_FEES`, `entryFee`, the user 2026-10-31: a gold sink that grows with the loot, and a nudge to scan): the Encampment 50 gold after its first 10 free runs (`FREE_RUNS`), the Labyrinth 100, the Deep Labyrinth 200, the Minotaur 300, the Abyss 750 (500 till 2026-12-09). No free Labyrinth runs; Klutz's quest run is free.
+- ✅ **Entry** (`ENTRY_FEES`, `entryFee`, the user 2026-10-31: a gold sink that grows with the loot, and a nudge to scan): the Encampment 50 gold after its first 10 free runs (`FREE_RUNS`), the Labyrinth 100, the Deep Labyrinth 200, the Minotaur 300, the Brood Mother 500 (the Abyss till 2026-12-09). No free Labyrinth runs; Klutz's quest run is free.
 - ✅ **Room mix** (`ROOM_MIX`): creature den 40, healing pool 20, lurking brute 10, chest 10,
   stash 10, merchant 5, card witch 5.
   - **Mystery "?" rooms** (`MYSTERY_MIX`) are a gamble: 45% a mini boss, some good wanderers
@@ -303,7 +303,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - **She starts alone**, four spiderling slots hidden. Each round she cleanses (every boss's **Cleanse**, below), or, when
     her count runs out, **hatches 2 spiderlings** in place of attacking (after every 2 or 3 of her attacks, rolled each
     time: `HATCH_EVERY`); up to **4 out at once**, a killed one's slot hatching again. Otherwise she bites: **Venom Bite**
-    (poisons, 🧪 2% of max HP a round for 10 rounds) or **Leg Strike** (heavier), even odds, Leg Strike on one already poisoned.
+    (poisons, 🧪 2% of max HP a round for 10 rounds) or **Leg Strike** (heavier), even odds, Leg Strike on one already poisoned;
+    now and then (🧪 30%, 4-round cooldown) **Web Snare** instead (the user, 2026-12-09: "a special attack which snares the
+    creature preventing it from swapping for 1-3 turns"): a light hit, and the creature hit can't swap out for 1–3 rounds.
   - **Every spiderling out bites each round** (Brood Bite), and **each bite that lands heals her 🧪 0.5% of her max HP**
     (`BROOD.HEAL`, `bossFeeds`). Tap her or any spiderling to aim (`BroodBody` in components/BossStage.tsx: her big, a
     row of four fixed spots at her feet).
@@ -319,13 +321,15 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     30%) two moving as one, fought together; they always walk. **Each bite of theirs that lands adds 1% to her max HP for
     the boss fight** (the user), up to 🧪 +50% (`BROOD_GROWTH_MAX`; `DungeonRun.broodBites`, `broodGrowth`, `broodGrown`).
   - Her chest is the Warden's (the user: "as is"), below. Art (the user's pick, 2026-12-09): sample 1 of
-    art/broodmother-samples, `creatures/brood_mother.png` and `brood_spiderling.png`, trimmed. /lab/brood (dev only)
-    shows her lair with 0–4 spiderlings out.
-- ✅ **The Abyss, walked** (the user, 2026-12-09): Dungeon Crawling (`CRAWLABLE`), the Deep Labyrinth's walked layout as the
+    art/broodmother-samples, `creatures/brood_mother.png` and `brood_spiderling.png`, trimmed; her head
+    (`brood_mother_head.png`, cut from it) wherever a boss's head shows. **/lab/brood** (live, writes no saves): fight her
+    yourself on the real fight screen, with your own creatures or a test party, her grown 0, +25% or +50%.
+- ✅ **The Brood Mother's dungeon, walked** (the user, 2026-12-09; it was **the Abyss** till then, the user: "no longer called
+  the abyss, instead the brood mother"; on screen "The Brood Mother", "The Brood's Nest" under it; its id stays 3): Dungeon Crawling (`CRAWLABLE`), the Deep Labyrinth's walked layout as the
   Minotaur's; foes 🧪 **Lv 18–28** by depth (15–26 till then); **only patrols**: every den and brute's room with 2+ foes is
   a creature pack (`PACK_SHARE` 1), the themed packs kept (the user: they lean to a few races each, so you need a diverse
-  team); mini bosses, the card witch, the merchant and the librarian stay (the user). **Entry 750 gold** (500 till then; the
-  user: "it should cost more", 🧪 the number). **Golden chests** more often (the user): 🧪 a chest room 30% (15%), a mini
+  team); mini bosses, the card witch, the merchant and the librarian stay (the user). **Entry 500 gold** (the user: 750 for a few hours,
+  then back to 500). **Golden chests** more often (the user): 🧪 a chest room 30% (15%), a mini
   boss's chest 20% (10%: `GOLDEN_CHEST_IN`).
 - ✅ **Wounds come home from the Abyss** (the user, 2026-12-09; decision 15's plan): its team comes home hurt
   (`WOUNDS_HOME`, `freeHealing`), every other dungeon's at full health as ever (a creature that goes on another run comes

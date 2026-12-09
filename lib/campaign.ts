@@ -315,7 +315,7 @@ export const CHAPTERS: Chapter[] = [
     q.level(15, crate("gear", "rare", "epic")),
     q.once("hydra", "Beat the Hydra", "/dungeon", (c) => c.wins.hydra > 0, { enchanted: "armour", rarity: "epic" }),
   ] },
-  { name: "The Abyss", quests: [
+  { name: "The Brood Mother", quests: [
     q.once("enchanted-armour", "Put an enchanted armour piece on a creature", "/pit", (c) => c.enchantedArmour, essence(2)), // (1,000 gold till 2026-11-20)
     q.klutz(10, crate("materials", "rare", "epic")),
     { id: "visitors", task: "Have every visitor call at the tavern", go: "/tavern", goal: VISITORS.length, progress: (c) => VISITORS.filter((v) => tallied(c, `visit:${v}`) > 0).length, reward: scrolls(2) },
@@ -332,7 +332,7 @@ export const CHAPTERS: Chapter[] = [
     q.gold(15000, scrolls(3)),
     q.fights(250, crate("codex", "rare", "epic", 2)),
     q.clean(2, "the Hydra", crate("gear", "epic", "epic")),
-    q.once("abyss", "Beat the Abyss", "/dungeon", (c) => c.wins.abyss > 0, { enchanted: "weapon", rarity: "legendary" }),
+    q.once("abyss", "Beat the Brood Mother", "/dungeon", (c) => c.wins.abyss > 0, { enchanted: "weapon", rarity: "legendary" }),
   ] },
   { name: "Legend", quests: [
     q.level(25, crate("materials", "epic", "legendary")),
@@ -347,7 +347,7 @@ export const CHAPTERS: Chapter[] = [
     q.bestiary(35, crate("gear", "epic", "legendary")),
     q.explorer(30, crate("gear", "epic", "legendary")),
     q.gold(50000, scrolls(5)),
-    q.clean(3, "the Abyss", crate("gear", "epic", "legendary")),
+    q.clean(3, "the Brood Mother", crate("gear", "epic", "legendary")),
     q.level(30, { enchanted: "armour", rarity: "legendary" }),
     q.klutz(20, scrolls(5)),
     q.summon("legendary", crate("gear", "legendary", "legendary")),

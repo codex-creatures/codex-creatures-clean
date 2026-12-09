@@ -22,7 +22,7 @@ const ctx = (over: Partial<CampaignCtx>): CampaignCtx => ({ ...NEW, ...over });
 
 describe("the campaign's quests", () => {
   it("five chapters, every quest with its own id and a goal; the first four end with their dungeon's boss", () => {
-    expect(CHAPTERS.map((c) => c.name)).toEqual(["The Encampment", "The Cyclops", "The Hydra", "The Abyss", "Legend"]);
+    expect(CHAPTERS.map((c) => c.name)).toEqual(["The Encampment", "The Cyclops", "The Hydra", "The Brood Mother", "Legend"]);
     expect(new Set(CAMPAIGN.map((q) => q.id)).size).toBe(CAMPAIGN.length);
     expect(CAMPAIGN.every((q) => q.goal >= 1 && q.task.length > 0)).toBe(true);
     expect(CHAPTERS.slice(0, 4).map((c) => c.quests.at(-1)!.id)).toEqual(["camp", "cyclops", "hydra", "abyss"]);
