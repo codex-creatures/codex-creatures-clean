@@ -1,7 +1,9 @@
 "use client";
 // app/lab/brood/page.tsx — 🧪 you against the Brood Mother (the user, 2026-12-09: "let me see the drafts in a lab of me vs
 // the boss"), on the game's own fight screen (components/BattleScreen.tsx) and her own rules (lib/combat/bossAi.ts BROOD):
-// your creatures, from any of your save slots (read, never written; the one you play stays as it is), or a test party; her grown by her brood's bites
+// copies of two players' teams (Stix and Testing: players.json, their creatures, gear, teams and move sets, copied from their
+// cloud saves on 2026-12-10, the user: "can you not just create a copy that I can access anyway?"), your creatures from any
+// save slot on this device (read, never written; the one you play stays as it is), or a test party; her grown by her brood's bites
 // (lib/dungeon/run.ts broodGrowth: 0, +25% or +50%). Built (page.tsx) so it can be played on the live site: it writes no
 // saves and keeps no fight in the battle history.
 
@@ -13,6 +15,10 @@ import { CREATURE_BY_ID } from "@/lib/creatures/creatureData";
 import { makeEnemy, enemyFighter, bossLevel } from "@/lib/dungeon/run";
 import type { Fighter } from "@/lib/combat/engine";
 import { readSlots, slotGame } from "@/lib/saveSlots";
+import PLAYERS from "./players.json";
+
+// The copied players (a snapshot: refresh players.json from the cloud saves to bring them up to date).
+const COPIES = PLAYERS as unknown as Record<string, Record<string, unknown> & { teams?: string[][] }>;
 
 const TEAM = 5;
 const GROWTH: [number, string][] = [[0, "As she starts"], [0.25, "+25% (bitten 25×)"], [0.5, "+50% (the most)"]];
@@ -29,17 +35,24 @@ function BroodLab() {
   const battle = usePlayableBattle(undefined, { history: false });
   // Any save slot's creatures (the user, 2026-12-10: "using testing's team"): read from it, never switched to or written.
   const [slots] = useState(() => { try { return readSlots(localStorage); } catch { return null; } });
-  const [slotId, setSlotId] = useState(() => slots?.active ?? null);
-  const ownedOf = (id: string | null) => {
-    const raw = slots && id && id !== slots.active ? slotGame(localStorage, slots, id)?.data.progress ?? undefined : undefined;
-    const team = loadOwnedCreatures(undefined, true, false, raw);
+  // Where the creatures come from: "copy:<name>" (a copied player) or a save slot's id.
+  const [slotId, setSlotId] = useState<string>(() => "copy:Testing");
+  const rawOf = (id: string) => id.startsWith("copy:") ? COPIES[id.slice(5)]
+    : slots && id !== slots.active ? slotGame(localStorage, slots, id)?.data.progress ?? undefined : undefined;
+  const ownedOf = (id: string) => {
+    const team = loadOwnedCreatures(undefined, true, false, rawOf(id));
     // Its saved team first (the creatures in its teams), then the rest, highest level first.
     return team.sort((a, b) => Number(b.roster) - Number(a.roster) || (b.fighter.level ?? 1) - (a.fighter.level ?? 1));
   };
+  // Its first saved team, as it's set out (else the first five in its teams).
+  const teamOf = (id: string, o: OwnedCreature[]) => {
+    const first = ((rawOf(id) as { teams?: string[][] } | undefined)?.teams?.[0] ?? []).filter((x) => o.some((c) => c.id === x));
+    return (first.length ? first : o.filter((c) => c.roster).map((c) => c.id)).slice(0, TEAM);
+  };
   const [owned, setOwned] = useState<OwnedCreature[]>(() => ownedOf(slotId));
-  const [mine, setMine] = useState<string[]>(() => owned.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id));
-  const pickSlot = (id: string) => { const o = ownedOf(id); setSlotId(id); setOwned(o); setMine(o.filter((c) => c.roster).slice(0, TEAM).map((c) => c.id)); };
-  const [who, setWho] = useState<"mine" | "test">(owned.length || (slots?.slots.length ?? 0) > 1 ? "mine" : "test");
+  const [mine, setMine] = useState<string[]>(() => teamOf(slotId, owned));
+  const pickSlot = (id: string) => { const o = ownedOf(id); setSlotId(id); setOwned(o); setMine(teamOf(id, o)); };
+  const [who, setWho] = useState<"mine" | "test">("mine");
   const [growth, setGrowth] = useState(0);
   const toggle = (id: string) => setMine((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < TEAM ? [...m, id] : m));
   const start = () => {
@@ -73,15 +86,15 @@ function BroodLab() {
         her quickened, nothing else on the floor; fire burns it off), and heals from every spiderling bite. Nothing is saved.
       </p>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
-        <button style={BTN(who === "mine")} disabled={!owned.length && (slots?.slots.length ?? 0) < 2} onClick={() => setWho("mine")}>Your creatures</button>
+        <button style={BTN(who === "mine")} onClick={() => setWho("mine")}>A player&apos;s team</button>
         <button style={BTN(who === "test")} onClick={() => setWho("test")}>A test party</button>
       </div>
-      {/* (Always shown: the saves on this device and address; another device's saves aren't here.) */}
+      {/* The copied players, then the saves on this device and address. */}
       {who === "mine" && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
-          <span style={{ fontSize: 13, color: "#aaa" }}>From save:</span>
-          {slots?.slots.map((sl) => <button key={sl.id} style={BTN(slotId === sl.id)} onClick={() => pickSlot(sl.id)}>{sl.name}{sl.id === slots.active ? " (playing)" : ""}</button>)}
-          {(slots?.slots.length ?? 0) < 2 && <span style={{ fontSize: 12, color: "#888" }}>Only one save on this device and address: saves on another device or address aren&apos;t here.</span>}
+          <span style={{ fontSize: 13, color: "#aaa" }}>Whose:</span>
+          {Object.keys(COPIES).map((n) => <button key={n} style={BTN(slotId === `copy:${n}`)} onClick={() => pickSlot(`copy:${n}`)}>{n}</button>)}
+          {slots?.slots.map((sl) => <button key={sl.id} style={BTN(slotId === sl.id)} onClick={() => pickSlot(sl.id)}>{sl.name} (this device{sl.id === slots.active ? ", playing" : ""})</button>)}
         </div>
       )}
       {who === "mine" && owned.length === 0 && <p style={{ fontSize: 13, color: "#aaa" }}>No creatures in this save.</p>}

@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { loadOwnedCreatures } from "@/components/BattleScreen";
 import { starterCreature } from "@/lib/creatures/starter";
 import { SAVE_KEY } from "@/lib/save";
+import PLAYERS from "@/app/lab/brood/players.json";
 
 describe("another save slot's creatures", () => {
   beforeEach(() => localStorage.clear());
@@ -18,5 +19,13 @@ describe("another save slot's creatures", () => {
     expect(fromSlot[0].roster).toBe(true);
     expect(loadOwnedCreatures().map((c) => c.id)).toEqual(["mine-1"]);
     expect(JSON.stringify({ ...localStorage })).toBe(before);
+  });
+  it("/lab/brood's copied players (Stix, Testing) each load their first team, geared", () => {
+    for (const [name, raw] of Object.entries(PLAYERS as unknown as Record<string, { teams: string[][] }>)) {
+      const owned = loadOwnedCreatures(undefined, true, false, raw as unknown as Record<string, unknown>);
+      const team = raw.teams[0].map((id) => owned.find((c) => c.id === id));
+      expect(team.every(Boolean), name).toBe(true);
+      expect(team.every((c) => c!.gear.length > 0), name).toBe(true);
+    }
   });
 });
