@@ -340,8 +340,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     way in: the silk wipes the pool). Before it: 15% / 50%, and Blood Sacrifice soloed her. With the bite at 22, heal 2%
     and bursts 4%, no party won.
   - **Her brood patrols the Abyss** (the user: "her brood being found throughout the dungeon too… they spawn alone and patrol,
-    sometimes as groups of 2"; lib/dungeon/brood.ts): 🧪 `BROOD_SHARE` 25% of its dens hold one spiderling, or (`BROOD_PAIR`
-    30%) two moving as one, fought together; they always walk. **Each bite of theirs that lands adds 1% to her max HP for
+    sometimes as groups of 2"; lib/dungeon/brood.ts): 🧪 `BROOD_SHARE` 50% of its dens hold one spiderling (25% till
+    2026-12-10, the user: "I think we add more"; about 11 patrols a run), or (`BROOD_PAIR` 30%) two moving as one, fought
+    together; they always walk. They're her small fry (the user: "lower level and hp, around 140 hp on average, but have some
+    variance on the level you can find"): each 🧪 9 below its den's level, give or take 4, never under Lv 5
+    (`BROOD_LEVEL_DROP`, `BROOD_LEVEL_SPREAD`, `BROOD_LEVEL_MIN`): Lv 5–21, about 140 HP on average (60–250) with their gear. **Each bite of theirs that lands adds 1% to her max HP for
     the boss fight** (the user), up to 🧪 +50% (`BROOD_GROWTH_MAX`; `DungeonRun.broodBites`, `broodGrowth`, `broodGrown`).
   - Her chest is the Warden's (the user: "as is"), below. Art (the user's pick, 2026-12-09): sample 1 of
     art/broodmother-samples, `creatures/brood_mother.png` and `brood_spiderling.png`, trimmed; her head

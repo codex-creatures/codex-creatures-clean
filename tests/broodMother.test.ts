@@ -228,4 +228,17 @@ describe("the Brood Mother's Web Snare (the user, 2026-12-09)", () => {
     expect(silkSide(s)).toBeUndefined();
     expect(silkPace(s, "A")).toBe(1);
   });
+
+  it("her patrols are small fry: below their den's level, give or take a few, never under the floor", async () => {
+    const { withBrood, BROOD_LEVEL_DROP, BROOD_LEVEL_SPREAD, BROOD_LEVEL_MIN } = await import("../lib/dungeon/brood");
+    const { makeEnemy } = await import("../lib/dungeon/run");
+    const levels = new Set<number>();
+    for (let k = 0; k < 400; k++) {
+      const den = { id: "r", kind: "easy", enemies: [makeEnemy("rare", "epic", [], Math.random, 22)] } as unknown as Parameters<typeof withBrood>[0];
+      const r = withBrood(den, 3, Math.random);
+      if (r.brood) for (const e of r.enemies!) levels.add(e.level!);
+    }
+    expect(Math.min(...levels)).toBe(Math.max(BROOD_LEVEL_MIN, 22 - BROOD_LEVEL_DROP - BROOD_LEVEL_SPREAD));
+    expect(Math.max(...levels)).toBe(22 - BROOD_LEVEL_DROP + BROOD_LEVEL_SPREAD);
+  });
 });

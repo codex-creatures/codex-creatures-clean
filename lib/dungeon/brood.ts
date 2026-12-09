@@ -8,17 +8,25 @@ import { makeEnemy, rollEnemyDrops, type DungeonId, type Room } from "./run";
 import type { BattleEvent } from "../combat/battle";
 
 export const BROOD_DUNGEON: DungeonId = 3;  // the Abyss
-export const BROOD_SHARE = 0.25;            // of its creature dens
+export const BROOD_SHARE = 0.5;             // of its creature dens (0.25 till 2026-12-10, the user: "I think we add more")
 export const BROOD_PAIR = 0.3;              // …of them two spiderlings, fought at once
 export const BROOD_SPECIES = "brood_spiderling";
+// Patrols are her small fry (the user, 2026-12-10: "lower level and hp, around 140 hp on average, but have some variance on the
+// level you can find"): each spiderling BROOD_LEVEL_DROP below its den's level, give or take BROOD_LEVEL_SPREAD, never under
+// BROOD_LEVEL_MIN (the Abyss's dens are Lv 18–26: so Lv 5–21, about 140 HP on average with their gear, 50–240).
+export const BROOD_LEVEL_DROP = 9;
+export const BROOD_LEVEL_SPREAD = 4;
+export const BROOD_LEVEL_MIN = 5;
 export const BROOD_PACK = "brood";          // a pair's pack id (not one of PACKS: no other room picks it)
 type Rng = () => number;
 
-// A den, perhaps made a brood room: its spiderlings at the den's own level, Rare, their gear a rarity up as every Abyss foe's.
+// A den, perhaps made a brood room: its spiderlings below the den's level (BROOD_LEVEL_DROP), Rare, their gear a rarity up as
+// every Abyss foe's.
 export function withBrood(r: Room, dungeon: DungeonId, rng: Rng): Room {
   if (dungeon !== BROOD_DUNGEON || r.kind !== "easy" || !r.enemies?.length || rng() >= BROOD_SHARE) return r;
-  const n = rng() < BROOD_PAIR ? 2 : 1, level = r.enemies[0].level;
-  const enemies = Array.from({ length: n }, () => makeEnemy("rare", "epic", [], rng, level, BROOD_SPECIES));
+  const n = rng() < BROOD_PAIR ? 2 : 1, den = r.enemies[0].level;
+  const levelOf = () => den === undefined ? undefined : Math.max(BROOD_LEVEL_MIN, den - BROOD_LEVEL_DROP + Math.floor(rng() * (2 * BROOD_LEVEL_SPREAD + 1)) - BROOD_LEVEL_SPREAD);
+  const enemies = Array.from({ length: n }, () => makeEnemy("rare", "epic", [], rng, levelOf(), BROOD_SPECIES));
   rollEnemyDrops(enemies, rng);
   const { pack: _pack, ...rest } = r;
   void _pack;
