@@ -34,7 +34,7 @@ describe("the Brood Mother", () => {
     expect(tough[1].maxHp).toBe(her[1].maxHp);
   });
 
-  it("sends out two spiderlings after every 2 or 3 of her attacks, six in all", () => {
+  it("sends out two spiderlings after every 2 or 3 of her attacks, never more than six out at once", () => {
     const s = fight();
     let hatches = 0, attacksSince = 0, most = 0;
     for (let r = 0; r < 30 && !s.winner; r++) {
@@ -185,17 +185,15 @@ describe("the Brood Mother's Web Snare (the user, 2026-12-09)", () => {
   const swept = () => createBattle([sweeper(), sweeper(), sweeper(), sweeper(), sweeper()], bossTeam("broodmother", 26), {}, "broodmother");
   const bringOut = (s: BattleState, slots: number[], hp = 1) => {
     for (const i of slots) Object.assign(B(s).team[i], { hidden: false, hp, statuses: [] });
-    B(s).boss!.spent = [...(B(s).boss!.spent ?? []), ...slots];
   };
 
-  it("once all six have come out, no more come", () => {
+  it("never runs out: killed spiderlings' spots fill again", () => {
     const s = fight();
     bringOut(s, [...BROOD.SLOTS], 0);
-    for (const i of BROOD.SLOTS) B(s).team[i].hidden = true; // (all six out and killed)
+    for (const i of BROOD.SLOTS) B(s).team[i].hidden = true; // (six out and killed)
     B(s).boss!.hatchIn = 0;
-    for (let r = 0; r < 8; r++) resolveRound(s, { A: slash, B: pass });
-    expect(broodOut(B(s))).toEqual([]);
-    expect(s.log.some((e) => e.type === "effect" && e.side === "B" && e.text === "scuttles out!")).toBe(false);
+    resolveRound(s, { A: slash, B: pass });
+    expect(broodOut(B(s)).length).toBe(BROOD.HATCH_COUNT);
   });
 
   it("a spiderling killed bursts on your creature in front, more for each that bursts in the same round", () => {

@@ -59,7 +59,7 @@ export type BossKind = "cyclops" | "hydra" | "minotaur" | "broodmother";
 // fouled: rounds in a row that have ended with a bleed, venom, poison or burn on a part of it (BOSS_CLEANSE).
 // flame: the Hydra's Spitter spits fire on its next turn (after a breath).
 // The Brood Mother's: hatchIn: her attacks still to come before she hatches her brood again.
-export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; flame?: boolean; regrow?: number; down?: number[]; horns?: number; fouled?: number; hatchIn?: number; spent?: number[]; burst?: [round: number, count: number] };
+export type BossState = { kind: BossKind; phase: number; next?: number; breathAt?: number; cloudUntil?: number; flame?: boolean; regrow?: number; down?: number[]; horns?: number; fouled?: number; hatchIn?: number; burst?: [round: number, count: number] };
 // 🧪 Claude's numbers, by sim (docs/design/labyrinth.md).
 export const BOSS_CLEANSE = { move: "Cleanse", after: 1, washes: ["venom", "poison", "bleed", "burn"] };
 
@@ -89,9 +89,10 @@ export const MINOTAUR = {
   // 🧪 each move's weight in the roll (one it can't use is rolled again: the same as leaving it out)
   ROLL: [["Horn Charge", 1], ["Kick", 1], ["Water Body", 1], ["Labrys Cleave", 1], ["Horn Jab", 1]] as [string, number][],
 };
-// The Brood Mother (the user, 2026-12-09/10): she starts alone, her brood of six (SLOTS) hidden behind her at 0 HP. After
-// every 2 or 3 of her attacks (HATCH_EVERY, rolled each time) HATCH_COUNT of them scuttle out in front of her instead; once
-// all six have come out there are no more (the user, 2026-12-10: "6 in all, no more"). Each spiderling bite that lands heals
+// The Brood Mother (the user, 2026-12-09/10): she starts alone, her brood behind her; six spots in front of her (SLOTS),
+// hidden at 0 HP. After every 2 or 3 of her attacks (HATCH_EVERY, rolled each time) HATCH_COUNT more scuttle out in front of
+// her instead, up to six out at once; her brood never runs out (the user, 2026-12-10: "6 at any time out, but unlimited
+// brood"), so a killed one's spot fills again. Each spiderling bite that lands heals
 // her HEAL of her max HP. A spiderling killed bursts on your creature in front: BURST of its max HP, times how many have
 // burst that round so far (so a sweep that kills three at once costs 1+2+3 = 6 bursts' worth). Spread Silk (SILK): see
 // silkPace. She falls, the brood scatters and the fight's won. 🧪 Claude's numbers (docs/design/labyrinth.md).
@@ -99,8 +100,8 @@ export const BROOD = {
   MOTHER: 0, SLOTS: [1, 2, 3, 4, 5, 6],
   HATCH_EVERY: [2, 3] as [number, number],
   HATCH_COUNT: 2,
-  HEAL: 0.02,          // (0.5% till 2026-12-10, the user: "heal her more")
-  BURST: 0.04,         // a spiderling's burst, of your creature's max HP, × its place in the round's bursts
+  HEAL: 0.01,          // (0.5% till 2026-12-10, the user: "heal her more")
+  BURST: 0.02,         // a spiderling's burst, of your creature's max HP, × its place in the round's bursts
   VENOM_CHANCE: 0.5,   // Venom Bite vs Leg Strike (Leg Strike when the target's already poisoned)
   SNARE_CHANCE: 0.3,   // Web Snare (off cooldown, on a creature not already snared) in place of a bite (the user's move, 2026-12-09)
 };
@@ -149,7 +150,6 @@ export function bossSetup(side: BattleSide, kind: BossKind) {
     side.field = [BROOD.MOTHER, ...BROOD.SLOTS];
     for (const i of BROOD.SLOTS) if (side.team[i]) side.team[i].hp = 0; // (unhatched: they don't count as standing)
     side.boss.hatchIn = rollHatch();
-    side.boss.spent = [];
   }
 }
 
@@ -222,7 +222,7 @@ export function bossActions(state: BattleState, key: SideKey): { index: number; 
   return out;
 }
 
-// The Brood Mother's round: she cleanses, sends out her brood (her count run out and some still behind her), spreads silk,
+// The Brood Mother's round: she cleanses, sends out her brood (her count run out and a spot free in front), spreads silk,
 // snares or bites; then every spiderling out bites.
 function broodTurn(state: BattleState, key: SideKey, side: BattleSide): { index: number; action: BattleAction }[] {
   const boss = side.boss!, out: { index: number; action: BattleAction }[] = [];
@@ -231,7 +231,7 @@ function broodTurn(state: BattleState, key: SideKey, side: BattleSide): { index:
     const foe = state.sides[key === "A" ? "B" : "A"], target = foe.team[foe.active];
     const poisoned = target?.statuses.some((s) => s.id === "poison"), snared = target?.statuses.some((s) => s.id === "seal");
     if (cleanses(side, mother)) out.push({ index: BROOD.MOTHER, action: attack(BOSS_CLEANSE.move) });
-    else if ((boss.hatchIn ?? 0) <= 0 && broodLeft(side).length > 0 && canUse(mother, "Hatch Brood")) out.push({ index: BROOD.MOTHER, action: attack("Hatch Brood") });
+    else if ((boss.hatchIn ?? 0) <= 0 && broodOut(side).length < BROOD.SLOTS.length && canUse(mother, "Hatch Brood")) out.push({ index: BROOD.MOTHER, action: attack("Hatch Brood") });
     else {
       boss.hatchIn = (boss.hatchIn ?? rollHatch()) - 1;
       const littered = (["A", "B"] as SideKey[]).some((k) => state.sides[k].ground?.some((g) => g.kind !== "silk"));
@@ -244,24 +244,20 @@ function broodTurn(state: BattleState, key: SideKey, side: BattleSide): { index:
   return out;
 }
 
-// Her brood still behind her (never come out).
-const broodLeft = (side: BattleSide): number[] => BROOD.SLOTS.filter((i) => side.team[i] && !(side.boss?.spent ?? []).includes(i));
-// Her brood comes out: up to HATCH_COUNT of the spiderlings still behind her scuttle out in front.
+// Her brood comes out: up to HATCH_COUNT free spots in front of her (never filled, or their spiderling killed) fill.
 function hatch(state: BattleState, key: SideKey): { text: string; events: BattleEvent[] } {
   const side = state.sides[key], boss = side.boss!;
   boss.hatchIn = rollHatch();
-  const free = broodLeft(side).slice(0, BROOD.HATCH_COUNT);
+  const free = BROOD.SLOTS.filter((i) => side.team[i] && (side.team[i].hidden || side.team[i].hp <= 0)).slice(0, BROOD.HATCH_COUNT);
   if (free.length === 0) return { text: "", events: [] };
-  boss.spent = [...(boss.spent ?? []), ...free];
   const events: BattleEvent[] = [];
   for (const i of free) {
     const f = side.team[i];
     f.hp = f.maxHp; f.hidden = false; f.statuses = []; f.cooldowns = undefined; f.streak = undefined; f.energy = 100;
     events.push({ type: "effect", side: key, index: i, name: f.name, text: "scuttles out!", hp: f.hp, statuses: [], kind: "regrow" });
   }
-  const left = broodLeft(side).length;
   events.unshift({ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, reveal: free,
-    text: (free.length === 1 ? "A spiderling scuttles out from behind her!" : "Two spiderlings scuttle out from behind her!") + (left ? "" : " (Her last.)") });
+    text: free.length === 1 ? "A spiderling scuttles out from behind her!" : "Two spiderlings scuttle out from behind her!" });
   return { text: free.length === 1 ? " — a spiderling scuttles out" : " — two spiderlings scuttle out", events };
 }
 
@@ -367,7 +363,7 @@ export function bossEndOfRound(state: BattleState, key: SideKey): BattleEvent[] 
   }
   if (boss?.kind === "hydra") return hydraEndOfRound(side, key);
   if (boss?.kind === "broodmother") {
-    // Spiderlings killed this round go for good (hidden); her body is what an untargeted hit hits.
+    // Spiderlings killed this round go (hidden: their spots fill again); her body is what an untargeted hit hits.
     const dead = BROOD.SLOTS.filter((i) => side.team[i] && !side.team[i].hidden && side.team[i].hp <= 0);
     for (const i of dead) side.team[i].hidden = true;
     if (side.team[BROOD.MOTHER].hp > 0) side.active = BROOD.MOTHER;

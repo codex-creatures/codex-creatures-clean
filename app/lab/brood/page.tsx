@@ -57,7 +57,7 @@ function BroodLab() {
     <main style={{ minHeight: "100vh", background: "#0a0a12", color: "#f1d9a0", padding: 16, fontFamily: "sans-serif", maxWidth: 640 }}>
       <h1 className="pixel-font" style={{ fontSize: 20, margin: "0 0 6px" }}>You vs the Brood Mother</h1>
       <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 10px" }}>
-        Her real fight, Lv {bossLevel(3)}: two of her six spiderlings scuttle out every 2–3 of her attacks (each one killed
+        Her real fight, Lv {bossLevel(3)}: two spiderlings scuttle out every 2–3 of her attacks (six out at most, never running out; each one killed
         bursts on you, more if they die together), she poisons, snares (no swapping for 1–3 rounds), spreads silk (you slowed,
         her quickened, nothing else on the floor; fire burns it off), and heals from every spiderling bite. Nothing is saved.
       </p>

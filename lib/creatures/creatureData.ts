@@ -379,11 +379,11 @@ export const BOSS_MOVES: Skill[] = [
   { name: "Web Snare",     damage: 12, energyCost: 35, type: "ranged", dmgType: "pierce", effect: { kind: "seal", rounds: 1, maxRounds: 3, chance: 1 }, cooldown: 4,
     desc: "A sticky web: a light hit, and the creature hit can't swap out for 1 to 3 rounds." },
   { name: "Hatch Brood",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
-    desc: "Two of her brood scuttle out from behind her (six in all). Every bite of theirs that lands heals her; each one killed bursts." },
+    desc: "Two of her brood scuttle out from behind her (six out at most; they never run out). Every bite of theirs that lands heals her; each one killed bursts." },
   // (The user, 2026-12-10; lib/combat/bossAi.ts SILK.)
   { name: "Spread Silk",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true, cooldown: 6,
     desc: "Silk over the floor for 4 rounds: your creatures slowed, hers quickened, and nothing else can lie there. Fire burns it off." },
-  { name: "Brood Bite",    damage: 22, energyCost: 20, type: "melee",  dmgType: "pierce",
+  { name: "Brood Bite",    damage: 16, energyCost: 20, type: "melee",  dmgType: "pierce",
     desc: "A spiderling's bite. Each one that lands heals the Brood Mother a little." },
   // Every boss's (the user, 2026-11-23; lib/combat/bossAi.ts BOSS_CLEANSE): Crystal Armour's ward, under a
   // name that says what it does.
@@ -546,7 +546,7 @@ const BOSS_PARTS_RAW: CreatureTemplate[] = [
   { id: "brood_mother", name: "Brood Mother", rarity: "legendary", baseHp: 750, boss: true, cls: "melee", proficiency: NO_PROF,
     skills: bossMoves("Venom Bite", "Leg Strike", "Web Snare", "Spread Silk", "Hatch Brood", "Cleanse"),
     flavour: "Her egg sac glows with venom, and her young ride on her back. Every bite of theirs feeds her." },
-  { id: "brood_spiderling", name: "Spiderling", rarity: "rare", baseHp: 50, boss: true, cls: "melee", proficiency: NO_PROF,
+  { id: "brood_spiderling", name: "Spiderling", rarity: "rare", baseHp: 24, boss: true, cls: "melee", proficiency: NO_PROF,
     skills: bossMoves("Brood Bite"),
     flavour: "Fresh from the egg, fast and hungry. What it bites, its mother feeds on." },
   // The first quest's thief (lib/quest.ts): the guided first fight.

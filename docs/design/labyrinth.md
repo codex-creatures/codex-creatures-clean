@@ -300,10 +300,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   user: "retire it"; a run rolled before keeps its Warden). 5 against 5, as the Abyss is fought.
   - **The user's design:** a spider with **a lot of HP**, who **spawns 2 spiders every 2–3 attacks**, **poisons**, and
     **heals a little every time one of her babies attacks**.
-  - **She starts alone**, her **brood of six** hidden behind her (the user, 2026-12-10: no hatching back; "they can just
-    scuttle from behind her to in front of her… 6 max", answered "6 in all, no more"). Each round she cleanses (every
-    boss's **Cleanse**, below), or, when her count runs out, **two scuttle out** in front of her in place of an attack (after
-    every 2 or 3 of her attacks, rolled each time: `HATCH_EVERY`); once all six have come out there are no more.
+  - **She starts alone**, her brood behind her and **six spots** in front of her (the user, 2026-12-10: "they can just
+    scuttle from behind her to in front of her… 6 max", then "6 at any time out, but unlimited brood"). Each round she
+    cleanses (every boss's **Cleanse**, below), or, when her count runs out, **two scuttle out** in front of her in place of
+    an attack (after every 2 or 3 of her attacks, rolled each time: `HATCH_EVERY`); up to **six out at once**, and her
+    brood never runs out: a killed one's spot fills again. (Six in all, no more, was built for an hour: it made her easier,
+    alone once her six were dead.)
     Otherwise she spreads silk, snares or bites: **Venom Bite** (poisons, 🧪 2% of max HP a round for 10 rounds) or **Leg
     Strike** (heavier), even odds, Leg Strike on one already poisoned; now and then (🧪 30%, 4-round cooldown) **Web Snare**
     instead (the user, 2026-12-09: "a special attack which snares the creature preventing it from swapping for 1-3
@@ -316,21 +318,21 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     burns it off: 🧪 Firebolt, Fireball, Sun Blaze, or any move that ignites or burns (Emulate, Flame Spit). She lays it
     whenever something lies on the floor, else 🧪 25% of her turns, off its 🧪 6-round cooldown. Drawn as pale webbing in
     CSS for now (no art).
-  - **Every spiderling out bites each round** (Brood Bite, 🧪 22 damage, 10 till 2026-12-10), and **each bite that lands
-    heals her 🧪 2% of her max HP** (`BROOD.HEAL`, `bossFeeds`; 0.5% till 2026-12-10: the user, "they need to do more
+  - **Every spiderling out bites each round** (Brood Bite, 🧪 16 damage, 10 till 2026-12-10), and **each bite that lands
+    heals her 🧪 1% of her max HP** (`BROOD.HEAL`, `bossFeeds`; 0.5% till 2026-12-10: the user, "they need to do more
     damage and heal her more"). Tap her or any spiderling to aim (`BroodBody` in components/BossStage.tsx: her big, six
     fixed spots at her feet in two rows of three).
   - **A spiderling killed bursts** (the user, 2026-12-10: "when they die they blow up and deal some damage and it multiplies
-    the more that die at once"; answered: on your creature in front): 🧪 4% of its max HP, times its place in that round's
-    bursts (`BROOD.BURST`, `broodBurst`): one alone 4%, three swept at once 4 + 8 + 12 = 24%.
+    the more that die at once"; answered: on your creature in front): 🧪 2% of its max HP, times its place in that round's
+    bursts (`BROOD.BURST`, `broodBurst`): one alone 2%, three swept at once 2 + 4 + 6 = 12%. (A fight sees 20–30 bursts:
+    4% made her unbeatable.)
   - **She falls, the brood scatters** and the fight's won (`bossFallen`).
   - 🧪 Her numbers are Claude's, by sim (the hard AI, five Epics and Legendaries at Lv 26, 12–14 fights a row, so ±15%):
     her build is the Minotaur's at her level, the most HP of any boss as each is fought (1,878 to the Minotaur's 1,543),
-    `BOSS_TOUGHER` ×1; spiderlings base HP 🧪 50 (24 till 2026-12-10). **After the 2026-12-10 rework: in Epic gear a party
-    wins about 50% (21% against her grown +50%); in Legendary gear about 86% (64%); a Blood Sacrifice team 0–14%** (it was
-    her easy way in: the silk wipes the pool). Six in all made her easier for a plain party than the endless brood was
-    (15% / 50%): once her six are gone she fights alone. Her HP ×1.3 simmed at 33% / 67% (17% / 42% grown), offered to
-    the user, not built.
+    `BOSS_TOUGHER` ×1; spiderlings base HP 24. **After the 2026-12-10 rework (16 fights a row): in Epic gear a party wins
+    about 6%; in Legendary gear about 44%; against her grown +50%, none; a Blood Sacrifice team none** (it was her easy
+    way in: the silk wipes the pool). Before it: 15% / 50%, and Blood Sacrifice soloed her. With the bite at 22, heal 2%
+    and bursts 4%, no party won.
   - **Her brood patrols the Abyss** (the user: "her brood being found throughout the dungeon too… they spawn alone and patrol,
     sometimes as groups of 2"; lib/dungeon/brood.ts): 🧪 `BROOD_SHARE` 25% of its dens hold one spiderling, or (`BROOD_PAIR`
     30%) two moving as one, fought together; they always walk. **Each bite of theirs that lands adds 1% to her max HP for
