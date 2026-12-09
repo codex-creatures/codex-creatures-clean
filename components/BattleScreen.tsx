@@ -85,6 +85,17 @@ export function tutorialSteps(me: Combatant): TutorialStep[] {
 const tutorialLocked = (m: Match) => m.tutorial !== undefined && (m.tutorial < 0 || (m.tutorial === 0 && tutorialSteps(activeOf(m.state.sides.A))[0].allow !== null));
 const STEP_MS = { attack: 950, other: 650, phase: 4200 }; // phase: a boss's phase-change scene
 const FX_TAIL_MS = 150; // a move's step: its effect, then this beat before the next
+// The Brood Mother's brood plays fast (the user, 2026-12-10): the spiderlings' bites land one right after another, her
+// feeding on each straight after it, and the brood scuttles out in a blink. (The rules are as they were: only the pace.)
+export const BROOD_MS = { bite: 280, feed: 180, out: 220 };
+export function broodStep(e: BattleEvent, after: BattleState): number | undefined {
+  if (!("side" in e) || after.sides[e.side]?.boss?.kind !== "broodmother") return undefined;
+  if (e.type === "attack" && e.attacker === "Spiderling") return BROOD_MS.bite;
+  if (e.type === "effect" && e.kind === "heal" && e.text.startsWith("feeds on")) return BROOD_MS.feed;
+  if (e.type === "effect" && (e.text === "scuttles out!" || (e.kind === "self" && selfMove(e.text) === "Hatch Brood"))) return BROOD_MS.out;
+  if (e.type === "lineup" && e.reveal?.length && !e.text) return BROOD_MS.out;
+  return undefined;
+}
 // A move used on itself, from its log line ("uses Meditate — …").
 const selfMove = (text: string) => text.split(" — ")[0].replace(/^uses /, "");
 const MOVE_NOTE_MS = 4000; // the last move used stays up at the top this long (the user, 2026-11-20: it went too fast)
@@ -346,7 +357,8 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
       // A move's step lasts as long as its effect (components/BattleFx.tsx), so they play one at a time.
       const moveShow = e.type === "attack" ? withIgnite(moveFx(e.skill), e.ignited) : e.type === "effect" && e.kind === "self" ? MOVE_FX[selfMove(e.text)] : undefined;
       const base = e.type === "attack" ? STEP_MS.attack : e.type === "lineup" && e.text ? STEP_MS.phase : STEP_MS.other;
-      await sleep(moveShow ? Math.max(base, moveFxMs(moveShow) + FX_TAIL_MS) : base);
+      const brood = broodStep(e, after);
+      await sleep(brood ?? (moveShow ? Math.max(base, moveFxMs(moveShow) + FX_TAIL_MS) : base));
       if (!alive.current) return;
     }
     setFx(null);

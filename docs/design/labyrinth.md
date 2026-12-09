@@ -326,6 +326,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     the more that die at once"; answered: on your creature in front): 🧪 2% of its max HP, times its place in that round's
     bursts (`BROOD.BURST`, `broodBurst`): one alone 2%, three swept at once 2 + 4 + 6 = 12%. (A fight sees 20–30 bursts:
     4% made her unbeatable.)
+  - **The brood plays fast** on the fight screen (the user, 2026-12-10: "all the brood attack at once… visually shows a lot one
+    after the other"; the healing and their arrival quicker, with no text): a spiderling's bite is a 🧪 0.28 s step, her feeding
+    0.18 s, the brood scuttling out 0.22 s with no banner (`BROOD_MS` in components/BattleScreen.tsx). The bites already
+    land back to back (the spiderlings act together in the turn order); only the pace changed.
   - **She falls, the brood scatters** and the fight's won (`bossFallen`).
   - 🧪 Her numbers are Claude's, by sim (the hard AI, five Epics and Legendaries at Lv 26, 12–14 fights a row, so ±15%):
     her build is the Minotaur's at her level, the most HP of any boss as each is fought (1,878 to the Minotaur's 1,543),

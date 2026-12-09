@@ -256,8 +256,8 @@ function hatch(state: BattleState, key: SideKey): { text: string; events: Battle
     f.hp = f.maxHp; f.hidden = false; f.statuses = []; f.cooldowns = undefined; f.streak = undefined; f.energy = 100;
     events.push({ type: "effect", side: key, index: i, name: f.name, text: "scuttles out!", hp: f.hp, statuses: [], kind: "regrow" });
   }
-  events.unshift({ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, reveal: free,
-    text: free.length === 1 ? "A spiderling scuttles out from behind her!" : "Two spiderlings scuttle out from behind her!" });
+  // (No banner: they just scuttle out, quickly. The user, 2026-12-10: "make them arrive quicker and remove the text".)
+  events.unshift({ type: "lineup", side: key, active: side.active, partner: side.partner ?? null, reveal: free });
   return { text: free.length === 1 ? " — a spiderling scuttles out" : " — two spiderlings scuttle out", events };
 }
 
