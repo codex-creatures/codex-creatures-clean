@@ -50,3 +50,15 @@ describe("hits shown at once, and stacked", () => {
     await act(async () => root.unmount()); host.remove();
   });
 });
+
+import { FloatText } from "@/components/BattleScreen";
+describe("reflected damage", () => {
+  it("shows a drawn arrow and the number, never a character the pixel font lacks (it showed as a box)", async () => {
+    const host = document.createElement("div"); document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(<FloatText float={{ text: "-12", color: "#ffffff", reflect: true }} />));
+    expect(host.querySelector("svg[aria-label='reflected']")).not.toBeNull();
+    expect(host.textContent).toBe("-12");
+    await act(async () => root.unmount()); host.remove();
+  });
+});

@@ -135,7 +135,7 @@ export type Fx =
       bare?: boolean; // the caption alone, without the move's name (the brood's bites)
       hits?: Hit[] } // a move that hits everyone (a barrage): every target's hit, shown at once (the user, 2026-12-10)
   | { id: number; kind: "swap" | "sendIn" | "faint"; side: SideKey }
-  | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string } // move: a move used on itself (Meditate…)
+  | { id: number; kind: "effect"; side: SideKey; index: number; text: string; color: string; caption?: string; move?: string; reflect?: boolean } // move: a move used on itself (Meditate…); reflect: turned back (the ↩ mark)
   | { id: number; kind: "lineup"; side: SideKey; text?: string };
 
 export function rarityColor(r?: Rarity) {
@@ -369,7 +369,8 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
             ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
-            text: e.reflected ? (e.damage ? `↩ -${e.damage}` : "↩") : e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
+            reflect: e.reflected,
+            text: e.reflected ? (e.damage ? `-${e.damage}` : "REFLECTED") : e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
             color: e.reflected ? "#ffffff" : e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" || (e.kind === "burst" && e.text.includes("cloud")) ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
         : { id: ++n, kind: e.type, side: e.side });
       if (e.type === "attack") buzz(attackHaptic(e)); // (Settings → Vibration; off unless switched on)
@@ -851,7 +852,7 @@ function KlutzSays({ say }: { say: string }) {
 
 // Floating text over a creature: a hit's damage, in its style's colour, with
 // how it landed (its race, or a boss's weak spot) on a smaller line under it.
-type Float = { text: string; color: string; sub?: { text: string; color: string } };
+type Float = { text: string; color: string; sub?: { text: string; color: string }; reflect?: boolean }; // reflect: the ↩ mark before it
 const LANDED_TEXT: Record<Landed, { text: string; color: string }> = {
   effective: { text: "EFFECTIVE!", color: "#ff9a3c" },
   resisted:  { text: "RESISTED",   color: "#a8b0b8" },
@@ -860,10 +861,20 @@ const LANDED_TEXT: Record<Landed, { text: string; color: string }> = {
 // Each attack style's colour in a fight (the user, 2026-10-30): a move's name
 // as it's used, and the damage it does.
 export const STYLE_COLOR: Record<Skill["type"], string> = { melee: "#ff6b5e", ranged: "#6ee07a", magic: "#6fb4ff" };
+// Reflected damage's mark: a turned-back arrow, drawn (the pixel font has no ↩: it showed as a box, 2026-12-10).
+function ReflectMark() {
+  return (
+    <svg viewBox="0 0 9 8" width="1em" height="0.9em" aria-label="reflected" shapeRendering="crispEdges" fill="currentColor"
+      style={{ display: "inline-block", verticalAlign: "-0.05em", marginRight: "0.15em", filter: "drop-shadow(2px 2px 0 #000)" }}>
+      <rect x={3} y={0} width={1} height={1} /><rect x={2} y={1} width={2} height={1} /><rect x={1} y={2} width={8} height={2} />
+      <rect x={2} y={4} width={2} height={1} /><rect x={3} y={5} width={1} height={1} /><rect x={7} y={4} width={2} height={4} />
+    </svg>
+  );
+}
 export function FloatText({ float, top }: { float: Float; top?: number }) {
   return (
     <div className="float-text pixel-font" style={{ color: float.color, top, textAlign: "center" }}>
-      {float.text}
+      {float.reflect && <ReflectMark />}{float.text}
       {float.sub && <div style={{ fontSize: "0.6em", color: float.sub.color }}>{float.sub.text}</div>}
     </div>
   );
@@ -916,7 +927,7 @@ export function fighterFx(side: SideKey, slot: number, fx: Fx | null): { anim: s
     if (fx.kind === "faint" && fx.side === side) anim = "anim-faint";
     if (fx.kind === "effect" && fx.side === side && isMe(fx.index)) {
       anim = fx.text === "RISES AGAIN!" ? "anim-swapin" : fx.text.includes("VENOM") || fx.text.includes("POISON") ? "anim-hit" : "";
-      float = { text: fx.text, color: fx.color };
+      float = { text: fx.text, color: fx.color, reflect: fx.reflect };
     }
     if (fx.kind === "attack" && hit?.missed && hit.evaded) float = { text: "MIRAGE!", color: "#c7b8ff" };
   }
