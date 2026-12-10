@@ -175,12 +175,81 @@ export function rollPieceUnder(key: ArmorKey, rarity: Rarity, rules: RulesKey): 
 // order (5 stays 5, 15 → 41, 25 → 78, 45 → 150), HP ×1.5 to keep fights as long, and the race chart at ×2 / ×0.5 with two
 // races not stacking (lib/combat/raceChart.ts noStack).
 export const BIG_POWER = (p: number) => Math.round(5 + (Math.max(5, p) - 5) * (145 / 40));
+// Each live move's power under Big moves (the user's pick, 2026-12-11: "more clear variance… going up in 5 increments, mega smash
+// being the largest"; the redraft, docs/balance-refresh-2026-11.md "Big moves"): today's order stretched to 5–150, a multiplier that
+// always applies folded in (BIG_FOLDED: its mult comes off), moves on one number spread 5 apart by what they give (the more,
+// the lower), then rarity and energy. Any move not listed (the bosses', mostly) is stretched by BIG_POWER.
+export const BIG_TABLE: Record<string, number> = {
+  "Bounce": 5,
+  "Force Push": 5,
+  "Smoke Bomb": 5,
+  "Backstab": 10,
+  "Barrage": 10,
+  "Dark Seal": 15,
+  "Hail of Blades": 15,
+  "Bolas Shot": 15,
+  "Pin Down": 15,
+  "Flame Spit": 20,
+  "Nibble": 20,
+  "Leg Sweep": 20,
+  "Slap": 25,
+  "Poison Dart": 25,
+  "Blink": 25,
+  "Quickshot": 25,
+  "Shot": 30,
+  "Whiplash": 30,
+  "Ambush": 30,
+  "Haemorrhage": 30,
+  "Rush": 30,
+  "Strike": 35,
+  "Zap": 35,
+  "Cripple": 35,
+  "Crippling Shot": 35,
+  "Hobble Hex": 35,
+  "Claw": 40,
+  "Rock Toss": 40,
+  "Pounce": 40,
+  "Voltage Surge": 40,
+  "Cursed Claw": 45,
+  "Bombard": 45,
+  "Fissure": 45,
+  "Rabid Bite": 45,
+  "Brittle Snap": 50,
+  "Leaching Vines": 50,
+  "Razor Arrows": 50,
+  "Septic Shock": 50,
+  "Blessed Bolt": 55,
+  "Obsidian Arrows": 55,
+  "Vampiric Bite": 55,
+  "Horn Rush": 60,
+  "Feast": 65,
+  "Soul Snatch": 65,
+  "Smite": 70,
+  "Spirit Blade": 70,
+  "Emulate": 75,
+  "Erupt": 75,
+  "Blast": 80,
+  "Impale": 80,
+  "Power Shot": 85,
+  "Smash": 90,
+  "Ice Spike": 95,
+  "Bone Javelin": 105 /* ×1.3 folded in */,
+  "Headbutt": 115 /* ×1.4 folded in */,
+  "Reckless Swing": 125 /* ×1.5 folded in */,
+  "Implode": 135 /* ×2.5 folded in */,
+  "Stalactite": 140 /* ×2 folded in */,
+  "Sun Blaze": 140 /* ×3 folded in */,
+  "Mega Smash": 150 /* ×2.5 folded in */,
+};
+export const BIG_FOLDED = new Set<string>(["Bone Javelin", "Headbutt", "Reckless Swing", "Implode", "Stalactite", "Sun Blaze", "Mega Smash"]);
 export const BIG_HP = 1.5;
 export const BIG_RACES = { strong: 2, resisted: 0.5, noStack: true };
 // Any fighter (a rival's too, for the sims) under Big moves.
 export function toBigMoves(f: Fighter): Fighter {
   const big = Math.round(f.maxHp * BIG_HP);
-  return { ...f, hp: big, maxHp: big, skills: f.skills.map((s) => (s.damage > 0 ? { ...s, damage: BIG_POWER(s.damage) } : s)), raceEffect: { ...BIG_RACES } };
+  const power = (s: Fighter["skills"][number]) => (s.damage <= 0 ? s : BIG_TABLE[s.name] !== undefined
+    ? { ...s, damage: BIG_TABLE[s.name], ...(BIG_FOLDED.has(s.name) ? { mult: undefined } : {}) } : { ...s, damage: BIG_POWER(s.damage) });
+  return { ...f, hp: big, maxHp: big, skills: f.skills.map(power), raceEffect: { ...BIG_RACES } };
 }
 
 // ── A fighter under the rules ───────────────────────────────────────────────────
