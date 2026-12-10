@@ -110,6 +110,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   pale bone so a multiply tint gives the colour; the game pack's `whole.png` and `manifest.json` (plus the
   travelling ones' pieces) in `public/sprites/fx/<name>/`. Played on a mock fight in /lab/fx; in battles since 2026-12-02 (docs/design/combat.md, "Attack effects on screen").
   After adding or changing one: `npm run fx:clips` (writes lib/fx/clips.json from the manifests).
+  ✅ The Brood Mother's four (2026-12-10, all approved the same day, in her fight): Spread Silk, Silk Floor (the silk's loop on the
+  floor), Web Snare (plays on the creature hit: strands from the attacker's side, a net) and Hatch Brood (its spiders keep their dark colours).
 
 ## The placeholder audit (2026-11-16)
 

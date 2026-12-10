@@ -8,7 +8,7 @@
 // - a poison cloud (Choking Smog, Implode, the Hydra's breath): the Toxic Cloud,
 //   with the rounds it has left;
 // - caltrops: spikes scattered on the floor;
-// - the Brood Mother's silk: webbing over the whole floor, with the rounds it has left (drawn in CSS: no art yet).
+// - the Brood Mother's silk: the Silk Floor web over the whole floor, with the rounds it has left (approved 2026-12-10).
 // (The effects: lib/fx/moveFx.ts GROUND_FX, the user's approved loops, 2026-12-02.)
 
 import type { GroundEffect } from "@/lib/combat/battle";
@@ -26,7 +26,12 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
   const silk = ground.find((g) => g.kind === "silk");
   return (
     <>
-      {silk && <div aria-label={`Silk: ${silk.rounds} rounds left`} className="ground-silk" style={at}><span className="pixel-font">🕸 {silk.rounds}</span></div>}
+      {silk && (
+        <div aria-label={`Silk: ${silk.rounds} rounds left`} className="ground-silk" style={at}>
+          <Loop clip={loopOf(GROUND_FX.silk!)} />
+          <span className="pixel-font">🕸 {silk.rounds}</span>
+        </div>
+      )}
       {trops && <div aria-label="Caltrops" className="ground-caltrops" style={at} />}
       {gore && <div aria-label={`Blood: toxic damage +${Math.round(gore.amp * 100)}%`} className="ground-gore" style={at}><Loop clip={loopOf(GROUND_FX.gore!)} style={{ opacity: 0.75 }} /></div>}
       {blood && (

@@ -22,7 +22,7 @@ export const FX_MODE: Record<FxName, FxMode> = {
   shot: "fly", orb: "fly", spit: "fly", lob: "lob", beam: "beam", drain: "drain",
   aura: "self", guard: "self", shimmer: "self", poof: "self", wash: "self", blood_drip: "self", flames: "self",
   cloud: "ground", cloud_toxic: "ground", blood_pool: "ground",
-  // 🧪 The Brood Mother's drafts (2026-12-10): in /lab/fx only, no move plays them yet.
+  // The Brood Mother's (approved by the user, 2026-12-10).
   web_snare: "hit", spread_silk: "self", hatch_brood: "self", silk_floor: "ground",
 };
 
@@ -84,7 +84,7 @@ export const MOVE_FX: Record<string, MoveFx> = {
   "Hex Bolt": m("orb", "ghost"), "Withering Curse": m("hex", "ghost"),
   "Acid Spit": m("spit", "toxic"), "Acid Torrent": m("spit", "toxic", big), "Toxic Breath": m("cloud_toxic", "own"),
   "Water Body": m("wash", "own"), Cleanse: m("aura"),
-  "Venom Bite": m("bite", "toxic"), "Web Snare": m("spit", "plain"), "Leg Strike": m("stab"), "Hatch Brood": m("aura"), "Spread Silk": m("aura"), "Brood Bite": m("bite", "plain", small),
+  "Venom Bite": m("bite", "toxic"), "Web Snare": m("web_snare"), "Leg Strike": m("stab"), "Hatch Brood": m("hatch_brood", "own"), "Spread Silk": m("spread_silk"), "Brood Bite": m("bite", "plain", small),
 };
 
 // A style's own effect, for a move not on the map.
@@ -94,7 +94,7 @@ export const moveFx = (move: { name: string; type: CombatClass }): MoveFx => MOV
 
 // What lies under a side while it lasts (lib/combat/battle.ts ground effects): a poison cloud is the toxic
 // cloud, Blood Sacrifice's pool and Haemorrhage's blood the blood pool (caltrops draw their own spikes).
-export const GROUND_FX: Partial<Record<"cloud" | "blood" | "gore", FxName>> = { cloud: "cloud_toxic", blood: "blood_pool", gore: "blood_pool" };
+export const GROUND_FX: Partial<Record<"cloud" | "blood" | "gore" | "silk", FxName>> = { cloud: "cloud_toxic", blood: "blood_pool", gore: "blood_pool", silk: "silk_floor" };
 
 // How long an effect takes to play, in ms (a ground effect: one loop). A travelling one: its flight, then its
 // impacts. The battle waits this long on the step, so effects play one at a time, in the order they happen.

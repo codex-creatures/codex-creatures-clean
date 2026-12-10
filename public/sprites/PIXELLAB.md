@@ -550,7 +550,7 @@ Made in PixelLab's VFX workbench (no credits), built round creatures/moss_wolf.p
 | flames/ | 21d24256-1f07-41dd-9beb-57bd3a58ae91 ("CC Flames", Flame Body; its own fire; loops; redone 2026-12-02 as fire along the outline, the first was "too cartoonish") |
 | blood_pool/ | dc018141-cf3b-40b7-be24-3ab535d63e39 ("CC Blood Pool": blood lying under the foes; its own reds; loops) |
 | wash/ | 51647e58-9f68-42bb-81b3-633b6fb2f95c ("CC Wash", Cleansing Water and Water Body; its own water) |
-| *The Brood Mother's (2026-12-10), drafts for the user, not in fights yet:* | |
+| *The Brood Mother's (2026-12-10), approved the same day, in her fight:* | |
 | spread_silk/ | 87b71923-13f0-4aa3-8a11-9cc9b7af3745 ("CC Spread Silk": spokes shoot out along the floor from under her, the rings unroll inside out, ending as the floor web) |
 | silk_floor/ | 550e0177-b290-4519-a148-d2761aa87931 ("CC Silk Floor": the web lying on the floor, dew glints; loops) |
 | web_snare/ | fd3877e1-e70e-4c42-8844-0f697a1f74cc ("CC Web Snare": three strands shot in from the attacker's side, a net snaps over the creature, holds, crumbles) |

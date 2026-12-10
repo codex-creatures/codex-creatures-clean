@@ -316,8 +316,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     In the turn order your creatures go at 🧪 ×0.7 their speed, hers at ×1.3; laying it wipes everything lying on the floor
     on both sides (your Blood Sacrifice pool, a cloud, caltrops), and nothing else can be laid while it's there. A fire move
     burns it off: 🧪 Firebolt, Fireball, Sun Blaze, or any move that ignites or burns (Emulate, Flame Spit). She lays it
-    whenever something lies on the floor, else 🧪 25% of her turns, off its 🧪 6-round cooldown. Drawn as pale webbing in
-    CSS for now (no art).
+    whenever something lies on the floor, else 🧪 25% of her turns, off its 🧪 6-round cooldown. Drawn as the Silk Floor web (art
+    approved 2026-12-10, public/sprites/fx/silk_floor).
   - **Every spiderling out bites each round** (Brood Bite, 🧪 16 damage, 10 till 2026-12-10), and **each bite that lands
     heals her 🧪 1% of her max HP** (`BROOD.HEAL`, `bossFeeds`; 0.5% till 2026-12-10: the user, "they need to do more
     damage and heal her more"). Tap her or any spiderling to aim (`BroodBody` in components/BossStage.tsx: her big, six

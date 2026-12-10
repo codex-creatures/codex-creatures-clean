@@ -49,3 +49,13 @@ describe("the move effect map (the user's, 2026-12-02)", () => {
     expect(fxMs("shot")).toBeGreaterThan(280); // its flight and then its hit
   });
 });
+
+describe("the Brood Mother's effects (approved by the user, 2026-12-10)", () => {
+  it("her moves play their own effects, and her silk lies on the floor as the Silk Floor web", () => {
+    expect(MOVE_FX["Spread Silk"].fx).toBe("spread_silk");
+    expect(MOVE_FX["Web Snare"].fx).toBe("web_snare");
+    expect(MOVE_FX["Hatch Brood"].fx).toBe("hatch_brood");
+    expect(GROUND_FX.silk).toBe("silk_floor");
+    expect(FX_PACKS.silk_floor.loop).toBe(true);
+  });
+});
