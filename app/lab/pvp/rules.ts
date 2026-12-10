@@ -178,13 +178,13 @@ export const BIG_POWER = (p: number) => Math.round(5 + (Math.max(5, p) - 5) * (1
 // Each live move's power under Big moves (the user's pick, 2026-12-11: "more clear variance… going up in 5 increments, mega smash
 // being the largest"; the redraft, docs/balance-refresh-2026-11.md "Big moves"): today's order stretched to 5–150, a multiplier that
 // always applies folded in (BIG_FOLDED: its mult comes off), moves on one number spread 5 apart by what they give (the more,
-// the lower), then rarity and energy. The user's changes (2026-12-11): the swap-outs higher (Smoke Bomb, Bounce: they take a slot and
+// the lower), then rarity and energy. The user's changes (2026-12-11): the swap-outs 15 (Smoke Bomb, Bounce: they take a slot and
 // you don't pick who comes in), Claw and Rock Toss 35 (race moves: a Beast or Geo using one hits harder still), Ice Spike and
 // Bone Javelin lower for 40 energy (against Cursed Claw's 45). Any move not listed (the bosses', mostly) is stretched by BIG_POWER.
 export const BIG_TABLE: Record<string, number> = {
-  "Bounce": 40,
+  "Bounce": 15,
   "Force Push": 5,
-  "Smoke Bomb": 40,
+  "Smoke Bomb": 15,
   "Backstab": 10,
   "Barrage": 10,
   "Dark Seal": 15,
