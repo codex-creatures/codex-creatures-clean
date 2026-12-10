@@ -1106,14 +1106,17 @@ export function FighterLabel({ f, side, mi }: { f: Combatant; side: SideKey; mi?
     [has("soak"), <Glyph key="soak" icon="🫧" art="status_soak" />],
     [f.statuses.some((s) => s.id === "boost"), <Glyph key="boost" icon="💪" art="status_boost" />],
     [has("bleed"), <Glyph key="bleed" icon="🩸" art="status_bleed" />],
-    [has("burn"), <Glyph key="burn" icon="♨️" />], [has("curse"), <Glyph key="curse" icon="💀" />],
+    [has("burn"), <Glyph key="burn" icon="♨️" art="status_burn" />], [has("curse"), <Glyph key="curse" icon="💀" art="status_curse" />],
     [has("weaken"), <Glyph key="weaken" icon="🔻" art="status_weaken" />],
     [has("ward"), <Glyph key="ward" icon="💎" art="status_ward" />],
     [has("flame"), <Glyph key="flame" icon="🔥" art="status_flame" />],
-    [has("charged"), "💢"],
-    [has("slow"), "🐌"],
-    [has("locked"), "⚔️"],
-    [has("marked"), "🎯"], [has("brittle"), "🧊"], [has("frost"), "❄️"], [has("reflect"), "🪞"],
+    [has("charged"), <Glyph key="charged" icon="💢" art="status_charged" />],
+    [has("slow"), <Glyph key="slow" icon="🐌" art="status_slow" />],
+    [has("locked"), <Glyph key="locked" icon="⚔️" art="status_locked" />],
+    [has("marked"), <Glyph key="marked" icon="🎯" art="status_marked" />], [has("brittle"), <Glyph key="brittle" icon="🧊" art="status_brittle" />],
+    [has("frost"), <Glyph key="frost" icon="❄️" art="status_frost" />],
+    // (Reflecting shows no status: the user, 2026-12-10, "one time effects need no status, just clear showing when it takes
+    // effect", the white ↩ on the one it turns back on.)
   ];
   const shown = marks.filter(([on]) => on).map(([, m]) => m);
   const icons = shown.length ? <>{shown.map((m, i) => <span key={i}>{i > 0 && " "}{m}</span>)}</> : null;

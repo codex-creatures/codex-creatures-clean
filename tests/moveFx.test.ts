@@ -59,3 +59,14 @@ describe("the Brood Mother's effects (approved by the user, 2026-12-10)", () => 
     expect(FX_PACKS.silk_floor.loop).toBe(true);
   });
 });
+
+describe("the fight screen's status icons (the user's approved set, 2026-12-10)", () => {
+  it("every icon a status asks for is a file, and reflecting shows none", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = ["components/BattleScreen.tsx", "components/BossStage.tsx", "components/GroundEffects.tsx"].map((f) => readFileSync(f, "utf8")).join("\n");
+    const arts = [...src.matchAll(/art="(status_[a-z]+)"/g)].map((m) => m[1]);
+    expect(arts.length).toBeGreaterThan(20);
+    expect(arts.filter((a) => !existsSync(`public/sprites/icons/${a}.png`))).toEqual([]);
+    expect(src.includes('has("reflect")')).toBe(false);
+  });
+});

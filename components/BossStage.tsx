@@ -22,6 +22,7 @@ import { HYDRA_HEADS, hydraSprite } from "@/lib/sprites/creatures";
 import PixelSprite, { creatureSprite } from "./PixelSprite";
 import type { Fx, MemberInfo } from "./BattleScreen";
 import { FighterLabel, LingeringFloat, fighterFx } from "./BattleScreen";
+import Glyph from "./Glyph";
 
 type Scene = "split" | "eye" | null;
 
@@ -150,7 +151,7 @@ export default function BossStage({ side, fx, you, infos, target, onTarget, clou
       {/* Yours last: nearer, so in front where they overlap. */}
       {you}
 
-      {cloud > 0 && !ignite && <div className="boss-cloud-tag pixel-font">☠️ Poison cloud · {cloud}</div>}
+      {cloud > 0 && !ignite && <div className="boss-cloud-tag pixel-font"><Glyph icon="☠️" art="status_cloud" size="1.4em" /> Poison cloud · {cloud}</div>}
       {ignite && <div className="boss-clue pixel-font" style={{ top: 46, fontSize: 13, color: "#ff9b4d", borderColor: "#ff9b4d" }}>🔥 The poison cloud bursts into flames! Double damage.</div>}
       {/* (The user, 2026-11-21: say plainly what the lowered horns mean. Below the move's own note at the top.) */}
       {horns && <div className="boss-clue pixel-font" style={{ top: 46, fontSize: 13 }}>🐂 The Minotaur charges up a huge swing! Next round it fells whoever stands in front of it. Choose who that is.</div>}

@@ -2,7 +2,7 @@
 
 Eleven 32×32 drafts to replace the emoji still on the fight screen (the user: "draft the status icons next"). PixelLab
 Pro Flash, seed 7, styled on icons/status_poison.png (its outline, detail and shading, not its colours), 5 generations each.
-Review page: https://claude.ai/artifact/X9Sh5oeE5ivsKRCa1Q7io8. Not in the game until the user approves them.
+Review page: https://claude.ai/artifact/X9Sh5oeE5ivsKRCa1Q7io8. Approved 2026-12-10, all but reflect (the user: "one time effects need no status, just clear showing when it takes effect": reflecting shows no status, only the white ↩ when it turns something back). The ten are copied to public/sprites/icons.
 
 | File | Replaces | PixelLab job |
 |---|---|---|

@@ -14,6 +14,7 @@
 import type { GroundEffect } from "@/lib/combat/battle";
 import { FX_PACKS, GROUND_FX, type FxName } from "@/lib/fx/moveFx";
 import { Loop } from "./FxClip";
+import Glyph from "./Glyph";
 
 const loopOf = (name: FxName) => ({ ...FX_PACKS[name].whole, fps: FX_PACKS[name].fps, loop: true });
 
@@ -29,7 +30,7 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
       {silk && (
         <div aria-label={`Silk: ${silk.rounds} rounds left`} className="ground-silk" style={at}>
           <Loop clip={loopOf(GROUND_FX.silk!)} />
-          <span className="pixel-font">🕸 {silk.rounds}</span>
+          <span className="pixel-font"><Glyph icon="🕸" art="status_silk" title="Silk" size="1.4em" /> {silk.rounds}</span>
         </div>
       )}
       {trops && <div aria-label="Caltrops" className="ground-caltrops" style={at} />}
@@ -45,7 +46,7 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
       {cloud && (
         <div aria-label={`Poison cloud: ${cloud.rounds} rounds left`} className="ground-cloud" style={at}>
           <Loop clip={loopOf(GROUND_FX.cloud!)} />
-          <span className="pixel-font">☁ {cloud.rounds}</span>
+          <span className="pixel-font"><Glyph icon="☁" art="status_cloud" title="Poison cloud" size="1.4em" /> {cloud.rounds}</span>
         </div>
       )}
     </>
