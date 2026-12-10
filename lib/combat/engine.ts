@@ -77,7 +77,7 @@ export type Fighter = {
   dealt?: number;     // its hits' damage is multiplied by this (a Frenzy Potion; a creature the Reanimate Ritual brought back)
   taken?: number;     // …and the damage it takes (Frenzy)
   preciseMult?: number; // times its chance of a precise hit (the Magnified Glasses; battle.ts)
-  raceEffect?: { strong: number; resisted: number }; // the race chart's multipliers for its hits, instead of RACE_EFFECT (Extreme Prejuice)
+  raceEffect?: { strong: number; resisted: number; noStack?: boolean }; // the race chart's multipliers for its hits, instead of RACE_EFFECT (Extreme Prejuice; the PvP lab's Big moves)
 };
 // How often an AI-played foe considers its offRace move on a turn.
 export const OFF_RACE_USE = 0.5;

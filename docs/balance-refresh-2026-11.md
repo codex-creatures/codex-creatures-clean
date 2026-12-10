@@ -404,3 +404,28 @@ wanted for feel.
    (`npm run pvp:rivals`); the golden re-recorded.
 5. Docs each step: combat.md, items.md, creatures, decisions.md; the privacy page if the registry's stored
    fields change.
+
+## Big moves (2026-12-10, in /lab/pvp to play-test; not in the game)
+
+The user: moves add too little above a creature's stats (at Lv 22 an Epic's attack is about 54 against a median move
+power of 15, so a heavy hits only about 1.2× a light), and choosing the right race move should matter more, since
+energy limits how many premium moves you can use. Move power grows with progress (codex rarity), not level: an Epic
+move on a low-level creature should be very strong and even out later (the user). The lab's **Big moves** package
+(app/lab/pvp/rules.ts `toBigMoves`): Today, with every move's power stretched from 5–45 to 5–150 in order (5 stays 5,
+15 → 41, 25 → 78, 45 → 150; a heavy about 1.7× a light), HP ×1.5, and the race chart ×2 / ×0.5 with two races **not
+stacking** (lib/combat/raceChart.ts `noStack`: a double weakness ×2, not ×4).
+
+Sims (hard AI against a race-blind player who picks any move at random, three Epics/Legendaries at Lv 22, 60 fights
+a row, so ±13%; the boss columns only about 10 fights, direction only):
+
+| Package | Playing well wins | Legendary trio v Epic trio | Rounds | One hit | Hits over half HP |
+|---|---|---|---|---|---|
+| Today | 58% | 87% | 28.7 | 9.7% of HP | 0.1% |
+| Powers 5–150, HP ×1.5, chart today | 62–68% | 87–93% | 27–28 | 10.4% | 0.1% |
+| … with ×2 / ×0.5 not stacking | 70% | 93% | 26.7 | 10.8% | 0.0% |
+
+Against the ranked rivals in 3v3 Rare (420 rival-v-rival fights each): fights 14.1 → 10.3 rounds, a hit 22% → 36% of
+HP, hits over half HP 5.6% → 16.7%: harsher at low levels, where moves are a bigger share of a hit (the user is
+happy for fights to be more punishing). Race choice inside one creature's kit still matters little (players' creatures
+average 1.3 move races), so the bigger chart mostly raises the stakes of which creature is in front. Before a game
+build: the bosses retuned (the Minotaur won every simmed fight), walls v attackers re-checked, the rivals re-run.

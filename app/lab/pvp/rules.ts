@@ -14,13 +14,14 @@ import { ITEM_CEILINGS, type ItemKey, type StatBlock } from "@/lib/items/ceiling
 import { ARMOR_CEILINGS, PIECE_HP_SHARE, type ArmorKey, type ArmorStatBlock } from "@/lib/items/armor";
 import type { Rarity } from "@/lib/items/budgets";
 
-export type RulesKey = "today" | "M1" | "T1" | "T2" | "T3" | "K8" | "K9";
+export type RulesKey = "today" | "P150" | "M1" | "T1" | "T2" | "T3" | "K8" | "K9";
 // two: melee + ranged only. sharp: every creature's defences lean with a weakness (the user's table) and the sided
 // plates lose their other sides. hp: the HP % per creature. W: how much armour defence counts (today a third).
 // M: hits this many times bigger next to HP (done as HP ÷ M). multiply: the engine's "multiply" power model, with
 // every move in swing units (10 = one swing).
 export const RULES: Record<RulesKey, { name: string; two: boolean; sharp: boolean; hp: boolean; W: number; M: number; multiply?: boolean; blurb: string }> = {
   today: { name: "Today", two: false, sharp: false, hp: false, W: 1 / 3, M: 1, blurb: "The game as it is: three styles, armour counts at a third." },
+  P150: { name: "Big moves", two: false, sharp: false, hp: false, W: 1 / 3, M: 1, blurb: "Today, with moves' powers stretched to 5–150 (a heavy hits about 1.7× a light), HP ×1.5, and the race chart ×2 / ×0.5 with two races not stacking (the user, 2026-12-10)." },
   M1: { name: "Multiply (not picked)", two: false, sharp: true, hp: true, W: 1, M: 2, multiply: true, blurb: "Three styles; every creature's defences lean with a weakness; HP % per creature; armour in full; moves multiply the swing (10 = one swing, 15 = a heavy); hits ×2 next to HP (HP shown ÷2)." },
   T1: { name: "3 styles T1", two: false, sharp: true, hp: true, W: 1 / 3, M: 1, blurb: "Three styles; tanks lean one way, HP % per creature; today's maths." },
   T2: { name: "The refresh (T2)", two: false, sharp: true, hp: true, W: 1, M: 2, blurb: "The user's pick, 2026-11-25: three styles; every creature's defences lean with a weakness; an HP % that grows with level; armour counts in full; hits ×2 next to HP (HP shown ÷2)." },
@@ -170,6 +171,18 @@ export function rollPieceUnder(key: ArmorKey, rarity: Rarity, rules: RulesKey): 
   return { ...rollArmorStats(key, rarity, Math.random, { ...c, hp: Math.max(1, Math.round(c.hp * PIECE_HP_SHARE)) }).stats };
 }
 
+// The Big moves package (the user, 2026-12-10, from the sims): every move's power stretched from today's 5–45 to 5–150, in
+// order (5 stays 5, 15 → 41, 25 → 78, 45 → 150), HP ×1.5 to keep fights as long, and the race chart at ×2 / ×0.5 with two
+// races not stacking (lib/combat/raceChart.ts noStack).
+export const BIG_POWER = (p: number) => Math.round(5 + (Math.max(5, p) - 5) * (145 / 40));
+export const BIG_HP = 1.5;
+export const BIG_RACES = { strong: 2, resisted: 0.5, noStack: true };
+// Any fighter (a rival's too, for the sims) under Big moves.
+export function toBigMoves(f: Fighter): Fighter {
+  const big = Math.round(f.maxHp * BIG_HP);
+  return { ...f, hp: big, maxHp: big, skills: f.skills.map((s) => (s.damage > 0 ? { ...s, damage: BIG_POWER(s.damage) } : s)), raceEffect: { ...BIG_RACES } };
+}
+
 // ── A fighter under the rules ───────────────────────────────────────────────────
 // weapon / armour: item stats (armour: the three pieces summed). No set bonuses in the lab (the user, 2026-11-24).
 export function fighterUnder(id: string, rules: RulesKey, level: number, weapon: Record<string, number> | undefined, armor: Record<string, number> | undefined,
@@ -178,6 +191,7 @@ export function fighterUnder(id: string, rules: RulesKey, level: number, weapon:
   const t = templateUnder(id, rules);
   const f = buildFighter(t, weapon, armor, moves?.map((m) => moveNameUnder(m, rules)), undefined, undefined, weaponKey, level);
   if (rules === "today") return f;
+  if (rules === "P150") return toBigMoves(f);
   const hp = Math.max(1, Math.round((f.maxHp * (1 + hpPctAt(id, rules, level) / 100)) / r.M));
   const skills = r.multiply ? f.skills.map(inSwings) : f.skills;
   const scaled = { ...f, hp, maxHp: hp, skills, armor: { ...f.armor, mdef: f.armor.mdef * 3 * r.W, rdef: f.armor.rdef * 3 * r.W, magdef: f.armor.magdef * 3 * r.W } };

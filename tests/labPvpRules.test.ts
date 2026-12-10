@@ -71,3 +71,17 @@ describe("the PvP lab's rules", () => {
     expect(JSON.stringify(ITEM_CEILINGS)).toBe(before);
   });
 });
+
+describe("the Big moves package (the user, 2026-12-10)", () => {
+  it("stretches every move's power to 5–150 in order, HP ×1.5, and the race chart ×2 / ×0.5 without stacking", async () => {
+    const { BIG_POWER, BIG_HP } = await import("../app/lab/pvp/rules");
+    const { raceVsAll, RACE_EFFECT } = await import("../lib/combat/raceChart");
+    expect([5, 15, 25, 45].map(BIG_POWER)).toEqual([5, 41, 78, 150]);
+    const today = fighterUnder("dire_wolf", "today", 20, undefined, undefined, undefined), big = fighterUnder("dire_wolf", "P150", 20, undefined, undefined, undefined);
+    expect(big.maxHp).toBe(Math.round(today.maxHp * BIG_HP));
+    expect(big.skills.map((s) => s.damage)).toEqual(today.skills.map((s) => (s.damage > 0 ? BIG_POWER(s.damage) : s.damage)));
+    expect(raceVsAll("undead", ["geo", "toxic"], big.raceEffect)).toBe(2);          // a double weakness: ×2, not ×4
+    expect(raceVsAll("geo", ["underkin", "humanoid"], big.raceEffect)).toBe(0.5);       // a double resistance: ×0.5, not ×0.25
+    expect(raceVsAll("undead", ["geo", "toxic"])).toBeCloseTo(RACE_EFFECT.strong ** 2); // (the game's chart: as it was)
+  });
+});

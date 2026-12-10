@@ -28,14 +28,19 @@ export const RACE_BEATS: Record<RaceV2, RaceV2[]> = {
 
 // One move race against one defending race.
 // (`effect`: other multipliers than the chart's own, e.g. the vending machine's Extreme Prejuice: lib/dungeon/vend.ts.)
-export function raceVs(move: RaceV2, defender: RaceV2, effect = RACE_EFFECT): number {
+export function raceVs(move: RaceV2, defender: RaceV2, effect: RaceEffect = RACE_EFFECT): number {
   if (RACE_BEATS[move].includes(defender)) return effect.strong;
   if (RACE_BEATS[defender].includes(move)) return effect.resisted;
   return 1;
 }
 
-// One move race against all the defender's races (none: neutral).
-export const raceVsAll = (move: RaceV2, defender: RaceV2[] = [], effect = RACE_EFFECT) => defender.reduce((m, r) => m * raceVs(move, r, effect), 1);
+// One move race against all the defender's races (none: neutral). noStack (the PvP lab's "Big moves" package, 2026-12-10):
+// two races don't multiply, the whole stays between resisted and strong.
+export type RaceEffect = { strong: number; resisted: number; noStack?: boolean };
+export const raceVsAll = (move: RaceV2, defender: RaceV2[] = [], effect: RaceEffect = RACE_EFFECT) => {
+  const m = defender.reduce((m, r) => m * raceVs(move, r, effect), 1);
+  return effect.noStack ? Math.min(effect.strong, Math.max(effect.resisted, m)) : m;
+};
 
 // How a move's race is decided:
 // - "own": the attacker's own race (two races: whichever lands better), so
@@ -60,7 +65,7 @@ export function moveRace(skill: Skill, attacker: Side, defender: Side, mode: Mov
 }
 
 // The whole race multiplier for a hit: effectiveness × match bonus.
-export function raceMultiplier(skill: Skill, attacker: Side, defender: Side, mode: MoveRaceMode, effect = RACE_EFFECT): number {
+export function raceMultiplier(skill: Skill, attacker: Side, defender: Side, mode: MoveRaceMode, effect: RaceEffect = RACE_EFFECT): number {
   const r = moveRace(skill, attacker, defender, mode);
   if (!r) return 1;
   const match = attacker.races?.includes(r) ? MATCH_BONUS : 1;
