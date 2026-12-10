@@ -217,6 +217,20 @@
    "oy": -61
   }
  },
+ "hatch_brood": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/hatch_brood/whole.png",
+   "w": 121,
+   "h": 82,
+   "cols": 4,
+   "frames": 13,
+   "start": 0,
+   "ox": -80,
+   "oy": -70
+  }
+ },
  "hex": {
   "fps": 12,
   "loop": false,
@@ -429,6 +443,20 @@
    "oy": -70
   }
  },
+ "silk_floor": {
+  "fps": 10,
+  "loop": true,
+  "whole": {
+   "src": "/sprites/fx/silk_floor/whole.png",
+   "w": 141,
+   "h": 50,
+   "cols": 4,
+   "frames": 16,
+   "start": 0,
+   "ox": -70,
+   "oy": -27
+  }
+ },
  "slash": {
   "fps": 16,
   "loop": false,
@@ -507,6 +535,20 @@
    }
   ]
  },
+ "spread_silk": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/spread_silk/whole.png",
+   "w": 143,
+   "h": 52,
+   "cols": 4,
+   "frames": 16,
+   "start": 0,
+   "ox": -72,
+   "oy": -28
+  }
+ },
  "stab": {
   "fps": 16,
   "loop": false,
@@ -561,6 +603,20 @@
    "start": 0,
    "ox": -32,
    "oy": -40
+  }
+ },
+ "web_snare": {
+  "fps": 14,
+  "loop": false,
+  "whole": {
+   "src": "/sprites/fx/web_snare/whole.png",
+   "w": 143,
+   "h": 59,
+   "cols": 4,
+   "frames": 12,
+   "start": 1,
+   "ox": -114,
+   "oy": -62
   }
  }
 }

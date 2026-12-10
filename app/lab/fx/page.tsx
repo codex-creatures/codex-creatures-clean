@@ -46,6 +46,11 @@ const FX: { key: string; label: string; mode: Mode; covers: string }[] = [
   { key: "poof", label: "Smoke Poof", mode: "self", covers: "Smoke Bomb (as it swaps out)" },
   { key: "flames", label: "Flames", mode: "selfLinger", covers: "Flame Body (its own fire colours, along the outline; while it lasts)" },
   { key: "wash", label: "Wash", mode: "self", covers: "Cleansing Water, Water Body (its own water colours)" },
+  // 🧪 The Brood Mother's (drafts, 2026-12-10: the user asked for her silk and her move effects; not in fights yet).
+  { key: "spread_silk", label: "Spread Silk", mode: "self", covers: "Spread Silk: the web unrolls across the floor from under her" },
+  { key: "silk_floor", label: "Silk Floor", mode: "linger", covers: "The silk lying on the floor while it lasts (in place of the drawn webbing)" },
+  { key: "web_snare", label: "Web Snare", mode: "hit", covers: "Web Snare: strands shot in, a net wraps the creature" },
+  { key: "hatch_brood", label: "Hatch Brood", mode: "self", covers: "Hatch Brood: torn silk behind her, her brood scuttling out" },
 ];
 
 // A game pack's manifest (the parts this page reads).

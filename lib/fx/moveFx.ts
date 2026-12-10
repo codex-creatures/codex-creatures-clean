@@ -22,6 +22,8 @@ export const FX_MODE: Record<FxName, FxMode> = {
   shot: "fly", orb: "fly", spit: "fly", lob: "lob", beam: "beam", drain: "drain",
   aura: "self", guard: "self", shimmer: "self", poof: "self", wash: "self", blood_drip: "self", flames: "self",
   cloud: "ground", cloud_toxic: "ground", blood_pool: "ground",
+  // 🧪 The Brood Mother's drafts (2026-12-10): in /lab/fx only, no move plays them yet.
+  web_snare: "hit", spread_silk: "self", hatch_brood: "self", silk_floor: "ground",
 };
 
 // The colours, laid over the pale art by multiply (so the shading stays). Toxic is purple, as on the toxic move
