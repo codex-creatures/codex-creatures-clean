@@ -178,11 +178,13 @@ export const BIG_POWER = (p: number) => Math.round(5 + (Math.max(5, p) - 5) * (1
 // Each live move's power under Big moves (the user's pick, 2026-12-11: "more clear variance… going up in 5 increments, mega smash
 // being the largest"; the redraft, docs/balance-refresh-2026-11.md "Big moves"): today's order stretched to 5–150, a multiplier that
 // always applies folded in (BIG_FOLDED: its mult comes off), moves on one number spread 5 apart by what they give (the more,
-// the lower), then rarity and energy. Any move not listed (the bosses', mostly) is stretched by BIG_POWER.
+// the lower), then rarity and energy. The user's changes (2026-12-11): the swap-outs higher (Smoke Bomb, Bounce: they take a slot and
+// you don't pick who comes in), Claw and Rock Toss 35 (race moves: a Beast or Geo using one hits harder still), Ice Spike and
+// Bone Javelin lower for 40 energy (against Cursed Claw's 45). Any move not listed (the bosses', mostly) is stretched by BIG_POWER.
 export const BIG_TABLE: Record<string, number> = {
-  "Bounce": 5,
+  "Bounce": 40,
   "Force Push": 5,
-  "Smoke Bomb": 5,
+  "Smoke Bomb": 40,
   "Backstab": 10,
   "Barrage": 10,
   "Dark Seal": 15,
@@ -206,8 +208,8 @@ export const BIG_TABLE: Record<string, number> = {
   "Cripple": 35,
   "Crippling Shot": 35,
   "Hobble Hex": 35,
-  "Claw": 40,
-  "Rock Toss": 40,
+  "Claw": 35,
+  "Rock Toss": 35,
   "Pounce": 40,
   "Voltage Surge": 40,
   "Cursed Claw": 45,
@@ -232,8 +234,8 @@ export const BIG_TABLE: Record<string, number> = {
   "Impale": 80,
   "Power Shot": 85,
   "Smash": 90,
-  "Ice Spike": 95,
-  "Bone Javelin": 105 /* ×1.3 folded in */,
+  "Ice Spike": 60,
+  "Bone Javelin": 65 /* ×1.3 folded in */,
   "Headbutt": 115 /* ×1.4 folded in */,
   "Reckless Swing": 125 /* ×1.5 folded in */,
   "Implode": 135 /* ×2.5 folded in */,
