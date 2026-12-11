@@ -49,3 +49,4 @@ Standard battles (tests/simBench.test.ts: 5v5 Epics Lv 20, the hard AI both side
 | Machine | One core | All cores | 10,000 battles |
 |---|---|---|---|
 | Laptop: i5-1145G7, 8 cores, 17 GB RAM (2–3 GB free) | 0.41 battles/s | 1.54/s (7 workers) | ~108 min |
+| Desktop: Ryzen 7 7800X3D, 16 cores, 33 GB RAM (18 GB free) | 1.19 battles/s | 7.02/s (15 workers) | ~24 min |
