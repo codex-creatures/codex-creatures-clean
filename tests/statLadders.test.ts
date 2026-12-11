@@ -45,3 +45,26 @@ describe("stat ladders", () => {
     expect(weakenOf(s.sides.A.team[0], "melee")).toBe(0.5);
   });
 });
+
+describe("the user's own balancing (2026-12-12)", () => {
+  afterEach(() => setCombatRules(LIVE_RULES));
+  it("Big moves carries their powers, energy costs and effect numbers", async () => {
+    const { toBigMoves, BIG_TABLE, BIG_ENERGY } = await import("@/app/lab/pvp/rules");
+    expect([BIG_TABLE.Smash, BIG_TABLE["Pin Down"], BIG_TABLE["Spirit Blade"], BIG_TABLE["Sun Blaze"]]).toEqual([55, 45, 30, 150]);
+    expect([BIG_ENERGY["Bone Javelin"], BIG_ENERGY.Stalactite, BIG_ENERGY["Mega Smash"]]).toEqual([50, 60, 55]);
+    const big = toBigMoves({ ...f([]), skills: ["Backstab", "Spirit Blade", "Bone Javelin"].map((n) => MOVE_BY_NAME[n]) });
+    const [back, blade, jav] = big.skills;
+    expect((back.effect as { mult: number }).mult).toBe(3);
+    expect([(blade.effect as { share: number }).share, (blade.effect as { bossShare: number }).bossShare]).toEqual([0.1, 0.05]);
+    expect([jav.damage, jav.energyCost]).toEqual([75, 50]);
+  });
+  it("Voltage Surge stacks +25% a use to +100% on the ladders, and goes on swapping out", () => {
+    setCombatRules({ ...LIVE_RULES, ladders: BIG_LADDERS });
+    const s = createBattle([f(["Voltage Surge", "Strike"]), f(["Strike"])], [f(["Strike"]), f(["Strike"])]);
+    const surges: number[] = [];
+    for (let i = 0; i < 5; i++) { act(s, "Voltage Surge"); surges.push(Math.round((s.sides.A.team[0].surge ?? 0) * 100)); }
+    expect(surges).toEqual([25, 50, 75, 100, 100]);
+    resolveRound(s, { A: { kind: "swap", to: 1 }, B: { kind: "attack", skillName: "Strike" } });
+    expect(s.sides.A.team[0].surge).toBeUndefined();
+  });
+});

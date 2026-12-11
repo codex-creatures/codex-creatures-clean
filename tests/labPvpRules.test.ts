@@ -84,7 +84,7 @@ describe("the Big moves package (the user, 2026-12-10)", () => {
     const powers = Object.values(BIG_TABLE);
     expect(powers.every((p) => p % 5 === 0 && p >= 5 && p <= 150)).toBe(true);
     expect(Math.max(...powers)).toBe(150);
-    expect(Object.entries(BIG_TABLE).filter(([, p]) => p === 150).map(([n]) => n)).toEqual(["Mega Smash"]);
+    expect(BIG_TABLE["Mega Smash"]).toBe(150); // (the largest: the user set Sun Blaze level with it, 2026-12-12)
     expect(BIG_FOLDED.has("Mega Smash")).toBe(true);
     const smash = toBigMoves({ ...today, skills: [{ name: "Mega Smash", damage: 25, energyCost: 50, type: "melee", dmgType: "force", mult: 2.5 }] }).skills[0];
     expect([smash.damage, smash.mult]).toEqual([150, undefined]);

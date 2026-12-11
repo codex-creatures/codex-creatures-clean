@@ -946,7 +946,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           if (healed > 0) { actor.hp += healed; state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `drinks ${healed} HP from the hit`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed }); }
         }
         if (fx?.kind === "agility") actor.agilityUp = Math.max(actor.agilityUp ?? 0, fx.gain);
-        if (fx?.kind === "surge") actor.surge = Math.max(actor.surge ?? 0, fx.gain);
+        // (On the ladder rules, the user's 2026-12-12: each Voltage Surge adds its gain, up to four: +25% to +100%.)
+        if (fx?.kind === "surge") actor.surge = combatRules().ladders ? Math.min(4 * fx.gain, (actor.surge ?? 0) + fx.gain) : Math.max(actor.surge ?? 0, fx.gain);
         if (target.hp > 0) {
           // Sweeping Horns: knocked aside (a seal doesn't hold against it), and a random teammate comes in.
           const swept = fx?.kind === "sweep" && !foe.boss ? foe.team.map((_, i) => i).filter((i) => i !== foe.active && i !== foe.partner && foe.team[i].hp > 0) : [];
@@ -1447,6 +1448,7 @@ export function changeActive(state: BattleState, key: SideKey, index: number) {
   // (The ladder rules: every stat change goes with it, its speed's too: haste, slow, cripple, Whiplash, and guards.)
   if (combatRules().ladders) {
     leaving.agilityUp = undefined;
+    leaving.surge = undefined;
     leaving.statuses = leaving.statuses.filter((st) => !["haste", "slow", "cripple", "brace"].includes(st.id));
   }
   spreadCurse(state, key, s.active, index);
