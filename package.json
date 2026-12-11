@@ -19,7 +19,8 @@
     "registry:rules": "node scripts/registry-rules.mjs",
     "props:sprites": "node scripts/props-sprites.mjs",
     "fx:clips": "node scripts/fx-clips.mjs",
-    "pvp:rivals": "node scripts/pvp-rivals.mjs"
+    "pvp:rivals": "node scripts/pvp-rivals.mjs",
+    "sim:bench": "node scripts/sim-bench.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
