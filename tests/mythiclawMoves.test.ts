@@ -19,10 +19,10 @@ const hitsBy = (s: BattleState, side: "A" | "B") => s.log.filter((e) => e.type =
 
 describe("the codexes", () => {
   it("Horn Rush Rare Beast, Leg Sweep Common neutral, Spirit Blade Epic Divine; the Mythiclaw reads Horn Rush and Leg Sweep (the user's ticks)", () => {
-    expect(MOVE_BY_NAME["Horn Rush"]).toMatchObject({ type: "melee", race: "beast", codexRarity: "rare", damage: 20, energyCost: 50 });
-    expect(MOVE_BY_NAME["Leg Sweep"]).toMatchObject({ type: "melee", codexRarity: "common", damage: 10, energyCost: 30 });
+    expect(MOVE_BY_NAME["Horn Rush"]).toMatchObject({ type: "melee", race: "beast", codexRarity: "rare", damage: 60, energyCost: 50 }); // (60 since Big moves, 2026-12-12)
+    expect(MOVE_BY_NAME["Leg Sweep"]).toMatchObject({ type: "melee", codexRarity: "common", damage: 35, energyCost: 30 }); // (35 since Big moves, 2026-12-12)
     expect(MOVE_BY_NAME["Leg Sweep"].race).toBeUndefined();
-    expect(MOVE_BY_NAME["Spirit Blade"]).toMatchObject({ type: "melee", race: "divine", codexRarity: "epic", damage: 20, energyCost: 60 });
+    expect(MOVE_BY_NAME["Spirit Blade"]).toMatchObject({ type: "melee", race: "divine", codexRarity: "epic", damage: 30, energyCost: 55 }); // (30 and 55 since Big moves, 2026-12-12)
     for (const m of ["Horn Rush", "Leg Sweep", "Spirit Blade"]) {
       expect(canLearnFromCodex(CREATURE_BY_ID.dire_wolf, m), m).toBe(m !== "Spirit Blade");
       expect((codexDrop(m) as CreatureOrItemDrop).rarity).toBe(MOVE_BY_NAME[m].codexRarity);
@@ -91,7 +91,7 @@ describe("Spirit Blade", () => {
     const s = createBattle([me], [them]);
     resolveRound(s, { A: attack("Spirit Blade"), B: attack("Strike") });
     const a = s.sides.A.team[0];
-    expect(a.energy).toBe(100 - 60 + 30);
+    expect(a.energy).toBe(100 - 55 + 30); // (55 energy since Big moves, 2026-12-12)
     expect(affordableSkills(a).map((m) => m.name)).toEqual(["Spirit Blade"]);
     a.energy = 10; // (free while locked: it needn't afford it)
     resolveRound(s, { A: attack("Spirit Blade"), B: attack("Strike") });

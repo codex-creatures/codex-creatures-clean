@@ -12,6 +12,7 @@ import { ITEM_META } from "./items/metadata";
 import { ARMOR_META, ARMOR_SLOTS, ARMOR_SLOT_INFO, ARMOR_V2, pieceName } from "./items/armor";
 import { CLASS_INFO, CREATURE_BY_ID, isRetiredMove, LEARNABLE_MOVES, MOVE_BY_NAME, learnRacesOf, RACE_MOVES, SPECIAL_MOVES, type Skill } from "./creatures/creatureData";
 import { creatureOrCard } from "./creatures/summon";
+import { CORE_MOVE_NAMES, CORE_SLOTS, coreFor } from "./creatures/raceKitsV2";
 import type { BarcodeOutcome } from "./barcodeRegistry";
 import { SCROLL_XP } from "./creatures/levels";
 import { materialBundle } from "./items/materials";
@@ -62,10 +63,14 @@ export function codexRarityOf(moveName: string): Rarity {
 // What a codex of a retired move was: an older or kit move's Common (up to
 // 20 damage) or Rare (more), a retired learnable's Uncommon.
 const OLD_BASIC_MAX_DAMAGE = 20;
+// (A retired kit move stands for its closest core move, whose power went up with Big moves, 2026-12-12: such a codex is judged
+// on the core move's power from before, so an old codex in a bag becomes the same rarity it always did.)
+const PRE_BIG_CORE = { light: 10, heavy: 25, first: 15 };
 function retiredCodexRarity(moveName: string): Rarity {
   const move = MOVE_BY_NAME[moveName];
   if (move?.effect?.kind === "dash" || move?.effect?.kind === "precise") return "uncommon";
-  return (move?.damage ?? 0) > OLD_BASIC_MAX_DAMAGE ? "rare" : "common";
+  const slot = move && CORE_MOVE_NAMES.has(move.name) ? (CORE_SLOTS.find((k) => coreFor(move.type).indexOf(move) === CORE_SLOTS.indexOf(k)) ?? "light") : undefined;
+  return (slot ? PRE_BIG_CORE[slot] : move?.damage ?? 0) > OLD_BASIC_MAX_DAMAGE ? "rare" : "common";
 }
 // A codex of a retired move becomes a codex of the same rarity (the user,
 // 2026-11-12), the same one every time for the same seed (its id).

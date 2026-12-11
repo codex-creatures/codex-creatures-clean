@@ -5,7 +5,7 @@ import { createBattle, resolveRound, activeOf, type BattleAction, type BattleEve
 import { buildFighter } from "../lib/combat/loadout";
 import { calcDamage, effectiveStats, rollDamage, PRECISE_IGNORE } from "../lib/combat/engine";
 import { CREATURE_BY_ID, MOVE_BY_NAME, RACE_MOVES, SPECIAL_MOVES, RENAMED_ONCE, MOVE_SET, canLearnFromCodex } from "../lib/creatures/creatureData";
-import { BARRAGE_ODDS, FROST_ARMOUR, HUNTERS_MARK, RECKLESS_SWING } from "../lib/creatures/codexMoves";
+import { BACKSTAB_MULT, BARRAGE_ODDS, FROST_ARMOUR, HUNTERS_MARK, RECKLESS_SWING } from "../lib/creatures/codexMoves";
 import { codexRarityOf } from "../lib/drops";
 import { moveFx } from "../lib/fx/moveFx";
 import { abilityOf } from "../lib/creatures/moveAbility";
@@ -76,7 +76,7 @@ describe("the 2026-12 codex moves in a fight", () => {
     const s = createBattle([big(fighter("thicket_archer", ["Shot", "Barrage"]))], [big(fighter("rust_beetle", ["Strike"]))]);
     resolveRound(s, { A: attack("Barrage"), B: attack("Strike") });
     expect(hits(s.log, activeOf(s.sides.A).name)).toHaveLength(7);
-    expect(activeOf(s.sides.A).energy).toBe(100 - 50 + 30); // (paid once)
+    expect(activeOf(s.sides.A).energy).toBe(100 - 55 + 30); // (paid once; 55 energy since Big moves, 2026-12-12)
     vi.spyOn(Math, "random").mockReturnValue(0.6); // the 4th fails (0.6 ≥ 0.5): 3 hits
     const s2 = createBattle([big(fighter("thicket_archer", ["Shot", "Barrage"]))], [big(fighter("rust_beetle", ["Strike"]))]);
     resolveRound(s2, { A: attack("Barrage"), B: attack("Strike") });
@@ -138,7 +138,7 @@ describe("the 2026-12 codex moves in a fight", () => {
     const plain = hits(s.log, activeOf(s.sides.B).name)[0].damage;
     resolveRound(s, { A: attack("Roar"), B: attack("Strike") });
     const w = activeOf(s.sides.B).statuses.find((st) => st.id === "weaken")!;
-    expect(w.rounds).toBe(4); expect(w.loss).toBe(0.5); expect(w.style).toBeUndefined();
+    expect(w.rounds).toBe(4); expect(w.loss).toBeCloseTo(0.4); expect(w.style).toBeUndefined(); // (the debuff ladder's first step, 60% left, since 2026-12-12)
     expect(activeOf(s.sides.A).cooldowns?.Roar).toBe(5);
     resolveRound(s, { A: attack("Strike"), B: attack("Strike") });
     expect(hits(s.log, activeOf(s.sides.B).name).at(-1)!.damage).toBeLessThan(plain);
@@ -154,9 +154,9 @@ describe("the 2026-12 codex moves in a fight", () => {
   });
 
   it("Ice Spike is a plain 25-power hit for 40 energy; Sun Blaze winds up then strikes for 3×", () => {
-    expect(MOVE_BY_NAME["Ice Spike"]).toMatchObject({ damage: 25, energyCost: 40, type: "ranged", race: "geo" });
+    expect(MOVE_BY_NAME["Ice Spike"]).toMatchObject({ damage: 60, energyCost: 40, type: "ranged", race: "geo" }); // (Big moves, 2026-12-12: 25 before)
     expect(MOVE_BY_NAME["Ice Spike"].effect).toBeUndefined();
-    expect(MOVE_BY_NAME["Sun Blaze"]).toMatchObject({ damage: 25, energyCost: 60, mult: 3, effect: { kind: "charge" } });
+    expect(MOVE_BY_NAME["Sun Blaze"]).toMatchObject({ damage: 140, energyCost: 50, effect: { kind: "charge" } }); // (Big moves: its ×3 folded into 140)
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = createBattle([big(fighter("flame_imp", ["Zap", "Sun Blaze"]))], [big(fighter("moss_wolf", ["Strike"]))]);
     resolveRound(s, { A: attack("Sun Blaze"), B: attack("Strike") });
@@ -245,8 +245,8 @@ describe("the 2026-12 codex moves in a fight", () => {
     expect(mine).toHaveLength(2); // (one strike this round, not two)
     const stab = mine[1];
     expect(stab.target).toBe(s.sides.B.team[0].name);
-    expect(stab.armorFx).toContain("×2.5");
-    expect(stab.damage).toBe(Math.round(calcDamage(MOVE_BY_NAME.Backstab, activeOf(s.sides.A), s.sides.B.team[0], false).damage * 2.5));
+    expect(stab.armorFx).toContain("×3"); // (×2.5 till Big moves, 2026-12-12)
+    expect(stab.damage).toBe(Math.round(calcDamage(MOVE_BY_NAME.Backstab, activeOf(s.sides.A), s.sides.B.team[0], false).damage * BACKSTAB_MULT));
     expect(s.sides.B.active).toBe(1); // (the swap still happened)
     expect(s.sides.B.team[1].hp).toBe(999); // (the newcomer wasn't hit)
     expect(activeOf(s.sides.A).energy).toBe(100); // (20 paid, 30 back, each round)

@@ -18,7 +18,7 @@ import { ITEM_KEYS, type ItemKey } from "@/lib/items/ceilings";
 import { ITEM_META } from "@/lib/items/metadata";
 import { ARMOR_KEYS, ARMOR_META, ARMOR_SLOTS, ARMOR_SLOT_INFO, type ArmorKey, type ArmorSlot } from "@/lib/items/armor";
 import type { Rarity } from "@/lib/items/budgets";
-import { RULES, type RulesKey, templateUnder, hpPctAt, restyle, inSwings, rollWeaponUnder, rollPieceUnder, fighterUnder, moveNameUnder, roleOf, fittedGear, weaponCeilings, armorCeilings, engineRulesFor, BIG_POWER, BIG_HP, BIG_TABLE, BIG_FOLDED } from "./rules";
+import { RULES, type RulesKey, templateUnder, hpPctAt, restyle, inSwings, rollWeaponUnder, rollPieceUnder, fighterUnder, moveNameUnder, roleOf, fittedGear, weaponCeilings, armorCeilings, engineRulesFor } from "./rules";
 
 const TEAM = 3;
 const PILE = 50;
@@ -45,8 +45,7 @@ const slotKey = (side: SideKey, i: number) => `${side}:${i}`;
 function movePool(id: string, rules: RulesKey): Skill[] {
   const t = templateUnder(id, rules);
   const codex = [...RACE_MOVES, ...SPECIAL_MOVES, ...LEARNABLE_MOVES].filter((m) => canLearnFromCodex(templateUnder(id, "today"), m.name));
-  const all = [...t.skills, ...codex].map((m) => (RULES[rules].two ? restyle(m) : m)).map((m) => (RULES[rules].multiply ? inSwings(m) : m))
-    .map((m) => (rules === "P150" && m.damage > 0 ? { ...m, damage: BIG_TABLE[m.name] ?? BIG_POWER(m.damage), ...(BIG_FOLDED.has(m.name) ? { mult: undefined } : {}) } : m)); // (Big moves: its powers)
+  const all = [...t.skills, ...codex].map((m) => (RULES[rules].two ? restyle(m) : m)).map((m) => (RULES[rules].multiply ? inSwings(m) : m));
   return [...new Map(all.map((m) => [m.name, m])).values()];
 }
 
@@ -235,7 +234,7 @@ function Creatures({ rules, level, teams, onAdd }: { rules: RulesKey; level: num
           <tbody>
             {CREATURE_TEMPLATES.map((c) => {
               const t = templateUnder(c.id, rules), p = t.proficiency;
-              const hpv = Math.round((hpAt(t, level, 0) * (1 + hpPctAt(c.id, rules, level) / 100) * (rules === "P150" ? BIG_HP : 1)) / M);
+              const hpv = Math.round((hpAt(t, level, 0) * (1 + hpPctAt(c.id, rules, level) / 100)) / M);
               const inA = teams.A.includes(c.id), inB = teams.B.includes(c.id);
               return (
                 <tr key={c.id} style={{ borderTop: "1px solid #222" }}>

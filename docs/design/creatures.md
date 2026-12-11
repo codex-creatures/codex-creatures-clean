@@ -235,7 +235,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   creature's stats at Lv 15, 30 or 50 (a row of three buttons over the list; `STAT_LEVELS` in app/guide).
   The species' listed %s are its level-15 values (`REF_LEVEL`). At
   Lv 1 a creature has only its roll, so two creatures of a rarity are close and the species shows
-  as they level. HP is ×1.5 overall (`HP_SCALE`). (lib/creatures/levels.ts)
+  as they level. HP is ×2.25 overall (`HP_SCALE`; ×1.5 until Big moves, 2026-12-12, which made it half as much again to keep fights as long). (lib/creatures/levels.ts)
 - ✅ **HP %** (the user, 2026-11-25, decision 65): a % like the others (`hp` in the %s), levelling the same way, that multiplies a
   creature's whole HP, gear included (`withHpPct` in buildFighter). The species' values are the balance refresh's draft
   (walls 50–80, bruisers 15–30, casters and snipers 3–25; the Glob 50 with base HP 118, its defence being its goo). A

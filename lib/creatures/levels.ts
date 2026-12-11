@@ -24,7 +24,7 @@ import { ascendBonus, ascendHp } from "./ascendStats";
 
 export const MAX_LEVEL = 50;
 export const REF_LEVEL = 15;      // the level a creature's species %s are "as listed"
-export const HP_SCALE = 1.5;      // HP is bigger in general
+export const HP_SCALE = 2.25;     // HP is bigger in general (1.5 till 2026-12-12: ×1.5 with Big moves, the user's, to keep fights as long)
 export const HP_AT_LEVEL_1 = 0.6; // share of its level-15 HP a creature has at level 1
 
 const KEYS: (keyof CreatureProficiency)[] = ["atk", "rng", "mag", "agil", "mdef", "rdef", "magdef", "hp"];

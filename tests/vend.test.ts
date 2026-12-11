@@ -137,12 +137,12 @@ describe("the vending machine (world version 24)", () => {
     expect(vendMods(both, meta(), "a").dealt).toBeCloseTo((1 - RITUAL_WEAKER) * (1 + FRENZY));
   });
 
-  it("the race chart cuts twice as deep under Prejuice: effective ×2, resisted ×½", () => {
+  it("the race chart cuts twice as deep under Prejuice: effective ×4, resisted ×¼ (of ×2 / ×½ since Big moves, 2026-12-12)", () => {
     // (Whichever way round beast and humanoid go: one of the pair is strong, the other resisted.)
     const pair = [raceVs("toxic", "humanoid"), raceVs("humanoid", "toxic")].sort();
     const juiced = [raceVs("toxic", "humanoid", VEND_RACE), raceVs("humanoid", "toxic", VEND_RACE)].sort();
-    expect(pair).toEqual([0.8, 1.25]);
-    expect(juiced).toEqual([0.5, 2]);
+    expect(pair).toEqual([0.5, 2]);
+    expect(juiced).toEqual([0.25, 4]);
   });
 
   it("Fighter.dealt and .taken multiply a hit's damage", () => {

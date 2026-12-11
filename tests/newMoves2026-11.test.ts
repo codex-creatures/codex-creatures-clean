@@ -60,12 +60,12 @@ describe("Brace", () => {
 });
 
 describe("Divine Strength and the other blessings", () => {
-  it("+50% melee attack while it stays out; doesn't stack; swapping out loses it", () => {
+  it("its melee attack 175% while it stays out (the ladder's first step since Big moves: tests/statLadders.test.ts); swapping out loses it", () => {
     const s = createBattle([big(fighter("moss_wolf", ["Divine Strength", "Strike", "Rush"])), big(fighter("dire_wolf", ["Strike"]))], [big(fighter("glob", ["Strike"]))]);
     const me = () => s.sides.A.team[0];
     const before = calcDamage(MOVE_BY_NAME.Strike, me(), activeOf(s.sides.B), false).damage;
     resolveRound(s, { A: attack("Divine Strength"), B: attack("Strike") });
-    expect(me().boost).toEqual({ melee: 0.5 });
+    expect(me().boost).toEqual({ melee: 0.75 });
     expect(calcDamage(MOVE_BY_NAME.Strike, me(), activeOf(s.sides.B), false).damage).toBeGreaterThan(before);
     expect(() => resolveRound(s, { A: attack("Divine Strength"), B: attack("Strike") })).toThrow(); // 5-round cooldown
     resolveRound(s, { A: swap(1), B: attack("Strike") });

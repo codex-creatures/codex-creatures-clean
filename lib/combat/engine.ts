@@ -20,7 +20,10 @@ import { raceMultiplier, type MoveRaceMode } from "./raceChart";
 // weaken: 60%, 40%, 20%). Every stat change is wiped when the creature swaps out.
 export type StatLadders = { buff: number[]; debuff: number[] };
 export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders };
-export const LIVE_RULES: CombatRules = { triangle: false, races: "drafted", damageTypes: false };
+// Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
+// 60% → 40% → 20%; every stat change goes when the creature swaps out.
+export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
+export const LIVE_RULES: CombatRules = { triangle: false, races: "drafted", damageTypes: false, ladders: STAT_LADDERS };
 // Under "multiply", power 10 is one swing: the creature's attack as it stands (so a 58-attack wolf's Strike is 58).
 export const SWING_UNIT = 10;
 // …and an unarmed creature still swings with this much, so a hit never falls to nothing.

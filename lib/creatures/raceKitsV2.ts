@@ -14,12 +14,12 @@ import type { RaceV2 } from "./racesV2";
 export type CoreSlot = "light" | "heavy" | "first";
 export const CORE_SLOTS: CoreSlot[] = ["light", "heavy", "first"];
 
-// Damage per energy as before: the light and heavy moves are the old kits'
-// 20 and 50 energy moves; the first-strike move is dear for always going first.
+// The light, heavy and first-strike moves (Big moves, the user's numbers, 2026-12-12: 10/25/15 power before, the first-strike
+// moves 50 energy).
 export const CORE_NUMBERS: Record<CoreSlot, { damage: number; energyCost: number }> = {
-  light: { damage: 10, energyCost: 20 },
-  heavy: { damage: 25, energyCost: 50 },
-  first: { damage: 15, energyCost: 50 },
+  light: { damage: 30, energyCost: 20 },
+  heavy: { damage: 55, energyCost: 50 },
+  first: { damage: 35, energyCost: 45 },
 };
 
 // The light moves (the old kits' shared light move, by its older name).

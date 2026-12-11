@@ -214,9 +214,9 @@ export const ALL_SKILLS: Skill[] = [
 // first-strike move does the dash's job, and RETIRED_LEARNABLES turns them
 // over to their closest core move.)
 const OLD_LEARNABLES: Skill[] = [
-  { name: "Cripple",        damage: 15, energyCost: 60, type: "melee",  dmgType: "force",  effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
-  { name: "Crippling Shot", damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
-  { name: "Hobble Hex",     damage: 15, energyCost: 60, type: "magic",  dmgType: "arcane", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Cripple",        damage: 30, energyCost: 60, type: "melee",  dmgType: "force",  effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Crippling Shot", damage: 30, energyCost: 60, type: "ranged", dmgType: "pierce", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Hobble Hex",     damage: 30, energyCost: 60, type: "magic",  dmgType: "arcane", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
   { name: "Dash Lash",      damage: 15, energyCost: 60, type: "melee",  dmgType: "pierce", effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
   { name: "Quick Bolt",     damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
   { name: "Quickcast",      damage: 15, energyCost: 60, type: "magic",  dmgType: "force",  effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
@@ -231,10 +231,10 @@ const RETIRED_LEARNABLES: Skill[] = OLD_LEARNABLES.filter((m) => m.effect?.kind 
 // librarians or found in dungeon chests). Who can learn each is the user's
 // list (learners: the v2 codex review, 2026-11-16; it was its race, give or take). Tuning lives here and in lib/combat/battle.ts.
 export const RACE_MOVES: Skill[] = [
-  { name: "Pounce",     damage: 15, energyCost: 50, type: "melee",  dmgType: "force",  race: "beast",        effect: { kind: "pounce", lowHpBonus: 0.5 },
+  { name: "Pounce",     damage: 60, energyCost: 50, type: "melee",  dmgType: "force",  race: "beast",        effect: { kind: "pounce", lowHpBonus: 0.5 },
     learners: ["moss_wolf", "bellow_toad", "dire_wolf", "cave_bat", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "leafblade_scout", "aurelius", "gleamling", "deep_angler", "plague_rat", "cinder_husk", "gutsnout"],
     desc: "Always strikes first this round, whatever its agility. +50% damage if the target is below half HP." },
-  { name: "Rabid Bite", damage: 15, energyCost: 70, type: "melee",  dmgType: "pierce", race: "toxic", learners: ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"], effect: { kind: "venom", tick: 0.1, minRounds: 3, maxRounds: 5 },
+  { name: "Rabid Bite", damage: 45, energyCost: 70, type: "melee",  dmgType: "pierce", race: "toxic", learners: ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"], effect: { kind: "venom", tick: 0.1, minRounds: 3, maxRounds: 5 },
     desc: "Venom: the target loses 10% of its max HP at the end of each round for 3–5 rounds — even if it swaps to the bench. Toxic creatures are immune." },
   { name: "Mirage",     damage: 0,  energyCost: 40, type: "magic",  dmgType: "arcane", race: "divine", effect: { kind: "mirage", evade: 0.3, rounds: 5 }, self: true,
     learners: ["dust_sprite", "flicker_wisp", "veilstalker", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "hexed_puppet", "mole_hag", "labyrinth_sprite", "tribal_marksman"],
@@ -243,11 +243,11 @@ export const RACE_MOVES: Skill[] = [
     learners: ["rattlebones", "shambler", "dustwraith", "mr_shadows", "storm_phoenix", "plague_rat", "glob", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
     desc: "If it's knocked out before the end of next round, it rises again with 55% HP. 3-round cooldown." },
   // (Bombard was Barrage until 2026-12-05, when the user gave that name to a new Humanoid codex: RENAMED_ONCE.)
-  { name: "Bombard",    damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
+  { name: "Bombard",    damage: 45, energyCost: 60, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
     learners: ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "rotgut_fly", "pale_rider"],
     desc: "A volley that hits every enemy on the field." },
   // Geo's race move (the user, 2026-10-31).
-  { name: "Erupt",      damage: 25, energyCost: 60, type: "magic",  dmgType: "force",  race: "geo", effect: { kind: "cripple", chance: 0.25, minRounds: 3, maxRounds: 5 },
+  { name: "Erupt",      damage: 75, energyCost: 60, type: "magic",  dmgType: "force",  race: "geo", effect: { kind: "cripple", chance: 0.25, minRounds: 3, maxRounds: 5 },
     learners: ["ironhide", "rust_beetle", "crystalback", "crystal_golem", "dust_sprite", "dustwraith", "mr_shadows", "swamp_witch", "gleamling", "flame_imp", "thunderhead", "tunnel_wyrm", "dreadpox", "cinder_husk"],
     desc: "25% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
 ];
@@ -262,10 +262,10 @@ export const RACE_MOVES: Skill[] = [
 const empower = (name: string, style: CombatClass): Skill => ({
   name, damage: 0, energyCost: 50, type: style, dmgType: "force", race: "divine", codexRarity: "epic", cooldown: 5, self: true,
   effect: { kind: "empower", style, boost: 0.5 },
-  desc: `+50% ${CLASS_INFO[style].name.toLowerCase()} attack for the rest of the fight, while it stays on the field (swapping out loses it). Doesn't stack. 5-round cooldown.`,
+  desc: `Its ${CLASS_INFO[style].name.toLowerCase()} attack 175%, then 250% and 300% with each use, while it stays on the field (swapping out loses it). 5-round cooldown.`,
 });
 export const SPECIAL_MOVES: Skill[] = [
-  { name: "Dark Seal", damage: 5, energyCost: 50, type: "magic", dmgType: "force", race: "undead", codexRarity: "rare", cooldown: 5,
+  { name: "Dark Seal", damage: 20, energyCost: 50, type: "magic", dmgType: "force", race: "undead", codexRarity: "rare", cooldown: 5,
     effect: { kind: "seal", rounds: 3, chance: 1 },
     learners: ["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "thunderhead", "dreadpox", "pale_rider", "hexed_puppet", "labyrinth_sprite", "mazziki"],
     desc: "The target can't swap out for 3 rounds, even if you swap. 5-round cooldown." },
@@ -281,11 +281,11 @@ export const SPECIAL_MOVES: Skill[] = [
     effect: { kind: "soak", cut: 0.3 },
     learners: ["bellow_toad", "crystalback", "hollow_matriarch", "the_watcher", "void_serpent", "swamp_witch", "gleamling", "flame_imp", "thunderhead", "plague_rat", "rotgut_fly", "glob", "dreadpox", "gloom_gnome", "labyrinth_sprite"],
     desc: "The target's melee, ranged and magic defences drop by 30% until it leaves the field. Doesn't stack." },
-  { name: "Impale", damage: 25, energyCost: 60, type: "ranged", dmgType: "force", race: "geo", codexRarity: "epic",
+  { name: "Impale", damage: 80, energyCost: 60, type: "ranged", dmgType: "force", race: "geo", codexRarity: "epic",
     effect: { kind: "seal", rounds: 2, chance: 0.6 },
     learners: ["ironhide", "crystalback", "crystal_golem", "hollow_matriarch", "veilstalker", "rattlebones", "storm_phoenix", "thicket_archer", "aurelius", "sylvaran", "deep_angler", "tunnel_wyrm", "pale_rider", "cinder_husk", "gravewarden"],
     desc: "60% chance the target can't swap out for 2 rounds." },
-  { name: "Pin Down", damage: 10, energyCost: 60, type: "ranged", dmgType: "force", race: "humanoid", codexRarity: "rare", cooldown: 5,
+  { name: "Pin Down", damage: 45, energyCost: 60, type: "ranged", dmgType: "force", race: "humanoid", codexRarity: "rare", cooldown: 5,
     effect: { kind: "seal", rounds: 2, chance: 1, extraChance: 0.3 },
     learners: ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "cinder_husk", "troglodyte_brute"],
     desc: "The target can't swap out for 2 rounds (30% chance of a third). 5-round cooldown." },
@@ -334,25 +334,25 @@ export const RETIRED_MOVES: Record<string, string> = {
 
 // Boss-only moves (see lib/creatures/bosses.ts). Never learnable.
 export const BOSS_MOVES: Skill[] = [
-  { name: "Club Smash",    damage: 20, energyCost: 40, type: "melee", dmgType: "force"  },
-  { name: "Backhand",      damage: 10, energyCost: 20, type: "melee", dmgType: "force"  },
-  { name: "Stomp",         damage: 12, energyCost: 40, type: "melee", dmgType: "force",  effect: { kind: "cripple", chance: 0.5, agilityLoss: 0.5, minRounds: 3, maxRounds: 3 }, desc: "50% chance to cripple: −50% agility, and a 50% chance to stumble and lose each attack, for 3 rounds." },
-  { name: "Eye Laser",     damage: 30, energyCost: 70, type: "magic", dmgType: "arcane" },
-  { name: "Claw Rake",     damage: 15, energyCost: 30, type: "melee", dmgType: "pierce" },
-  { name: "Crushing Grip", damage: 25, energyCost: 50, type: "melee", dmgType: "force"  },
-  { name: "Laser",         damage: 15, energyCost: 30, type: "magic", dmgType: "pierce" },
-  { name: "Searing Beam",  damage: 25, energyCost: 50, type: "magic", dmgType: "arcane" },
+  { name: "Club Smash",    damage: 59, energyCost: 40, type: "melee", dmgType: "force"  },
+  { name: "Backhand",      damage: 23, energyCost: 20, type: "melee", dmgType: "force"  },
+  { name: "Stomp",         damage: 30, energyCost: 40, type: "melee", dmgType: "force",  effect: { kind: "cripple", chance: 0.5, agilityLoss: 0.5, minRounds: 3, maxRounds: 3 }, desc: "50% chance to cripple: −50% agility, and a 50% chance to stumble and lose each attack, for 3 rounds." },
+  { name: "Eye Laser",     damage: 96, energyCost: 70, type: "magic", dmgType: "arcane" },
+  { name: "Claw Rake",     damage: 41, energyCost: 30, type: "melee", dmgType: "pierce" },
+  { name: "Crushing Grip", damage: 78, energyCost: 50, type: "melee", dmgType: "force"  },
+  { name: "Laser",         damage: 41, energyCost: 30, type: "magic", dmgType: "pierce" },
+  { name: "Searing Beam",  damage: 78, energyCost: 50, type: "magic", dmgType: "arcane" },
   // The Hydra (the Deep Labyrinth's boss): a quick and a heavy move for each
   // head, and the breath any head can use (lib/combat/bossAi.ts HYDRA).
-  { name: "Snap",          damage: 12, energyCost: 25, type: "melee",  dmgType: "pierce" },
-  { name: "Rending Bite",  damage: 22, energyCost: 45, type: "melee",  dmgType: "pierce" },
-  { name: "Acid Spit",     damage: 12, energyCost: 25, type: "ranged", dmgType: "pierce" },
-  { name: "Acid Torrent",  damage: 22, energyCost: 45, type: "ranged", dmgType: "force"  },
-  { name: "Hex Bolt",      damage: 12, energyCost: 25, type: "magic",  dmgType: "arcane" },
-  { name: "Withering Curse", damage: 22, energyCost: 45, type: "magic", dmgType: "arcane" },
+  { name: "Snap",          damage: 30, energyCost: 25, type: "melee",  dmgType: "pierce" },
+  { name: "Rending Bite",  damage: 67, energyCost: 45, type: "melee",  dmgType: "pierce" },
+  { name: "Acid Spit",     damage: 30, energyCost: 25, type: "ranged", dmgType: "pierce" },
+  { name: "Acid Torrent",  damage: 67, energyCost: 45, type: "ranged", dmgType: "force"  },
+  { name: "Hex Bolt",      damage: 30, energyCost: 25, type: "magic",  dmgType: "arcane" },
+  { name: "Withering Curse", damage: 67, energyCost: 45, type: "magic", dmgType: "arcane" },
   // The Spitter's Flame Spit (the user, 2026-12-02): the head's next turn after the breath. A weak shot,
   // unless the cloud still lies under your side: then it goes up in flames for double, and is gone.
-  { name: "Flame Spit",    damage: 10, energyCost: 20, type: "ranged", dmgType: "force", effect: { kind: "ignite", mult: 2, fireproof: true },
+  { name: "Flame Spit",    damage: 23, energyCost: 20, type: "ranged", dmgType: "force", effect: { kind: "ignite", mult: 2, fireproof: true },
     desc: "A weak shot, but if the poison cloud still lies under your side it goes up in flames: double damage, and the cloud is gone. A creature that can't burn (Geo, Inner Fire) takes no more." },
   { name: "Toxic Breath",  damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
     desc: "A poison cloud for 3 rounds: your creature on the field, and any that come in while it hangs there, are poisoned (2.5% of max HP a round, for 20 rounds). It doesn't poison a creature that's already poisoned." },
@@ -361,29 +361,29 @@ export const BOSS_MOVES: Skill[] = [
   // front of it), the kick (a hit that knocks your creature aside for another) and
   // Water Body (it washes off venom, poison, bleed and burns). The user, 2026-11-21:
   // the charge and Water Body every 7 rounds at most, the kick every other round.
-  { name: "Horn Jab",      damage: 12, energyCost: 25, type: "melee",  dmgType: "pierce" },
-  { name: "Labrys Cleave", damage: 22, energyCost: 45, type: "melee",  dmgType: "force"  },
-  { name: "Horn Charge",   damage: 30, energyCost: 30, type: "melee",  dmgType: "force", effect: { kind: "charge", kill: true }, cooldown: 7,
+  { name: "Horn Jab",      damage: 30, energyCost: 25, type: "melee",  dmgType: "pierce" },
+  { name: "Labrys Cleave", damage: 67, energyCost: 45, type: "melee",  dmgType: "force"  },
+  { name: "Horn Charge",   damage: 96, energyCost: 30, type: "melee",  dmgType: "force", effect: { kind: "charge", kill: true }, cooldown: 7,
     desc: "It lowers its horns for a round. Next round it charges: whoever is in front of it then falls, whatever its health. Choose who stands there." },
-  { name: "Kick",          damage: 14, energyCost: 35, type: "melee",  dmgType: "force", effect: { kind: "sweep" }, cooldown: 2,
+  { name: "Kick",          damage: 38, energyCost: 35, type: "melee",  dmgType: "force", effect: { kind: "sweep" }, cooldown: 2,
     desc: "A kick, then your creature is knocked aside: a random teammate takes its place." },
   // (Water Body gave way to Cleanse, 2026-11-23: a fight saved with it carries on with it.)
   { name: "Water Body",    damage: 0,  energyCost: 20, type: "magic",  dmgType: "arcane", self: true, effect: { kind: "cleanse" }, cooldown: 7,
     desc: "Water runs over it: it's washed clean of venom, poison, bleed and burns." },
   // The Brood Mother (the Abyss's boss; the user, 2026-12-09; lib/combat/bossAi.ts BROOD): a poisoning bite, a heavy leg,
   // and her hatching (two spiderlings every 2–3 of her attacks); her spiderlings' bite heals her each time it lands. 🧪
-  { name: "Venom Bite",    damage: 16, energyCost: 30, type: "melee",  dmgType: "pierce", effect: { kind: "poison", chance: 1, tick: 0.02, minRounds: 10, maxRounds: 10 },
+  { name: "Venom Bite",    damage: 45, energyCost: 30, type: "melee",  dmgType: "pierce", effect: { kind: "poison", chance: 1, tick: 0.02, minRounds: 10, maxRounds: 10 },
     desc: "A bite that poisons: 2% of max HP a round for 10 rounds." },
-  { name: "Leg Strike",    damage: 22, energyCost: 40, type: "melee",  dmgType: "force" },
+  { name: "Leg Strike",    damage: 67, energyCost: 40, type: "melee",  dmgType: "force" },
   // (The user, 2026-12-09: "a special attack which snares the creature preventing it from swapping for 1-3 turns".)
-  { name: "Web Snare",     damage: 12, energyCost: 35, type: "ranged", dmgType: "pierce", effect: { kind: "seal", rounds: 1, maxRounds: 3, chance: 1 }, cooldown: 4,
+  { name: "Web Snare",     damage: 30, energyCost: 35, type: "ranged", dmgType: "pierce", effect: { kind: "seal", rounds: 1, maxRounds: 3, chance: 1 }, cooldown: 4,
     desc: "A sticky web: a light hit, and the creature hit can't swap out for 1 to 3 rounds." },
   { name: "Hatch Brood",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true,
     desc: "Two of her brood scuttle out from behind her (six out at most; they never run out). Every bite of theirs that lands heals her; each one killed bursts." },
   // (The user, 2026-12-10; lib/combat/bossAi.ts SILK.)
   { name: "Spread Silk",   damage: 0,  energyCost: 0,  type: "magic",  dmgType: "arcane", self: true, cooldown: 6,
     desc: "Silk over the floor for 4 rounds: your creatures slowed, hers quickened, and nothing else can lie there. Fire burns it off." },
-  { name: "Brood Bite",    damage: 16, energyCost: 20, type: "melee",  dmgType: "pierce",
+  { name: "Brood Bite",    damage: 45, energyCost: 20, type: "melee",  dmgType: "pierce",
     desc: "A spiderling's bite. Each one that lands heals the Brood Mother a little." },
   // Every boss's (the user, 2026-11-23; lib/combat/bossAi.ts BOSS_CLEANSE): Crystal Armour's ward, under a
   // name that says what it does.

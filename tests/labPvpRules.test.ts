@@ -11,7 +11,7 @@ const DRAWN = CREATURE_TEMPLATES.filter((c) => DRAFT[c.id] && c.id !== "dire_wol
 import { ITEM_CEILINGS, ITEM_KEYS } from "../lib/items/ceilings";
 import { ARMOR_KEYS } from "../lib/items/armor";
 import { RARITY_BUDGETS } from "../lib/items/budgets";
-import { RULES, SHARP3, swingUnits, templateUnder, fighterUnder, rollWeaponUnder, rollPieceUnder, toBigMoves, type RulesKey } from "../app/lab/pvp/rules";
+import { RULES, SHARP3, swingUnits, templateUnder, fighterUnder, rollWeaponUnder, rollPieceUnder, type RulesKey } from "../app/lab/pvp/rules";
 
 const TWO = (Object.keys(RULES) as RulesKey[]).filter((k) => RULES[k].two);
 
@@ -72,24 +72,3 @@ describe("the PvP lab's rules", () => {
   });
 });
 
-describe("the Big moves package (the user, 2026-12-10)", () => {
-  it("stretches every move's power to 5–150 in order, HP ×1.5, and the race chart ×2 / ×0.5 without stacking", async () => {
-    const { BIG_POWER, BIG_HP, BIG_TABLE, BIG_FOLDED } = await import("../app/lab/pvp/rules");
-    const { raceVsAll, RACE_EFFECT } = await import("../lib/combat/raceChart");
-    expect([5, 15, 25, 45].map(BIG_POWER)).toEqual([5, 41, 78, 150]);
-    const today = fighterUnder("dire_wolf", "today", 20, undefined, undefined, undefined), big = fighterUnder("dire_wolf", "P150", 20, undefined, undefined, undefined);
-    expect(big.maxHp).toBe(Math.round(today.maxHp * BIG_HP));
-    expect(big.skills.map((s) => s.damage)).toEqual(today.skills.map((s) => (s.damage > 0 ? BIG_TABLE[s.name] ?? BIG_POWER(s.damage) : s.damage)));
-    // The redraft (the user, 2026-12-11): steps of 5, Mega Smash the largest at 150 with its multiplier folded in.
-    const powers = Object.values(BIG_TABLE);
-    expect(powers.every((p) => p % 5 === 0 && p >= 5 && p <= 150)).toBe(true);
-    expect(Math.max(...powers)).toBe(150);
-    expect(Object.entries(BIG_TABLE).filter(([, p]) => p === 150).map(([n]) => n)).toEqual(["Mega Smash"]); // (the largest; Sun Blaze 140: the user, 2026-12-12)
-    expect(BIG_FOLDED.has("Mega Smash")).toBe(true);
-    const smash = toBigMoves({ ...today, skills: [{ name: "Mega Smash", damage: 25, energyCost: 50, type: "melee", dmgType: "force", mult: 2.5 }] }).skills[0];
-    expect([smash.damage, smash.mult]).toEqual([150, undefined]);
-    expect(raceVsAll("undead", ["geo", "toxic"], big.raceEffect)).toBe(2);          // a double weakness: ×2, not ×4
-    expect(raceVsAll("geo", ["underkin", "humanoid"], big.raceEffect)).toBe(0.5);       // a double resistance: ×0.5, not ×0.25
-    expect(raceVsAll("undead", ["geo", "toxic"])).toBeCloseTo(RACE_EFFECT.strong ** 2); // (the game's chart: as it was)
-  });
-});

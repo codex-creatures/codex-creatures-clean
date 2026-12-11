@@ -405,7 +405,7 @@ wanted for feel.
 5. Docs each step: combat.md, items.md, creatures, decisions.md; the privacy page if the registry's stored
    fields change.
 
-## Big moves (2026-12-10, in /lab/pvp to play-test; not in the game)
+## Big moves (2026-12-10; in the game since 2026-12-12, decision 81)
 
 The user: moves add too little above a creature's stats (at Lv 22 an Epic's attack is about 54 against a median move
 power of 15, so a heavy hits only about 1.2× a light), and choosing the right race move should matter more, since
@@ -436,3 +436,5 @@ build: the bosses retuned (the Minotaur won every simmed fight), walls v attacke
 `BIG_ENERGY`, Backstab ×3 on a creature swapping out, Spirit Blade 10% of the target's max HP a hit (5% against a boss),
 Voltage Surge stacking +25% a use to +100% on the ladders, and Sun Blaze 140 at 50 energy under Mega Smash's 150 at 55.
 **In the game since 2026-12-12** (the user: "change the rarity"): Mega Smash's codex is Epic and Sun Blaze's Rare (lib/creatures/codexMoves.ts).
+
+**In the game (2026-12-12, the user: "push all this live to the actual game").** The moves carry the numbers themselves now (lib/creatures/codexMoves.ts, creatureData.ts, raceKitsV2.ts `CORE_NUMBERS`), the bosses' moves stretched as in the lab, `HP_SCALE` 2.25 (gear's own HP not multiplied, so fights run a touch harsher than simmed), `RACE_EFFECT` 2 / 0.5 not stacking, `LIVE_RULES.ladders` on. The lab's package went (it would have applied it twice). Before release, the bosses under it on both sides (30 fights each): the Cyclops 50% → 38%, the Hydra 13% → 18%, the Minotaur 53% → 40%, the Brood Mother 3% → 0% (Epic party in Epic gear, as hard as ever: the user's level); no retune. Knock-ons: Extreme Predijuice now ×4 / ×0.25 ("double, and half" of the new chart), retired kit codexes judged on the core moves' old powers so they convert as before, "Big hit" on a plain move of 70 power or more (`BIG_HIT_POWER`). The game's AI doesn't stack on purpose or swap out to clear debuffs yet: the next build.

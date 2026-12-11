@@ -14,14 +14,13 @@ import { ITEM_CEILINGS, type ItemKey, type StatBlock } from "@/lib/items/ceiling
 import { ARMOR_CEILINGS, PIECE_HP_SHARE, type ArmorKey, type ArmorStatBlock } from "@/lib/items/armor";
 import type { Rarity } from "@/lib/items/budgets";
 
-export type RulesKey = "today" | "P150" | "M1" | "T1" | "T2" | "T3" | "K8" | "K9";
+export type RulesKey = "today" | "M1" | "T1" | "T2" | "T3" | "K8" | "K9";
 // two: melee + ranged only. sharp: every creature's defences lean with a weakness (the user's table) and the sided
 // plates lose their other sides. hp: the HP % per creature. W: how much armour defence counts (today a third).
 // M: hits this many times bigger next to HP (done as HP ÷ M). multiply: the engine's "multiply" power model, with
 // every move in swing units (10 = one swing).
 export const RULES: Record<RulesKey, { name: string; two: boolean; sharp: boolean; hp: boolean; W: number; M: number; multiply?: boolean; blurb: string }> = {
-  today: { name: "Today", two: false, sharp: false, hp: false, W: 1 / 3, M: 1, blurb: "The game as it is: three styles, armour counts at a third." },
-  P150: { name: "Big moves", two: false, sharp: false, hp: false, W: 1 / 3, M: 1, blurb: "Today, with moves' powers stretched to 5–150 (a heavy hits about 1.7× a light), HP ×1.5, and the race chart ×2 / ×0.5 with two races not stacking (the user, 2026-12-10)." },
+  today: { name: "Today", two: false, sharp: false, hp: false, W: 1 / 3, M: 1, blurb: "The game as it is: three styles, armour counts at a third; since 2026-12-12 Big moves (moves 5–150, HP ×1.5, races ×2 / ×0.5 not stacking, stat ladders)." },
   M1: { name: "Multiply (not picked)", two: false, sharp: true, hp: true, W: 1, M: 2, multiply: true, blurb: "Three styles; every creature's defences lean with a weakness; HP % per creature; armour in full; moves multiply the swing (10 = one swing, 15 = a heavy); hits ×2 next to HP (HP shown ÷2)." },
   T1: { name: "3 styles T1", two: false, sharp: true, hp: true, W: 1 / 3, M: 1, blurb: "Three styles; tanks lean one way, HP % per creature; today's maths." },
   T2: { name: "The refresh (T2)", two: false, sharp: true, hp: true, W: 1, M: 2, blurb: "The user's pick, 2026-11-25: three styles; every creature's defences lean with a weakness; an HP % that grows with level; armour counts in full; hits ×2 next to HP (HP shown ÷2)." },
@@ -171,118 +170,7 @@ export function rollPieceUnder(key: ArmorKey, rarity: Rarity, rules: RulesKey): 
   return { ...rollArmorStats(key, rarity, Math.random, { ...c, hp: Math.max(1, Math.round(c.hp * PIECE_HP_SHARE)) }).stats };
 }
 
-// The Big moves package (the user, 2026-12-10, from the sims): every move's power stretched from today's 5–45 to 5–150, in
-// order (5 stays 5, 15 → 41, 25 → 78, 45 → 150), HP ×1.5 to keep fights as long, and the race chart at ×2 / ×0.5 with two
-// races not stacking (lib/combat/raceChart.ts noStack).
-export const BIG_POWER = (p: number) => Math.round(5 + (Math.max(5, p) - 5) * (145 / 40));
-// Each live move's power under Big moves (the user's pick, 2026-12-11: "more clear variance… going up in 5 increments, mega smash
-// being the largest"; the redraft, docs/balance-refresh-2026-11.md "Big moves"): today's order stretched to 5–150, a multiplier that
-// always applies folded in (BIG_FOLDED: its mult comes off), moves on one number spread 5 apart by what they give (the more,
-// the lower), then rarity and energy. The user's changes (2026-12-11): the swap-outs 15 (Smoke Bomb, Bounce: they take a slot and
-// you don't pick who comes in), Claw and Rock Toss 35 (race moves: a Beast or Geo using one hits harder still), Ice Spike and
-// Bone Javelin lower for 40 energy (against Cursed Claw's 45). Any move not listed (the bosses', mostly) is stretched by BIG_POWER.
-export const BIG_TABLE: Record<string, number> = {
-  "Bounce": 15,
-  "Force Push": 10,
-  "Smoke Bomb": 15,
-  "Backstab": 20,
-  "Barrage": 20,
-  "Dark Seal": 20,
-  "Hail of Blades": 20,
-  "Bolas Shot": 20,
-  "Pin Down": 45,
-  "Flame Spit": 20,
-  "Nibble": 20,
-  "Leg Sweep": 35,
-  "Slap": 30,
-  "Poison Dart": 25,
-  "Blink": 35,
-  "Quickshot": 35,
-  "Shot": 30,
-  "Whiplash": 30,
-  "Ambush": 50,
-  "Haemorrhage": 35,
-  "Rush": 35,
-  "Strike": 30,
-  "Zap": 30,
-  "Cripple": 30,
-  "Crippling Shot": 30,
-  "Hobble Hex": 30,
-  "Claw": 30,
-  "Rock Toss": 30,
-  "Pounce": 60,
-  "Voltage Surge": 40,
-  "Cursed Claw": 55,
-  "Bombard": 45,
-  "Fissure": 45,
-  "Rabid Bite": 45,
-  "Brittle Snap": 40,
-  "Leaching Vines": 50,
-  "Razor Arrows": 50,
-  "Septic Shock": 50,
-  "Blessed Bolt": 50,
-  "Obsidian Arrows": 50,
-  "Vampiric Bite": 60,
-  "Horn Rush": 60,
-  "Feast": 70,
-  "Soul Snatch": 65,
-  "Smite": 80,
-  "Spirit Blade": 30,
-  "Emulate": 60,
-  "Erupt": 75,
-  "Blast": 55,
-  "Impale": 80,
-  "Power Shot": 55,
-  "Smash": 55,
-  "Ice Spike": 60,
-  "Bone Javelin": 75 /* ×1.3 folded in */,
-  "Headbutt": 115 /* ×1.4 folded in */,
-  "Reckless Swing": 125 /* ×1.5 folded in */,
-  "Implode": 140 /* ×2.5 folded in */,
-  "Stalactite": 115 /* ×2 folded in */,
-  "Sun Blaze": 140 /* ×3 folded in */,
-  "Mega Smash": 150 /* ×2.5 folded in */,
-};
-// The user's own balancing (2026-12-12, from their table): energy costs changed under Big moves, and the rule changes their
-// notes asked for: Backstab ×3 on a creature swapping out (60 from its 20), Spirit Blade 10% of the target's max HP a hit (5%
-// against a boss), Voltage Surge stacking on the ladder rules (+25% a use, to +100%: lib/combat/battle.ts). Sun Blaze 140 at 50
-// energy, below Mega Smash (150, 55): Mega Smash's codex is Epic and Sun Blaze's Rare in the game
-// since 2026-12-12 (the user; lib/creatures/codexMoves.ts).
-export const BIG_ENERGY: Record<string, number> = {
-  "Bone Javelin": 50,
-  "Reckless Swing": 45,
-  "Barrage": 55,
-  "Blink": 45,
-  "Quickshot": 45,
-  "Rush": 45,
-  "Ambush": 45,
-  "Stalactite": 60,
-  "Obsidian Arrows": 70,
-  "Spirit Blade": 55,
-  "Sun Blaze": 50,
-  "Mega Smash": 55,
-  "Cursed Claw": 45,
-};
-export const BIG_EFFECTS: Record<string, Record<string, number>> = {
-  Backstab: { mult: 3 },
-  "Spirit Blade": { share: 0.1, bossShare: 0.05 },
-};
-export const BIG_FOLDED = new Set<string>(["Bone Javelin", "Headbutt", "Reckless Swing", "Implode", "Stalactite", "Sun Blaze", "Mega Smash"]);
-export const BIG_HP = 1.5;
-export const BIG_RACES = { strong: 2, resisted: 0.5, noStack: true };
-// Stat changes stack on ladders (the user, 2026-12-11): a pure buff (the blessings) 100% → 175% → 250% → 300%, a pure debuff (a
-// weaken) 100% → 60% → 40% → 20%, all wiped on swapping out. The pure ones are the baseline the others will be set against.
-export const BIG_LADDERS = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
-// Any fighter (a rival's too, for the sims) under Big moves.
-export function toBigMoves(f: Fighter): Fighter {
-  const big = Math.round(f.maxHp * BIG_HP);
-  const power = (s: Fighter["skills"][number]) => (s.damage <= 0 ? s : BIG_TABLE[s.name] !== undefined
-    ? { ...s, damage: BIG_TABLE[s.name], ...(BIG_FOLDED.has(s.name) ? { mult: undefined } : {}) } : { ...s, damage: BIG_POWER(s.damage) });
-  // (The user's energy costs and effect numbers, on every move, damaging or not.)
-  const tuned = (s: Fighter["skills"][number]) => ({ ...s, ...(BIG_ENERGY[s.name] !== undefined ? { energyCost: BIG_ENERGY[s.name] } : {}),
-    ...(BIG_EFFECTS[s.name] && s.effect ? { effect: { ...s.effect, ...BIG_EFFECTS[s.name] } as typeof s.effect } : {}) });
-  return { ...f, hp: big, maxHp: big, skills: f.skills.map(power).map(tuned), raceEffect: { ...BIG_RACES } };
-}
+// (The Big moves package lived here, 2026-12-10 to 12: it's the game since, in the moves' own numbers.)
 
 // ── A fighter under the rules ───────────────────────────────────────────────────
 // weapon / armour: item stats (armour: the three pieces summed). No set bonuses in the lab (the user, 2026-11-24).
@@ -292,7 +180,6 @@ export function fighterUnder(id: string, rules: RulesKey, level: number, weapon:
   const t = templateUnder(id, rules);
   const f = buildFighter(t, weapon, armor, moves?.map((m) => moveNameUnder(m, rules)), undefined, undefined, weaponKey, level);
   if (rules === "today") return f;
-  if (rules === "P150") return toBigMoves(f);
   const hp = Math.max(1, Math.round((f.maxHp * (1 + hpPctAt(id, rules, level) / 100)) / r.M));
   const skills = r.multiply ? f.skills.map(inSwings) : f.skills;
   const scaled = { ...f, hp, maxHp: hp, skills, armor: { ...f.armor, mdef: f.armor.mdef * 3 * r.W, rdef: f.armor.rdef * 3 * r.W, magdef: f.armor.magdef * 3 * r.W } };
@@ -300,5 +187,4 @@ export function fighterUnder(id: string, rules: RulesKey, level: number, weapon:
 }
 
 // The engine's rules for a package: the lab sets them while it's open and puts the game's back when it closes.
-export const engineRulesFor = (rules: RulesKey): CombatRules =>
-  RULES[rules].multiply ? { ...LIVE_RULES, powerModel: "multiply" } : rules === "P150" ? { ...LIVE_RULES, ladders: BIG_LADDERS } : LIVE_RULES;
+export const engineRulesFor = (rules: RulesKey): CombatRules => (RULES[rules].multiply ? { ...LIVE_RULES, powerModel: "multiply" } : LIVE_RULES);

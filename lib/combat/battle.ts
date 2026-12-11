@@ -85,7 +85,8 @@ export const CORPSIFY_ROUNDS = 2;
 // - Brace: goes first; the next attack that lands on it this round does
 //   less ("brace", used up by the hit).
 // - Divine Strength, Arcane Channel, Sureshot Blessing: its attack in one
-//   style is higher (Fighter.boost) until it leaves the field. Doesn't stack.
+//   style is higher (Fighter.boost) until it leaves the field: 175%, then 250% and 300% with each use (the
+//   stat ladders, CombatRules.ladders, since 2026-12-12; +50% that didn't stack before).
 // - Blood Sacrifice: costs HP, and leaves a blood pool under the foes (see
 //   ground effects, below).
 export const SOAK_ROUNDS = MAX_ROUNDS + 1; // (it ends when the creature leaves the field, not with time)

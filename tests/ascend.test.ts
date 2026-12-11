@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CREATURE_BY_ID, CREATURES_BY_RARITY, type CreatureProficiency } from "../lib/creatures/creatureData";
 import { rollCreature } from "../lib/creatures/creatureRoll";
 import { makeCreatureDrop } from "../lib/creatures/summon";
-import { hpAt, proficiencyAt, rollsOf, withHpPct, REF_LEVEL } from "../lib/creatures/levels";
+import { hpAt, proficiencyAt, rollsOf, withHpPct, REF_LEVEL, HP_SCALE } from "../lib/creatures/levels";
 import { ascendBonus, ascendHp, maxSteps, rarityAfter, stepsOf, ASCEND_STATS, RARITY_ORDER } from "../lib/creatures/ascendStats";
 import { ascend, giveProblem, keepProblem, lossesOf, othersNeeded, ritualProblem, ASCEND_MIN_LEVEL } from "../lib/creatures/ascend";
 import { fighterFor } from "../lib/creatures/instance";
@@ -56,18 +56,18 @@ describe("ascension stats", () => {
     };
     expect(table("moss_wolf")).toMatchInlineSnapshot(`
       [
-        "70/12 84/27 98/42 111/57 125/72 139/86",
-        "86/16 103/39 120/58 137/78 154/100 171/120",
-        "106/25 127/53 149/82 170/111 191/139 212/169",
-        "131/31 157/67 183/107 209/147 235/183 261/222",
-        "155/46 186/108 218/166 249/225 280/286 311/344",
+        "104/12 125/27 146/42 167/57 188/72 209/86",
+        "129/16 154/39 180/58 206/78 231/100 257/120",
+        "159/25 191/53 223/82 255/111 286/139 318/169",
+        "196/31 235/67 275/107 314/147 353/183 392/222",
+        "233/46 280/108 326/166 373/225 419/286 466/344",
       ]
     `);
     expect(table("bellow_toad")).toMatchInlineSnapshot(`
       [
-        "109/22 131/49 153/77 175/105 197/132 219/160",
-        "134/29 161/67 188/102 214/137 241/175 268/210",
-        "159/46 190/104 222/161 254/218 285/276 317/333",
+        "164/22 197/49 230/77 262/105 295/132 328/160",
+        "201/29 241/67 281/102 321/137 362/175 402/210",
+        "238/46 285/104 333/161 381/218 428/276 476/333",
       ]
     `);
   });
@@ -76,7 +76,7 @@ describe("ascension stats", () => {
     for (const t of ALL) {
       const roll = rollCreature(t).proficiency;
       expect(proficiencyAt(t, roll, REF_LEVEL, 0)).toEqual(roll);
-      expect(hpAt(t, REF_LEVEL, 0)).toBe(Math.round(t.baseHp * 1.5));
+      expect(hpAt(t, REF_LEVEL, 0)).toBe(Math.round(t.baseHp * HP_SCALE)); // (×2.25 since Big moves, 2026-12-12)
       expect(ascendHp(t, 0)).toBe(0);
     }
   });

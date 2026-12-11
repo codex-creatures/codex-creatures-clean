@@ -44,7 +44,7 @@ describe("special moves: who can learn them", () => {
   });
   it("the old melee Impale is retired: Impale is now the ranged move (Geo since the v2 review; it was Underkin)", () => {
     expect(ALL_SKILLS.some((m) => m.name === "Impale")).toBe(false);
-    expect(MOVE_BY_NAME.Impale).toMatchObject({ type: "ranged", race: "geo", damage: 25, energyCost: 60 }); // (80 until 2026-11-25: used once a fight)
+    expect(MOVE_BY_NAME.Impale).toMatchObject({ type: "ranged", race: "geo", damage: 80, energyCost: 60 }); // (80 since Big moves, 2026-12-12) // (80 until 2026-11-25: used once a fight)
     expect(canLearnFromCodex(CREATURE_BY_ID.dire_wolf, "Impale")).toBe(false);
   });
 });
@@ -114,8 +114,8 @@ describe("seals: the target can't swap out", () => {
 describe("Meditate and Healing Blessing", () => {
   it("Meditate: 30 extra energy, then a 3-round cooldown", () => {
     const s = createBattle([big(fighter("moss_wolf", ["Meditate", "Strike", "Rush"]))], [big(fighter("moss_wolf", ["Strike"]))]);
-    resolveRound(s, { A: attack("Rush"), B: attack("Strike") }); // 100 − 50 + 30 = 80
-    expect(s.sides.A.team[0].energy).toBe(80);
+    resolveRound(s, { A: attack("Rush"), B: attack("Strike") }); // 100 − 45 + 30 = 85 (Rush 45 energy since Big moves)
+    expect(s.sides.A.team[0].energy).toBe(85);
     resolveRound(s, { A: attack("Rush"), B: attack("Strike") }); // 60
     resolveRound(s, { A: attack("Meditate"), B: attack("Strike") }); // 60 + 30 + 30 = 100 (capped)
     expect(s.sides.A.team[0].energy).toBe(100);

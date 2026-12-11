@@ -39,7 +39,7 @@ export const VEND_PRICES = {
 export const RITUAL_COST = 0.2;    // share of max HP the donor pays (the user)
 export const RITUAL_WEAKER = 0.2;  // share of its damage the revived creature loses for the run (the user)
 export const FRENZY = 0.3;         // Frenzy: more dealt, and more taken (the user)
-export const VEND_RACE = { strong: 2, resisted: 0.5 }; // Extreme Predijuice: the race chart's multipliers (the user: double, and half)
+export const VEND_RACE = { strong: 4, resisted: 0.25, noStack: true }; // Extreme Predijuice: the race chart's multipliers (the user: double, and half; of ×2 / ×0.5 since Big moves, 2026-12-12: it was 2 / 0.5 of 1.25 / 0.8)
 export const HORSESHOE_GOLD = 1.5; // the Lucky Horseshoe: gold from sacks, chests and stashes (the user: 50% extra)
 export const GLASSES_PRECISE = 2;  // the Magnified Glasses: times the chance of a precise hit (the user: doubles)
 export const SUNGLASSES_REACH = 0.7; // 🧪 the Enchanted Sunglasses: how far your torch reaches
@@ -141,7 +141,7 @@ export function drinkVend(run: DungeonRun, kind: VendPotion): DungeonRun {
 // What the run's buys do to a fighter of yours (`id`: which creature), and to a foe (Prejuice cuts both ways).
 // Fighter.dealt and .taken multiply its damage (lib/combat/engine.ts calcDamage); .preciseMult its chance of a
 // precise hit (battle.ts); .raceEffect stands in for the race chart's multipliers.
-type Mods = { dealt?: number; taken?: number; preciseMult?: number; raceEffect?: { strong: number; resisted: number } };
+type Mods = { dealt?: number; taken?: number; preciseMult?: number; raceEffect?: { strong: number; resisted: number; noStack?: boolean } };
 export function vendMods(run: DungeonRun, meta: DungeonMeta, id: string | undefined): Mods {
   const v = run.vend ?? {}, out: Mods = {};
   let dealt = 1;

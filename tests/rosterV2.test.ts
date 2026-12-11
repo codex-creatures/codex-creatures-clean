@@ -25,10 +25,10 @@ describe("Combat V2 core moves (the user, 2026-11-12)", () => {
       expect(raceOfMove(m), m.name).toBeUndefined();
     }
     for (const style of ["melee", "ranged", "magic"] as const) {
-      expect([BALANCED_MOVES[style], HEAVY_MOVES[style], NEUTRAL_QUICK_MOVES[style]].map((m) => [m.damage, m.energyCost])).toEqual([[10, 20], [25, 50], [15, 50]]);
+      expect([BALANCED_MOVES[style], HEAVY_MOVES[style], NEUTRAL_QUICK_MOVES[style]].map((m) => [m.damage, m.energyCost])).toEqual([[30, 20], [55, 50], [35, 45]]); // (Big moves, 2026-12-12: 10/20, 25/50, 15/50 before)
       expect(NEUTRAL_QUICK_MOVES[style].effect?.kind).toBe("quick");
     }
-    expect(CORE_NUMBERS.heavy).toEqual({ damage: 25, energyCost: 50 });
+    expect(CORE_NUMBERS.heavy).toEqual({ damage: 55, energyCost: 50 }); // (25 till Big moves, 2026-12-12)
     // None of the older moves' names is reused.
     expect(new Set([...CORE_MOVES.map((m) => m.name), ...ALL_SKILLS.map((m) => m.name), ...LEARNABLE_MOVES.map((m) => m.name)]).size)
       .toBe(CORE_MOVES.length + ALL_SKILLS.length + LEARNABLE_MOVES.length);
@@ -118,7 +118,7 @@ describe("Combat V2 roster", () => {
   it("starting moves: its main style's core moves (light, heavy, first); the fourth slot is empty", () => {
     const wolf = v2Moves(v2("moss_wolf")).slice(0, STARTING_MOVES);
     expect(wolf.map((m) => m.name)).toEqual(["Strike", "Smash", "Rush"]);
-    expect(wolf.map((m) => m.energyCost)).toEqual([20, 50, 50]);
+    expect(wolf.map((m) => m.energyCost)).toEqual([20, 50, 45]); // (the first-strike move 45 since Big moves)
     const angler = v2Moves(v2("deep_angler")); // Underkin Battlemage: melee, then magic
     expect(angler.map((m) => m.name)).toEqual(["Strike", "Smash", "Rush", "Zap", "Blast", "Blink"]);
     expect(coreFor("magic").map((m) => m.name)).toEqual(["Zap", "Blast", "Blink"]);

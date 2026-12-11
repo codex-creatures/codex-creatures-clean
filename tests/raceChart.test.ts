@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { MATCH_BONUS, RACE_BEATS, RACE_EFFECT, raceMultiplier, raceVs, raceVsAll } from "../lib/combat/raceChart";
 import { RACES_V2, SPECIES_RACES, MOVE_RACES } from "../lib/creatures/racesV2";
-import { calcDamage, LIVE_RULES, setCombatRules, TRIANGLE, TRIANGLE_RULES } from "../lib/combat/engine";
+import { calcDamage, LIVE_RULES, setCombatRules, STAT_LADDERS, TRIANGLE, TRIANGLE_RULES } from "../lib/combat/engine";
 import { buildFighter } from "../lib/combat/loadout";
 import { ALL_SKILLS, CREATURE_BY_ID, CREATURE_TEMPLATES, LEARNABLE_MOVES, MOVE_BY_NAME, RACE_MOVES } from "../lib/creatures/creatureData";
 
@@ -27,8 +27,8 @@ describe("race chart", () => {
     expect(raceVs("geo", "geo")).toBe(1);
   });
 
-  it("two defending races multiply; none is neutral", () => {
-    expect(raceVsAll("geo", ["beast", "divine"])).toBeCloseTo(RACE_EFFECT.strong ** 2);
+  it("two defending races don't stack (since Big moves, 2026-12-12: they multiplied); none is neutral", () => {
+    expect(raceVsAll("geo", ["beast", "divine"])).toBe(RACE_EFFECT.strong);
     expect(raceVsAll("geo", ["beast", "underkin"])).toBeCloseTo(RACE_EFFECT.strong * RACE_EFFECT.resisted);
     expect(raceVsAll("geo", [])).toBe(1);
   });
@@ -64,7 +64,7 @@ describe("combat rules switch", () => {
   });
 
   it("the live game is Combat V2: each move's own race, no triangle, no damage types", () => {
-    expect(LIVE_RULES).toEqual({ triangle: false, races: "drafted", damageTypes: false });
+    expect(LIVE_RULES).toEqual({ triangle: false, races: "drafted", damageTypes: false, ladders: STAT_LADDERS }); // (the stat ladders since 2026-12-12)
     // Core moves are neutral (2026-11-12): the Moss Wolf's Smash lands the same on everyone.
     const smash = CREATURE_BY_ID.moss_wolf.skills.find((m) => m.name === "Smash")!;
     expect(smash.asRace).toBe(undefined);

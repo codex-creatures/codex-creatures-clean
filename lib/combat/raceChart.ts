@@ -13,8 +13,11 @@
 import type { Skill } from "../creatures/creatureData";
 import { MOVE_RACES, type RaceV2 } from "../creatures/racesV2";
 
-export const RACE_EFFECT = { strong: 1.25, resisted: 0.8 }; // the user's option B for playtesting, 2026-10-26 (was 1.4 / 0.75)
+// ×2 / ×0.5, two races not stacking (Big moves, the user, 2026-12-12; ×1.25 / ×0.8 stacking till then, the user's option B of
+// 2026-10-26, which was 1.4 / 0.75).
+export const RACE_EFFECT: RaceEffect = { strong: 2, resisted: 0.5, noStack: true };
 export const MATCH_BONUS = 1.15;
+export type RaceEffect = { strong: number; resisted: number; noStack?: boolean };
 
 export const RACE_BEATS: Record<RaceV2, RaceV2[]> = {
   undead:     ["geo", "toxic", "humanoid"],
@@ -34,9 +37,8 @@ export function raceVs(move: RaceV2, defender: RaceV2, effect: RaceEffect = RACE
   return 1;
 }
 
-// One move race against all the defender's races (none: neutral). noStack (the PvP lab's "Big moves" package, 2026-12-10):
-// two races don't multiply, the whole stays between resisted and strong.
-export type RaceEffect = { strong: number; resisted: number; noStack?: boolean };
+// One move race against all the defender's races (none: neutral). noStack: two races don't multiply, the whole stays between
+// resisted and strong.
 export const raceVsAll = (move: RaceV2, defender: RaceV2[] = [], effect: RaceEffect = RACE_EFFECT) => {
   const m = defender.reduce((m, r) => m * raceVs(move, r, effect), 1);
   return effect.noStack ? Math.min(effect.strong, Math.max(effect.resisted, m)) : m;

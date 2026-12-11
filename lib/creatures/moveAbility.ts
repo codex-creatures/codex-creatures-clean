@@ -22,9 +22,12 @@ const ABILITY: Record<MoveEffect["kind"], string> = {
 };
 
 // Its ability (a few kinds read differently by what they do), or none for a core move's plain hit.
+// A plain move this strong or more reads "Big hit" (Big moves folded the old multipliers into power, 2026-12-12: Bone Javelin
+// 75, Stalactite 115; the heavy core moves are 55).
+export const BIG_HIT_POWER = 70;
 export function abilityOf(m: Skill): string | undefined {
   const fx = m.effect;
-  if (!fx) return m.mult && m.mult > 1 ? "Big hit" : m.codexRarity ? "Plain hit" : undefined;
+  if (!fx) return (m.mult && m.mult > 1) || m.damage >= BIG_HIT_POWER ? "Big hit" : m.codexRarity ? "Plain hit" : undefined;
   if (fx.kind === "weaken" && fx.forceSwap) return "Scare off";
   if (fx.kind === "charge" && fx.kill) return "Deadly charge";
   return ABILITY[fx.kind];

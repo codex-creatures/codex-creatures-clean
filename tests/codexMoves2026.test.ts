@@ -80,7 +80,7 @@ describe("the 2026-11 codex moves in a fight", () => {
     const me = () => activeOf(s.sides.A);
     resolveRound(s, { A: attack("Mega Smash"), B: attack("Strike") });
     expect(has(me(), "charged")).toBe(true);
-    expect(me().energy).toBe(100 - 50 + 30);
+    expect(me().energy).toBe(100 - 55 + 30); // (55 energy since Big moves, 2026-12-12)
     expect(() => resolveRound(s, { A: attack("Smash"), B: attack("Strike") })).toThrow(); // wound up: strike or swap
     const hp = activeOf(s.sides.B).hp, energy = me().energy;
     resolveRound(s, { A: attack("Mega Smash"), B: attack("Strike") });
@@ -200,7 +200,7 @@ describe("the 2026-11 codex moves in a fight", () => {
   it("Caltrops is an Epic codex now (the user, 2026-11-24: they last the whole fight); Force Push, its answer, is Rare", () => {
     expect(codexRarityOf("Caltrops")).toBe("epic");
     expect(codexRarityOf("Force Push")).toBe("rare");
-    expect(MOVE_BY_NAME["Force Push"]).toMatchObject({ type: "magic", damage: 5, energyCost: 40, race: "geo" }); // (40 energy since 2026-11-25: it was 60, and went unused)
+    expect(MOVE_BY_NAME["Force Push"]).toMatchObject({ type: "magic", damage: 10, energyCost: 40, race: "geo" }); // (10 since Big moves, 2026-12-12) // (40 energy since 2026-11-25: it was 60, and went unused)
   });
 
   it("Force Push: a small hit; the caltrops under your team are hurled at the target for 10% of its max HP and go; the cloud goes; blood stays", () => {
@@ -282,7 +282,7 @@ describe("the healing moves (the user, 2026-12-01)", () => {
 
   it("they're what the user asked for: Leaching Vines ranged Geo, Feast Beast, Lick Wounds a Common Beast utility with a 5-round cooldown; Feast 60 energy (the user, 2026-12-06)", () => {
     expect(MOVE_BY_NAME["Leaching Vines"]).toMatchObject({ type: "ranged", race: "geo", effect: { kind: "lifesteal", share: LEACHING_VINES } });
-    expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", damage: 25, energyCost: 60, effect: { kind: "feast", share: FEAST_HEAL } });
+    expect(MOVE_BY_NAME.Feast).toMatchObject({ type: "melee", race: "beast", damage: 70, energyCost: 60, effect: { kind: "feast", share: FEAST_HEAL } }); // (70 since Big moves, 2026-12-12)
     expect(MOVE_BY_NAME["Lick Wounds"]).toMatchObject({ race: "beast", codexRarity: "common", cooldown: 5, self: true, damage: 0, effect: { kind: "lick", heal: LICK_HEAL } });
     expect([LEACHING_VINES, FEAST_HEAL, LICK_HEAL]).toEqual([0.3, 0.3, 0.3]);
   });
