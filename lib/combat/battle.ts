@@ -26,6 +26,7 @@
 // (cripple, fear, blind, …) live in Combatant.statuses with a duration.
 
 import {
+  combatRules,
   calcDamage, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS,
   MAX_ENERGY, ENERGY_REGEN, PRECISE_CHANCE, PRECISE_IGNORE,
   type Fighter,
@@ -339,7 +340,7 @@ export type BattleAction =
 // curse: dmg a round; by = the caster's team index, move its name, chance = to spread on a swap-out.
 // slow (Leg Sweep): loss = its share of agility lost. locked (Spirit Blade): it swings move each round until it ends.
 // fear: move = the move that struck it (missing: Haunting Presence).
-export type StatusEffect = { id: string; rounds: number; loss?: number; gain?: number; chance?: number; dmg?: number; hp?: number; style?: CombatClass; move?: string; by?: number };
+export type StatusEffect = { id: string; rounds: number; loss?: number; gain?: number; chance?: number; dmg?: number; hp?: number; style?: CombatClass; move?: string; by?: number; stacks?: number };
 
 // hidden: a boss creature that hasn't appeared yet (not shown on screen).
 // cooldowns: move name → rounds until it can be used again.
@@ -699,9 +700,12 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         text += ` — the next attack on it this round does ${Math.round(fx.cut * 100)}% less`;
       }
       if (fx?.kind === "empower") {
-        actor.boost = { ...actor.boost, [fx.style]: fx.boost };
-        actor.statuses = [...actor.statuses.filter((s) => !(s.id === "boost" && s.style === fx.style)), { id: "boost", rounds: SOAK_ROUNDS, gain: fx.boost, style: fx.style }];
-        text += ` — +${Math.round(fx.boost * 100)}% ${fx.style} attack while it stays on the field`;
+        const ladder = combatRules().ladders?.buff;
+        const stacks = ladder ? Math.min(ladder.length - 1, (actor.statuses.find((s) => s.id === "boost" && s.style === fx.style)?.stacks ?? 0) + 1) : 1;
+        const gain = ladder ? ladder[stacks] - 1 : fx.boost;
+        actor.boost = { ...actor.boost, [fx.style]: gain };
+        actor.statuses = [...actor.statuses.filter((s) => !(s.id === "boost" && s.style === fx.style)), { id: "boost", rounds: SOAK_ROUNDS, gain, style: fx.style, stacks }];
+        text += ` — +${Math.round(gain * 100)}% ${fx.style} attack while it stays on the field${ladder && stacks > 1 ? ` (×${stacks})` : ""}`;
       }
       if (fx?.kind === "ward") {
         // (A boss's Cleanse covers every part of it on the field: bossAi.ts BOSS_CLEANSE.)
@@ -961,7 +965,11 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
             // (Roar: a roll of rounds. The longer of two weakens stays.)
             const rounds = fx.rounds ? fx.rounds + 1 : fx.minRounds ? roll(fx.minRounds, fx.maxRounds ?? fx.minRounds) + 1 : SOAK_ROUNDS;
             const old = target.statuses.find((s) => s.id === "weaken" && s.style === fx.style);
-            if (!old || old.rounds < rounds) {
+            const ladder = combatRules().ladders?.debuff;
+            if (ladder) {
+              const stacks = Math.min(ladder.length - 1, (old?.stacks ?? 0) + 1);
+              target.statuses = [...target.statuses.filter((s) => !(s.id === "weaken" && s.style === fx.style)), { id: "weaken", rounds: Math.max(rounds, old?.rounds ?? 0), loss: 1 - ladder[stacks], style: fx.style, stacks }];
+            } else if (!old || old.rounds < rounds) {
               target.statuses = [...target.statuses.filter((s) => !(s.id === "weaken" && s.style === fx.style)), { id: "weaken", rounds, loss: fx.loss, style: fx.style }];
             }
             changed.push("WEAKENED");
@@ -1436,6 +1444,11 @@ export function changeActive(state: BattleState, key: SideKey, index: number) {
   leaving.defenceCut = undefined;
   leaving.boost = undefined;
   leaving.statuses = leaving.statuses.filter((st) => !["soak", "boost", "bleed", "weaken", "charged", "locked", "marked", "frost", "reflect"].includes(st.id));
+  // (The ladder rules: every stat change goes with it, its speed's too: haste, slow, cripple, Whiplash, and guards.)
+  if (combatRules().ladders) {
+    leaving.agilityUp = undefined;
+    leaving.statuses = leaving.statuses.filter((st) => !["haste", "slow", "cripple", "brace"].includes(st.id));
+  }
   spreadCurse(state, key, s.active, index);
   s.active = index;
   activeOf(s).streak = undefined;

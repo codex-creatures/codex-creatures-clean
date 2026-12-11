@@ -246,6 +246,9 @@ export const BIG_TABLE: Record<string, number> = {
 export const BIG_FOLDED = new Set<string>(["Bone Javelin", "Headbutt", "Reckless Swing", "Implode", "Stalactite", "Sun Blaze", "Mega Smash"]);
 export const BIG_HP = 1.5;
 export const BIG_RACES = { strong: 2, resisted: 0.5, noStack: true };
+// Stat changes stack on ladders (the user, 2026-12-11): a pure buff (the blessings) 100% → 175% → 250% → 300%, a pure debuff (a
+// weaken) 100% → 60% → 40% → 20%, all wiped on swapping out. The pure ones are the baseline the others will be set against.
+export const BIG_LADDERS = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
 // Any fighter (a rival's too, for the sims) under Big moves.
 export function toBigMoves(f: Fighter): Fighter {
   const big = Math.round(f.maxHp * BIG_HP);
@@ -270,4 +273,5 @@ export function fighterUnder(id: string, rules: RulesKey, level: number, weapon:
 }
 
 // The engine's rules for a package: the lab sets them while it's open and puts the game's back when it closes.
-export const engineRulesFor = (rules: RulesKey): CombatRules => (RULES[rules].multiply ? { ...LIVE_RULES, powerModel: "multiply" } : LIVE_RULES);
+export const engineRulesFor = (rules: RulesKey): CombatRules =>
+  RULES[rules].multiply ? { ...LIVE_RULES, powerModel: "multiply" } : rules === "P150" ? { ...LIVE_RULES, ladders: BIG_LADDERS } : LIVE_RULES;

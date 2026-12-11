@@ -15,7 +15,11 @@ import { raceMultiplier, type MoveRaceMode } from "./raceChart";
 // the creature's attack. "add" (today): power + weapon × %. "multiply": power × (weapon × %) / SWING_UNIT, so a
 // power-15 move is always one and a half times a power-10 one and the creature stays the bigger factor. Only the
 // sims and the PvP lab switch it on; missing means "add".
-export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply" };
+// ladders (the PvP lab's Big moves, the user's 2026-12-11; off in the game): stat changes stack in steps instead of the
+// strongest one counting. buff: the stat's share at 0, 1, 2, 3 stacks (a blessing: 175%, 250%, 300%); debuff likewise (a
+// weaken: 60%, 40%, 20%). Every stat change is wiped when the creature swaps out.
+export type StatLadders = { buff: number[]; debuff: number[] };
+export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders };
 export const LIVE_RULES: CombatRules = { triangle: false, races: "drafted", damageTypes: false };
 // Under "multiply", power 10 is one swing: the creature's attack as it stands (so a 58-attack wolf's Strike is 58).
 export const SWING_UNIT = 10;
