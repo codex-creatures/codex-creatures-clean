@@ -285,8 +285,8 @@ power counts for less as attack grows.
   power 🧪; learned by the Divine creatures). Nibble: +10% each time in a row, up to 10 times (+100%; the
   user, 2026-11-20; it was 5, +50%). A move with no damage (Caltrops, Crystal Armour…) shows as Utility
   everywhere, never by the style it's filed under (`isUtility`; Caltrops showed as Magic). Uncommon: Nullifying Voice, Vampiric Bite, Ambush, Bolas Shot, Enfeeble, Razor
-  Arrows. Rare: Smoke Bomb, Obsidian Arrows, Septic Shock, Mega Smash, Emulate, Voltage Surge, Flame
-  Body, Haemorrhage, Soul Snatch, Bone Javelin, Force Push. Epic: Smite, Implode, Fissure, Caltrops (Uncommon until 2026-11-24; the user, after
+  Arrows. Rare: Smoke Bomb, Obsidian Arrows, Septic Shock, Sun Blaze (Epic until 2026-12-12), Emulate, Voltage Surge, Flame
+  Body, Haemorrhage, Soul Snatch, Bone Javelin, Force Push. Epic: Smite, Implode, Fissure, Mega Smash (Rare until 2026-12-12: the user swapped it with Sun Blaze), Caltrops (Uncommon until 2026-11-24; the user, after
   watching the ranked rivals walk onto them every swap: they last the whole fight and had no answer). ✅ Legendary (the v2
   review): Choking Smog, Haunting Scream. Legendary codexes cost 2,500 gold at a librarian
   (`codexPrice`), come from a library's bookcases 1 in 100 (`CODEX_ODDS`) and the other places
@@ -423,8 +423,8 @@ the user asked for them live to play-test.
   whoever sent it instead, scaled to the sender's HP, and a poison cloud under it breathes on the foe in front. A warded
   sender still keeps them off; immunities hold (Toxic, Geo, Undead, Unstoppable Force). Damage effects (blood, curse
   ticks already running) aren't reflected.
-- **Sun Blaze** (magic, Geo, Epic; 25 power, 60 energy): winds up a turn, then strikes for 3× (free, still regains
-  energy), as Mega Smash (2.5×, Rare) does.
+- **Sun Blaze** (magic, Geo, Rare since 2026-12-12, Epic before; 25 power, 60 energy): winds up a turn, then strikes for 3× (free, still regains
+  energy), as Mega Smash (2.5×, Epic since 2026-12-12) does.
 - **Frost Armour** (utility, Geo, Common; 30 energy, 5-round cooldown): its three defences +50% (`guardOf`, engine.ts)
   this round and the next; as it runs out at the end of the second round the armour shatters on the foe in front for a
   power-10 ranged Geo hit from its own ranged attack. Swapping out loses it (no burst).

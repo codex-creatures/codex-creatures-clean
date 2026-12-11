@@ -26,7 +26,7 @@ const NEW = ["Reckless Swing", "Barrage", "Hunter's Mark", "Hail of Blades", "Ro
 describe("the 2026-12 codex moves: who, what rarity", () => {
   it("are twelve special-move codexes at the user's rarities, each with learners, an ability word and an effect", () => {
     const rarity: Record<string, string> = { "Reckless Swing": "uncommon", Barrage: "rare", "Hunter's Mark": "common", "Hail of Blades": "rare", Roar: "common", "Ice Spike": "uncommon",
-      Reflect: "rare", "Sun Blaze": "epic", "Frost Armour": "common", "Soul Swap": "epic", Backstab: "common", "Brittle Snap": "uncommon" };
+      Reflect: "rare", "Sun Blaze": "rare" /* (epic until 2026-12-12: the user swapped it with Mega Smash) */, "Frost Armour": "common", "Soul Swap": "epic", Backstab: "common", "Brittle Snap": "uncommon" };
     for (const n of NEW) {
       const m = MOVE_BY_NAME[n];
       expect(SPECIAL_MOVES, n).toContain(m);

@@ -435,5 +435,4 @@ build: the bosses retuned (the Minotaur won every simmed fight), walls v attacke
 **The user's own balancing (2026-12-12),** from their offline table: 42 moves' powers and 13 energy costs in `BIG_TABLE` /
 `BIG_ENERGY`, Backstab ×3 on a creature swapping out, Spirit Blade 10% of the target's max HP a hit (5% against a boss),
 Voltage Surge stacking +25% a use to +100% on the ladders, and Sun Blaze 140 at 50 energy under Mega Smash's 150 at 55.
-**For the game build:** Mega Smash's codex becomes Epic and Sun Blaze's Rare (the user; codex rarity is the game's, so it
-waits for Big moves going in, with `npm run registry:rules` if the registry carries codex rarities).
+**In the game since 2026-12-12** (the user: "change the rarity"): Mega Smash's codex is Epic and Sun Blaze's Rare (lib/creatures/codexMoves.ts).
