@@ -240,12 +240,14 @@ export const BIG_TABLE: Record<string, number> = {
   "Reckless Swing": 125 /* ×1.5 folded in */,
   "Implode": 140 /* ×2.5 folded in */,
   "Stalactite": 115 /* ×2 folded in */,
-  "Sun Blaze": 150 /* ×3 folded in */,
+  "Sun Blaze": 140 /* ×3 folded in */,
   "Mega Smash": 150 /* ×2.5 folded in */,
 };
 // The user's own balancing (2026-12-12, from their table): energy costs changed under Big moves, and the rule changes their
 // notes asked for: Backstab ×3 on a creature swapping out (60 from its 20), Spirit Blade 10% of the target's max HP a hit (5%
-// against a boss), Voltage Surge stacking on the ladder rules (+25% a use, to +100%: lib/combat/battle.ts).
+// against a boss), Voltage Surge stacking on the ladder rules (+25% a use, to +100%: lib/combat/battle.ts). Sun Blaze 140 at 50
+// energy, below Mega Smash (150, 55): with Big moves in the game, Mega Smash's codex becomes Epic and Sun Blaze's Rare (the user,
+// 2026-12-12; codex rarity is the game's, not the lab's, so it waits for the build: docs/balance-refresh-2026-11.md).
 export const BIG_ENERGY: Record<string, number> = {
   "Bone Javelin": 50,
   "Reckless Swing": 45,

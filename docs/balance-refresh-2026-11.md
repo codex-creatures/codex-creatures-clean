@@ -431,3 +431,9 @@ average 1.3 move races), so the bigger chart mostly raises the stakes of which c
 build: the bosses retuned (the Minotaur won every simmed fight), walls v attackers re-checked, the rivals re-run.
 
 **The move table (the user, 2026-12-11).** The one stretch left moves that were equal today equal under Big moves (24 at 15 became 41). The user's ask: "more clear variance… going up in 5 increments, mega smash being the largest", considering how beneficial each move is and its multipliers. A first draft set powers from energy cost and broke the design (a move's energy often pays for its effect, so Smoke Bomb went 5 → 40); the redraft in `BIG_TABLE` (app/lab/pvp/rules.ts) keeps today's order and stretches it onto 5–150, folds in multipliers that always apply (Mega Smash ×2.5 → 150, the largest; also Bone Javelin, Headbutt, Reckless Swing, Implode, Stalactite, Sun Blaze: `BIG_FOLDED`), keeps conditional ones on the move (Septic Shock ×2 on a bleeding target, Smite, Ambush), and spreads moves on one number 5 apart: the more a move gives (a seal, cripple, first strike, life drain, escape) the lower, then rarer and dearer higher. 25 distinct powers across the 60 live moves (6 before), at most five on one number. Review page: https://claude.ai/artifact/DQtKCBfA3fB3y8BNAEbWpf. The bosses' own moves still use the stretch.
+
+**The user's own balancing (2026-12-12),** from their offline table: 42 moves' powers and 13 energy costs in `BIG_TABLE` /
+`BIG_ENERGY`, Backstab ×3 on a creature swapping out, Spirit Blade 10% of the target's max HP a hit (5% against a boss),
+Voltage Surge stacking +25% a use to +100% on the ladders, and Sun Blaze 140 at 50 energy under Mega Smash's 150 at 55.
+**For the game build:** Mega Smash's codex becomes Epic and Sun Blaze's Rare (the user; codex rarity is the game's, so it
+waits for Big moves going in, with `npm run registry:rules` if the registry carries codex rarities).

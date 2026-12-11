@@ -50,7 +50,7 @@ describe("the user's own balancing (2026-12-12)", () => {
   afterEach(() => setCombatRules(LIVE_RULES));
   it("Big moves carries their powers, energy costs and effect numbers", async () => {
     const { toBigMoves, BIG_TABLE, BIG_ENERGY } = await import("@/app/lab/pvp/rules");
-    expect([BIG_TABLE.Smash, BIG_TABLE["Pin Down"], BIG_TABLE["Spirit Blade"], BIG_TABLE["Sun Blaze"]]).toEqual([55, 45, 30, 150]);
+    expect([BIG_TABLE.Smash, BIG_TABLE["Pin Down"], BIG_TABLE["Spirit Blade"], BIG_TABLE["Sun Blaze"], BIG_ENERGY["Sun Blaze"]]).toEqual([55, 45, 30, 140, 50]);
     expect([BIG_ENERGY["Bone Javelin"], BIG_ENERGY.Stalactite, BIG_ENERGY["Mega Smash"]]).toEqual([50, 60, 55]);
     const big = toBigMoves({ ...f([]), skills: ["Backstab", "Spirit Blade", "Bone Javelin"].map((n) => MOVE_BY_NAME[n]) });
     const [back, blade, jav] = big.skills;
