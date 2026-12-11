@@ -27,8 +27,8 @@ describe("race chart", () => {
     expect(raceVs("geo", "geo")).toBe(1);
   });
 
-  it("two defending races don't stack (since Big moves, 2026-12-12: they multiplied); none is neutral", () => {
-    expect(raceVsAll("geo", ["beast", "divine"])).toBe(RACE_EFFECT.strong);
+  it("two defending races multiply; none is neutral", () => {
+    expect(raceVsAll("geo", ["beast", "divine"])).toBeCloseTo(RACE_EFFECT.strong ** 2);
     expect(raceVsAll("geo", ["beast", "underkin"])).toBeCloseTo(RACE_EFFECT.strong * RACE_EFFECT.resisted);
     expect(raceVsAll("geo", [])).toBe(1);
   });

@@ -13,9 +13,9 @@
 import type { Skill } from "../creatures/creatureData";
 import { MOVE_RACES, type RaceV2 } from "../creatures/racesV2";
 
-// ×2 / ×0.5, two races not stacking (Big moves, the user, 2026-12-12; ×1.25 / ×0.8 stacking till then, the user's option B of
-// 2026-10-26, which was 1.4 / 0.75).
-export const RACE_EFFECT: RaceEffect = { strong: 2, resisted: 0.5, noStack: true };
+// ×2 / ×0.5 (Big moves, the user, 2026-12-12; ×1.25 / ×0.8 till then, the user's option B of 2026-10-26, which was 1.4 / 0.75).
+// Two defending races stack (the user: "race charts do stack"): a double weakness ×4, a double resistance ×0.25.
+export const RACE_EFFECT: RaceEffect = { strong: 2, resisted: 0.5 };
 export const MATCH_BONUS = 1.15;
 export type RaceEffect = { strong: number; resisted: number; noStack?: boolean };
 
@@ -30,7 +30,7 @@ export const RACE_BEATS: Record<RaceV2, RaceV2[]> = {
 };
 
 // One move race against one defending race.
-// (`effect`: other multipliers than the chart's own, e.g. the vending machine's Extreme Prejuice: lib/dungeon/vend.ts.)
+// (`effect`: other multipliers than the chart's own, e.g. the vending machine's Reverse Predijuice: lib/dungeon/vend.ts.)
 export function raceVs(move: RaceV2, defender: RaceV2, effect: RaceEffect = RACE_EFFECT): number {
   if (RACE_BEATS[move].includes(defender)) return effect.strong;
   if (RACE_BEATS[defender].includes(move)) return effect.resisted;

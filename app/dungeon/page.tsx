@@ -1277,7 +1277,7 @@ export default function DungeonPage() {
     // The thief: Klutz talks you through it from the side.
     const tutorial = room.quest === "thief";
     // (The vending machine's run-long effects, lib/dungeon/vend.ts vendMods: a reanimated creature hits softer, Frenzy, the
-    // Magnified Glasses; Extreme Prejuice doubles the race chart for the foes too.)
+    // Magnified Glasses; Reverse Predijuice flips the race chart for the foes too.)
     const vendMeta = loadDungeon().meta;
     const fighters = mine.map((c, i) => ({ ...c.fighter, ...vendMods(r, vendMeta, own[i]) }));
     const foeMods = vendMods(r, vendMeta, undefined);

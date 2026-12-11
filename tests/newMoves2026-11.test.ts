@@ -185,6 +185,7 @@ describe("Blood Sacrifice can knock out its caster", () => {
   it("25% of max HP is paid even if that's all it has left; the pool still spreads", () => {
     const s = createBattle([big(fighter("dreadpox", ["Blood Sacrifice", "Zap"]), 400), big(fighter("moss_wolf", ["Strike"]), 400)],
       [big(fighter("glob", ["Strike"]), 1000)], { A: [50, 400] });
+    s.sides.A.team[0].soulStone = "trickster"; // (a Trickster: its utility move goes first. Since Big moves a Strike can fell it on 50 HP before it casts)
     resolveRound(s, { A: attack("Blood Sacrifice"), B: attack("Strike") });
     expect(s.sides.A.team[0].hp).toBeLessThanOrEqual(0);
     expect(s.log.some((e) => e.type === "faint" && e.side === "A")).toBe(true);

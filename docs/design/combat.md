@@ -184,8 +184,8 @@ How it came about, round by round: history.md.
   the user's race pass is in; the user is fine with lopsided races). Colours (`RACE_INFO`): Undead
   bone grey, Divine light gold, Beast green, Underkin brown, Geo red, Humanoid blue, Toxic purple;
   **Neutral** (no race) slate grey (in code still `BALANCED_INFO` / `BALANCED_MOVES`).
-- ✅ **Multipliers 2× effective / 0.5× resisted, two races not stacking** (`RACE_EFFECT` noStack: a double weakness is
-  ×2, not ×4; Big moves, the user, 2026-12-12: [balance-refresh-2026-11.md](../balance-refresh-2026-11.md) "Big moves").
+- ✅ **Multipliers 2× effective / 0.5× resisted, two races stacking** (`RACE_EFFECT`: a double weakness ×4, a double
+  resistance ×0.25; Big moves, the user, 2026-12-12: [balance-refresh-2026-11.md](../balance-refresh-2026-11.md) "Big moves").
   Until then: **1.25× effective / 0.8× resisted** (dual races multiplied), plus
   1.15× for a move of the creature's own race, once (`MATCH_BONUS`). The user picked these over
   1.4× / 0.75× (2026-10-26): the race edge drops from 74% to 68% of even duels, and gear a rarity

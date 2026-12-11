@@ -1,5 +1,5 @@
 // Big moves, in the game since 2026-12-12 (the user's, from the PvP lab: docs/balance-refresh-2026-11.md "Big moves"): moves'
-// powers 5–150 in steps of 5 with the user's own numbers, HP ×1.5, the race chart ×2 / ×0.5 with two races not stacking,
+// powers 5–150 in steps of 5 with the user's own numbers, HP ×1.5, the race chart ×2 / ×0.5 (two races stacking),
 // and stat ladders (tests/statLadders.test.ts).
 import { describe, it, expect } from "vitest";
 import { CREATURE_TEMPLATES, LEARNABLE_MOVES, MOVE_BY_NAME, RACE_MOVES, SPECIAL_MOVES } from "@/lib/creatures/creatureData";
@@ -27,10 +27,10 @@ describe("Big moves", () => {
     expect([codexRarityOf("Mega Smash"), codexRarityOf("Sun Blaze")]).toEqual(["epic", "rare"]);
     expect((MOVE_BY_NAME["Septic Shock"].effect as { mult: number }).mult).toBe(2); // (only sometimes: kept on the move)
   });
-  it("HP ×1.5, and the race chart ×2 / ×0.5 with two races not stacking", () => {
+  it("HP ×1.5, and the race chart ×2 / ×0.5, two races stacking", () => {
     expect(HP_SCALE).toBe(2.25);
-    expect([RACE_EFFECT.strong, RACE_EFFECT.resisted, RACE_EFFECT.noStack]).toEqual([2, 0.5, true]);
-    expect(raceVsAll("undead", ["geo", "toxic"])).toBe(2);
-    expect(raceVsAll("geo", ["underkin", "humanoid"])).toBe(0.5);
+    expect([RACE_EFFECT.strong, RACE_EFFECT.resisted, RACE_EFFECT.noStack]).toEqual([2, 0.5, undefined]);
+    expect(raceVsAll("undead", ["geo", "toxic"])).toBe(4);
+    expect(raceVsAll("geo", ["underkin", "humanoid"])).toBe(0.25);
   });
 });
