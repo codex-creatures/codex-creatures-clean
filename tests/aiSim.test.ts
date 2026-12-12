@@ -164,12 +164,13 @@ function finals(b: Band, rng: Rng, n: number) {
 
 // Phase (b): each brain setting against today's hard AI, on the same two random teams with sides swapped (so the
 // teams' luck cancels). Points are the brain's: 1 a win, 0.5 a draw.
+// (The first trial, 2026-12-11: reads swaps, pays energy, plays ladders one at a time, all three, and Master.
+// sims/brains-full. Now the imagined futures played like people, BRAINS_RUN 2.)
 export const BRAIN_TRIALS: Brain[] = [
-  { ...THINKING.hard, name: "reads swaps", readSwap: 1 },
-  { ...THINKING.hard, name: "pays energy", energy: 1 },
-  { ...THINKING.hard, name: "plays ladders", ladders: 1 },
   { ...THINKING.hard, name: "all three", readSwap: 1, energy: 1, ladders: 1 },
-  { ...THINKING.master, name: "master (more futures)" },
+  { ...THINKING.hard, name: "imagines", imagine: true },
+  { ...THINKING.hard, name: "imagines + all three", imagine: true, readSwap: 1, energy: 1, ladders: 1 },
+  { ...THINKING.master, name: "master imagines + all three", imagine: true, readSwap: 1, energy: 1, ladders: 1 },
 ];
 function brains(b: Band, rng: Rng, n: number) {
   const out: Record<string, { games: number; points: number; rounds: number }> = {};

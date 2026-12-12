@@ -32,14 +32,18 @@
 // - energy: it pays for its moves when it reads a race to its end (a 45-energy move can't be spammed), so
 //   it sees a foe running dry, and saves its own;
 // - ladders: it plays the stat ladders: stacks its buffs while it's winning, stacks debuffs on a foe that
-//   outlasts it, and swaps out to clear what's stacked against it.
+//   outlasts it, and swaps out to clear what's stacked against it;
+// - imagine: in its imagined futures both sides play like people too (imagined, below), not just hit: they
+//   buff while winning, debuff a foe that's beating them, swap out from under stacked debuffs, and don't
+//   spend the last of their energy on a hit that doesn't need it. (The trial of 2026-12-11 found more
+//   futures didn't help Master at all: what it imagined was the limit.)
 
 import {
   activeOf, affordableSkills, attackTargets, cloneBattle, fieldOf, other, resolveRound, sendInReplacement, swapTargets,
   type BattleAction, type BattleState, type Combatant, type SideKey,
 } from "./battle";
-import { aiChooseAction, aiChooseReplacement, expectedDamage, matchupAdvantage, maySwap } from "./teamBattle";
-import { ENERGY_REGEN, MAX_ENERGY, OFF_RACE_USE, calcDamage, effectiveAgil, poisonImmune, type Fighter } from "./engine";
+import { aiChooseAction, aiChooseReplacement, expectedDamage, hitsToKo, matchupAdvantage, maySwap } from "./teamBattle";
+import { ENERGY_REGEN, MAX_ENERGY, OFF_RACE_USE, calcDamage, combatRules, effectiveAgil, poisonImmune, type Fighter } from "./engine";
 
 export type AiLevel = "easy" | "normal" | "hard" | "master";
 
@@ -48,7 +52,7 @@ export type AiLevel = "easy" | "normal" | "hard" | "master";
 // readSwap, energy, ladders: 0 (off, or missing) to 1 (full), the brain's settings above.
 export type Brain = {
   name: string; rollouts: number; depth: number; noise: number; swapBelow: number;
-  readSwap?: number; energy?: number; ladders?: number;
+  readSwap?: number; energy?: number; ladders?: number; imagine?: boolean;
 };
 // Who plays a side: a level, or a brain with its own settings.
 export type AiPlayer = AiLevel | Brain;
@@ -185,17 +189,73 @@ const scratch = (state: BattleState) => cloneBattle({ ...state, log: [] });
 
 const greedy = (s: BattleState, k: SideKey) => aiChooseAction(s, k, { canSwap: true });
 
+// How each side plays in the imagined futures: the greedy AI, or (Brain.imagine) imagined.
+const playerFor = (t?: Thinking) => (t?.imagine ? imagined : greedy);
+
 function fillReplacements(s: BattleState) {
   // (Until none's needed: one can be knocked out stepping in, onto caltrops or blood.)
   for (let k = s.needsReplacement[0]; k && !s.winner; k = s.needsReplacement[0]) sendInReplacement(s, k, aiChooseReplacement(s, k));
 }
 
-// Play `rounds` more rounds with the greedy AI on both sides.
-function playOn(s: BattleState, rounds: number) {
+// Play `rounds` more rounds, both sides played alike.
+function playOn(s: BattleState, rounds: number, t?: Thinking) {
+  const play = playerFor(t);
   for (let d = 0; d < rounds && !s.winner; d++) {
-    resolveRound(s, { A: greedy(s, "A"), B: greedy(s, "B") });
+    resolveRound(s, { A: play(s, "A"), B: play(s, "B") });
     fillReplacements(s);
   }
+}
+
+// Brain.imagine: the greedy AI's choice, then what a person would weigh against it, cheaply (no lookahead of
+// its own: it runs inside every imagined future). Worth in damage: a setup move is worth what it adds over the
+// next IMAGINE_ROUNDS of the race (no more than the race has left), less the hit it costs now.
+export const IMAGINE_ROUNDS = 3;
+function imagined(s: BattleState, k: SideKey): BattleAction {
+  const base = greedy(s, k);
+  if (base.kind !== "attack") return base;
+  const side = s.sides[k], me = activeOf(side), foe = s.sides[other(k)], them = activeOf(foe);
+  if (fieldOf(side).length > 1 || fieldOf(foe).length > 1) return base; // (an ambush pair: leave it to greedy)
+  // Stacked against: step out to clear it, to its best matchup.
+  if (stackedAgainst(me, them) && maySwap(s, k, them)) {
+    let to = -1, best = matchupAdvantage(me, them);
+    for (const i of swapTargets(side)) { const a = matchupAdvantage(side.team[i], them); if (a > best) { to = i; best = a; } }
+    if (to >= 0) return { kind: "swap", to };
+  }
+  const moves = affordableSkills(me);
+  const hit = (sk: (typeof moves)[number], a: Fighter, d: Fighter) => calcDamage(sk, a, d, false).damage;
+  const baseSkill = moves.find((m) => m.name === base.skillName);
+  if (!baseSkill) return base;
+  const now = Math.min(hit(baseSkill, me, them), them.hp);
+  const myRounds = Math.min(IMAGINE_ROUNDS, hitsToKo(me, them) - 1), theirRounds = Math.min(IMAGINE_ROUNDS, hitsToKo(them, me));
+  const ladder = combatRules().ladders;
+  let pick = base, bestWorth = 0;
+  for (const m of moves) {
+    const fx = m.effect;
+    let worth = 0;
+    if (fx?.kind === "empower" && ladder && myRounds > 0 && matchupAdvantage(me, them) >= 1) {
+      const stacks = stacksOf(me, "boost");
+      if (stacks >= ladder.buff.length - 1) continue;
+      const up = { ...me, boost: { ...me.boost, [fx.style]: ladder.buff[stacks + 1] - 1 } };
+      const best = (f: Fighter) => Math.max(0, ...moves.filter((x) => !x.self && x.type === fx.style).map((x) => hit(x, f, them)));
+      worth = myRounds * (best(up) - best(me)) - now;
+    } else if (fx?.kind === "weaken" && ladder && !fx.forceSwap && theirRounds > 0 && matchupAdvantage(me, them) < 1) {
+      const stacks = Math.max(0, ...them.statuses.filter((x) => x.id === "weaken" && x.style === fx.style).map((x) => x.stacks ?? 1));
+      if (stacks >= ladder.debuff.length - 1) continue;
+      const down = { ...them, statuses: [...them.statuses.filter((x) => !(x.id === "weaken" && x.style === fx.style)), { id: "weaken", rounds: 3, loss: 1 - ladder.debuff[stacks + 1], style: fx.style, stacks: stacks + 1 }] };
+      worth = theirRounds * (expectedDamage(them, me) - expectedDamage(down as Combatant, me)) * (fx.chance ?? 1) + Math.min(hit(m, me, them), them.hp) - now;
+    }
+    if (worth > bestWorth) { bestWorth = worth; pick = { kind: "attack", skillName: m.name }; }
+  }
+  // Energy: a costly hit that doesn't finish the foe, leaving it short for its next, gives way to a cheap one
+  // nearly as good.
+  if (pick === base && baseSkill.energyCost > ENERGY_REGEN && now < them.hp) {
+    const left = me.energy - baseSkill.energyCost + ENERGY_REGEN;
+    if (left < baseSkill.energyCost) {
+      const cheap = moves.filter((m) => !m.self && m.energyCost <= ENERGY_REGEN).sort((a, b) => hit(b, me, them) - hit(a, me, them))[0];
+      if (cheap && hit(cheap, me, them) >= 0.8 * now) pick = { kind: "attack", skillName: cheap.name };
+    }
+  }
+  return pick;
 }
 
 // Small nudges for near-equal options, as a player would: keep a run of
@@ -322,10 +382,10 @@ function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
     for (let r = 0; r < t.rollouts; r++) {
       const s = scratch(state);
       const guard = wall >= 0 && r % 2 === 1;
-      const theirs: BattleAction = guard ? { kind: "swap", to: wall } : greedy(s, other(key));
+      const theirs: BattleAction = guard ? { kind: "swap", to: wall } : playerFor(t)(s, other(key));
       resolveRound(s, key === "A" ? { A: action, B: theirs } : { A: theirs, B: action });
       fillReplacements(s);
-      playOn(s, depth - 1);
+      playOn(s, depth - 1, t);
       const v = evaluate(s, key, t);
       if (guard) { swapped += v; nSwap++; } else { stay += v; nStay++; }
     }
@@ -344,7 +404,7 @@ function thinkReplacement(state: BattleState, key: SideKey, t: Thinking): number
       const s = scratch(state);
       sendInReplacement(s, key, index);
       fillReplacements(s); // the other side, if it also needs one
-      playOn(s, Math.min(t.depth, MAX_DEPTH));
+      playOn(s, Math.min(t.depth, MAX_DEPTH), t);
       total += evaluate(s, key, t);
     }
     return total / t.rollouts;
