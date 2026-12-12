@@ -304,6 +304,14 @@ account, kept entirely apart from Vouchee.
       the one it replaced) and an Uncommon ascended to Epic; every steady, average and clever rival had one creature of
       its 5v5 seven ascended a step (the clever two). Done once, straight into the rival files (they'd be lost if a rival
       were played through again: redo them then).
+    - ✅ **The boost** (the user, 2026-12-11: "give them 100 weapon / armour drops + 30 creature scan drops", "Hydra
+      odds and levelled creatures"): every rival, as it was, got 100 gear drops rolled as the Hydra's chest
+      (`BOSS_LOOT[2]`: 65% Rare, 30% Epic, 5% Legendary, a quarter enchanted, a third weapons) and 30 creatures a scan
+      of those rarities could give, at the average level of its five best; then it went home and kitted itself as
+      ever, and the taught ones picked their ranked teams again (`boostRival`, `RIVAL_BOOST=1 npm run pvp:rivals`, a
+      few minutes). It keeps its best three of Rare or below (the Rare queue) and every ascended creature besides its
+      nine. Five-best levels rose about 3 (Ash 23 → 27, Crag 21 → 24), worn gear went from mostly Rare and Epic to
+      Epic and Legendary. Done once, on top: running it again would boost them twice.
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { isCreatureDrop, isItemDrop } from "../lib/types";
 import { findCreatureTemplate } from "../lib/creatures/creatureData";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, simulateNamed } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, simulateNamed, boostRival } from "../lib/pvp/rivalSim";
 import { ELO_START } from "../lib/pvp/elo";
 import { existsSync } from "node:fs";
 
@@ -96,7 +96,8 @@ const mode = process.env.WRITE_RIVALS;
 it.skipIf(mode !== "part")("plays one rival", () => {
   mkdirSync(PARTS, { recursive: true });
   for (const name of (process.env.RIVAL_ONLY ?? "").split(",").filter(Boolean)) {
-    const r = simulateNamed(name, (line) => console.log(line));
+    // (RIVAL_BOOST: the rival as the repo has it, boosted: rivalSim.ts boostRival.)
+    const r = process.env.RIVAL_BOOST ? boostRival([...silverFile(), ...goldFile()].find((x) => x.name === name)!) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);

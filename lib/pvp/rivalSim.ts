@@ -47,13 +47,13 @@ import { CARDS_TO_SUMMON, makeCreatureDrop, summonFromCards } from "../creatures
 import { bossTeam } from "../creatures/bosses";
 import { creatureRoles } from "../creatures/creatureType";
 import { NEW_FIRST_SCANS, calibrating, calibrationDrop, spendFirstScan, type FirstScans } from "../firstScans";
-import { CHEST_ODDS, rollBarcodeOutcome } from "../barcodeRegistry";
+import { CHEST_ODDS, REGISTRY_RULES, rollBarcodeOutcome } from "../barcodeRegistry";
 import { scanDrop } from "../scanning";
 import { armorDrop, codexDrop, dropFromOutcome, randomArmorSlot, randomCodexMove, scrollDrop, weaponDrop } from "../drops";
 import { CHEST_ENCHANT, enchanted } from "../items/enchantments";
 import { PRIMARY_STATS_BY_ITEMKEY } from "../items/itemPrimaries";
-import { ARMOR_SLOTS, type ArmorSlot } from "../items/armor";
-import type { ItemKey } from "../items/ceilings";
+import { ARMOR_KEYS, ARMOR_SLOTS, type ArmorSlot } from "../items/armor";
+import { ITEM_KEYS, type ItemKey } from "../items/ceilings";
 import { RARITIES } from "../items/gear";
 import type { Rarity } from "../items/budgets";
 import { computeSellGold } from "../items/economy/sell";
@@ -775,8 +775,13 @@ export function championTeams(r: Rival, gauntlet: Rival[]): Record<string, strin
 
 // The rival as the game keeps it: its creatures, what they wear (and some
 // spare gear within Rare, for the 3v3 queue), and its numbers.
-function toRival(s: Sim): Rival {
-  const keep = roster(s, 9);
+// keepLow: its best three of Rare or below are kept too, outside the nine (the boost brings so many better ones that
+// a Rare queue would find none left), and every creature it has ascended (its pride, and the ladder shows them).
+function toRival(s: Sim, keepLow = false): Rival {
+  const top = roster(s, 9);
+  const low = keepLow ? creatures(s).filter((c) => !top.includes(c) && order(c.rarity) <= order("rare")).sort((a, b) => power(b) - power(a)).slice(0, 3) : [];
+  const ascended = keepLow ? creatures(s).filter((c) => !top.includes(c) && !low.includes(c) && (c.ascended ?? 0) > 0) : [];
+  const keep = [...top, ...low, ...ascended];
   // (A creature below the team may remember gear it wore before someone better took it, or it was sold: cleaned off.)
   const have = new Set(items(s).map((g) => g.id));
   const claimed = new Set<string>();
@@ -822,6 +827,45 @@ export function warmUp(rivals: Rival[], seed = 1, onLog?: (line: string) => void
     onLog?.(`warm-up ${n + 1}: ${a.name} v ${b.name} (${f.name}): ${m.winner === "draw" ? "a draw" : `${m.winner === "a" ? a.name : b.name} wins`} in ${m.rounds} rounds → ${a.name} ${a.rating}, ${b.name} ${b.rating}`);
   }
   return out;
+}
+
+// A boost on top of the rivals as players meet them (the user, 2026-12-11: "give them 100 weapon / armour drops
+// + 30 creature scan drops", at the Hydra chest's odds, "levelled creatures"): the gear rolls as the Hydra's chest
+// does (BOSS_LOOT[2]: its rarity odds and enchant chance; a third weapons), each creature is one a scan of that
+// rarity could be (the registry's species), at the level of its five best; then it goes home as ever and kits
+// itself, picks its moves and sells what it won't wear, and a taught rival picks its ranked teams again.
+export const BOOST = { gear: 100, creatures: 30, seed: 20261211 };
+export function boostRival(r: Rival, gear = BOOST.gear, extra = BOOST.creatures): Rival {
+  const skill = r.skill ?? SKILLS[r.name];
+  const s = newSim(r.seed, r.name, BAND_OF(r.name), skill); // (its taste, as it was made with)
+  const rng = dice(r.seed + BOOST.seed), real = Math.random;
+  s.rng = rng;
+  Math.random = rng;
+  try {
+    const copy = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+    s.inventory = copy(r.inventory); s.equipment = copy(r.equipment);
+    s.player = { ...r.player }; s.stats = copy(r.stats); s.path = [...(r.stats.path ?? [])];
+    s.gold = r.stats.gold ?? 0; s.scans = r.stats.scans ?? 0;
+    s.klutz = { ...s.klutz, level: r.stats.klutz?.level ?? 1, learned: [...(r.stats.klutz?.learned ?? [])] };
+    const loot = bossLoot(2), odds = loot.rarity!;
+    const rarity = (): Rarity => { let x = rng() * odds.reduce((t, [, w]) => t + w, 0); for (const [k, w] of odds) if ((x -= w) < 0) return k; return odds[0][0]; };
+    const five = [...creatures(s)].sort((a, b) => (b.level ?? 1) - (a.level ?? 1)).slice(0, 5);
+    const level = Math.max(1, Math.round(five.reduce((t, c) => t + (c.level ?? 1), 0) / Math.max(1, five.length)));
+    for (let i = 0; i < gear; i++) {
+      const d = enchanted(rng() < 1 / 3 ? weaponDrop(pick(rng, ITEM_KEYS), rarity()) : armorDrop(pick(rng, ARMOR_KEYS), rarity()), loot.enchant);
+      if (d) take(s, d);
+    }
+    for (let i = 0; i < extra; i++) {
+      const id = pick(rng, REGISTRY_RULES.creatures[rarity()]);
+      take(s, { ...makeCreatureDrop(CREATURE_BY_ID[id], "creature", ""), level, xp: 0 });
+    }
+    goHome(s);
+    const out = { ...toRival(s, true), rating: r.rating };
+    if (skill === "champion") return { ...out, teams: championTeams(out, championGauntlet(out)) };
+    return s.taught ? { ...out, teams: rankedTeams(out) } : out;
+  } finally {
+    Math.random = real;
+  }
 }
 
 // One rival by name, from either band, with its own seed and skill.
