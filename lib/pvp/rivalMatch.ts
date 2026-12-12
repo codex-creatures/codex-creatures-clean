@@ -5,7 +5,7 @@
 // and AIs (lib/combat), nothing else: the same fight a player would see.
 
 import { createBattle, resolveRound, sendInReplacement, type BattleState } from "../combat/battle";
-import { chooseAiAction, chooseAiReplacement, type AiLevel } from "../combat/thinkingAi";
+import { chooseAiAction, chooseAiReplacement, type AiLevel, type AiPlayer } from "../combat/thinkingAi";
 import type { PvpFormat } from "./formats";
 import { chooseFighters, firstPicks } from "./duel";
 import { rivalTeam, type Rival } from "./rivals";
@@ -15,7 +15,7 @@ export const RIVAL_PVP_AI: AiLevel = "hard";
 
 
 // A battle to the end: side A by one AI, side B by another (a boss on B by its own script).
-export function playBattle(state: BattleState, mine: AiLevel, theirs: AiLevel): BattleState {
+export function playBattle(state: BattleState, mine: AiPlayer, theirs: AiPlayer): BattleState {
   let st = state;
   for (let guard = 0; !st.winner && guard < 400; guard++) {
     if (st.needsReplacement.length) {
@@ -31,7 +31,7 @@ export type RivalMatch = { a: string; b: string; format: string; winner: "a" | "
 
 // Two rivals fight in a format: each brings its team (the strongest that fit) and leads with the first of them,
 // each playing with its own AI (a poor player's Normal), else the level given.
-export function playRivalMatch(a: Rival, b: Rival, f: PvpFormat, level: AiLevel = RIVAL_PVP_AI): RivalMatch | null {
+export function playRivalMatch(a: Rival, b: Rival, f: PvpFormat, level: AiPlayer = RIVAL_PVP_AI): RivalMatch | null {
   const ta = chooseFighters(rivalTeam(a, f), firstPicks(f.size), f.size), tb = chooseFighters(rivalTeam(b, f), firstPicks(f.size), f.size);
   if (ta.fighters.length < f.size || tb.fighters.length < f.size) return null;
   const lv = (r: Rival) => (level === RIVAL_PVP_AI ? r.ai ?? level : level);

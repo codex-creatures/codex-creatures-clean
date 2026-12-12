@@ -23,36 +23,58 @@
 // (SWAP_BELOW, looser the better the AI plays: "lower level AI should swap less"), never within
 // SWAP_COOLDOWN rounds of its last, wound up, or able to knock the foe out this round (teamBattle.ts
 // maySwap): "none of the AI should be spam swapping instead of fighting".
+//
+// The brain (docs/ai-sim-plan.md phase b, 2026-12-12): one AI with settings (Brain) instead of fixed
+// levels. The four levels above are brains with the new settings off, so they play exactly as before;
+// the settings that phase (c) tunes into seven levels:
+// - readSwap: it reads the foe's likely swap and guards against the wall that would come in (part of its
+//   imagined futures has the foe swapping to its best matchup);
+// - energy: it pays for its moves when it reads a race to its end (a 45-energy move can't be spammed), so
+//   it sees a foe running dry, and saves its own;
+// - ladders: it plays the stat ladders: stacks its buffs while it's winning, stacks debuffs on a foe that
+//   outlasts it, and swaps out to clear what's stacked against it.
 
 import {
   activeOf, affordableSkills, attackTargets, cloneBattle, fieldOf, other, resolveRound, sendInReplacement, swapTargets,
-  type BattleAction, type BattleState, type SideKey,
+  type BattleAction, type BattleState, type Combatant, type SideKey,
 } from "./battle";
 import { aiChooseAction, aiChooseReplacement, expectedDamage, matchupAdvantage, maySwap } from "./teamBattle";
-import { OFF_RACE_USE, effectiveAgil, poisonImmune } from "./engine";
+import { ENERGY_REGEN, MAX_ENERGY, OFF_RACE_USE, calcDamage, effectiveAgil, poisonImmune, type Fighter } from "./engine";
 
 export type AiLevel = "easy" | "normal" | "hard" | "master";
 
-type Thinking = { rollouts: number; depth: number; noise: number; swapBelow: number };
-// depth: rounds played out, this one included (2: this move and the next). swapBelow: it thinks of swapping
-// only while its matchup advantage (teamBattle.ts matchupAdvantage; 1 = even) is under this.
-export const THINKING: Record<Exclude<AiLevel, "easy">, Thinking> = {
-  normal: { rollouts: 12, depth: 2, noise: 0.01, swapBelow: 0.6 },
-  hard:   { rollouts: 48, depth: 2, noise: 0, swapBelow: 1 }, // (32 rollouts until 2026-11-24: too few to tell a hazard's cost from the noise)
-  master: { rollouts: 128, depth: 2, noise: 0, swapBelow: 1 },
+// depth: rounds played out, this one included (2: this move and the next; never past MAX_DEPTH). swapBelow: it
+// thinks of swapping only while its matchup advantage (teamBattle.ts matchupAdvantage; 1 = even) is under this.
+// readSwap, energy, ladders: 0 (off, or missing) to 1 (full), the brain's settings above.
+export type Brain = {
+  name: string; rollouts: number; depth: number; noise: number; swapBelow: number;
+  readSwap?: number; energy?: number; ladders?: number;
 };
+// Who plays a side: a level, or a brain with its own settings.
+export type AiPlayer = AiLevel | Brain;
+export const THINKING: Record<Exclude<AiLevel, "easy">, Brain> = {
+  normal: { name: "normal", rollouts: 12, depth: 2, noise: 0.01, swapBelow: 0.6 },
+  hard:   { name: "hard", rollouts: 48, depth: 2, noise: 0, swapBelow: 1 }, // (32 rollouts until 2026-11-24: too few to tell a hazard's cost from the noise)
+  master: { name: "master", rollouts: 128, depth: 2, noise: 0, swapBelow: 1 },
+};
+type Thinking = Brain;
+// The brain a player thinks with (none: the greedy AI, "easy").
+export const brainOf = (p: AiPlayer): Brain | null => (typeof p !== "string" ? p : p === "easy" ? null : THINKING[p]);
+export const aiName = (p: AiPlayer) => (typeof p === "string" ? p : p.name);
 export const MAX_DEPTH = 2;
 
 export const AI_LEVEL_LABELS: Record<AiLevel, string> = { easy: "Easy", normal: "Normal", hard: "Hard", master: "Master" };
 
 // ── Entry points ──────────────────────────────────────────────────
-export function chooseAiAction(state: BattleState, key: SideKey, level: AiLevel): BattleAction {
+export function chooseAiAction(state: BattleState, key: SideKey, level: AiPlayer): BattleAction {
   if (state.sides[key].boss) return { kind: "pass" }; // bosses are played by their script
-  return level === "easy" ? aiChooseAction(state, key, { canSwap: true }) : think(state, key, THINKING[level]);
+  const b = brainOf(level);
+  return b ? think(state, key, b) : aiChooseAction(state, key, { canSwap: true });
 }
 
-export function chooseAiReplacement(state: BattleState, key: SideKey, level: AiLevel): number {
-  return level === "easy" ? aiChooseReplacement(state, key) : thinkReplacement(state, key, THINKING[level]);
+export function chooseAiReplacement(state: BattleState, key: SideKey, level: AiPlayer): number {
+  const b = brainOf(level);
+  return b ? thinkReplacement(state, key, b) : aiChooseReplacement(state, key);
 }
 
 // ── Lookahead ─────────────────────────────────────────────────────
@@ -70,7 +92,7 @@ function candidates(state: BattleState, key: SideKey, t: Thinking): BattleAction
   // Swapping is an option only while it's losing the matchup on the field (and maySwap allows it); the
   // lookahead then weighs it against hitting as before.
   const them = activeOf(state.sides[other(key)]);
-  if (maySwap(state, key, them) && matchupAdvantage(me, them) < t.swapBelow) for (const i of swapTargets(side)) acts.push({ kind: "swap", to: i });
+  if (maySwap(state, key, them) && (matchupAdvantage(me, them) < t.swapBelow || (t.ladders && stackedAgainst(me, them)))) for (const i of swapTargets(side)) acts.push({ kind: "swap", to: i });
   if (moves.length === 0) acts.push({ kind: "pass" });
   return acts;
 }
@@ -81,9 +103,9 @@ function candidates(state: BattleState, key: SideKey, t: Thinking): BattleAction
 // one (the user, after a ranked match: "everyone can see I'd win if we both just spam basic moves",
 // and the rival never swapped) because 8 rounds of chip damage weighed less than the swap penalty.
 export const RACE_WEIGHT = 1;
-function evaluate(state: BattleState, key: SideKey): number {
+function evaluate(state: BattleState, key: SideKey, t?: Thinking): number {
   if (state.winner) return state.winner === key ? 2 : state.winner === "draw" ? 0 : -2;
-  const race = raceEnd(state);
+  const race = t?.energy ? paidRaceEnd(state, t.energy) : raceEnd(state);
   const hp = (k: SideKey) => {
     const side = state.sides[k], team = side.team;
     return team.reduce((t, f, i) => t + (i === side.active && race ? race[k] : f.hp) / f.maxHp, 0) / team.length;
@@ -110,6 +132,52 @@ function raceEnd(state: BattleState): Record<SideKey, number> | null {
     ? { A: Math.max(1, a.hp - hitsTaken * dB), B: 0 }
     : { A: 0, B: Math.max(1, b.hp - hitsTaken * dA) };
   return { A: a.hp + (end.A - a.hp) * RACE_WEIGHT, B: b.hp + (end.B - b.hp) * RACE_WEIGHT };
+}
+
+// The race read with energy paid (Brain.energy): each side hits with the best move it can afford, round by
+// round, and gets ENERGY_REGEN back, so a costly move can't be spammed and a creature low on energy hits
+// softer. Blended with the free reading by `weight`.
+export const PAID_RACE_CAP = 40; // hits worked out; past it, the last ten's average carries on
+function paidHits(atk: Fighter, def: Fighter): number[] {
+  const moves = atk.skills.filter((s) => !s.self).map((s) => ({ cost: s.energyCost, dmg: calcDamage(s, atk, def, false).damage }));
+  const hits: number[] = [];
+  let e = atk.energy;
+  for (let i = 0; i < PAID_RACE_CAP; i++) {
+    let best: { cost: number; dmg: number } | undefined;
+    for (const m of moves) if (m.cost <= e && (!best || m.dmg > best.dmg)) best = m;
+    hits.push(best?.dmg ?? 0);
+    const left = e - (best?.cost ?? 0);
+    e = Math.max(left, Math.min(MAX_ENERGY, left + ENERGY_REGEN)); // (battle.ts gainEnergy)
+  }
+  return hits;
+}
+// Hits needed to deal `hp`, and the damage of the first `n` hits, from a paidHits list.
+function hitsFor(hits: number[], hp: number): number {
+  let sum = 0;
+  for (let i = 0; i < hits.length; i++) if ((sum += hits[i]) >= hp) return i + 1;
+  const tail = hits.slice(-10).reduce((a, b) => a + b, 0) / 10;
+  return tail > 0 ? hits.length + Math.ceil((hp - sum) / tail) : Infinity;
+}
+function damageOf(hits: number[], n: number): number {
+  let sum = 0;
+  for (let i = 0; i < Math.min(n, hits.length); i++) sum += hits[i];
+  const tail = hits.slice(-10).reduce((a, b) => a + b, 0) / 10;
+  return n > hits.length ? sum + (n - hits.length) * tail : sum;
+}
+function paidRaceEnd(state: BattleState, weight: number): Record<SideKey, number> | null {
+  const free = raceEnd(state);
+  if (!free) return null;
+  const a = activeOf(state.sides.A), b = activeOf(state.sides.B);
+  const hA = paidHits(a, b), hB = paidHits(b, a);
+  const aNeeds = hitsFor(hA, b.hp), bNeeds = hitsFor(hB, a.hp);
+  if (!isFinite(aNeeds) && !isFinite(bNeeds)) return free;
+  const aFirst = effectiveAgil(a) >= effectiveAgil(b);
+  const aWins = aFirst ? aNeeds <= bNeeds : aNeeds < bNeeds;
+  const paid = aWins
+    ? { A: Math.max(1, a.hp - damageOf(hB, aNeeds - (aFirst ? 1 : 0))), B: 0 }
+    : { A: 0, B: Math.max(1, b.hp - damageOf(hA, bNeeds - (aFirst ? 0 : 1))) };
+  const paidW = { A: a.hp + (paid.A - a.hp) * RACE_WEIGHT, B: b.hp + (paid.B - b.hp) * RACE_WEIGHT };
+  return { A: free.A + (paidW.A - free.A) * weight, B: free.B + (paidW.B - free.B) * weight };
 }
 
 // A cheap copy for imagined futures (no need to copy the log).
@@ -182,13 +250,14 @@ export function foeSwapChance(state: BattleState, key: SideKey): number {
   return Math.min(0.8, chance);
 }
 
-function nudge(state: BattleState, key: SideKey, a: BattleAction): number {
+function nudge(state: BattleState, key: SideKey, a: BattleAction, t?: Thinking): number {
   if (a.kind === "swap") return -SWAP_PENALTY - HAZARD_SWAP_WEIGHT * entryCost(state, key, a.to) * jitter();
   if (a.kind !== "attack") return 0;
   let n = 0;
   const me = activeOf(state.sides[key]), run = me.streak;
   if (run?.move === a.skillName) n += RUN_BONUS * Math.min(run.hits, 8);
   const kind = me.skills.find((s) => s.name === a.skillName)?.effect?.kind;
+  if (t?.ladders && kind) n += t.ladders * ladderNudge(state, key, kind);
   if (kind && DEBUFFS.includes(kind)) n += DEBUFF_BONUS * foeSwapChance(state, key) * jitter();
   if (kind && HAZARDS.includes(kind)) {
     const foe = state.sides[other(key)];
@@ -196,6 +265,40 @@ function nudge(state: BattleState, key: SideKey, a: BattleAction): number {
     if (benched && !foe.ground?.some((g) => g.kind === kind)) n += HAZARD_LAY_BONUS * benched * jitter();
   }
   return n;
+}
+
+// Brain.ladders. Stat changes stack (engine.ts STAT_LADDERS) and all go when a creature swaps out, so:
+// - a buff is worth stacking while it's winning its race and has a step left to climb (a swap would waste it);
+// - a debuff is worth stacking on a foe that outlasts it (a wall), unless the foe looks about to swap;
+// - stacked against itself (a weaken of two steps, or the foe's buff of two), it thinks of swapping out to clear it.
+export const LADDER_BUFF = 0.03;
+export const LADDER_DEBUFF = 0.03;
+const stacksOf = (f: Combatant, id: string) => Math.max(0, ...f.statuses.filter((s) => s.id === id).map((s) => s.stacks ?? 1));
+export function stackedAgainst(me: Combatant, them: Combatant): boolean {
+  return stacksOf(me, "weaken") >= 2 || stacksOf(them, "boost") >= 2;
+}
+function ladderNudge(state: BattleState, key: SideKey, kind: string): number {
+  const me = activeOf(state.sides[key]), them = activeOf(state.sides[other(key)]);
+  const adv = matchupAdvantage(me, them);
+  if (kind === "empower") return stacksOf(me, "boost") < 3 && adv >= 1.2 ? LADDER_BUFF : 0;
+  if (kind === "weaken" || kind === "soak") return stacksOf(them, "weaken") < 3 && adv < 1 ? LADDER_DEBUFF * (1 - foeSwapChance(state, key)) : 0;
+  return 0;
+}
+
+// Brain.readSwap: how likely the foe looks to swap out now, and to which (its best matchup: the wall).
+function swapThreat(state: BattleState, key: SideKey): number {
+  const foeKey = other(key), me = activeOf(state.sides[key]), them = activeOf(state.sides[foeKey]);
+  if (state.sides[foeKey].boss || !maySwap(state, foeKey, me)) return 0;
+  return Math.min(0.8, foeSwapChance(state, key) + (matchupAdvantage(them, me) < 1 ? 0.4 : 0.1));
+}
+function wallFor(state: BattleState, key: SideKey): number {
+  const foe = state.sides[other(key)], me = activeOf(state.sides[key]);
+  let best = -1, bestAdv = -Infinity;
+  for (const i of swapTargets(foe)) {
+    const adv = matchupAdvantage(foe.team[i], me);
+    if (adv > bestAdv) { best = i; bestAdv = adv; }
+  }
+  return best;
 }
 
 function pickBest<T>(options: T[], score: (o: T) => number, noise: number): T {
@@ -210,17 +313,24 @@ function pickBest<T>(options: T[], score: (o: T) => number, noise: number): T {
 function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
   const options = candidates(state, key, t);
   if (options.length === 1) return options[0];
+  const depth = Math.min(t.depth, MAX_DEPTH);
+  // (readSwap: half its futures have the foe swapping to its wall, weighed by how likely that looks.)
+  const threat = t.readSwap ? t.readSwap * swapThreat(state, key) : 0;
+  const wall = threat > 0 ? wallFor(state, key) : -1;
   return pickBest(options, (action) => {
-    let total = 0;
+    let stay = 0, swapped = 0, nStay = 0, nSwap = 0;
     for (let r = 0; r < t.rollouts; r++) {
       const s = scratch(state);
-      const theirs = greedy(s, other(key));
+      const guard = wall >= 0 && r % 2 === 1;
+      const theirs: BattleAction = guard ? { kind: "swap", to: wall } : greedy(s, other(key));
       resolveRound(s, key === "A" ? { A: action, B: theirs } : { A: theirs, B: action });
       fillReplacements(s);
-      playOn(s, t.depth - 1);
-      total += evaluate(s, key);
+      playOn(s, depth - 1);
+      const v = evaluate(s, key, t);
+      if (guard) { swapped += v; nSwap++; } else { stay += v; nStay++; }
     }
-    return total / t.rollouts + nudge(state, key, action);
+    const value = nSwap ? (1 - threat) * (stay / nStay) + threat * (swapped / nSwap) : stay / nStay;
+    return value + nudge(state, key, action, t);
   }, t.noise);
 }
 
@@ -234,8 +344,8 @@ function thinkReplacement(state: BattleState, key: SideKey, t: Thinking): number
       const s = scratch(state);
       sendInReplacement(s, key, index);
       fillReplacements(s); // the other side, if it also needs one
-      playOn(s, t.depth);
-      total += evaluate(s, key);
+      playOn(s, Math.min(t.depth, MAX_DEPTH));
+      total += evaluate(s, key, t);
     }
     return total / t.rollouts;
   }, t.noise);

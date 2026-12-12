@@ -2,6 +2,7 @@
 // six bands it plays random teams, searches for strong ones, tests combos and checks the best, on every spare core
 // (tests/aiSim.test.ts is the worker), then writes sims/<run>/report.md, the one file to read. Stopped half-way, it
 // carries on where it was. Options: --run=name, --tiny (a quick check), --bands=1,2, --workers=N.
+// --brains (phase b): instead, each of the brain's settings plays today's hard AI (sims/<run>/report.md).
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
@@ -9,12 +10,13 @@ import path from "node:path";
 
 const arg = (k, d) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split("=")[1] ?? d;
 const tiny = process.argv.includes("--tiny");
-const RUN = arg("run", tiny ? "tiny" : "full"), DIR = path.resolve("sims", RUN);
+const brainsOnly = process.argv.includes("--brains");
+const RUN = arg("run", (brainsOnly ? "brains-" : "") + (tiny ? "tiny" : "full")), DIR = path.resolve("sims", RUN);
 const WORKERS = Number(arg("workers", Math.max(1, os.cpus().length - 1)));
 const BANDS = arg("bands", "1,2,3,4,5,6").split(",").map(Number);
 const SHARDS = tiny ? 3 : 15;
 // Battles a shard (evolve: generations; recipes: trials of each combo, four battles each; finals: rounds).
-const SIZE = tiny ? { screen: 8, evolve: 2, recipes: 1, finals: 2 } : { screen: 300, evolve: 6, recipes: 5, finals: 16 };
+const SIZE = tiny ? { screen: 8, evolve: 2, recipes: 1, finals: 2, brains: 1 } : { screen: 300, evolve: 6, recipes: 5, finals: 16, brains: 12 };
 const BAND_NAME = { 1: "Lv 5, up to Uncommon", 2: "Lv 10, Rare", 3: "Lv 15, Rare and Epic", 4: "Lv 20, Epic", 5: "Lv 30, Epic and Legendary", 6: "Lv 50, Legendary" };
 mkdirSync(DIR, { recursive: true });
 try { os.setPriority(0, os.constants.priority.PRIORITY_BELOW_NORMAL); } catch { /* it only keeps the machine usable */ }
@@ -41,7 +43,7 @@ function worker(job) {
   });
 }
 async function stage(name, band, extra = {}) {
-  const jobs = Array.from({ length: SHARDS }, (_, i) => ({ stage: name, band, seed: 20261211 + band * 100000 + { screen: 1, evolve: 2, recipes: 3, finals: 4 }[name] * 10000 + i * 17, n: SIZE[name], out: path.join(DIR, `b${band}-${name}-${i}.json`), ...extra }));
+  const jobs = Array.from({ length: SHARDS }, (_, i) => ({ stage: name, band, seed: 20261211 + band * 100000 + { screen: 1, evolve: 2, recipes: 3, finals: 4, brains: 5 }[name] * 10000 + i * 17, n: SIZE[name], out: path.join(DIR, `b${band}-${name}-${i}.json`), ...extra }));
   const queue = [...jobs];
   await Promise.all(Array.from({ length: Math.min(WORKERS, SHARDS) }, async () => { for (let j = queue.shift(); j; j = queue.shift()) if (!(await worker(j))) await worker(j); }));
   const done = jobs.filter((j) => existsSync(j.out)).map((j) => read(j.out).result);
@@ -135,6 +137,27 @@ function recipeReport() {
     out.push(`| ${id} | ${o.n} | ${pct(o.arms[3] / o.n)} | ${pct(o.arms[0] / o.n)} | ${pts(g)} ± ${(gs * 200).toFixed(1)} | ${pts(m)} ± ${(se * 200).toFixed(1)} |`);
   }
   return out.join("\n");
+}
+
+// ── Phase (b): the brain's settings against the hard AI ──────────
+if (brainsOnly) {
+  const total = {}, rows = [];
+  for (const b of BANDS) {
+    status(`band ${b}: brains`);
+    const res = await stage("brains", b), sum = {};
+    for (const r of res) for (const [k, o] of Object.entries(r)) for (const t of [sum, total]) { const a = (t[k] ??= { games: 0, points: 0, rounds: 0 }); a.games += o.games; a.points += o.points; a.rounds += o.rounds; }
+    rows.push([b, sum]);
+    const line = (o) => { const p = o.points / o.games, se = Math.sqrt(p * (1 - p) / o.games); return `${pct(p)} ± ${Math.round(se * 200)} (${o.games})`; };
+    const names = Object.keys(total);
+    const out = [`# The brain's settings against today's hard AI (${RUN})`, "", "Win rate of the setting against hard, same teams both ways round (± 2 errors; games in brackets). 50% = no better.", "",
+      `| Band | ${names.join(" | ")} |`, `|---|${names.map(() => "---").join("|")}|`,
+      ...rows.map(([bb, s]) => `| ${BAND_NAME[bb]} | ${names.map((k) => (s[k] ? line(s[k]) : "")).join(" | ")} |`),
+      `| **All** | ${names.map((k) => line(total[k])).join(" | ")} |`, "",
+      `Average rounds a battle: ${names.map((k) => `${k} ${Math.round(total[k].rounds / total[k].games)}`).join(", ")}`, ""];
+    writeFileSync(path.join(DIR, "report.md"), out.join("\n"));
+  }
+  status("done");
+  process.exit(0);
 }
 
 // ── The run ───────────────────────────────────────────────────────

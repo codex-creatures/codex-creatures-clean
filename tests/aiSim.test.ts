@@ -8,9 +8,9 @@ import {
 } from "../lib/sim/teamSim";
 import { RECIPES } from "../lib/sim/recipes";
 import { CREATURE_BY_ID, hasSteadyMove, canLearnFromCodex, type Skill } from "../lib/creatures/creatureData";
-import type { AiLevel } from "../lib/combat/thinkingAi";
+import { THINKING, type AiLevel, type Brain } from "../lib/combat/thinkingAi";
 
-type Job = { stage: "screen" | "evolve" | "recipes" | "finals"; band: number; seed: number; n: number; out: string; teams?: string; shard?: number; shards?: number };
+type Job = { stage: "screen" | "evolve" | "recipes" | "finals" | "brains"; band: number; seed: number; n: number; out: string; teams?: string; shard?: number; shards?: number };
 const job: Job | null = process.env.AI_SIM ? JSON.parse(process.env.AI_SIM) : null;
 
 describe.skipIf(!!job)("the AI sims' harness", () => {
@@ -162,11 +162,35 @@ function finals(b: Band, rng: Rng, n: number) {
   return { field, duels, without, used };
 }
 
+// Phase (b): each brain setting against today's hard AI, on the same two random teams with sides swapped (so the
+// teams' luck cancels). Points are the brain's: 1 a win, 0.5 a draw.
+export const BRAIN_TRIALS: Brain[] = [
+  { ...THINKING.hard, name: "reads swaps", readSwap: 1 },
+  { ...THINKING.hard, name: "pays energy", energy: 1 },
+  { ...THINKING.hard, name: "plays ladders", ladders: 1 },
+  { ...THINKING.hard, name: "all three", readSwap: 1, energy: 1, ladders: 1 },
+  { ...THINKING.master, name: "master (more futures)" },
+];
+function brains(b: Band, rng: Rng, n: number) {
+  const out: Record<string, { games: number; points: number; rounds: number }> = {};
+  let box = rollBox(b, rng);
+  for (let i = 0; i < n; i++) {
+    if (i % 5 === 0) box = rollBox(b, rng);
+    const A = fighters(buildTeam(b, box, rng)), B = fighters(buildTeam(b, box, rng));
+    for (const br of BRAIN_TRIALS) {
+      const o = (out[br.name] ??= { games: 0, points: 0, rounds: 0 });
+      const g1 = play(A, B, br, undefined, AI), g2 = play(A, B, AI, undefined, br);
+      o.games += 2; o.points += g1.score + (1 - g2.score); o.rounds += g1.rounds + g2.rounds;
+    }
+  }
+  return out;
+}
+
 it.skipIf(!job)("sim job", () => {
   const b = BANDS.find((x) => x.id === job!.band)!, rng = dice(job!.seed);
   Math.random = dice(job!.seed + 1);
   const t0 = Date.now();
-  const result = { screen, evolve, recipes, finals }[job!.stage](b, rng, job!.n);
+  const result = { screen, evolve, recipes, finals, brains }[job!.stage](b, rng, job!.n);
   writeFileSync(job!.out + ".part", JSON.stringify({ job, ms: Date.now() - t0, result }));
   renameSync(job!.out + ".part", job!.out);
 }, 36_000_000);

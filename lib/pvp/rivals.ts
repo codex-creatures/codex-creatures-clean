@@ -21,7 +21,7 @@ import { ARMOR_META, ARMOR_SLOTS, wornArmor, type ArmorSlot } from "../items/arm
 import { RARITIES } from "../items/gear";
 import { bringMax, duelLevel, rarityAllowed, type PvpFormat } from "./formats";
 import type { DuelTeam } from "./duel";
-import type { AiLevel } from "../combat/thinkingAi";
+import type { AiPlayer } from "../combat/thinkingAi";
 import type { Variant } from "../creatures/variants";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
@@ -53,7 +53,7 @@ export type Rival = {
   equipment: Record<string, RivalLoadout>;
   band?: "gold" | "champion";     // missing: the Silver band, the first seven (lib/pvp/rivalSim.ts BANDS)
   skill?: "champion" | "clever" | "average" | "steady" | "poor"; // how well it plays (rivalSim.ts SKILLS), apart from how far it got
-  ai?: AiLevel;                   // the AI it plays ranked with, if not the Hard (a poor player's Normal)
+  ai?: AiPlayer;                  // the AI it plays ranked with, a level or a brain (thinkingAi.ts Brain), if not the Hard (a poor player's Normal)
   teams?: Record<string, string[]>; // a clever rival's ranked picks by format id: creature ids, best first, the lead first
 };
 

@@ -43,6 +43,11 @@ The user's usage is spent on Claude's turns (writing code, reading output), not 
     Caveat: both sides played today's hard AI, which misjudges setup moves, so phase (b) may change this.
   - **(b) The AI brain**: the settings above, built on lib/combat/thinkingAi.ts; the ranked rivals (lib/pvp/rivals.ts)
     moved onto it.
+    **Built** (2026-12-11): `Brain` in thinkingAi.ts, settings readSwap, energy and ladders (0 to 1); the four levels
+    are brains with them off and play as before; rivals take a level or a brain (`Rival.ai`). Trial
+    (`npm run sim:ai -- --brains`, each setting against Hard, same teams both ways, 2,160 games each): all three 53%,
+    energy 52% (57% at Lv20), readSwap 51%, ladders 49%, Master 50%. More futures don't help: the imagined futures
+    are the limit (both sides only hit there), so the next step is smarter imagined play.
   - **(c) The seven levels**, tuned by self-play; level 7 checked against the user.
 - **Rules that hold**: game rules stay as they are (this changes how the AI plays, and the rivals' teams, not the
   numbers); `npm run pvp:rivals` only when the user asks (every player meets those rosters); slow sims are background

@@ -11,7 +11,7 @@
 // thinking rather than a reflex; tests pass `later: (f) => f()`.
 
 import type { BattleState } from "../combat/battle";
-import { chooseAiAction, chooseAiReplacement, type AiLevel } from "../combat/thinkingAi";
+import { chooseAiAction, chooseAiReplacement, type AiPlayer } from "../combat/thinkingAi";
 import { mirrorBattle, duelActionOk, steadyAction, firstStanding, firstPicks, type DuelMsg, type DuelTeam } from "./duel";
 import type { PvpFormat } from "./formats";
 import { RIVAL_PVP_AI } from "./rivalMatch";
@@ -22,7 +22,7 @@ export type RivalGuestOptions = {
   format: PvpFormat;
   team: DuelTeam;                       // what it brings (rivalTeam)
   send: (m: DuelMsg) => void;           // to the host
-  level?: AiLevel;
+  level?: AiPlayer;
   later?: (f: () => void, ms: number) => void;
   rng?: () => number;
 };
@@ -31,7 +31,7 @@ export class RivalGuest {
   private readonly format: PvpFormat;
   private readonly team: DuelTeam;
   private readonly send: (m: DuelMsg) => void;
-  private readonly level: AiLevel;
+  private readonly level: AiPlayer;
   private readonly later: (f: () => void, ms: number) => void;
   private readonly rng: () => number;
   private seq = -1;      // the last step it answered

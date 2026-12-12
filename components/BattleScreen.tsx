@@ -35,7 +35,7 @@ import { cloudLeft, type BossKind } from "@/lib/combat/bossAi";
 import GroundEffects from "./GroundEffects";
 import { ILLNESS_DAMAGE } from "@/lib/dungeon/run";
 import { REF_LEVEL } from "@/lib/creatures/levels";
-import { chooseAiAction, chooseAiReplacement, AI_LEVEL_LABELS, type AiLevel } from "@/lib/combat/thinkingAi";
+import { chooseAiAction, chooseAiReplacement, AI_LEVEL_LABELS, aiName, type AiPlayer } from "@/lib/combat/thinkingAi";
 import { RARITIES } from "@/lib/items/gear";
 import { saveBattle, type BattleMember } from "@/lib/battleHistory";
 import BattleLog, { FOE } from "@/components/BattleLog";
@@ -117,7 +117,7 @@ export type Match = {
   state: BattleState;                 // the real battle
   info: Record<SideKey, MemberInfo[]>;
   teams: Record<SideKey, Fighter[]>;  // for rematches and the history
-  level: AiLevel;                     // how well the opponent plays
+  level: AiPlayer;                    // how well the opponent plays (a level, or a brain)
   title?: string;                     // e.g. "Dungeon room 3", shown in the history
   tutorial?: number;                  // the guided first fight: which step you're on (tutorialSteps; -1 = not started)
   opponent?: string;                  // a duel: the other player's name (no AI)
@@ -283,7 +283,7 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
   // tutorial: the first quest's guided fight (see tutorialSteps).
   // pair: their first two are both on the field (an ambush). turnLimit: the
   // room blows after this many rounds (see BattleState.turnLimit).
-  function start(teams: Match["teams"], info: Match["info"], level: AiLevel,
+  function start(teams: Match["teams"], info: Match["info"], level: AiPlayer,
     opts: { startHp?: number[]; title?: string; boss?: BossKind; illnesses?: { index: number; rounds: number }[]; tutorial?: boolean; pair?: boolean; turnLimit?: number; raceHint?: boolean } = {}) {
     setView(null);
     setFx(null);
@@ -619,7 +619,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
             </div>
             <div style={{ fontSize: 14, color: MUTED }}>
               {match.state.winner === "B" && match.state.turnLimit && match.state.round >= match.state.turnLimit && aliveCount(you) > 0 ? "💥 The room collapses on you. " : ""}
-              {match.state.round} rounds · {match.opponent ? `vs ${match.opponent}` : `${AI_LEVEL_LABELS[match.level]} AI`}
+              {match.state.round} rounds · {match.opponent ? `vs ${match.opponent}` : `${typeof match.level === "string" ? AI_LEVEL_LABELS[match.level] : aiName(match.level)} AI`}
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 4 }}>{finishedActions}</div>
             <button className="chip" onClick={() => toggle("log")} style={{ minHeight: 44, padding: "2px 16px", fontSize: 15 }}>📜 Log</button>

@@ -13,6 +13,7 @@ import { RIVALS, rivalTeam, rivalName } from "@/lib/pvp/rivals";
 import { chooseFighters, firstPicks } from "@/lib/pvp/duel";
 import { PVP_FORMATS } from "@/lib/pvp/formats";
 import { RIVAL_PVP_AI } from "@/lib/pvp/rivalMatch";
+import { aiName } from "@/lib/combat/thinkingAi";
 import PLAYERS from "@/app/lab/brood/players.json";
 import type { Fighter } from "@/lib/combat/engine";
 
@@ -60,7 +61,7 @@ function MatchLab() {
     <main style={{ minHeight: "100vh", background: "#0a0a12", color: "#f1d9a0", padding: 16, fontFamily: "sans-serif", maxWidth: 640 }}>
       <h1 className="pixel-font" style={{ fontSize: 20, margin: "0 0 6px" }}>You vs {rivalName(rival)}</h1>
       <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 10px" }}>
-        5v5 Legendary, both teams at Lv {FORMAT.level}. {rival.name} plays with the {rival.ai ?? RIVAL_PVP_AI} AI. Nothing is saved.
+        5v5 Legendary, both teams at Lv {FORMAT.level}. {rival.name} plays with the {aiName(rival.ai ?? RIVAL_PVP_AI)} AI. Nothing is saved.
       </p>
       <div style={{ fontSize: 13, color: "#aaa", margin: "6px 0" }}>Your team (a copy of their first saved team):</div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>

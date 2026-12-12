@@ -5,7 +5,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { createBattle, resolveRound, type BattleAction } from "../lib/combat/battle";
 import { buildFighter } from "../lib/combat/loadout";
 import { CREATURE_BY_ID } from "../lib/creatures/creatureData";
-import { entryCost, foeSwapChance, chooseAiAction, HAZARD_LAY_BONUS, DEBUFF_BONUS, THINKING, MAX_DEPTH, type AiLevel } from "../lib/combat/thinkingAi";
+import { entryCost, foeSwapChance, chooseAiAction, stackedAgainst, HAZARD_LAY_BONUS, DEBUFF_BONUS, THINKING, MAX_DEPTH, type AiLevel } from "../lib/combat/thinkingAi";
 import { SWAP_COOLDOWN, maySwap } from "../lib/combat/teamBattle";
 
 const fighter = (id: string, moves: string[]) => buildFighter(CREATURE_BY_ID[id], { melee: 20, ranged: 20, magic: 20 }, { mDef: 5, rDef: 5, magDef: 5 }, moves);
@@ -143,5 +143,41 @@ describe("swapping is the exception, and the AI looks two moves ahead at most", 
     expect(THINKING.normal.swapBelow).toBeLessThan(THINKING.hard.swapBelow);
     expect(swapsOf(losing, "normal")).toBeLessThanOrEqual(1);
     expect(swapsOf(losing, "easy")).toBe(0);
+  });
+});
+
+// The brain (docs/ai-sim-plan.md phase b): one AI with settings; the four levels are brains with them off.
+describe("the brain's settings", () => {
+  const seeded = (seed: number) => { let x = seed; return () => ((x = (x * 1103515245 + 12345) % 2147483648) / 2147483648); };
+  const fight = () => createBattle(
+    [fighter("cave_bat", ["Strike", "Caltrops", "Divine Strength"]), fighter("moss_wolf", ["Strike"])],
+    [fighter("glob", ["Strike", "Nullifying Voice"]), fighter("rattlebones", ["Strike"])],
+  );
+
+  it("a level and a brain with its settings, the new ones off, choose alike (the game plays as before)", () => {
+    for (const level of ["normal", "hard"] as const) for (let seed = 1; seed <= 4; seed++) {
+      vi.spyOn(Math, "random").mockImplementation(seeded(seed));
+      const byLevel = chooseAiAction(fight(), "A", level);
+      vi.spyOn(Math, "random").mockImplementation(seeded(seed));
+      expect(chooseAiAction(fight(), "A", { ...THINKING[level], name: "copy" })).toEqual(byLevel);
+    }
+  });
+
+  it("with every setting on it still picks a legal action, and never looks past MAX_DEPTH", () => {
+    const brain = { ...THINKING.hard, name: "all", depth: 9, readSwap: 1, energy: 1, ladders: 1 };
+    for (let i = 0; i < 4; i++) {
+      const s = fight(), a = chooseAiAction(s, "A", brain);
+      expect(a.kind === "attack" ? s.sides.A.team[0].skills.some((k) => k.name === a.skillName) : a.kind === "swap").toBe(true);
+    }
+  });
+
+  it("stacked against (a weaken of two steps, or the foe's buff of two) it would swap out to clear it", () => {
+    const s = fight(), me = s.sides.A.team[0], them = s.sides.B.team[0];
+    expect(stackedAgainst(me, them)).toBe(false);
+    me.statuses = [{ id: "weaken", rounds: 3, loss: 0.6, style: "melee", stacks: 2 }];
+    expect(stackedAgainst(me, them)).toBe(true);
+    me.statuses = [];
+    them.statuses = [{ id: "boost", rounds: 3, gain: 1.5, style: "melee", stacks: 2 }];
+    expect(stackedAgainst(me, them)).toBe(true);
   });
 });

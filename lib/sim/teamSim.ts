@@ -2,7 +2,7 @@
 // Dev-time only: no screen imports it. A team is plain data (Build[]), so workers can pass teams round as JSON.
 
 import { createBattle, resolveRound, sendInReplacement, activeOf, type SideKey } from "../combat/battle";
-import { chooseAiAction, chooseAiReplacement, type AiLevel } from "../combat/thinkingAi";
+import { chooseAiAction, chooseAiReplacement, type AiPlayer } from "../combat/thinkingAi";
 import { calcDamage, effectiveStats, ENERGY_REGEN, type Fighter } from "../combat/engine";
 import {
   CREATURES_BY_RARITY, CREATURE_BY_ID, MOVE_SLOTS, RACE_MOVES, SPECIAL_MOVES, canLearnFromCodex, isSteadyMove, isUtility, moveOf, stylesOf,
@@ -198,10 +198,11 @@ export function buildTeam(b: Band, box: Box, rng: Rng, fixed: Build[] = []): Bui
 // ── Battles ───────────────────────────────────────────────────────
 // uses: how many turns each move was picked, by "side-index-move" (null: not counted).
 export type Uses = Record<string, number>;
-export function play(A: Fighter[], B: Fighter[], ai: AiLevel, uses?: Uses): { score: number; rounds: number } {
+// aiB: side B's player, if not the same as A's.
+export function play(A: Fighter[], B: Fighter[], ai: AiPlayer, uses?: Uses, aiB: AiPlayer = ai): { score: number; rounds: number } {
   const s = createBattle(A, B);
   while (!s.winner && s.round < 200) {
-    const actions = { A: chooseAiAction(s, "A", ai), B: chooseAiAction(s, "B", ai) };
+    const actions = { A: chooseAiAction(s, "A", ai), B: chooseAiAction(s, "B", aiB) };
     if (uses) for (const k of ["A", "B"] as SideKey[]) {
       const a = actions[k], i = `${k}-${s.sides[k].team.indexOf(activeOf(s.sides[k]))}-`;
       const key = i + (a.kind === "attack" ? a.skillName : a.kind);
@@ -209,7 +210,7 @@ export function play(A: Fighter[], B: Fighter[], ai: AiLevel, uses?: Uses): { sc
     }
     resolveRound(s, actions);
     if (s.log.length > 400) s.log.splice(0, s.log.length - 200); // (the AI reads only the last rounds)
-    for (let k = s.needsReplacement[0]; k && !s.winner; k = s.needsReplacement[0]) sendInReplacement(s, k, chooseAiReplacement(s, k, ai));
+    for (let k = s.needsReplacement[0]; k && !s.winner; k = s.needsReplacement[0]) sendInReplacement(s, k, chooseAiReplacement(s, k, k === "A" ? ai : aiB));
   }
   return { score: s.winner === "A" ? 1 : s.winner === "B" ? 0 : 0.5, rounds: s.round };
 }
