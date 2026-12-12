@@ -20,7 +20,8 @@
     "props:sprites": "node scripts/props-sprites.mjs",
     "fx:clips": "node scripts/fx-clips.mjs",
     "pvp:rivals": "node scripts/pvp-rivals.mjs",
-    "sim:bench": "node scripts/sim-bench.mjs"
+    "sim:bench": "node scripts/sim-bench.mjs",
+    "sim:ai": "node scripts/ai-sim.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

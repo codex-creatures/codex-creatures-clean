@@ -1,4 +1,4 @@
-# The AI sim project (planned 2026-12-12; not started)
+# The AI sim project (planned 2026-12-12; phase (a) done)
 
 The user's brief, 2026-12-12: the ranked AI rivals are too weak ("I still beat every one pretty easy"), and the game's AI
 doesn't play Big moves (decision 81): it doesn't stack the stat ladders on purpose, debuff walls, swap out to clear
@@ -35,6 +35,12 @@ The user's usage is spent on Claude's turns (writing code, reading output), not 
   - **(a) The harness and the first sims**: the gear box, a team builder (kits creatures from the box: weapon style,
     armour, moves incl. race moves on their race), the six bands, many battles in parallel → which teams, pairings and
     moves win, per band. Report: the top synergies, with numbers.
+    **Built** (`npm run sim:ai`; lib/sim/, tests/aiSim.test.ts in worker mode, scripts/ai-sim.mjs; resumable,
+    results in `sims/<run>/report.md`, gitignored). First full run (desktop, 197 min): no creature or move pair wins
+    beyond its parts once checked on fresh data, and none of 14 combos tested head on does either (Haemorrhage +
+    poison does worse together); Hail of Blades and Barrage lead from Rare up; attackers beat tanks and supports in
+    every band; Dragonscale Tunic is the set on nearly every top team; best teams win 78-96% against random teams.
+    Caveat: both sides played today's hard AI, which misjudges setup moves, so phase (b) may change this.
   - **(b) The AI brain**: the settings above, built on lib/combat/thinkingAi.ts; the ranked rivals (lib/pvp/rivals.ts)
     moved onto it.
   - **(c) The seven levels**, tuned by self-play; level 7 checked against the user.
