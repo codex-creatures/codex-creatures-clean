@@ -26,7 +26,7 @@ export type PvpFormat = PvpOptions & { id: PvpFormatId; name: string };
 // What can be chosen, and the default (3v3, Rare, up to Lv 15, not scaled).
 export const PVP_SIZES = [3, 5];
 export const PVP_RARITIES: Rarity[] = ["rare", "epic", "legendary"];
-export const PVP_LEVELS = [15, 25];
+export const PVP_LEVELS = [15, 25, 30, 50]; // (30 and 50 since 2026-12-11: the ranked 3v3 Legendary and 5v5 levels)
 export const DEFAULT_PVP: PvpOptions = { size: 3, maxRarity: "rare", level: 15, scaleUp: false };
 export const BRING_EXTRA = 2;
 

@@ -67,10 +67,11 @@ export function parseRatingMove(data: unknown): RatingMove | null {
   return { before, after, rival: { before: rb, after: ra } };
 }
 
-// The ladder, or null if it couldn't be fetched (offline, signed out).
-export async function fetchLadder(client: SupabaseClient): Promise<Ladder | null> {
+// A ladder (5v5, or 3v3 Legendary: lib/pvp/ranked.ts LADDER_KEY), or null if it couldn't be fetched (offline,
+// signed out).
+export async function fetchLadder(client: SupabaseClient, ladder: "5v5" | "3v3" = "5v5"): Promise<Ladder | null> {
   try {
-    const { data, error } = await timeout(client.rpc("pvp_leaderboard"));
+    const { data, error } = await timeout(ladder === "5v5" ? client.rpc("pvp_leaderboard") : client.rpc("pvp_leaderboard", { ladder }));
     return error ? null : parseLadder(data);
   } catch {
     return null;

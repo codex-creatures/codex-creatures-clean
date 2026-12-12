@@ -191,7 +191,8 @@ account, kept entirely apart from Vouchee.
   - ✅ **Ranked, against simulated rivals first** (the user, 2026-11-24, decision 58; built 2026-11-24; shelved
     2026-11-04 till then). The portal's Ranked tab has **two queues**, both scaled so every creature fights at exactly
     the level: **3v3, Rare the rarest creature or gear, Lv 15** and **5v5, up to Legendary, Lv 25** (`RANKED_FORMATS`,
-    lib/pvp/ranked.ts). Queue and you're matched with one of the **rivals** (seven at first, the Silver band; fifteen since 2026-11-29), named like "Blaze - AI" (`AI_SUFFIX`):
+    lib/pvp/ranked.ts). ⚠️ Since 2026-12-11 three: **3v3 Legendary at Lv 30** joined, and 5v5 moved to **Lv 50** (see
+    the ladders below). Queue and you're matched with one of the **rivals** (seven at first, the Silver band; fifteen since 2026-11-29), named like "Blaze - AI" (`AI_SUFFIX`):
     the game's own players, each made by playing the game's real rules from the start with the AI
     (lib/pvp/rivalSim.ts, `npm run pvp:rivals`): the ten calibration scans and more as it goes, the Encampment, the
     Cyclops and the Hydra on the scroll map with the Normal AI, loot carried home in its bag, gear and codexes that
@@ -238,7 +239,16 @@ account, kept entirely apart from Vouchee.
       supabase/migrations/…_rated_5v5_only.sql); paired, the one who was waiting hosts and the two meet on the duel
       screen as in a friend's duel (`&pair=1`, `&host=1`), and it's rated: either player's word settles it once
       (`pair_result`; a win in the first 30 s counts as a draw; a disagreeing second word marks the pair
-      `disputed` for the audit; leaving loses). Nobody: a rival, as before. A friend's duel still counts for
+      `disputed` for the audit; leaving loses). Nobody: a rival, as before.
+      ⚠️ **Two ladders since 2026-12-11** (the user: "make it so that you can do 3vs3 legendary and make that a ranked
+      ladder also", a separate rating; "the 5vs5 can be level 50's"): **3v3 Legendary, Lv 30** is rated on a ladder of
+      its own (`RATED_QUEUES`, `LADDER_KEY`; the server's `rating_3v3` and its games, `pvp_ladder`,
+      `pvp_leaderboard(ladder)`, supabase/migrations/…_ladder_3v3.sql), everyone starting at 1000 and the rivals
+      where a placement on that format alone left them; **5v5 is Lv 50** and keeps its ratings (the old Lv 25 id still
+      counts for it, for a copy not yet updated); **3v3 Rare stays practice**. Both rated queues pair players
+      queueing the same; side matches move the ladder of the format played. The Ranked tab shows either ladder
+      (two buttons under the queues). The taught rivals picked their ranked teams again for the new formats
+      (`repickTeams`, `RIVAL_REPICK=1 npm run pvp:rivals`). A friend's duel still counts for
       nothing. **The daily round is off** (`rival_round` takes nothing): the three side matches after each rated
       match are all that moves the rivals. **Everyone starts at 1000** at the fresh start
       (supabase/tournament/reset.sql), rivals too; no placement. Not yet tried by two real players.

@@ -26,7 +26,7 @@ import { readAccount } from "@/lib/online/account";
 import { fetchLadder, type Ladder } from "@/lib/online/ranked";
 import { PVP_TEAM_MAX, PVP_TEAM_SLOTS, teamRarity } from "@/lib/pvp/teams";
 import { BRING_EXTRA, eligibleCount, type PvpFormat } from "@/lib/pvp/formats";
-import { QUEUE_SECONDS, QUEUE_WAIT_SECONDS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUE, pickPracticeRival, type RankedQueue } from "@/lib/pvp/ranked";
+import { QUEUE_LABEL, QUEUE_SECONDS, QUEUE_WAIT_SECONDS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUES, isRatedQueue, pickPracticeRival, type RankedQueue, type RatedQueue } from "@/lib/pvp/ranked";
 import { paired, queueJoin, queuePoll } from "@/lib/online/ranked";
 import { ELO_START, RANKS, pickRival, rankOf, ratingChange } from "@/lib/pvp/elo";
 import { AI_SUFFIX, RIVALS, rivalById, rivalName } from "@/lib/pvp/rivals";
@@ -184,16 +184,18 @@ function Teams() {
 // The ranked ladder (docs/design/online.md §12): your rating, the two queues, and the ladder of players and
 // rivals. Queue: a rival near your rating is chosen (pickRival), a short "searching" beat, then the duel
 // screen with the rival as the other player (app/duel?rival=…).
-type RankedView = { status: "loading" } | { status: "off" } | { status: "out" } | { status: "down" } | { status: "ok"; ladder: Ladder };
+// (ladders: each rated queue's, null if that one couldn't be fetched; the 5v5 one is needed to play.)
+type RankedView = { status: "loading" } | { status: "off" } | { status: "out" } | { status: "down" } | { status: "ok"; ladders: Record<RatedQueue, Ladder | null> };
 function Ranked() {
   const router = useRouter();
   const game = useGameState();
   const [view, setView] = useState<RankedView>({ status: onlineConfig.ok ? "loading" : "off" });
   const [queued, setQueued] = useState<RankedQueue | null>(null);
+  const [board, setBoard] = useState<RatedQueue>("5v5"); // the ladder shown
   const timer = useRef<number | undefined>(undefined);
   const searching = useRef(true); // (false once you've left the tab: a queue left waiting is taken out)
   // Who you could bring to each queue (creatures and gear within its rarity).
-  const [fit, setFit] = useState<Record<RankedQueue, number>>({ "3v3": 0, "5v5": 0 });
+  const [fit, setFit] = useState<Record<RankedQueue, number>>({ "3v3": 0, "3v3L": 0, "5v5": 0 });
   useEffect(() => {
     if (!game.hydrated) return;
     const owned = loadOwnedCreatures(undefined, true, false);
@@ -209,8 +211,8 @@ function Ranked() {
       const acc = await readAccount(client);
       if (!live) return;
       if (acc.status !== "in") { setView({ status: "out" }); return; }
-      const ladder = await fetchLadder(client);
-      if (live) setView(ladder ? { status: "ok", ladder } : { status: "down" });
+      const [five, three] = await Promise.all([fetchLadder(client, "5v5"), fetchLadder(client, "3v3")]);
+      if (live) setView(five ? { status: "ok", ladders: { "5v5": five, "3v3L": three } } : { status: "down" });
     })();
     return () => {
       live = false;
@@ -220,16 +222,19 @@ function Ranked() {
     };
   }, []);
 
-  const ladder = view.status === "ok" ? view.ladder : null;
-  const myRating = ladder?.me?.rating ?? ELO_START;
-  // The rivals as the ladder has them (a rival the ladder doesn't know yet starts at ELO_START).
-  const rivals = RIVALS.map((r) => ({ id: r.id, rating: ladder?.rivals.find((x) => x.id === r.id)?.rating ?? ELO_START }));
+  const ladderOf = (q: RatedQueue) => (view.status === "ok" ? view.ladders[q] : null);
+  const ratingOf = (q: RatedQueue) => ladderOf(q)?.me?.rating ?? ELO_START;
+  const ladder = ladderOf(board);
+  const myRating = ratingOf(board);
+  // The rivals as a ladder has them (a rival the ladder doesn't know yet starts at ELO_START).
+  const rivalsOf = (q: RatedQueue) => RIVALS.map((r) => ({ id: r.id, rating: ladderOf(q)?.rivals.find((x) => x.id === r.id)?.rating ?? ELO_START }));
+  const ready = (q: RankedQueue) => view.status === "ok" && (!isRatedQueue(q) || !!view.ladders[q]);
   const queue = (q: RankedQueue) => {
-    if (queued || !ladder) return;
+    if (queued || !ready(q)) return;
     let last: string | undefined;
     try { last = window.sessionStorage.getItem(LAST_RIVAL_KEY) ?? undefined; } catch {}
-    // 5v5 is rated: a rival near your rating. 3v3 is practice: one of the practice rivals, at random.
-    const rival = q === RATED_QUEUE ? pickRival(rivals, myRating, last) : { id: pickPracticeRival(last) };
+    // A rated queue: a rival near your rating on its ladder. 3v3 Rare is practice: one of the practice rivals, at random.
+    const rival = isRatedQueue(q) ? pickRival(rivalsOf(q), ratingOf(q), last) : { id: pickPracticeRival(last) };
     if (!rival) return;
     const f = RANKED_FORMATS[q];
     const meetRival = () => {
@@ -238,8 +243,8 @@ function Ranked() {
     };
     setQueued(q);
     const client = onlineClient();
-    if (q !== RATED_QUEUE || !client) { timer.current = window.setTimeout(meetRival, QUEUE_SECONDS * 1000); return; }
-    // 5v5: first, another player queueing now (QUEUE_WAIT_SECONDS); nobody, and a rival.
+    if (!isRatedQueue(q) || !client) { timer.current = window.setTimeout(meetRival, QUEUE_SECONDS * 1000); return; }
+    // Rated: first, another player queueing the same now (QUEUE_WAIT_SECONDS); nobody, and a rival.
     (async () => {
       const until = Date.now() + QUEUE_WAIT_SECONDS * 1000;
       let a = await queueJoin(client, f.id);
@@ -256,14 +261,14 @@ function Ranked() {
 
   return (
     <>
-      <Head title={`🏆 Ranked · ${ladder ? `${rankOf(myRating).icon} ${rankOf(myRating).name} ${myRating}` : "-"}`}>
+      <Head title={`🏆 ${board === "5v5" ? "5v5" : "3v3"} · ${ladder ? `${rankOf(myRating).icon} ${rankOf(myRating).name} ${myRating}` : "-"}`}>
         <Help title="Ranked">
           <ul>
-            <li><b>5v5 is rated:</b> queue and you&apos;re paired with another player queueing at the same time, or else a rival near your <b>rating</b>. Win and it rises; lose and it drops (Elo: everyone starts at {ELO_START}).</li>
-            <li><b>3v3 is practice:</b> no rating, against one of five rivals, one of each kind, to learn the ropes.</li>
+            <li><b>Two ladders, each its own rating:</b> 5v5 and 3v3 Legendary. Queue and you&apos;re paired with another player queueing the same at the same time, or else a rival near your <b>rating</b> on that ladder. Win and it rises; lose and it drops (Elo: everyone starts at {ELO_START}). Switch the ladder shown below the queues.</li>
+            <li><b>3v3 Rare is practice:</b> no rating, against one of five rivals, one of each kind, to learn the ropes.</li>
             <li><b>Ranks</b> by rating: {RANKS.map((r, i) => <span key={r.name}>{i ? ", " : ""}{r.icon} <b style={{ color: r.color }}>{r.name}</b>{i ? ` from ${r.from}` : ""}</span>)}. Everyone starts in Silver.</li>
             <li>For now the other players are the game&apos;s own: {RIVALS.length} <b>rivals</b> marked <b>{AI_SUFFIX.trim()}</b>, each played through the game by the computer, with creatures, gear and moves of their own. Some play better than others, and two champions play best of all. You meet rivals within a rank of yours, the nearer the likelier; an upset over a higher one pays more.</li>
-            <li><b>3v3:</b> Rare the rarest creature or gear, everyone at Lv 15. <b>5v5:</b> up to Legendary, everyone at Lv 25. Bring the size and {BRING_EXTRA} more, then pick who fights.</li>
+            <li><b>3v3 Rare:</b> everyone at Lv {RANKED_FORMATS["3v3"].level}. <b>3v3 Legendary:</b> up to Legendary, everyone at Lv {RANKED_FORMATS["3v3L"].level}. <b>5v5:</b> up to Legendary, everyone at Lv {RANKED_FORMATS["5v5"].level}. Bring the size and {BRING_EXTRA} more, then pick who fights.</li>
             <li>A ranked match changes nothing in your game but your rating: no XP, gold or injuries. Leaving loses.</li>
             <li>The rivals fight each other too: three matches after every rated match you play, so their ratings keep moving.</li>
             <li>Each match is kept, with its moves, to teach a better AI later.</li>
@@ -273,27 +278,35 @@ function Ranked() {
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${RANKED_QUEUES.length}, 1fr)`, gap: 6 }}>
         {RANKED_QUEUES.map((q) => {
           const f: PvpFormat = RANKED_FORMATS[q];
-          const can = !!ladder && fit[q] >= f.size && !queued;
+          const can = ready(q) && fit[q] >= f.size && !queued;
           return (
             <button key={q} className="pixel-btn" disabled={!can} onClick={() => queue(q)}
               title={fit[q] < f.size ? `You need ${f.size} creatures that fit ${f.name} (you have ${fit[q]})` : `Queue for ${f.name}`}
               style={{ minHeight: 56, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, fontSize: 15, lineHeight: 1.2, opacity: can || queued === q ? 1 : 0.5 }}>
-              <span>{queued === q ? "Searching…" : q === RATED_QUEUE ? `🏆 Queue ${q}` : `🎯 Practice ${q}`}</span>
-              <span className="pixel-font" style={{ fontSize: 11, color: MUTED, textTransform: "none" }}>{f.name.replace(`${q} · `, "")} · {fit[q]} fit</span>
+              <span>{queued === q ? "Searching…" : isRatedQueue(q) ? `🏆 ${QUEUE_LABEL[q]}` : `🎯 ${QUEUE_LABEL[q]}`}</span>
+              <span className="pixel-font" style={{ fontSize: 11, color: MUTED, textTransform: "none" }}>{f.name.replace(`${f.size}v${f.size} · `, "")} · {fit[q]} fit</span>
             </button>
           );
         })}
       </div>
-      <div className="pixel-font" style={{ fontSize: 12, color: MUTED, minHeight: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{"5v5 counts for your rating · 3v3 is practice"}</div>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+        {RATED_QUEUES.map((q) => (
+          <button key={q} className="pixel-btn" onClick={() => setBoard(q)} aria-pressed={board === q}
+            style={{ minHeight: 44, fontSize: 13, opacity: board === q ? 1 : 0.55 }}>
+            {q === "5v5" ? "5v5 ladder" : "3v3 Legendary ladder"}
+          </button>
+        ))}
+      </div>
       <div style={SCROLL}>
         {view.status === "off" ? <p style={NOTE}>Ranked is part of the online game.</p>
           : view.status === "loading" ? <p style={NOTE}>Loading…</p>
           : view.status === "out" ? <p style={NOTE}>Sign in on the title screen to play ranked.</p>
           : view.status === "down" ? <p style={NOTE}>The ladder couldn&apos;t be reached.</p>
-          : view.ladder.top.length === 0 ? <p style={NOTE}>Nobody on the ladder yet.</p>
+          : !ladder ? <p style={NOTE}>This ladder couldn&apos;t be reached.</p>
+          : ladder.top.length === 0 ? <p style={NOTE}>Nobody on the ladder yet.</p>
           : (
             <ol style={{ listStyle: "none", margin: 0, padding: "4px 0", display: "grid", gap: 2 }}>
-              {view.ladder.top.map((row) => {
+              {ladder.top.map((row) => {
                 const r = row.ai ? rivalById(row.id.replace(/^rival:/, "")) : undefined;
                 const worth = row.ai ? ratingChange(myRating, row.rating, "win") : null;
                 return (

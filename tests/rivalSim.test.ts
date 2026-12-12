@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { isCreatureDrop, isItemDrop } from "../lib/types";
 import { findCreatureTemplate } from "../lib/creatures/creatureData";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, simulateNamed, boostRival } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams } from "../lib/pvp/rivalSim";
 import { ELO_START } from "../lib/pvp/elo";
 import { existsSync } from "node:fs";
 
@@ -97,7 +97,9 @@ it.skipIf(mode !== "part")("plays one rival", () => {
   mkdirSync(PARTS, { recursive: true });
   for (const name of (process.env.RIVAL_ONLY ?? "").split(",").filter(Boolean)) {
     // (RIVAL_BOOST: the rival as the repo has it, boosted: rivalSim.ts boostRival.)
-    const r = process.env.RIVAL_BOOST ? boostRival([...silverFile(), ...goldFile()].find((x) => x.name === name)!) : simulateNamed(name, (line) => console.log(line));
+    // (RIVAL_REPICK: the same, its ranked teams picked again for the queues as they are now.)
+    const now = () => [...silverFile(), ...goldFile()].find((x) => x.name === name)!;
+    const r = process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);
@@ -125,6 +127,14 @@ it.skipIf(mode !== "all")("writes the rivals", () => {
   expect(rivals.flatMap(checkRival)).toEqual([]);
   writeFileSync("lib/pvp/rivals.json", JSON.stringify(silver, null, 1) + "\n");
   writeFileSync("lib/pvp/rivals-gold.json", JSON.stringify(gold, null, 1) + "\n");
+}, 60 * 60 * 1000);
+
+// WRITE_RIVALS=place3: the rivals placed on the 3v3 Legendary ladder (each PLACEMENT_GAMES matches there), their
+// ratings written to lib/pvp/.rival-parts/place-3v3.json for the migration that seeds that ladder.
+it.skipIf(mode !== "place3")("places the rivals on the 3v3 Legendary ladder", () => {
+  mkdirSync(PARTS, { recursive: true });
+  const placed = placeRivals(RIVALS, undefined, 5, (line) => console.log(line), [RANKED_FORMATS["3v3L"]]);
+  writeFileSync(`${PARTS}/place-3v3.json`, JSON.stringify(Object.fromEntries(placed.map((r) => [r.id, r.rating]))));
 }, 60 * 60 * 1000);
 
 describe("the bands", () => {

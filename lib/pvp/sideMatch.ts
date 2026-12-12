@@ -14,6 +14,7 @@ import { playRoundBattle } from "./dailyRound";
 import { drawNear } from "./elo";
 import { RIVALS } from "./rivals";
 import { fetchLadder, postRivalMatch, type RoundResult } from "../online/ranked";
+import { LADDER_KEY, ratedQueueOf } from "./ranked";
 
 export type SidePair = { a: string; b: string; format: PvpFormat };
 // Who plays the battle: here, or (the game) a worker (lib/pvp/workerPlay.ts).
@@ -29,8 +30,9 @@ export function pickSidePair(format: PvpFormat, ids: string[] = RIVALS.map((r) =
   return { a, b, format };
 }
 
-const ratingsNow = async (client: SupabaseClient) => {
-  const ladder = await fetchLadder(client);
+// (The ladder of the format played.)
+const ratingsNow = async (client: SupabaseClient, format: PvpFormat) => {
+  const ladder = await fetchLadder(client, LADDER_KEY[ratedQueueOf(format.id) ?? "5v5"]);
   return ladder ? Object.fromEntries(ladder.rivals.map((r) => [r.id, r.rating])) : undefined;
 };
 
@@ -48,13 +50,13 @@ export const SIDE_MATCHES = 3;
 export async function startSideMatch(client: SupabaseClient, format: PvpFormat, play: SidePlayer = playHere, given?: SidePair | null): Promise<boolean> {
   try {
     if (given !== undefined) return given ? await playOne(client, play, given) : false;
-    let ratings = await ratingsNow(client), any = false;
+    let ratings = await ratingsNow(client, format), any = false;
     for (let n = 0; n < SIDE_MATCHES; n++) {
       const pair = pickSidePair(format, undefined, undefined, ratings);
       if (!pair) break;
       const ok = await playOne(client, play, pair);
       any ||= ok;
-      if (ok && n + 1 < SIDE_MATCHES) ratings = (await ratingsNow(client)) ?? ratings;
+      if (ok && n + 1 < SIDE_MATCHES) ratings = (await ratingsNow(client, format)) ?? ratings;
     }
     return any;
   } catch {

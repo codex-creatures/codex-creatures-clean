@@ -12,10 +12,14 @@ import { RIVALS, rivalCandidates } from "../lib/pvp/rivals";
 import type { BattleEvent } from "../lib/combat/battle";
 
 describe("the queues", () => {
-  it("are 3v3 Rare at Lv 15 and 5v5 Legendary at Lv 25, everyone scaled, and their ids read back", () => {
-    expect(RANKED_QUEUES).toEqual(["3v3", "5v5"]);
+  it("are 3v3 Rare at Lv 15 (practice), 3v3 Legendary at Lv 30 and 5v5 Legendary at Lv 50 (each its own ladder), everyone scaled, and their ids read back", () => {
+    expect(RANKED_QUEUES).toEqual(["3v3", "3v3L", "5v5"]);
     expect(RANKED_FORMATS["3v3"]).toMatchObject({ size: 3, maxRarity: "rare", level: 15, scaleUp: true });
-    expect(RANKED_FORMATS["5v5"]).toMatchObject({ size: 5, maxRarity: "legendary", level: 25, scaleUp: true });
+    expect(RANKED_FORMATS["3v3L"]).toMatchObject({ size: 3, maxRarity: "legendary", level: 30, scaleUp: true });
+    expect(RANKED_FORMATS["5v5"]).toMatchObject({ size: 5, maxRarity: "legendary", level: 50, scaleUp: true });
+    expect(RANKED_QUEUES.filter((q) => isRated(RANKED_FORMATS[q].id))).toEqual(["3v3L", "5v5"]);
+    // (The server knows the ladders by these ids: supabase/migrations/…_ladder_3v3.sql pvp_ladder.)
+    expect([RANKED_FORMATS["3v3L"].id, RANKED_FORMATS["5v5"].id]).toEqual(["3v3-legendary-30-scaled", "5v5-legendary-50-scaled"]);
     for (const q of RANKED_QUEUES) {
       expect(parseFormat(RANKED_FORMATS[q].id)).toEqual(RANKED_FORMATS[q]);
       expect(rankedQueueOf(RANKED_FORMATS[q].id)).toBe(q);
@@ -135,7 +139,7 @@ describe("the server module", () => {
   it("opens a ranked match on the server first, and says false when it can't", async () => {
     const { client, calls } = fakeClient({ ranked_start: true });
     expect(await startRanked(client, { rival: "blaze", format: RANKED_FORMATS["5v5"].id })).toBe(true);
-    expect(calls[0]).toMatchObject({ fn: "ranked_start", args: { rival: "blaze", format: "5v5-legendary-25-scaled" } });
+    expect(calls[0]).toMatchObject({ fn: "ranked_start", args: { rival: "blaze", format: "5v5-legendary-50-scaled" } });
     expect(await startRanked(fakeClient({}).client, { rival: "blaze", format: "x" })).toBe(false);
   });
 
@@ -148,11 +152,11 @@ describe("the server module", () => {
 
 describe("the rivals' daily round", () => {
   // (The easy AI here: the hard one takes seconds a battle. The battles are the same kind either way.)
-  it.skipIf(RIVALS.length < 2)("plays the day's pairings in the two queues by turns, the same for the same day", () => {
+  it.skipIf(RIVALS.length < 2)("plays the day's pairings in the queues by turns, the same for the same day", () => {
     const ids = RIVALS.slice(0, 3).map((r) => r.id);
     const round = playRound("2026-11-24", ids, "easy");
     expect(round).toHaveLength(3);
-    expect(round.map((r) => r.format)).toEqual([RANKED_FORMATS["3v3"].id, RANKED_FORMATS["5v5"].id, RANKED_FORMATS["3v3"].id]);
+    expect(round.map((r) => r.format)).toEqual([RANKED_FORMATS["3v3"].id, RANKED_FORMATS["3v3L"].id, RANKED_FORMATS["5v5"].id]);
     for (const r of round) { expect(ids).toContain(r.a); expect(ids).toContain(r.b); expect(["a", "b", "draw"]).toContain(r.winner); expect(r.log.length).toBeGreaterThan(0); }
     expect(playRound("2026-11-24", ids, "easy").map((r) => [r.a, r.b])).toEqual(round.map((r) => [r.a, r.b]));
   }, 30_000);

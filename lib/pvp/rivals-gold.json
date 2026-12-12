@@ -3620,17 +3620,28 @@
   },
   "teams": {
    "3v3-rare-15-scaled": [
-    "9628f63d-a79c-4426-8b2a-f4649b2feb78",
     "dbec7f45-1056-434f-8178-8584ca18ca18",
+    "9628f63d-a79c-4426-8b2a-f4649b2feb78",
     "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
     "746f65b7-d9ec-4e45-a395-57f3f1b4e656",
     "e2819621-f7f9-4608-9cf2-0a859dc6378c"
    ],
-   "5v5-legendary-25-scaled": [
+   "3v3-legendary-30-scaled": [
+    "dbec7f45-1056-434f-8178-8584ca18ca18",
+    "6605a622-fba5-4dc3-bf94-cf7645739550",
+    "2cf12574-5f57-4cc9-afe3-91403f26c8f5",
+    "f842b7bf-94ea-469e-92be-2399689b2069",
     "3deff427-167e-4644-b6e2-5e473bce477d",
+    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
+    "f813b836-cb41-437b-9544-4db413fa590f",
+    "5dabb255-2d0b-4eef-b310-6420d5c2d4be",
+    "08a7af53-150b-4f35-882b-b8e99895af21"
+   ],
+   "5v5-legendary-50-scaled": [
+    "dbec7f45-1056-434f-8178-8584ca18ca18",
     "2cf12574-5f57-4cc9-afe3-91403f26c8f5",
     "6605a622-fba5-4dc3-bf94-cf7645739550",
-    "dbec7f45-1056-434f-8178-8584ca18ca18",
+    "3deff427-167e-4644-b6e2-5e473bce477d",
     "f842b7bf-94ea-469e-92be-2399689b2069",
     "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
     "f813b836-cb41-437b-9544-4db413fa590f",
@@ -4833,15 +4844,26 @@
     "72e7eb9e-c335-46df-9750-635491e11d58",
     "df8f8590-7ffd-454e-87fd-74a76425981e"
    ],
-   "5v5-legendary-25-scaled": [
+   "3v3-legendary-30-scaled": [
+    "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
+    "df356d12-7e33-4730-94d7-6ff9a31b168a",
+    "11e9f21f-7e0a-4daf-a508-99f2f6940955",
+    "05cae88c-8fd7-416f-959f-92390eebef8c",
+    "e4d0434b-cc80-4622-80cc-84d295a58f0c",
+    "9e2b0426-ef9c-4965-bf6f-f60ed61cdc1b",
+    "635e9bdd-eb7a-4bc1-b2af-bcb03e9874df",
     "b5d28519-af81-47ec-a982-2440068cff7f",
+    "940ab12d-3cc0-4032-bd8f-d00e3dcfd657"
+   ],
+   "5v5-legendary-50-scaled": [
+    "b5d28519-af81-47ec-a982-2440068cff7f",
+    "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
     "df356d12-7e33-4730-94d7-6ff9a31b168a",
     "05cae88c-8fd7-416f-959f-92390eebef8c",
     "11e9f21f-7e0a-4daf-a508-99f2f6940955",
     "e4d0434b-cc80-4622-80cc-84d295a58f0c",
-    "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
-    "9e2b0426-ef9c-4965-bf6f-f60ed61cdc1b",
     "635e9bdd-eb7a-4bc1-b2af-bcb03e9874df",
+    "9e2b0426-ef9c-4965-bf6f-f60ed61cdc1b",
     "940ab12d-3cc0-4032-bd8f-d00e3dcfd657"
    ]
   }
@@ -8603,7 +8625,19 @@
     "a615c0f5-db10-4197-831f-236cd2ba6ec3",
     "05c6b7e6-0dda-44fb-b3d3-03369eae8b10"
    ],
-   "5v5-legendary-25-scaled": [
+   "3v3-legendary-30-scaled": [
+    "f85aaa67-1f33-452a-956d-6caa7fe7642d",
+    "f26f8fd3-47e1-4bf6-8312-ce9d351629ca",
+    "65b7366d-1082-4903-9970-d0309711d293",
+    "5baa08a8-ff4e-4886-96f0-cfb2418aa857",
+    "52ee28d9-7f52-4312-b464-9e2b52854851",
+    "4a8c2ea3-4104-4eeb-b745-63613a0ddade",
+    "e3c48a91-2e7b-4d55-8427-b407808cb657",
+    "8d47eb9e-0c02-4631-8a1f-4897dc310b57",
+    "e1f49ae9-31c9-45f2-9ca1-bdeb5dc2d748",
+    "05c6b7e6-0dda-44fb-b3d3-03369eae8b10"
+   ],
+   "5v5-legendary-50-scaled": [
     "f85aaa67-1f33-452a-956d-6caa7fe7642d",
     "f26f8fd3-47e1-4bf6-8312-ce9d351629ca",
     "65b7366d-1082-4903-9970-d0309711d293",

@@ -67,6 +67,7 @@ import { RIVALS, candidateFighter, rivalCandidates, rivalFits, rivalTeam } from 
 import { chooseFighters, firstPicks } from "./duel";
 import { ELO_START, eloUpdate } from "./elo";
 import { RANKED_FORMATS } from "./ranked";
+import type { PvpFormat } from "./formats";
 import {
   BACKPACK, BINDLE, BOSS_SCROLL_CHANCE, CHEST_CODEX_CHANCE, CHEST_DROPS, DUNGEONS, MINIBOSS_SCROLL_CHANCE, PARTY_SIZE, POTIONS,
   atTheTop, bossChest, bossLevel, bossLoot, campCages, codexPrice, droppedPieceStats, dungeonOf, enemyFighter, enterRoom, entryFee, fightEnemies,
@@ -868,6 +869,19 @@ export function boostRival(r: Rival, gear = BOOST.gear, extra = BOOST.creatures)
   }
 }
 
+// Its ranked teams picked again and nothing else (2026-12-11: the queues changed, 3v3 Legendary at Lv 30 and
+// 5v5 at Lv 50, and a taught rival's picks are by format). Seeded, so the same rival picks the same.
+export function repickTeams(r: Rival): Rival {
+  const skill = r.skill ?? SKILLS[r.name], real = Math.random;
+  Math.random = dice(r.seed + 31);
+  try {
+    if (skill === "champion") return { ...r, teams: championTeams(r, championGauntlet(r)) };
+    return taughtSkill(skill) ? { ...r, teams: rankedTeams(r) } : r;
+  } finally {
+    Math.random = real;
+  }
+}
+
 // One rival by name, from either band, with its own seed and skill.
 export const simulateNamed = (name: string, onLog?: (line: string) => void) => simulateRival(SEED_OF(name), name, onLog, BAND_OF(name), SKILLS[name]);
 
@@ -885,10 +899,10 @@ export function placementPairs(ids: readonly string[], games = PLACEMENT_GAMES, 
   for (let k = 1; k <= Math.floor(games / 2); k++) for (let i = 0; i < ring.length; i++) if (ring.length > 2 * k || i + k < ring.length) out.push([ring[i], ring[(i + k) % ring.length]]);
   return out;
 }
-export function placeRivals(rivals: Rival[], games = PLACEMENT_GAMES, seed = 3, onLog?: (line: string) => void): Rival[] {
+// (queues: the formats played by turns; one alone places them on that ladder, as the 3v3 Legendary one was.)
+export function placeRivals(rivals: Rival[], games = PLACEMENT_GAMES, seed = 3, onLog?: (line: string) => void, queues: PvpFormat[] = Object.values(RANKED_FORMATS)): Rival[] {
   const out = rivals.map((r) => ({ ...r, rating: ELO_START }));
   const by = new Map(out.map((r) => [r.id, r]));
-  const queues = Object.values(RANKED_FORMATS);
   placementPairs(out.map((r) => r.id), games, seed).forEach(([x, y], n) => {
     const a = by.get(x)!, b = by.get(y)!, f = queues[n % queues.length];
     const m = playRivalMatch(a, b, f);

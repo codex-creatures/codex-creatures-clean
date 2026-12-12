@@ -4040,16 +4040,28 @@
     "1e7be0bc-16a8-48b8-bf14-a077106d889d",
     "4e78c584-bcad-4707-85a0-f7fe454ed31d"
    ],
-   "5v5-legendary-25-scaled": [
+   "3v3-legendary-30-scaled": [
     "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
+    "471d3cc6-5b48-43c2-8eca-30609499fcb6",
     "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
     "91d8e02b-1c05-4d42-bd10-879a61cdbe0f",
-    "471d3cc6-5b48-43c2-8eca-30609499fcb6",
     "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
     "d008773b-4dcf-4861-b3cd-a6cd88aca5ac",
     "0038dd59-0373-4cfd-b7bc-97dd40449298",
-    "8245eb7b-884b-4bdf-810e-251287052cbc",
     "50cf4bf7-00d1-4eb5-b704-1c73b786cae6",
+    "8245eb7b-884b-4bdf-810e-251287052cbc",
+    "39e6e934-31b9-4024-83d0-46b8645f4855"
+   ],
+   "5v5-legendary-50-scaled": [
+    "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
+    "471d3cc6-5b48-43c2-8eca-30609499fcb6",
+    "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
+    "91d8e02b-1c05-4d42-bd10-879a61cdbe0f",
+    "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
+    "d008773b-4dcf-4861-b3cd-a6cd88aca5ac",
+    "0038dd59-0373-4cfd-b7bc-97dd40449298",
+    "50cf4bf7-00d1-4eb5-b704-1c73b786cae6",
+    "8245eb7b-884b-4bdf-810e-251287052cbc",
     "39e6e934-31b9-4024-83d0-46b8645f4855"
    ]
   }
@@ -7618,16 +7630,28 @@
     "f9a4b832-6be0-49ba-ac6a-08f8d444ffec",
     "35df54f1-18f3-4764-8d57-ea5d5e7f94ac"
    ],
-   "5v5-legendary-25-scaled": [
+   "3v3-legendary-30-scaled": [
+    "72bad14d-4dfe-491c-bd3d-6fd9ffe66636",
+    "a8cc7726-a4ac-40bd-9b94-42cae3a30518",
+    "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
+    "35df54f1-18f3-4764-8d57-ea5d5e7f94ac",
+    "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded",
+    "2c09531c-b1e6-44d2-886d-e57d317a44fb",
+    "aa773941-bb57-48ad-af54-d352786502c0",
+    "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd",
+    "5d1838a9-3dee-4250-81af-8d2af9e5fba2",
+    "f9a4b832-6be0-49ba-ac6a-08f8d444ffec"
+   ],
+   "5v5-legendary-50-scaled": [
     "2c09531c-b1e6-44d2-886d-e57d317a44fb",
     "72bad14d-4dfe-491c-bd3d-6fd9ffe66636",
     "a8cc7726-a4ac-40bd-9b94-42cae3a30518",
     "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
     "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded",
     "35df54f1-18f3-4764-8d57-ea5d5e7f94ac",
-    "aa773941-bb57-48ad-af54-d352786502c0",
-    "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd",
     "5d1838a9-3dee-4250-81af-8d2af9e5fba2",
+    "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd",
+    "aa773941-bb57-48ad-af54-d352786502c0",
     "f9a4b832-6be0-49ba-ac6a-08f8d444ffec"
    ]
   }
