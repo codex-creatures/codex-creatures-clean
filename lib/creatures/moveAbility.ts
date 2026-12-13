@@ -19,6 +19,8 @@ const ABILITY: Record<MoveEffect["kind"], string> = {
   agilstrike: "Agility hit", slow: "Slow", spiritblade: "Pierces HP", feast: "Feast", lick: "Heal",
   reckless: "Risky hit", multihit: "Many hits", mark: "Mark", reflect: "Reflect", frostarmour: "Frost guard",
   soulswap: "Soul swap", backstab: "Backstab", brittle: "Brittle",
+  bloodthirst: "Strikes the next", lifeswap: "Life swap", sniff: "Find weakness", substitute: "Pass buffs on", copycat: "Copy buffs",
+  cull: "Kills feed it", focus: "More hits",
 };
 
 // Its ability (a few kinds read differently by what they do), or none for a core move's plain hit.

@@ -445,6 +445,41 @@ the user asked for them live to play-test.
   burst in fire, Soul Swap a ghostly drain then an aura on the user), to review in /lab/fx.
 - Tests: tests/codexMoves2026-12.test.ts.
 
+### The 2026-12-13 codex moves (✅ the user, 2026-12-13; decision 82)
+
+Seven more codexes: the user's names, styles, races, rarities and effects, and, from the tick chart
+(claude.ai/artifact/TePMUaa3yJW2wgKzyRHZFP), the learners and the power and energy; the rest of the numbers and the
+readings are Claude's draft ([codex-moves-2026-12-13-draft.md](../codex-moves-2026-12-13-draft.md)), built as drafted
+because the user left its questions open (🧪 to play-test). In `lib/creatures/codexMoves.ts`; how they play in
+lib/combat/battle.ts. Not simmed.
+
+- **Bloodthirst** (melee, Underkin, Rare; 35 power, 45 energy): if it knocks out the foe in front, the swing waits
+  (`BattleSide.thirst`) and lands on the replacement as it comes in (`sendInReplacement`), full strength, worked
+  out afresh against the newcomer's defences and races. It doesn't chain a third time; nothing follows a boss part, a
+  partner, a knockout by anything else, or a fight that's over.
+- **Life Swap** (utility, Divine, Rare; 40 energy): the two on the field trade HP % (20% against 90%: you go to 90%,
+  they to 20%; never below 1 HP). **Once a fight** per creature (`Skill.once`). A boss's life is out of reach
+  (energy spent, nothing happens). Not a status: a ward or Reflect doesn't stop it.
+- **Smell Weakness** (utility, Beast, Common; 20 energy): the target's lowest defence (melee, ranged or magic, as it
+  stands) is marked on its card (👃 and that style's weapon) for the rest of the fight, bench included. Information
+  only; the AI never needs it.
+- **Substitute** (utility, Humanoid, Common; 40 energy): a swap made with a move, with the swaps (before attacks; the
+  one coming in takes the foe's hit), to the teammate you pick (the Swap list, as Bounce). The newcomer takes on
+  `SUBSTITUTE_SHARE` (half) of each stat change the one leaving had: attack boosts (175% → 137.5%), Whiplash's
+  agility, Voltage Surge, Cull, haste, a weaken (60% → 80%), soak, slow, Frost Armour's guard; a cripple comes over as
+  a slow. A half step sits between ladder steps: the next buff or debuff climbs from the bottom. A ward keeps the
+  downs off. Sealed or alone: the energy's spent and no one comes in. Backstab strikes it as it goes.
+- **Copycat** (utility, Beast, Epic; 40 energy): goes first; each of the target's stat increases that beats its own
+  becomes its own till it swaps out (attack boosts at their ladder step, Whiplash's agility, Voltage Surge, a haste,
+  Cull's). Not the one-round guards (Frost Armour, Brace). Nothing to copy: energy spent.
+- **Cull** (melee, Underkin, Rare; 55 power, 50 energy, 3-round cooldown, the user): each knockout with it adds
+  `CULL_GAIN` (+50%) to its melee attack and agility, stacking with no cap (`cullOf`, engine.ts; Horn Rush gets it
+  once, through its agility), wiped on a swap or a Slap. Melee defence is untouched.
+- **Crystal Focus** (utility, Geo, Uncommon; 30 energy): till it swaps out, Barrage's 4th to 7th hits roll on
+  `FOCUS_ODDS` (75 / 55 / 30 / 15%, from 50 / 30 / 10 / 5: about 4.3 hits from 3.7) and Hail of Blades rolls 3–5 (from
+  2–5). Spirit Blade's swings are fixed and don't count. Learners: mostly those who can learn Barrage or Hail of Blades.
+- Attack effects: drafts from the approved set (`MOVE_FX`), to review in /lab/fx. Tests: tests/codexMoves2026-12-13.test.ts.
+
 ### Attack effects on screen (✅ the user, 2026-12-02)
 
 - Every move plays an effect in the fight: the user's approved map (`lib/fx/moveFx.ts` `MOVE_FX`, tested in

@@ -11,7 +11,7 @@ import { ARMOR_META, wornArmor } from "@/lib/items/armor";
 import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
 import type { Rarity } from "@/lib/items/budgets";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
-import { findCreatureTemplate, RACE_INFO, type CreatureTemplate, type Skill } from "@/lib/creatures/creatureData";
+import { findCreatureTemplate, RACE_INFO, type CombatClass, type CreatureTemplate, type Skill } from "@/lib/creatures/creatureData";
 import { creatureTypeLabel } from "@/lib/creatures/creatureType";
 import { fighterFor } from "@/lib/creatures/instance";
 import { combatSummary } from "@/lib/combat/loadout";
@@ -428,6 +428,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
   const [open, setOpen] = useState<"bag" | "swap" | "bounce" | "log" | "details" | "races" | null>(null);
+  const [picking, setPicking] = useState<string | null>(null); // the move whose teammate is being picked (Bounce, Substitute)
   const stageRef = useRef<HTMLDivElement | null>(null); // the stage, where the attack effects are drawn
   const toggle = (k: NonNullable<typeof open>) => setOpen((o) => (o === k ? null : k));
   useEscape(open ? () => setOpen(null) : null);
@@ -475,8 +476,9 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
     act(a);
   };
   const canSwap = swapTargets(you).length > 0 && !locked;
-  // Bounce: after its hit it swaps to the teammate you pick (from the Swap panel's list).
-  const bounce = me.skills.find((sk) => sk.effect?.kind === "bounce");
+  // Bounce (after its hit) and Substitute swap to the teammate you pick (from the Swap panel's list).
+  const picksTeammate = (sk: Skill) => sk.effect?.kind === "bounce" || sk.effect?.kind === "substitute";
+  const bounce = me.skills.find((sk) => sk.name === picking && picksTeammate(sk));
   const bounceTo = (i: number): BattleAction => ({ kind: "attack", skillName: bounce!.name, target: multi ? target : undefined, swapTo: i });
   const bagCount = bag.reduce((n, it) => n + it.count, 0);
   const cols = me.skills.length > 4 ? 3 : 2;
@@ -668,8 +670,8 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
                 <MoveButton key={sk.name} sk={sk} me={me} them={them} myAgil={myAgil} theirAgil={theirAgil} raceHint={!!match.raceHint}
                   glow={!playing && !!tip?.allow && tip.allow(sk)}
                   disabled={playing || !affordableSkills(me).includes(sk) || (locked && !!tip?.allow && !tip.allow(sk))}
-                  onClick={() => sk.effect?.kind === "bounce" && swapTargets(you).length > 1 ? toggle("bounce")
-                    : act({ kind: "attack", skillName: sk.name, target: multi ? target : undefined, ...(sk.effect?.kind === "bounce" && swapTargets(you).length === 1 ? { swapTo: swapTargets(you)[0] } : {}) })} />
+                  onClick={() => picksTeammate(sk) && swapTargets(you).length > 1 ? (setPicking(sk.name), setOpen((o) => (o === "bounce" && picking === sk.name ? null : "bounce")))
+                    : act({ kind: "attack", skillName: sk.name, target: multi ? target : undefined, ...(picksTeammate(sk) && swapTargets(you).length === 1 ? { swapTo: swapTargets(you)[0] } : {}) })} />
               ))}
             </div>
             <div className="dock-tabs">
@@ -771,6 +773,14 @@ function MoveButton({ sk, me, them, myAgil, theirAgil, raceHint, disabled, glow,
   if (fx?.kind === "soulswap") tags.push("trades soul stones till the fight ends");
   if (fx?.kind === "backstab") tags.push(`×${fx.mult} on one swapping out`);
   if (fx?.kind === "brittle") tags.push(`brittle: the next melee hit does +${pc(fx.bonus)}`);
+  // The 2026-12-13 codex moves.
+  if (fx?.kind === "bloodthirst") tags.push("a knockout: hits the next one as it comes in");
+  if (fx?.kind === "lifeswap") tags.push(me.used?.includes(sk.name) ? "used this fight" : `trade HP %: your ${pc(me.hp / me.maxHp)} for their ${pc(them.hp / them.maxHp)}`);
+  if (fx?.kind === "sniff") tags.push("shows their weakest defence");
+  if (fx?.kind === "substitute") tags.push(`swap · they take ${pc(fx.share)} of your stat changes`);
+  if (fx?.kind === "copycat") tags.push("goes first · copies their stat increases");
+  if (fx?.kind === "cull") tags.push(`a knockout: +${pc(fx.gain)} melee attack and agility`);
+  if (fx?.kind === "focus") tags.push(me.statuses.some((s) => s.id === "focus") ? "already focused" : "multi-hits land more hits");
   if (fx?.kind === "weaken") tags.push(fx.forceSwap ? `${pc(fx.forceSwap)}: they flee · else attacks −${pc(fx.loss)}` : `their ${fx.style ?? "attacks"} −${pc(fx.loss)} while out`);
   if (fx?.kind === "smoke") tags.push("strikes first, then swaps out");
   if (fx?.kind === "lifesteal") tags.push(`heals ${pc(fx.share)} of the damage`);
@@ -1092,19 +1102,21 @@ const stageWidth = (sprite: Sprite, creatureId: string, col = FIGHTER_W, shrink 
   return `${Math.min(100, ((fineWidth(sprite) * fit * shrink) / CW / col) * 100)}%`;
 };
 
+const SNIFF_GLYPH: Record<CombatClass, string> = { melee: "⚔️", ranged: "🏹", magic: "🔮" };
 // A fighter's floating label: level and name, its races, a small health bar
 // (yours shows HP, theirs a percentage only) and any statuses.
 export function FighterLabel({ f, side, mi }: { f: Combatant; side: SideKey; mi?: MemberInfo }) {
   const hpPct = Math.max(0, (f.hp / f.maxHp) * 100);
   // Venom (Rabid Bite) and poison share the poison icon, shown once.
   const has = (...ids: string[]) => f.statuses.some((s) => ids.includes(s.id));
+  const sniffed = f.statuses.find((s) => s.id === "sniffed");
   const marks: [boolean, React.ReactNode][] = [
     [has("cripple"), <Glyph key="cripple" icon="🐌" art="status_cripple" />], [has("haste"), <Glyph key="haste" icon="⚡" art="status_haste" />],
     [has("venom", "poison"), <Glyph key="poison" icon="☣️" art="status_poison" />], [has("mirage"), <Glyph key="mirage" icon="✨" art="status_mirage" />],
     [has("corpsify"), <Glyph key="corpse" icon="⚰️" art="status_corpse" />],
     [has("seal"), <Glyph key="seal" icon="⛓️" art="status_seal" />], // (fear stays hidden until it strikes)
     [has("soak"), <Glyph key="soak" icon="🫧" art="status_soak" />],
-    [f.statuses.some((s) => s.id === "boost"), <Glyph key="boost" icon="💪" art="status_boost" />],
+    [has("boost", "cull"), <Glyph key="boost" icon="💪" art="status_boost" />], // (Cull's kills too)
     [has("bleed"), <Glyph key="bleed" icon="🩸" art="status_bleed" />],
     [has("burn"), <Glyph key="burn" icon="♨️" art="status_burn" />], [has("curse"), <Glyph key="curse" icon="💀" art="status_curse" />],
     [has("weaken"), <Glyph key="weaken" icon="🔻" art="status_weaken" />],
@@ -1115,6 +1127,9 @@ export function FighterLabel({ f, side, mi }: { f: Combatant; side: SideKey; mi?
     [has("locked"), <Glyph key="locked" icon="⚔️" art="status_locked" />],
     [has("marked"), <Glyph key="marked" icon="🎯" art="status_marked" />], [has("brittle"), <Glyph key="brittle" icon="🧊" art="status_brittle" />],
     [has("frost"), <Glyph key="frost" icon="❄️" art="status_frost" />],
+    [has("focus"), <Glyph key="focus" icon="🔷" />],
+    // Smell Weakness: its weakest defence, for the rest of the fight (the nose, and that style's weapon).
+    [!!sniffed?.style, <span key="sniffed" title={`Weakest to ${sniffed?.style}`}>👃{SNIFF_GLYPH[sniffed?.style ?? "melee"]}</span>],
     // (Reflecting shows no status: the user, 2026-12-10, "one time effects need no status, just clear showing when it takes
     // effect", the white ↩ on the one it turns back on.)
   ];

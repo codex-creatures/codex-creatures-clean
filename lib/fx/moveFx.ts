@@ -54,6 +54,10 @@ export const MOVE_FX: Record<string, MoveFx> = {
   "Hail of Blades": m("slash", "holy"), Roar: m("scream"), "Ice Spike": m("stalactite", "frost"), Reflect: m("shimmer", "holy"),
   "Sun Blaze": m("burst", "fire", biggest), "Frost Armour": m("guard", "frost"), "Soul Swap": m("drain", "ghost", undefined, { fx: "aura", tint: "ghost", on: "self" }),
   Backstab: m("stab"), "Brittle Snap": m("crack", "frost"),
+  // The user's 2026-12-13 codexes (drafts from the approved effects, to review in /lab/fx).
+  Bloodthirst: m("bite", "blood"), "Life Swap": m("drain", "holy", undefined, { fx: "aura", tint: "holy", on: "self" }),
+  "Smell Weakness": m("hex", "nature", small), Substitute: m("poof", "own"), Copycat: m("shimmer", "plain"),
+  Cull: m("slash", "blood"), "Crystal Focus": m("aura", "frost"),
   // Codexes: melee.
   Claw: m("claw"), "Cursed Claw": m("claw", "ghost"), Haemorrhage: m("claw", "blood"),
   "Vampiric Bite": m("bite", "blood", undefined, { fx: "drain", tint: "blood", on: "target" }),

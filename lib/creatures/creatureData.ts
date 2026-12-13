@@ -111,7 +111,15 @@ export type MoveEffect =
   | { kind: "frostarmour"; guard: number; rounds: number; burst: number } // self: its defences are guard higher for rounds, then the armour shatters: a power-burst ranged Geo hit on the foe in front
   | { kind: "soulswap" }                                     // the two creatures on the field trade soul stones for the rest of the fight
   | { kind: "backstab"; mult: number }                       // mult× on a target swapping out this turn (it strikes before the swap); a plain hit otherwise
-  | { kind: "brittle"; bonus: number };                      // the target is brittle: the next melee hit on it does bonus more, and clears it
+  | { kind: "brittle"; bonus: number }                       // the target is brittle: the next melee hit on it does bonus more, and clears it
+  // The user's 2026-12-13 codex moves (docs/design/combat.md "The 2026-12-13 codex moves").
+  | { kind: "bloodthirst" }                                  // a hit; if it knocks the foe out, the same swing lands on the replacement as it comes in
+  | { kind: "lifeswap" }                                     // no hit: the two on the field trade HP % (once a fight; not with a boss)
+  | { kind: "sniff" }                                        // no hit: the foe's weakest defence is shown for the rest of the fight
+  | { kind: "substitute"; share: number }                    // a swap to the teammate you pick, who comes in with share of each stat change
+  | { kind: "copycat" }                                      // goes first: copies each of the foe's stat increases that beats its own
+  | { kind: "cull"; gain: number }                           // a hit; a knockout adds gain to its melee attack and agility (stacking) till it swaps out
+  | { kind: "focus" };                                       // self: its multi-hit moves land more hits till it swaps out
 
 export type Skill = {
   name: string;
@@ -123,7 +131,8 @@ export type Skill = {
   desc?: string;
   self?: boolean;    // a utility move used on yourself: no target, no damage
   cooldown?: number; // rounds before it can be used again
-  race?: Race;       // a race move: its race (only that race can learn it, from a codex, unless learnRaces says otherwise)
+  once?: boolean;    // usable once a fight by each creature (Life Swap)
+  race?: Race;      // a race move: its race (only that race can learn it, from a codex, unless learnRaces says otherwise)
   asRace?: Race;     // a core move (no race of its own): the race it lands as, its creature's main race
   learnRaces?: Race[]; // a race move several races can learn (Rabid Bite)
   learners?: string[]; // a special or race move only these species can learn (missing: anyone, unless learnStyles; a race move: its race)

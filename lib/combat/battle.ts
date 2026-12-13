@@ -27,7 +27,7 @@
 
 import {
   combatRules,
-  calcDamage, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS,
+  calcDamage, cullOf, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS, DEFENCE_STAT,
   MAX_ENERGY, ENERGY_REGEN, PRECISE_CHANCE, PRECISE_IGNORE,
   type Fighter,
   type CombatItem,
@@ -186,10 +186,22 @@ export const WARD_BLOCKS = ["cripple", "venom", "poison", "bleed", "seal", "weak
 // - Backstab: used as the foe swaps out, it strikes the one leaving before it goes, mult× (backstabBeforeSwap);
 //   also mult× on one bouncing out that it beats to the blow. A plain hit otherwise.
 // - Brittle Snap ("brittle"): the next melee hit on it does gain more and clears it; it stays on the bench.
-const multiHits = (fx: { min: number; max: number; odds?: number[] }) => {
-  if (!fx.odds) return roll(fx.min, fx.max);
+// The 2026-12-13 codex moves (lib/creatures/codexMoves.ts):
+// - Bloodthirst: a knockout leaves the swing waiting (BattleSide.thirst); it lands on the replacement as it
+//   comes in (sendInReplacement), worked out afresh against it. It doesn't chain on.
+// - Life Swap: the two on the field trade HP % (once a fight, Skill.once; never with a boss).
+// - Smell Weakness ("sniffed": style = the foe's lowest defence, shown on its card for the rest of the fight).
+// - Substitute: a swap (with the swaps, before attacks) to the teammate picked, who comes in with share of each
+//   stat change the one leaving had (carryChanges).
+// - Copycat (goes first): each of the foe's stat increases that beats its own is now its own too.
+// - Cull ("cull", engine.ts cullOf): a knockout adds gain to its melee attack and agility, stacking, till it swaps out.
+// - Crystal Focus ("focus"): its multi-hits roll with FOCUS_ODDS (odds moves) or one more at the least (even moves).
+export const FOCUS_ODDS = [0.75, 0.55, 0.3, 0.15];
+const multiHits = (fx: { min: number; max: number; odds?: number[] }, focused = false) => {
+  if (!fx.odds) return roll(Math.min(fx.max, fx.min + (focused ? 1 : 0)), fx.max);
+  const odds = focused ? FOCUS_ODDS : fx.odds;
   let n = fx.min;
-  for (const p of fx.odds) { if (n >= fx.max || Math.random() >= p) break; n++; }
+  for (const p of odds) { if (n >= fx.max || Math.random() >= p) break; n++; }
   return n;
 };
 export const isWarded = (f: Combatant) => f.statuses.some((s) => s.id === "ward");
@@ -347,7 +359,8 @@ export type StatusEffect = { id: string; rounds: number; loss?: number; gain?: n
 // cooldowns: move name → rounds until it can be used again.
 // setUsed: its armour set's once-a-fight mechanic has been used.
 // stumbles: how often it has stumbled in this cripple (stumbleChance; cleared when the cripple ends).
-export type Combatant = Fighter & { statuses: StatusEffect[]; streak?: Streak; hidden?: boolean; cooldowns?: Record<string, number>; setUsed?: boolean; stumbles?: number };
+// used: its once-a-fight moves it has used (Life Swap).
+export type Combatant = Fighter & { statuses: StatusEffect[]; streak?: Streak; hidden?: boolean; cooldowns?: Record<string, number>; setUsed?: boolean; stumbles?: number; used?: string[] };
 
 export type BattleSide = {
   key: SideKey;
@@ -361,6 +374,7 @@ export type BattleSide = {
   blessing?: { round: number; heal: number; by: string }; // Healing Blessing: heals whoever is on the field in that round
   ground?: GroundEffect[]; // lying under this side's field (a blood pool)
   arrived?: number;        // (old saved fights) sent in between rounds: the ground greets it as the next round starts
+  thirst?: { by: number; move: string }; // a Bloodthirst felled this side's creature: the foe's `by` strikes the replacement as it comes in
 };
 
 export type BattleEvent =
@@ -475,7 +489,7 @@ export function turnAgility(f: Combatant, action: BattleAction): number {
 export function affordableSkills(f: Combatant): Skill[] {
   const wound = f.statuses.find((s) => s.id === "charged" || s.id === "locked");
   if (wound) return f.skills.filter((s) => s.name === wound.move);
-  return f.skills.filter((s) => s.energyCost <= f.energy && (f.cooldowns?.[s.name] ?? 0) <= 0);
+  return f.skills.filter((s) => s.energyCost <= f.energy && (f.cooldowns?.[s.name] ?? 0) <= 0 && !(s.once && f.used?.includes(s.name)));
 }
 
 // Bench creatures this side could swap to (none while its creature is sealed).
@@ -529,28 +543,47 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     if (i !== undefined && i === s.active) groundOnEntry(state, k, i);
   }
 
-  // 1. Swaps resolve first. But a Backstab sees the foe turn to go, and strikes it before it does (then it has acted).
+  // (A Bloodthirst waiting from last round's knockout, its replacement never came: it's gone.)
+  for (const k of ["A", "B"] as SideKey[]) state.sides[k].thirst = undefined;
+
+  // 1. Swaps resolve first (a Substitute is one). But a Backstab sees the foe turn to go, and strikes it before it does (then it has acted).
+  const subs = Object.fromEntries((["A", "B"] as SideKey[]).map((k) => [k, substituteOf(state, k, actions[k])])) as Record<SideKey, Skill | undefined>;
   const struckFirst = new Set<SideKey>();
   for (const k of ["A", "B"] as SideKey[]) {
     const a = actions[k], foeKey = other(k);
-    if (a.kind !== "attack" || actions[foeKey].kind !== "swap" || state.sides[k].boss || state.sides[foeKey].boss) continue;
+    if (a.kind !== "attack" || (actions[foeKey].kind !== "swap" && !subs[foeKey]) || state.sides[k].boss || state.sides[foeKey].boss) continue;
     if (backstabBeforeSwap(state, k, a.skillName)) struckFirst.add(k);
   }
   const cameIn: SideKey[] = []; // (a Haunting Presence strikes once both sides have swapped)
   for (const k of ["A", "B"] as SideKey[]) {
-    const a = actions[k];
-    if (a.kind !== "swap" || state.sides[k].boss) continue;
+    const a = actions[k], sub = subs[k];
+    if ((a.kind !== "swap" && !sub) || state.sides[k].boss) continue;
     const s = state.sides[k];
     const leaving = activeOf(s);
     if (leaving.hp <= 0) continue; // the ground knocked it out as the round began: it's replaced instead
     const leavingIdx = s.active;
+    let to = a.kind === "swap" ? a.to : -1;
+    let carried: StatChanges | undefined;
+    if (sub && a.kind === "attack") {
+      // Substitute: paid as a move, then a swap to the teammate picked (or the best matchup), who takes on part of its stat changes.
+      leaving.energy = gainEnergy(leaving.energy - sub.energyCost, ENERGY_REGEN);
+      leaving.streak = undefined;
+      if (sub.cooldown) leaving.cooldowns = { ...leaving.cooldowns, [sub.name]: sub.cooldown + 1 };
+      const pick = a.swapTo !== undefined && swapTargets(s).includes(a.swapTo) ? a.swapTo : smokeSwapTo(state, k);
+      state.log.push({ type: "effect", side: k, index: leavingIdx, name: leaving.name, text: pick === undefined ? `uses ${sub.name}, but no one can take its place` : `uses ${sub.name}`,
+        hp: leaving.hp, statuses: leaving.statuses.map((x) => ({ ...x })), kind: "self" });
+      if (pick === undefined) continue;
+      to = pick;
+      carried = changesOf(leaving);
+    }
     const restored = Math.max(0, Math.round((MAX_ENERGY - leaving.energy) * SWAP_ENERGY_RESTORE));
     leaving.energy = gainEnergy(leaving.energy, restored);
-    changeActive(state, k, a.to);
+    changeActive(state, k, to);
     s.swaps++;
     s.lastSwapRound = state.round;
-    state.log.push({ type: "swap", side: k, from: leaving.name, to: activeOf(s).name, toIndex: a.to, energyRestored: restored });
-    groundOnEntry(state, k, a.to); // into a blood pool?
+    state.log.push({ type: "swap", side: k, from: leaving.name, to: activeOf(s).name, toIndex: to, energyRestored: restored });
+    if (carried && sub?.effect?.kind === "substitute") carryChanges(state, k, to, carried, sub.effect.share, leaving.name);
+    groundOnEntry(state, k, to); // into a blood pool?
     cameIn.push(k);
     // Revitalise: swapping out restores some HP.
     if (hasStone(leaving, "revitalise") && leaving.hp > 0 && leaving.hp < leaving.maxHp) {
@@ -601,7 +634,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
   for (const k of ["A", "B"] as SideKey[]) {
     const s = state.sides[k];
     if (s.boss) turns.push(...bossActions(state, k).map((t) => ({ key: k, ...t })));
-    else if (actions[k].kind !== "swap" && actions[k].kind !== "item" && actions[k].kind !== "weapon" && !struckFirst.has(k)) turns.push({ key: k, index: s.active, action: actions[k] });
+    else if (actions[k].kind !== "swap" && actions[k].kind !== "item" && actions[k].kind !== "weapon" && !struckFirst.has(k) && !subs[k]) turns.push({ key: k, index: s.active, action: actions[k] });
     if (!s.boss && s.partner != null && s.team[s.partner].hp > 0) turns.push({ key: k, index: s.partner, action: partnerAction(state, k) });
   }
   // A Trickster's utility move goes first of all; then a pounce (and a
@@ -666,6 +699,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       continue;
     }
     if (skill.cooldown) actor.cooldowns = { ...actor.cooldowns, [skill.name]: skill.cooldown + 1 }; // +1: ticks at the end of this round
+    if (skill.once) actor.used = [...(actor.used ?? []), skill.name];
 
     // Utility moves used on yourself.
     if (skill.self) {
@@ -745,6 +779,11 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         actor.statuses = [...actor.statuses.filter((s) => s.id !== "frost"), { id: "frost", rounds: fx.rounds, gain: fx.guard, dmg: fx.burst, move: skill.name }];
         text += ` — defences +${Math.round(fx.guard * 100)}% for ${fx.rounds} rounds, then the armour shatters on the foe`;
       }
+      // Crystal Focus: its multi-hits land more hits till it leaves the field (casting it again doesn't stack).
+      if (fx?.kind === "focus") {
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "focus"), { id: "focus", rounds: SOAK_ROUNDS }];
+        text += " — its flurries land more hits while it stays on the field";
+      }
       const bossMove = state.sides[key].boss ? bossSelfMove(state, key, skill.name) : undefined; // the Hydra's breath
       text += bossMove?.text ?? "";
       state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "self" });
@@ -775,7 +814,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
     const chosen = action.target !== undefined && standing.includes(action.target) ? action.target : standing[0];
     if (chosen === undefined) continue;
     // (A multi-hit: the same target that many times over, each its own hit.)
-    const swings = fx?.kind === "multihit" ? multiHits(fx) : 1;
+    const swings = fx?.kind === "multihit" ? multiHits(fx, actor.statuses.some((s) => s.id === "focus")) : 1;
     const targets = (fx?.kind === "barrage" ? standing : [chosen]).flatMap((t) => Array<number>(swings).fill(t));
     // Backstab on one bouncing out: if it hasn't gone yet, the blow lands as it turns (a chosen swap is struck before the swap, above).
     const foeAct = actions[foeKey];
@@ -991,6 +1030,29 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
             const name = (k?: SoulStoneKey) => (k ? SOUL_STONES[k].name : "nothing");
             state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `trades soul stones with ${target.name}: gives ${name(mine)}, takes ${name(actor.soulStone)}`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
           }
+          // Life Swap: the two trade HP % (a boss's life is out of reach).
+          if (fx?.kind === "lifeswap") {
+            if (foe.boss) state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `can't trade life with ${target.name}`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
+            else {
+              const mine = actor.hp / actor.maxHp, theirs = target.hp / target.maxHp;
+              actor.hp = Math.max(1, Math.round(theirs * actor.maxHp));
+              target.hp = Math.max(1, Math.round(mine * target.maxHp));
+              hit.targetHpAfter = target.hp;
+              state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `trades life with ${target.name}: ${Math.round(mine * 100)}% for ${Math.round(theirs * 100)}%`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal" });
+              state.log.push({ type: "effect", side: foeKey, index: targetIdx, name: target.name, text: `is left on ${Math.round(mine * 100)}% of its life`, hp: target.hp, statuses: target.statuses.map((s) => ({ ...s })), kind: "ability" });
+            }
+          }
+          // Smell Weakness: its lowest defence is marked for the rest of the fight (bench too).
+          if (fx?.kind === "sniff") {
+            const st = effectiveStats(target), weakest = (["melee", "ranged", "magic"] as CombatClass[]).reduce((a, b) => (st[DEFENCE_STAT[b]] < st[DEFENCE_STAT[a]] ? b : a));
+            target.statuses = [...target.statuses.filter((s) => s.id !== "sniffed"), { id: "sniffed", rounds: SOAK_ROUNDS, style: weakest }];
+            changed.push(`WEAKEST TO ${weakest.toUpperCase()}`);
+          }
+          // Copycat: each of their stat increases that beats its own becomes its own.
+          if (fx?.kind === "copycat") {
+            const took = copyIncreases(actor, target);
+            state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: took.length ? `copies ${target.name}'s ${took.join(", ")}` : `finds nothing on ${target.name} to copy`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
+          }
           if (fx?.kind === "bleed" && !cannotBleed(target) && Math.random() < fx.chance) {
             target.statuses = [...target.statuses.filter((s) => s.id !== "bleed" && s.id !== "burn"), { id: "bleed", rounds: SOAK_ROUNDS, dmg: Math.max(1, Math.round(target.maxHp * fx.tick)) }];
             changed.push("BLEEDING");
@@ -1010,7 +1072,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           }
           if (fx?.kind === "slap" && Math.random() < fx.chance) {
             target.boost = undefined; target.defenceCut = undefined; target.agilityUp = undefined; target.surge = undefined;
-            target.statuses = target.statuses.filter((s) => !["soak", "boost", "weaken", "haste", "slow"].includes(s.id));
+            target.statuses = target.statuses.filter((s) => !["soak", "boost", "weaken", "haste", "slow", "cull"].includes(s.id));
             changed.push("SLAPPED CLEAN");
           }
         }
@@ -1126,6 +1188,14 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `feasts on ${target.name} (+${healed} HP)`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed });
         }
       }
+      // Cull: a knockout adds to its melee attack and agility, kill on kill, till it swaps out.
+      if (fx?.kind === "cull" && !missed && target.hp <= 0 && actor.hp > 0) {
+        const gain = cullOf(actor) + fx.gain;
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "cull"), { id: "cull", rounds: SOAK_ROUNDS, gain }];
+        state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is spurred on by the kill: +${Math.round(gain * 100)}% melee attack and agility`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
+      }
+      // Bloodthirst: a knockout of the one in front leaves the swing waiting for whoever replaces it (sendInReplacement).
+      if (fx?.kind === "bloodthirst" && !missed && target.hp <= 0 && actor.hp > 0 && !foe.boss && targetIdx === foe.active) foe.thirst = { by: actorIdx, move: skill.name };
 
       // Nullify: some of a magic hit bounces back at the attacker.
       if (!missed && damage > 0 && skill.type === "magic" && hasSet(target, "arcane_nullifier") && actor.hp > 0) {
@@ -1318,6 +1388,77 @@ function backstabBeforeSwap(state: BattleState, key: SideKey, skillName: string)
   if (target.hp <= 0) knockedOut(state, foeKey, targetIdx);
   return true;
 }
+// Substitute: the move side `key` is swapping with this round, if that's what it chose.
+function substituteOf(state: BattleState, key: SideKey, a: BattleAction): Skill | undefined {
+  if (a.kind !== "attack" || state.sides[key].boss) return undefined;
+  const sk = activeOf(state.sides[key])?.skills.find((s) => s.name === a.skillName);
+  return sk?.effect?.kind === "substitute" ? sk : undefined;
+}
+// A creature's stat changes, up or down (what the ladder rules wipe on a swap), for Substitute to pass on.
+type StatChanges = { boost: Partial<Record<CombatClass, number>>; agilityUp?: number; surge?: number; defenceCut?: number; statuses: StatusEffect[] };
+const STAT_CHANGE_IDS = ["boost", "weaken", "soak", "haste", "slow", "cripple", "frost", "cull"];
+const DOWNS = ["weaken", "soak", "slow", "cripple"];
+const changesOf = (f: Combatant): StatChanges => ({ boost: { ...f.boost }, agilityUp: f.agilityUp, surge: f.surge, defenceCut: f.defenceCut,
+  statuses: f.statuses.filter((s) => STAT_CHANGE_IDS.includes(s.id)).map((s) => ({ ...s })) });
+// Creature `index` of side `key` comes in with share of each change (150% melee → 125%; a 60% weaken → 80%). A half step
+// sits between the ladder's steps: the next buff or debuff climbs from the bottom (stacks 0). A ward keeps the downs off;
+// a cripple comes over as a slow (no stumbling).
+function carryChanges(state: BattleState, key: SideKey, index: number, c: StatChanges, share: number, from: string) {
+  const f = state.sides[key].team[index];
+  if (!f || f.hp <= 0) return;
+  const warded = isWarded(f);
+  const part = (x: number) => x * share;
+  let any = false;
+  for (const [style, g] of Object.entries(c.boost) as [CombatClass, number][]) if (g) { f.boost = { ...f.boost, [style]: Math.max(f.boost?.[style] ?? 0, part(g)) }; any = true; }
+  if (c.agilityUp) { f.agilityUp = Math.max(f.agilityUp ?? 0, part(c.agilityUp)); any = true; }
+  if (c.surge) { f.surge = Math.max(f.surge ?? 0, part(c.surge)); any = true; }
+  if (c.defenceCut && !warded) { f.defenceCut = part(c.defenceCut); any = true; }
+  for (const st of c.statuses) {
+    if (warded && DOWNS.includes(st.id)) continue;
+    const next: StatusEffect = st.id === "cripple" ? { id: "slow", rounds: st.rounds, loss: part(st.loss ?? CRIPPLE_AGILITY_LOSS) }
+      : { ...st, ...(st.gain !== undefined ? { gain: part(st.gain) } : {}), ...(st.loss !== undefined ? { loss: part(st.loss) } : {}), ...(st.dmg !== undefined ? { dmg: Math.max(1, Math.round(part(st.dmg))) } : {}), ...(st.stacks !== undefined ? { stacks: 0 } : {}) };
+    f.statuses = [...f.statuses.filter((s) => !(s.id === next.id && s.style === next.style)), next];
+    any = true;
+  }
+  if (any) state.log.push({ type: "effect", side: key, index, name: f.name, text: `takes on ${Math.round(share * 100)}% of ${from}'s stat changes`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "ability" });
+}
+// Copycat: `me` takes each of `them`'s stat increases that beats its own (attack boosts at their step, Whiplash's agility,
+// Voltage Surge, a haste, Cull's). Not the one-round guards (Frost Armour, Brace). Returns what it took, for the log.
+function copyIncreases(me: Combatant, them: Combatant): string[] {
+  const took: string[] = [];
+  for (const st of them.statuses.filter((s) => s.id === "boost" && s.style)) {
+    const g = them.boost?.[st.style!] ?? st.gain ?? 0;
+    if (g <= (me.boost?.[st.style!] ?? 0)) continue;
+    me.boost = { ...me.boost, [st.style!]: g };
+    me.statuses = [...me.statuses.filter((s) => !(s.id === "boost" && s.style === st.style)), { ...st, gain: g, rounds: SOAK_ROUNDS }];
+    took.push(`+${Math.round(g * 100)}% ${st.style} attack`);
+  }
+  if ((them.agilityUp ?? 0) > (me.agilityUp ?? 0)) { me.agilityUp = them.agilityUp; took.push(`+${Math.round(them.agilityUp! * 100)}% agility`); }
+  if ((them.surge ?? 0) > (me.surge ?? 0)) { me.surge = them.surge; took.push(`+${Math.round(them.surge! * 100)}% magic damage`); }
+  const haste = them.statuses.find((s) => s.id === "haste");
+  if (haste && (haste.gain ?? 0) > (me.statuses.find((s) => s.id === "haste")?.gain ?? 0)) { me.statuses = [...me.statuses.filter((s) => s.id !== "haste"), { ...haste }]; took.push("haste"); }
+  if (cullOf(them) > cullOf(me)) {
+    me.statuses = [...me.statuses.filter((s) => s.id !== "cull"), { id: "cull", rounds: SOAK_ROUNDS, gain: cullOf(them) }];
+    took.push(`+${Math.round(cullOf(them) * 100)}% melee attack and agility`);
+  }
+  return took;
+}
+// Bloodthirst: side `key`'s replacement `index` has just come in after one of the foe's Bloodthirsts felled the last:
+// the same swing lands on it, worked out afresh against it (a plain hit: it doesn't chain on).
+function bloodthirstOnEntry(state: BattleState, key: SideKey, index: number) {
+  const s = state.sides[key], thirst = s.thirst;
+  s.thirst = undefined;
+  if (!thirst) return;
+  const actor = state.sides[other(key)].team[thirst.by], f = s.team[index];
+  const skill = actor?.skills.find((sk) => sk.name === thirst.move);
+  if (!actor || !skill || actor.hp <= 0 || !f || f.hp <= 0 || f.hidden) return;
+  let damage = Math.min(f.hp, Math.max(1, calcDamage(skill, actor, f, false, PRECISE_IGNORE, rollDamage()).damage));
+  if (actor.gentle && damage >= f.hp) damage = Math.max(0, f.hp - 1);
+  if (damage <= 0) return;
+  f.hp -= damage;
+  state.log.push({ type: "effect", side: key, index, name: f.name, text: `is struck as it comes in: ${actor.name}'s ${skill.name} (${damage} damage)`, hp: f.hp, statuses: f.statuses.map((x) => ({ ...x })), kind: "burst", damage });
+  if (f.hp <= 0) knockedOut(state, key, index);
+}
 function cleanse(state: BattleState, key: SideKey, index: number) {
   const f = state.sides[key].team[index];
   const share = f.enchant?.cleansing ?? 0;
@@ -1338,7 +1479,7 @@ export function turnPriority(f: Combatant, a: BattleAction): number {
   if (sk && isUtilityMove(sk) && hasStone(f, "trickster")) return 2;
   const k = sk?.effect?.kind;
   if (k === "implode") return -1; // Implode goes last
-  return k === "pounce" || k === "quick" || k === "brace" || k === "smoke" || k === "ambush" || k === "reflect" || quickscaleTurn(f, a) ? 1 : 0;
+  return k === "pounce" || k === "quick" || k === "brace" || k === "smoke" || k === "ambush" || k === "reflect" || k === "copycat" || quickscaleTurn(f, a) ? 1 : 0;
 }
 // A Quickscale set's first attack of the fight.
 const quickscaleTurn = (f: Combatant, a: BattleAction) => a.kind === "attack" && hasSet(f, "dragonscale_tunic") && !f.setUsed;
@@ -1445,7 +1586,7 @@ export function changeActive(state: BattleState, key: SideKey, index: number) {
   leaving.streak = undefined;
   leaving.defenceCut = undefined;
   leaving.boost = undefined;
-  leaving.statuses = leaving.statuses.filter((st) => !["soak", "boost", "bleed", "weaken", "charged", "locked", "marked", "frost", "reflect"].includes(st.id));
+  leaving.statuses = leaving.statuses.filter((st) => !["soak", "boost", "bleed", "weaken", "charged", "locked", "marked", "frost", "reflect", "focus", "cull"].includes(st.id));
   // (The ladder rules: every stat change goes with it, its speed's too: haste, slow, cripple, Whiplash, and guards.)
   if (combatRules().ladders) {
     leaving.agilityUp = undefined;
@@ -1467,6 +1608,7 @@ export function sendInReplacement(state: BattleState, key: SideKey, index: numbe
   // Whatever lies there greets it at once, as it does a swap (the user, 2026-11-20; it waited for the next round):
   // caltrops and a blood pool hit now; a cloud's poison is breathed in now and does its harm round by round.
   groundOnEntry(state, key, index);
+  bloodthirstOnEntry(state, key, index);
   // Knocked out stepping in: the fight may be over, or it needs another.
   if (activeOf(s).hp <= 0) {
     checkWinner(state);

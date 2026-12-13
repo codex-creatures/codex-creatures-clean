@@ -29,6 +29,9 @@ export const HUNTERS_MARK = { bonus: 0.25, rounds: 5, bossRounds: 3 };
 export const FROST_ARMOUR = { guard: 0.5, rounds: 2, burst: 10 }; // defences up by guard for rounds; then a power-burst ranged hit
 export const BACKSTAB_MULT = 3; // (2.5 till 2026-12-12: the user's Big moves)
 export const BRITTLE_BONUS = 0.5;
+// The 2026-12-13 moves' numbers (🧪 Claude's draft; see docs/design/combat.md "The 2026-12-13 codex moves").
+export const SUBSTITUTE_SHARE = 0.5; // the share of each stat change the one coming in takes on
+export const CULL_GAIN = 0.5;        // melee attack and agility added a knockout
 type Extra = Partial<Skill>;
 
 // A move that lands as its own race (asRace), and is that race's codex (race).
@@ -239,4 +242,28 @@ export const CODEX_MOVES_2026: Skill[] = [
   move("Brittle Snap", "magic", "geo", 40, 40, "uncommon", { kind: "brittle", bonus: BRITTLE_BONUS },
     ["crystal_golem", "crystalback", "dire_wolf", "dust_sprite", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "gloom_gnome", "hexed_puppet", "ironhide", "labyrinth_sprite", "rust_beetle", "sylvaran", "the_watcher", "thunderhead", "mazziki"],
     "The target turns brittle: the next melee hit on it does +50%, and clears it."),
+  // The user's 2026-12-13 codex moves (docs/codex-moves-2026-12-13-draft.md): names, styles, races, rarities, what
+  // they do, the learners and the power and energy the user's (the tick chart claude.ai/artifact/TePMUaa3yJW2wgKzyRHZFP;
+  // Cull's 3-round cooldown); the rest of the numbers Claude's draft (🧪).
+  move("Bloodthirst", "melee", "underkin", 35, 45, "rare", { kind: "bloodthirst" },
+    ["cave_bat", "cinder_husk", "deep_angler", "dire_wolf", "glob", "gravewarden", "grub_keeper", "gutsnout", "hollow_matriarch", "leafblade_scout", "mole_hag", "moss_wolf", "pale_rider", "plague_rat", "shambler", "skinwing", "storm_phoenix", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "If it knocks the foe out, the same swing hits the next one as it comes in."),
+  utility("Life Swap", "divine", 40, "rare", { kind: "lifeswap" },
+    ["dreadpox", "flame_imp", "flicker_wisp", "gleamling", "hexed_puppet", "labyrinth_sprite", "mazziki", "mole_hag", "mr_shadows", "pale_rider", "swamp_witch", "the_watcher", "tribal_marksman"],
+    "Trades HP % with the target. Once a fight; not with a boss.", { once: true }),
+  utility("Smell Weakness", "beast", 20, "common", { kind: "sniff" },
+    ["amber_wasp", "aurelius", "bellow_toad", "cave_bat", "cinder_husk", "crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dreadpox", "dust_sprite", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "glob", "gloom_gnome", "gravewarden", "grub_keeper", "gutsnout", "hexed_puppet", "hollow_matriarch", "ironhide", "labyrinth_sprite", "leafblade_scout", "mazziki", "mole_hag", "moss_wolf", "mr_shadows", "pale_rider", "plague_rat", "rattlebones", "rotgut_fly", "rust_beetle", "shambler", "skinwing", "swamp_witch", "sylvaran", "the_watcher", "thicket_archer", "thunderhead", "tribal_marksman", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "Sniffs out which of the target's three defences is lowest, for the rest of the fight."),
+  utility("Substitute", "humanoid", 40, "common", { kind: "substitute", share: SUBSTITUTE_SHARE },
+    ["crystalback", "dreadpox", "glob", "gravewarden", "gutsnout", "hexed_puppet", "ironhide", "mazziki", "mole_hag", "plague_rat", "rattlebones", "rust_beetle", "tunnel_wyrm"],
+    "Swaps to a teammate you pick, who comes in with half of each stat change it had (150% → 125%).", { self: true }),
+  utility("Copycat", "beast", 40, "epic", { kind: "copycat" },
+    ["amber_wasp", "aurelius", "bellow_toad", "cave_bat", "cinder_husk", "crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dreadpox", "dust_sprite", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "glob", "gloom_gnome", "gravewarden", "grub_keeper", "gutsnout", "hexed_puppet", "hollow_matriarch", "ironhide", "labyrinth_sprite", "leafblade_scout", "mazziki", "mole_hag", "moss_wolf", "mr_shadows", "pale_rider", "plague_rat", "rattlebones", "rotgut_fly", "rust_beetle", "shambler", "skinwing", "storm_phoenix", "swamp_witch", "sylvaran", "the_watcher", "thicket_archer", "thunderhead", "tribal_marksman", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "Goes first. Copies each of the target's stat increases that beats its own, till it swaps out."),
+  move("Cull", "melee", "underkin", 55, 50, "rare", { kind: "cull", gain: CULL_GAIN },
+    ["cave_bat", "cinder_husk", "deep_angler", "dire_wolf", "dreadpox", "flame_imp", "gloom_gnome", "gravewarden", "grub_keeper", "hollow_matriarch", "leafblade_scout", "mole_hag", "pale_rider", "rattlebones", "storm_phoenix", "sylvaran", "the_watcher", "tribal_marksman", "troglodyte_brute", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "A knockout: +50% melee attack and agility, kill on kill, till it swaps out. 3-round cooldown.", { cooldown: 3 }),
+  utility("Crystal Focus", "geo", 30, "uncommon", { kind: "focus" },
+    ["amber_wasp", "aurelius", "cave_bat", "cinder_husk", "crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dust_sprite", "flame_imp", "gravewarden", "gutsnout", "hexed_puppet", "hollow_matriarch", "ironhide", "labyrinth_sprite", "leafblade_scout", "moss_wolf", "pale_rider", "rattlebones", "rotgut_fly", "shambler", "skinwing", "storm_phoenix", "sylvaran", "the_watcher", "thicket_archer", "thunderhead", "tribal_marksman", "troglodyte_brute", "veilstalker"],
+    "Its multi-hit moves land more hits till it swaps out.", { self: true }),
 ];

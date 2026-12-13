@@ -98,6 +98,8 @@ export const weakenOf = (f: Fighter, style: CombatClass) =>
   Math.max(0, ...statusesOf(f).filter((s) => s.id === "weaken" && (!s.style || s.style === style)).map((s) => s.loss ?? 0));
 // How much its defences are raised (Frost Armour's "frost": gain = the share added), all three styles.
 export const guardOf = (f: Fighter) => Math.max(0, ...statusesOf(f).filter((s) => s.id === "frost").map((s) => s.gain ?? 0));
+// How much Cull's knockouts have added to its melee attack and agility ("cull": gain = the share added, till it swaps out).
+export const cullOf = (f: Fighter) => statusesOf(f).find((s) => s.id === "cull")?.gain ?? 0;
 // A cripple's agility loss when its move doesn't give one (re-exported by battle.ts, where cripples are dealt).
 export const CRIPPLE_AGILITY_LOSS = 0.5;
 // Its agility with the slowing statuses counted: a cripple, and Leg Sweep's slow (they multiply). A haste only
@@ -186,15 +188,15 @@ export const ATTACK_STAT: Record<CombatClass, "atk" | "rng" | "mag"> = { melee: 
 export const DEFENCE_STAT: Record<CombatClass, "mdef" | "rdef" | "magdef"> = { melee: "mdef", ranged: "rdef", magic: "magdef" };
 
 export function effectiveAgil(f: Fighter): number {
-  return withProf(f.weapon.agil + f.armor.agil, f.proficiency.agil) * (1 + (f.agilityUp ?? 0));
+  return withProf(f.weapon.agil + f.armor.agil, f.proficiency.agil) * (1 + (f.agilityUp ?? 0)) * (1 + cullOf(f));
 }
 
 export function effectiveStats(f: Fighter) {
   return {
-    atk:    withProf(f.weapon.atk,  f.proficiency.atk) * (1 + (f.boost?.melee ?? 0)),
+    atk:    withProf(f.weapon.atk,  f.proficiency.atk) * (1 + (f.boost?.melee ?? 0)) * (1 + cullOf(f)),
     rng:    withProf(f.weapon.rng,  f.proficiency.rng) * (1 + (f.boost?.ranged ?? 0)),
     mag:    withProf(f.weapon.mag ?? 0, f.proficiency.mag) * (1 + (f.boost?.magic ?? 0)),
-    agil:   withProf(f.weapon.agil + f.armor.agil, f.proficiency.agil) * (1 + (f.agilityUp ?? 0)),
+    agil:   effectiveAgil(f),
     mdef:   withProf(f.armor.mdef,  f.proficiency.mdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
     rdef:   withProf(f.armor.rdef,  f.proficiency.rdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
     magdef: withProf(f.armor.magdef ?? 0, f.proficiency.magdef) * (1 - (f.defenceCut ?? 0)) * (1 + guardOf(f)),
@@ -235,7 +237,7 @@ export function calcDamage(
   const atkKey = ATTACK_STAT[moveType], defKey = DEFENCE_STAT[moveType];
   // (Horn Rush swings with a share of its agility in place of its attack: the user, 2026-11-26.)
   const swing = skill.effect?.kind === "agilstrike" ? slowedAgil(attacker) * skill.effect.share : withProf(attacker.weapon[atkKey] ?? 0, attacker.proficiency[atkKey]);
-  const effectiveAtk = swing * (1 + (attacker.boost?.[moveType] ?? 0)) * (1 - weakenOf(attacker, moveType));
+  const effectiveAtk = swing * (1 + (attacker.boost?.[moveType] ?? 0)) * (1 - weakenOf(attacker, moveType)) * (moveType === "melee" && skill.effect?.kind !== "agilstrike" ? 1 + cullOf(attacker) : 1); // (Cull: Horn Rush has it already, in its agility)
   const affinity     = typed && attacker.weapon.affinity && attacker.weapon.affinity === skill.dmgType ? 1 + AFFINITY_BONUS : 1;
   const raw          = (rules.powerModel === "multiply" ? (skill.damage * Math.max(BARE_SWING, effectiveAtk)) / SWING_UNIT : skill.damage + effectiveAtk) * roll;
 
