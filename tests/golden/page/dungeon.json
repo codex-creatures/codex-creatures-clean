@@ -873,7 +873,7 @@
   },
   {
    "step": "room 5: opened what's here",
-   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: ImpaleTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 551,
     "creatures": [
@@ -914,12 +914,12 @@
       "Lesser Potion"
      ]
     },
-    "hash": "004e77f50751a8ab99910caf9145fbceac97f151"
+    "hash": "b6781055f1711fffb1a8dde87d467d6617e6ae8c"
    }
   },
   {
    "step": "room 5: took all",
-   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment551way r10way r2floor objectThe chest✕--Polished Chainbolster HelmColossal Shellarmor ChestpieceCodex: ImpaleYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Chest🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 551,
     "creatures": [
@@ -960,7 +960,7 @@
       "Lesser Potion"
      ]
     },
-    "hash": "004e77f50751a8ab99910caf9145fbceac97f151"
+    "hash": "b6781055f1711fffb1a8dde87d467d6617e6ae8c"
    }
   },
   {
@@ -1006,7 +1006,7 @@
       "Lesser Potion"
      ]
     },
-    "hash": "effe52146f18dcb7ac607a511075e8bfa07c9d8c"
+    "hash": "314f030751b75758f5cc8415bab6c8066dbb3e64"
    }
   },
   {
@@ -1052,7 +1052,7 @@
       "Lesser Potion"
      ]
     },
-    "hash": "effe52146f18dcb7ac607a511075e8bfa07c9d8c"
+    "hash": "314f030751b75758f5cc8415bab6c8066dbb3e64"
    }
   },
   {
@@ -1098,7 +1098,7 @@
       "Lesser Potion"
      ]
     },
-    "hash": "56b2f2ffdc44374ef2adc3c97690789b7d1790ca"
+    "hash": "65ded2efa0992f6390df3640c96859a976745f37"
    }
   },
   {
@@ -1145,7 +1145,7 @@
       "402 gold"
      ]
     },
-    "hash": "7b7c2262e8b3016a9cbe91f1ad82620cc94d4b81"
+    "hash": "68921cbdfcec52e0224499dbc1c7a010bc286f22"
    }
   },
   {
@@ -1192,7 +1192,7 @@
       "402 gold"
      ]
     },
-    "hash": "6acb868e5c829294ec4ffcf1036a8a871acab3f6"
+    "hash": "89ffe189cc14c8d47cd5afdc305fd0f17a447681"
    }
   },
   {
@@ -1239,7 +1239,7 @@
       "402 gold"
      ]
     },
-    "hash": "6acb868e5c829294ec4ffcf1036a8a871acab3f6"
+    "hash": "89ffe189cc14c8d47cd5afdc305fd0f17a447681"
    }
   },
   {
@@ -1286,7 +1286,7 @@
       "402 gold"
      ]
     },
-    "hash": "afe69120a0f04cb6e5495188f362f4b619fa00b3"
+    "hash": "ef5a5b285e907f0542c6022465e89515f3f22fad"
    }
   },
   {
@@ -1333,7 +1333,7 @@
       "402 gold"
      ]
     },
-    "hash": "b726fdb89569680ae281b15de05781a7d6b5f35c"
+    "hash": "860e9fc607313d78b316e1357e7db569d00f287e"
    }
   },
   {
@@ -1380,7 +1380,7 @@
       "402 gold"
      ]
     },
-    "hash": "c5e951348d114a94f8aa91c197c8b8647fe1094c"
+    "hash": "2a83090d6fc323c3e6ece8667c063522caf163f9"
    }
   },
   {
@@ -1428,7 +1428,7 @@
       "13 gold"
      ]
     },
-    "hash": "50c10b7ed58080b11324e4a53d653af0fdce3656"
+    "hash": "c68cb227774afcab777dd8417205a50953ccedda"
    }
   },
   {
@@ -1476,7 +1476,7 @@
       "13 gold"
      ]
     },
-    "hash": "eb6c38a9e51f52f23d7309e6fd25d4321a7eedd2"
+    "hash": "18824aadbce9c6dc5eeeab81a320e5d8c531410a"
    }
   },
   {
@@ -1524,7 +1524,7 @@
       "13 gold"
      ]
     },
-    "hash": "61f3a79b50fb94ecb7ffb041ebb36ff3f3a5a1fc"
+    "hash": "2e13b3a0aaf756d0094ca88d54eb4deb311f7460"
    }
   },
   {
@@ -1572,7 +1572,7 @@
       "13 gold"
      ]
     },
-    "hash": "4f007b823c98567ae56a19641b81aee1d418c5b8"
+    "hash": "dab035d8f537c8ff8f097ba3108beb501fa74c0b"
    }
   },
   {
@@ -1620,7 +1620,7 @@
       "13 gold"
      ]
     },
-    "hash": "de47495d757e00eace39463704841c556f672259"
+    "hash": "493f4f7848ba2e8b26358085dce805128a57b5ab"
    }
   },
   {
@@ -1669,7 +1669,7 @@
       "20 gold"
      ]
     },
-    "hash": "0441351263260033faf17575a5b367712bb50ad9"
+    "hash": "e48f20611ab1997066a88ac0f2f27786dfbb64ee"
    }
   },
   {
@@ -1718,7 +1718,7 @@
       "20 gold"
      ]
     },
-    "hash": "0441351263260033faf17575a5b367712bb50ad9"
+    "hash": "e48f20611ab1997066a88ac0f2f27786dfbb64ee"
    }
   },
   {
@@ -1767,7 +1767,7 @@
       "20 gold"
      ]
     },
-    "hash": "0441351263260033faf17575a5b367712bb50ad9"
+    "hash": "e48f20611ab1997066a88ac0f2f27786dfbb64ee"
    }
   },
   {
@@ -1816,7 +1816,7 @@
       "20 gold"
      ]
     },
-    "hash": "e50ee1eb96c248b5fec565bff403c6e6a145edb3"
+    "hash": "1fdac36c3ada6261afa6ca64bf4e38569cedd9c4"
    }
   },
   {
@@ -1865,7 +1865,7 @@
       "20 gold"
      ]
     },
-    "hash": "0aaa23236337f89a36e1f1cec81bf68e37892b62"
+    "hash": "65d08f0a3d553122558a6d88145618bb36795150"
    }
   },
   {
@@ -1914,12 +1914,12 @@
       "20 gold"
      ]
     },
-    "hash": "0aaa23236337f89a36e1f1cec81bf68e37892b62"
+    "hash": "65d08f0a3d553122558a6d88145618bb36795150"
    }
   },
   {
    "step": "retreated",
-   "screen": "← Den🌀 The Encampment986You slip back outYou find your way back out, 9 rooms explored.LootItemsJuggernaut Platemail ChestpieceLesser PotionLesser PotionLesser PotionGold486 goldLeft behind (lost)ItemsPolished Chainbolster HelmColossal Shellarmor ChestpieceCodex: Corrosive SoakLesser PotionHealing PotionColossal Shellarmor GreavesPolished Chainbolster GreavesLesser PotionLesser PotionTorchContinue",
+   "screen": "← Den🌀 The Encampment986You slip back outYou find your way back out, 9 rooms explored.LootItemsJuggernaut Platemail ChestpieceLesser PotionLesser PotionLesser PotionGold486 goldLeft behind (lost)ItemsPolished Chainbolster HelmColossal Shellarmor ChestpieceCodex: ImpaleLesser PotionHealing PotionColossal Shellarmor GreavesPolished Chainbolster GreavesLesser PotionLesser PotionTorchContinue",
    "save": {
     "gold": 986,
     "creatures": [
@@ -1963,7 +1963,7 @@
       "20 gold"
      ]
     },
-    "hash": "d65741ecdf65ec4cea248ffa8bc437fc0684aac3"
+    "hash": "7560f5c5620c45ae1a886d3fb627c55e2cb6900b"
    }
   },
   {
