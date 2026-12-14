@@ -31,6 +31,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   replaces it; the user, 2026-11-20: it was in the dock's line, gone with its step).
   Two fixed lines since 2026-12-14 (the user: one line got cut off): who, small ("Foe's Sylvaran", a long title
   cut at its comma), then the move in its style's colour (`whoUsed`, components/BattleScreen.tsx).
+- ✅ **Who has what (🔍 in the dock):** a panel of every creature on both sides, fighting or benched, with each effect
+  on it in words and the rounds it has left, and what lies under each side's field (the user, 2026-12-14;
+  components/StatusPanel.tsx). Fear stays hidden till it strikes; one-time blocks and reflects show only when they happen.
 - ✅ **Precise hits:** 5% chance, ignoring 25% of defence, and 1.75× damage (`PRECISE_DAMAGE`, the user, 2026-10-24; a brief try at 75% ignored instead was reverted).
 - **The armour gap was removed** (the user, 2026-10-25): repeating a move no longer raises the
   precise chance or cracks armour. The Perfectionist soul stone is the only thing that rewards

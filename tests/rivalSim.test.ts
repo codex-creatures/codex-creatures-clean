@@ -202,7 +202,8 @@ it.skipIf(!process.env.BANDS_SIM)("the skills against each other", () => {
 
 // The codex boost and PvP kits (the user, 2026-12-14).
 describe("the rivals' PvP kits", () => {
-  const glob = (learned: string[]) => ({ ...makeCreatureDrop(CREATURE_BY_ID.glob, "creature", ""), learned }) as CreatureOrItemDrop;
+  // (Its species' own %s, not a roll: a roll can leave a Glob short of a tank's defences.)
+  const glob = (learned: string[]) => ({ ...makeCreatureDrop(CREATURE_BY_ID.glob, "creature", ""), proficiency: CREATURE_BY_ID.glob.proficiency, learned }) as CreatureOrItemDrop;
   it("a kit is four moves: a steady hit, a big one, another race's, and a role move (a tank heals)", () => {
     const kit = pvpKit(glob(["Rabid Bite", "Lick Wounds", "Claw", "Roar"]));
     expect(kit).toHaveLength(4);

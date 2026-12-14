@@ -33,6 +33,7 @@ import {
 } from "@/lib/combat/battle";
 import { cloudLeft, type BossKind } from "@/lib/combat/bossAi";
 import GroundEffects from "./GroundEffects";
+import StatusPanel from "./StatusPanel";
 import { ILLNESS_DAMAGE } from "@/lib/dungeon/run";
 import { REF_LEVEL } from "@/lib/creatures/levels";
 import { chooseAiAction, chooseAiReplacement, AI_LEVEL_LABELS, aiName, type AiPlayer } from "@/lib/combat/thinkingAi";
@@ -430,7 +431,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
 }) {
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
-  const [open, setOpen] = useState<"bag" | "swap" | "bounce" | "log" | "details" | "races" | null>(null);
+  const [open, setOpen] = useState<"bag" | "swap" | "bounce" | "log" | "details" | "races" | "status" | null>(null);
   const [picking, setPicking] = useState<string | null>(null); // the move whose teammate is being picked (Bounce, Substitute)
   const stageRef = useRef<HTMLDivElement | null>(null); // the stage, where the attack effects are drawn
   const toggle = (k: NonNullable<typeof open>) => setOpen((o) => (o === k ? null : k));
@@ -570,6 +571,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
           </>
         ))}
         {open === "log" && over("Battle log", <BattleLog log={match.state.log} />)}
+        {open === "status" && over("Effects", <StatusPanel you={you} foe={foe} rarities={{ A: info.A.map((m) => m?.rarity), B: info.B.map((m) => m?.rarity) }} />)}
         {open === "races" && over("Race chart", <RaceChart />)}
         {open === "bag" && !mustReplace && bag.length > 0 && onUseItem && over("Battle Bag", (
           <>
@@ -683,6 +685,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
               <button className="dock-tab" data-active={open === "swap"} disabled={!canSwap} onClick={() => toggle("swap")}>⇄ Swap</button>
               {onUseItem && <button className={`dock-tab${drinkTip && open !== "bag" ? " tutorial-pulse" : ""}`} data-active={open === "bag"} disabled={bag.length === 0 || locked} onClick={() => toggle("bag")}>🎒 Bag{bagCount ? <span className="count">{bagCount}</span> : null}</button>}
               <button className="dock-tab" data-active={open === "log"} onClick={() => toggle("log")}>📜 Log</button>
+              <button className="dock-tab" data-active={open === "status"} onClick={() => toggle("status")} aria-label="Statuses" title="Who has what effects">🔍</button>
               {raceChart && <button className={`dock-tab${tip?.chart && open !== "races" ? " tutorial-pulse" : ""}`} data-active={open === "races"} onClick={() => toggle("races")} aria-label="Race chart">▲▼</button>}
               {onQuit
                 ? <button className="dock-tab" onClick={onQuit}>🏳️ Quit</button>
