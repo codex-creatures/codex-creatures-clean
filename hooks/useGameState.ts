@@ -606,7 +606,7 @@ export function useGameState(initialTab: TabKey = "all") {
   // (v2) Which dungeons he can go to: the bosses you've beaten (lib/klutz.ts destOpen).
   const klutzClears = (): BossClears => {
     const m = loadDungeon().meta;
-    return { cyclops: m.clears ?? 0, hydra: m.deepClears ?? 0, abyss: m.abyssClears ?? 0 };
+    return { cyclops: m.clears ?? 0, hydra: m.deepClears ?? 0, abyss: m.abyssClears ?? 0, minotaur: m.minoClears ?? 0 };
   };
   // Why he can't go there now (or null).
   const klutzSendBlock = (dest: KlutzDest, now = Date.now()): SendBlock | null =>

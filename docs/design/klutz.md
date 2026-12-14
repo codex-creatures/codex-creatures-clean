@@ -13,9 +13,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   13% of players; a struggling player (no Cyclops kill) gets Rare creatures and Rare gear, no Epics.
   - **Where:** a dungeon you've beaten the boss of (the Encampment from the start): `KLUTZ_DESTS`. Each costs your
     entry fee (`destCost`, the user 2026-11-21: was half; the Encampment is always free) and sets the best rarity (Encampment Rare, Cyclops Epic,
-    Hydra and Abyss Legendary; the Abyss rolls a rarity up 30% of the time), how many levels tougher its creatures
-    are (0 to +3) and how many strike first (10% to 40%: they use their style's first-strike move, so a glass cannon
-    takes chip damage). 🧪 Those numbers are Claude's.
+    Hydra, Minotaur and Brood Mother Legendary), how often a find rolls a rarity up (0%, 10%, 20%, 25%, 30%: the user,
+    2026-12-14, so the average climbs with each, as the danger does), how many levels tougher its creatures are (0 to
+    +3) and how many strike first (10%, 20%, 30%, 35%, 40%: they use their style's first-strike move, so a glass cannon
+    takes chip damage). The Minotaur joined the list the same day (it had been left off since it was built; it opens on
+    beating it, 300 gold). 🧪 Those numbers are Claude's, the user's okay 2026-12-14.
   - **Once in every 20 minutes** (`FIND_EVERY_MS`), at a random moment in it, he may come across something (the user, 2026-11-19:
     every 20 minutes on the dot felt far too rigid). Nothing at all is 30% less 1% a level (`NOTHING_START`,
     `NOTHING_STEP`, `findChance`; the user, 2026-11-20): 71% at Lv 1, 100% at Lv 30 (his top level still, `KLUTZ_MAX_LEVEL`, though creatures go to 50 since 2026-11-23), shown on the Hunt tab (🔍). When

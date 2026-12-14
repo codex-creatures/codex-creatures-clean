@@ -1,9 +1,8 @@
 // components/StatusPanel.tsx
-// The fight's 🔍 panel (the user, 2026-12-14: "a status button at the bottom that when pressed tells you which creatures
-// have what effects"): every creature on both sides, fighting or benched, with each effect on it in words and the
-// rounds it has left, and what lies under each side's field. The small icons over the two on the field stay as they are.
+// The fight's 🔍 panel (the user, 2026-12-14): in two columns, yours and theirs, the conditions under each side's field
+// and the stat changes on the creature each side has out now. The small icons over the two on the field stay as they are.
 
-import type { BattleSide, GroundEffect, StatusEffect } from "@/lib/combat/battle";
+import type { BattleSide, Combatant, GroundEffect, StatusEffect } from "@/lib/combat/battle";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { Rarity } from "@/lib/items/budgets";
 import Glyph from "./Glyph";
@@ -57,43 +56,58 @@ export function describeGround(g: GroundEffect): string {
 }
 
 const rounds = (s: StatusEffect) => (s.rounds > 0 && s.rounds < 99 ? ` · ${s.rounds} round${s.rounds === 1 ? "" : "s"}` : "");
+const signed = (x: number) => `${x >= 0 ? "+" : "−"}${Math.round(Math.abs(x) * 100)}%`;
 
-function SideList({ side, title, rarities, yours }: { side: BattleSide; title: string; rarities: (Rarity | undefined)[]; yours: boolean }) {
+// The creature on the field now, as it stands: its stat changes in numbers first (what a boost, a weaken, a surge or a
+// soak has done to it), then its other effects in words.
+export function currentChanges(f: Combatant): { icon: string; art?: string; text: string }[] {
+  const out: { icon: string; art?: string; text: string }[] = [];
+  for (const [style, g] of Object.entries(f.boost ?? {})) if (g) out.push({ icon: "💪", art: "status_boost", text: `${signed(g)} ${STYLE[style] ?? style} attack` });
+  for (const w of f.statuses.filter((x) => x.id === "weaken")) out.push({ icon: "🔻", art: "status_weaken", text: `${signed(-(w.loss ?? 0))} ${w.style ? STYLE[w.style] ?? w.style : "all"} attack${rounds(w)}` });
+  const cull = f.statuses.find((x) => x.id === "cull");
+  if (cull?.gain) out.push({ icon: "💪", art: "status_boost", text: `${signed(cull.gain)} melee attack and agility` });
+  if (f.agilityUp) out.push({ icon: "⚡", text: `${signed(f.agilityUp)} agility` });
+  if (f.surge) out.push({ icon: "⚡", text: `${signed(f.surge)} magic damage` });
+  if (f.defenceCut) out.push({ icon: "🫧", art: "status_soak", text: `${signed(-f.defenceCut)} defences` });
+  const frost = f.statuses.find((x) => x.id === "frost");
+  if (frost?.gain) out.push({ icon: "❄️", art: "status_frost", text: `${signed(frost.gain)} defences${rounds(frost)}` });
+  for (const st of f.statuses) {
+    if (["boost", "weaken", "cull", "soak", "frost"].includes(st.id)) continue;
+    const d = describeStatus(st);
+    if (d) out.push({ icon: d.icon, art: d.art, text: `${d.name}: ${d.text}${rounds(st)}` });
+  }
+  return out;
+}
+
+const NONE = { fontSize: 12, color: "#6f6b62" } as const;
+function Cell({ title, children }: { title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 10 }}>
-      <div className="pixel-font" style={{ fontSize: 14, color: "#c9b48a", marginBottom: 4 }}>{title}</div>
-      {side.team.map((f, i) => {
-        if (f.hidden) return null;
-        const effects = f.statuses.map((s) => ({ s, d: describeStatus(s) })).filter((x) => x.d);
-        const where = f.hp <= 0 ? "out" : i === side.active ? "fighting" : "bench";
-        const hp = yours ? `${Math.max(0, f.hp)}/${f.maxHp}` : `${Math.max(0, Math.ceil((f.hp / f.maxHp) * 100))}%`;
-        return (
-          <div key={i} style={{ padding: "4px 0", borderTop: "1px solid rgba(255,255,255,0.08)", opacity: f.hp <= 0 ? 0.5 : 1 }}>
-            <div style={{ display: "flex", gap: 6, alignItems: "baseline", fontSize: 13 }}>
-              <b style={{ color: RARITY_COLORS[rarities[i] ?? "common"]?.text ?? "white", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name}</b>
-              <span style={{ color: "#9a968a", fontSize: 12, whiteSpace: "nowrap" }}>{hp} · {where}</span>
-            </div>
-            {effects.length ? effects.map(({ s, d }, j) => (
-              <div key={j} style={{ fontSize: 12, color: "#e8e2d0", paddingLeft: 6 }}>
-                <Glyph icon={d!.icon} art={d!.art} /> <b>{d!.name}</b>: {d!.text}<span style={{ color: "#9a968a" }}>{rounds(s)}</span>
-              </div>
-            )) : <div style={{ fontSize: 12, color: "#6f6b62", paddingLeft: 6 }}>no effects</div>}
-          </div>
-        );
-      })}
-      <div style={{ fontSize: 12, color: "#d8d4c8", marginTop: 2 }}>
-        {(side.ground ?? []).length ? (side.ground ?? []).map((g, k) => <div key={k}>{describeGround(g)}</div>)
-          : <span style={{ color: "#6f6b62" }}>Nothing under {yours ? "your" : "their"} field</span>}
-      </div>
+    <div style={{ minWidth: 0 }}>
+      <div className="pixel-font" style={{ fontSize: 13, color: "#c9b48a", marginBottom: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{title}</div>
+      <div style={{ fontSize: 12, color: "#e8e2d0", display: "grid", gap: 2 }}>{children}</div>
     </div>
   );
 }
+function Field({ side }: { side: BattleSide }) {
+  const g = side.ground ?? [];
+  return g.length ? <>{g.map((x, i) => <div key={i}>{describeGround(x)}</div>)}</> : <span style={NONE}>nothing</span>;
+}
+function Changes({ f }: { f: Combatant }) {
+  const c = currentChanges(f);
+  return c.length ? <>{c.map((x, i) => <div key={i}><Glyph icon={x.icon} art={x.art} /> {x.text}</div>)}</> : <span style={NONE}>no changes</span>;
+}
 
+// Two columns, yours and theirs (the user, 2026-12-14: "so it's super clear and only shows the current situation"):
+// the conditions under each side's field, then the stat changes on the creature each side has out now.
 export default function StatusPanel({ you, foe, rarities }: { you: BattleSide; foe: BattleSide; rarities: { A: (Rarity | undefined)[]; B: (Rarity | undefined)[] } }) {
+  const mine = you.team[you.active], theirs = foe.team[foe.active];
+  const named = (f: Combatant | undefined, r?: Rarity) => <span style={{ color: RARITY_COLORS[r ?? "common"]?.text ?? "white" }}>{f?.name ?? "—"}</span>;
   return (
-    <div>
-      <SideList side={you} title="Yours" rarities={rarities.A} yours />
-      <SideList side={foe} title="Theirs" rarities={rarities.B} yours={false} />
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", columnGap: 12, rowGap: 10 }}>
+      <Cell title="Your side">{<Field side={you} />}</Cell>
+      <Cell title="Their side">{<Field side={foe} />}</Cell>
+      <Cell title={named(mine, rarities.A[you.active])}>{mine ? <Changes f={mine} /> : null}</Cell>
+      <Cell title={named(theirs, rarities.B[foe.active])}>{theirs ? <Changes f={theirs} /> : null}</Cell>
     </div>
   );
 }

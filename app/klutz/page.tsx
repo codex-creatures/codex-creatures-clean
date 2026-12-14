@@ -49,7 +49,7 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { Rarity } from "@/lib/items/budgets";
 import {
   klutzStatus, pointsFree, HEAL_MS_PER_HP, CAPTURE_XP, FIND_XP, XP_SHARE, HUNT_BELOW, HUNT_ABOVE, FIND_EVERY_MS, FIND_MIX, SKILL_EVERY_MS, findChance, NOTHING_STEP, GEAR_DROP_CHANCE, HOME_AT, SEND_AT,
-  KLUTZ_MAX_LEVEL, KLUTZ_DESTS, destCost, destOpen, bestRarity, packSize, chestSize, chestUpgradePrice, SHACK_REPAIR, CHEST_START, skillPointsFree, skillLevel, skillChance, catchChance, readyAt,
+  KLUTZ_MAX_LEVEL, KLUTZ_DESTS, DEST_ORDER, destCost, destOpen, bestRarity, packSize, chestSize, chestUpgradePrice, SHACK_REPAIR, CHEST_START, skillPointsFree, skillLevel, skillChance, catchChance, readyAt,
   SKILL_KEYS, SKILL_MAX, PACK_TRAIT, PACK_MAX, TRAIT_LEVELS, traitsPicked, traitPicks, nextTraitLevel, canPickTrait,
   type Expedition, type KlutzDest, type SkillKey, type SendBlock, type TraitKey,
 } from "@/lib/klutz";
@@ -57,7 +57,7 @@ import {
 const MUTED = "rgba(255,255,255,0.5)";
 const GOLD = "#f1d9a0";
 const RARITIES: Rarity[] = ["common", "uncommon", "rare", "epic", "legendary"];
-const DEST_OPENS: Record<KlutzDest, string> = { 0: "", 1: "Beat the Cyclops", 2: "Beat the Hydra", 3: "Beat the Warden" };
+const DEST_OPENS: Record<KlutzDest, string> = { 0: "", 1: "Beat the Cyclops", 2: "Beat the Hydra", 4: "Beat the Minotaur", 3: "Beat the Brood Mother" };
 // What a skill does now (or, untrained, what a point gives).
 const pct = (s: SkillKey, lv: number) => Math.round(skillChance(s, lv) * 100);
 const SKILL_INFO: Record<SkillKey, { name: string; icon: string; what: (lv: number) => string }> = {
@@ -165,7 +165,7 @@ type Game = ReturnType<typeof useGameState>;
 function SendTab({ game, nudge, now, status, recallArmed, setRecallArmed }: { game: Game; nudge: boolean; now: number; status: ReturnType<typeof klutzStatus>; recallArmed: boolean; setRecallArmed: (v: boolean) => void }) {
   const f = game.klutzFighter, k = game.klutz, klutzLv = clampLevel(k.level), explorer = clampLevel(game.player.level);
   const clears = game.klutzClears();
-  const dests = ([0, 1, 2, 3] as KlutzDest[]);
+  const dests = DEST_ORDER;
   const lastOpen = [...dests].reverse().find((d) => destOpen(d, clears)) ?? 0;
   const [picked, setPicked] = useState<KlutzDest>(k.dest !== undefined && destOpen(k.dest, clears) ? k.dest : lastOpen);
   const [why, setWhy] = useState<SendBlock | null>(null);

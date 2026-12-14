@@ -91,18 +91,24 @@ export const TRAP_STEP = 0.02;                // Trapping: catch chance a level
 // His traits (the user, 2026-11-14): a pick at each of these levels, any trait not yet picked, in any order.
 export const TRAIT_LEVELS = [5, 10, 15];
 
-export type KlutzDest = Exclude<DungeonId, 4>; // 0 the Encampment, 1 the Cyclops, 2 the Hydra, 3 the Abyss (not the Minotaur, 4: not yet)
+// 0 the Encampment, 1 the Cyclops, 2 the Hydra, 4 the Minotaur, 3 the Brood Mother (the Abyss), in the order they get harder.
+export type KlutzDest = DungeonId;
+// lift: a roll goes up a rarity this often, more the deeper he goes (the user, 2026-12-14: with each, the creatures hit
+// harder and the average rarity climbs; till then only the Brood Mother's did, and the Minotaur wasn't on his list).
 export const KLUTZ_DESTS: Record<KlutzDest, { name: string; best: Rarity; levelsUp: number; firstStrike: number; lift: number }> = {
   0: { name: "The Encampment", best: "rare", levelsUp: 0, firstStrike: 0.1, lift: 0 },
-  1: { name: "The Cyclops", best: "epic", levelsUp: 1, firstStrike: 0.2, lift: 0 },
-  2: { name: "The Hydra", best: "legendary", levelsUp: 2, firstStrike: 0.3, lift: 0 },
-  3: { name: "The Brood Mother", best: "legendary", levelsUp: 3, firstStrike: 0.4, lift: 0.3 }, // lift: a roll goes up a rarity this often
+  1: { name: "The Cyclops", best: "epic", levelsUp: 1, firstStrike: 0.2, lift: 0.1 },
+  2: { name: "The Hydra", best: "legendary", levelsUp: 2, firstStrike: 0.3, lift: 0.2 },
+  4: { name: "The Minotaur", best: "legendary", levelsUp: 2, firstStrike: 0.35, lift: 0.25 },
+  3: { name: "The Brood Mother", best: "legendary", levelsUp: 3, firstStrike: 0.4, lift: 0.3 },
 };
+// The order the picker shows them in, easiest first.
+export const DEST_ORDER: KlutzDest[] = [0, 1, 2, 4, 3];
 // What sending him costs: your own entry fee (the user, 2026-11-21: it was half); the Encampment always free.
 export const destCost = (d: KlutzDest) => (d === 0 ? 0 : ENTRY_FEES[d]);
 // Which he can go to: the Encampment, and each dungeon whose boss you've beaten.
-export type BossClears = { cyclops: number; hydra: number; abyss: number };
-export const destOpen = (d: KlutzDest, c: BossClears) => d === 0 || (d === 1 && c.cyclops > 0) || (d === 2 && c.hydra > 0) || (d === 3 && c.abyss > 0);
+export type BossClears = { cyclops: number; hydra: number; abyss: number; minotaur?: number };
+export const destOpen = (d: KlutzDest, c: BossClears) => d === 0 || (d === 1 && c.cyclops > 0) || (d === 2 && c.hydra > 0) || (d === 4 && (c.minotaur ?? 0) > 0) || (d === 3 && c.abyss > 0);
 
 export type SkillKey = "trapping" | "armourer" | "scavenger" | "scholar";
 export const SKILL_KEYS: SkillKey[] = ["trapping", "armourer", "scavenger", "scholar"];

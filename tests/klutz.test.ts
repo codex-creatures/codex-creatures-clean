@@ -8,6 +8,7 @@ import { planExpedition, klutzStatus, collectKlutz, sendKlutz, tripLog, TRIP_LOG
   destCost, destOpen, capRarity, sendBlock, readyAt, sendHp, spendSkill, skillPointsFree, MAX_WINDOWS, type TripPlan,
   TRAIT_LEVELS, traitPicks, traitsPicked, canPickTrait, pickTrait, nextTraitLevel, selectiveOpen } from "../lib/klutz";
 import { ENTRY_FEES } from "../lib/dungeon/run";
+import { DEST_ORDER, KLUTZ_DESTS } from "../lib/klutz";
 import { xpToReach } from "../lib/creatures/levels";
 import type { Rarity } from "../lib/items/budgets";
 
@@ -414,5 +415,26 @@ describe("Klutz's shack (the user, 2026-11-20)", () => {
   it("an old save (no shack field) keeps his cabin and its upgrades", () => {
     expect(chestSize({})).toBe(CHEST_START);
     expect(chestSize({ chestUps: 2 })).toBe(CHEST_START + 20);
+  });
+});
+
+// Each dungeon deeper (the user, 2026-12-14): its creatures hit harder (levels, first strikes) and its finds' rarity
+// climbs (lift); the Minotaur sits between the Hydra and the Brood Mother and opens on beating it.
+describe("Klutz's dungeons get harder and richer in order", () => {
+  it("levels, first strikes and the rarity lift never fall, and climb overall", () => {
+    const d = DEST_ORDER.map((k) => KLUTZ_DESTS[k]);
+    for (let i = 1; i < d.length; i++) {
+      expect(d[i].levelsUp).toBeGreaterThanOrEqual(d[i - 1].levelsUp);
+      expect(d[i].firstStrike).toBeGreaterThan(d[i - 1].firstStrike);
+      expect(d[i].lift).toBeGreaterThanOrEqual(d[i - 1].lift);
+    }
+    expect(DEST_ORDER).toEqual([0, 1, 2, 4, 3]);
+  });
+  it("the Minotaur opens once you've beaten it", () => {
+    const c = { cyclops: 1, hydra: 1, abyss: 0 };
+    expect(destOpen(4, c)).toBe(false);
+    expect(destOpen(4, { ...c, minotaur: 1 })).toBe(true);
+    expect(destCost(4)).toBe(300);
+    expect(destCost(3)).toBe(500);
   });
 });
