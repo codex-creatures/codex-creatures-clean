@@ -5,15 +5,17 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { isCreatureDrop, isItemDrop } from "../lib/types";
-import { findCreatureTemplate } from "../lib/creatures/creatureData";
+import { CREATURE_BY_ID, MOVE_BY_NAME, findCreatureTemplate, isSteadyMove } from "../lib/creatures/creatureData";
+import { makeCreatureDrop } from "../lib/creatures/summon";
+import type { CreatureOrItemDrop } from "../lib/types";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams, codexBoostRival, pvpKit } from "../lib/pvp/rivalSim";
 import { ELO_START } from "../lib/pvp/elo";
 import { existsSync } from "node:fs";
 
 
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
-import { playRivalMatch } from "../lib/pvp/rivalMatch";
+import { playRivalMatch, rivalBrain } from "../lib/pvp/rivalMatch";
 import { teamFits } from "../lib/pvp/duel";
 
 // What every rival must satisfy, written or loaded.
@@ -97,9 +99,10 @@ it.skipIf(mode !== "part")("plays one rival", () => {
   mkdirSync(PARTS, { recursive: true });
   for (const name of (process.env.RIVAL_ONLY ?? "").split(",").filter(Boolean)) {
     // (RIVAL_BOOST: the rival as the repo has it, boosted: rivalSim.ts boostRival.)
+    // (RIVAL_CODEX: the same, given codexes and kitted for PvP: rivalSim.ts codexBoostRival.)
     // (RIVAL_REPICK: the same, its ranked teams picked again for the queues as they are now.)
     const now = () => [...silverFile(), ...goldFile()].find((x) => x.name === name)!;
-    const r = process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
+    const r = process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);
@@ -196,3 +199,26 @@ it.skipIf(!process.env.BANDS_SIM)("the skills against each other", () => {
   console.log(lines.join("\n"));
   expect(lines.length).toBeGreaterThan(0);
 }, 3 * 60 * 60 * 1000);
+
+// The codex boost and PvP kits (the user, 2026-12-14).
+describe("the rivals' PvP kits", () => {
+  const glob = (learned: string[]) => ({ ...makeCreatureDrop(CREATURE_BY_ID.glob, "creature", ""), learned }) as CreatureOrItemDrop;
+  it("a kit is four moves: a steady hit, a big one, another race's, and a role move (a tank heals)", () => {
+    const kit = pvpKit(glob(["Rabid Bite", "Lick Wounds", "Claw", "Roar"]));
+    expect(kit).toHaveLength(4);
+    expect(kit.map((n) => MOVE_BY_NAME[n] ?? CREATURE_BY_ID.glob.skills.find((m) => m.name === n)).some((m) => m && isSteadyMove(m))).toBe(true);
+    expect(kit).toContain("Lick Wounds");
+  });
+  it("a rival given codexes learns some and keeps its creatures and gear", () => {
+    const r = RIVALS.find((x) => x.skill === "average")!;
+    const out = codexBoostRival(r, 20);
+    const learned = (x: Rival) => x.inventory.filter(isCreatureDrop).reduce((t, c) => t + (c.learned?.length ?? 0), 0);
+    expect(learned(out)).toBeGreaterThan(learned(r));
+    expect(out.inventory.filter(isCreatureDrop).length).toBeGreaterThanOrEqual(r.inventory.filter(isCreatureDrop).length - 3);
+  }, 120_000);
+  it("Hard and Master rivals fight with discipline; Normal ones as before", () => {
+    expect((rivalBrain("hard") as { discipline?: boolean }).discipline).toBe(true);
+    expect((rivalBrain("master") as { discipline?: boolean }).discipline).toBe(true);
+    expect(rivalBrain("normal")).toBe("normal");
+  });
+});

@@ -53,6 +53,10 @@ The user's usage is spent on Claude's turns (writing code, reading output), not 
     was partly noise). Between two AIs the teams decide (best teams beat random 78-96%), not the play, so phase (c)
     leans on teams, some unpredictability (the user beats rivals by planning round the AI) and the user's own games.
   - **(c) The seven levels**, tuned by self-play; level 7 checked against the user.
+    **Started from the user's games** (2026-12-14): their 35 logged ranked games (docs/ideas/ai-lessons-from-ranked-2026-12.md)
+    and the principles of competitive play (docs/ideas/pvp-principles-2026-12.md) gave `Brain.discipline` and
+    `Brain.mix` (thinkingAi.ts `TACTICS`), now the Hard and Master rivals' play (docs/design/online.md, the rivals).
+    49% against Hard (±7) with a third of its swaps; judged next by the user's own games against it.
 - **Rules that hold**: game rules stay as they are (this changes how the AI plays, and the rivals' teams, not the
   numbers); `npm run pvp:rivals` only when the user asks (every player meets those rosters); slow sims are background
   jobs and one at a time on a machine short of memory; nothing pushed without the user's go.

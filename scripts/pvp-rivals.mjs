@@ -15,6 +15,7 @@ const PARTS = "lib/pvp/.rival-parts";
 const ALL = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow", "Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
 // RIVALS_TO_PLAY=Crag,Drift plays only those; the rest stay as the repo has them. RIVAL_BOOST=1: instead of
 // playing them again, gives each as it is the boost (lib/pvp/rivalSim.ts boostRival: Hydra-chest gear and creatures).
+// RIVAL_CODEX=1: each as it is gets 50 random codexes and kits itself for PvP (codexBoostRival).
 const NAMES = process.env.RIVALS_TO_PLAY ? process.env.RIVALS_TO_PLAY.split(",") : ALL;
 const vitest = (filter) => ["vitest", "run", "tests/rivalSim.test.ts", "-t", `"${filter}"`];
 

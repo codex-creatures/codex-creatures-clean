@@ -14,7 +14,7 @@ import type { BattleState } from "../combat/battle";
 import { chooseAiAction, chooseAiReplacement, type AiPlayer } from "../combat/thinkingAi";
 import { mirrorBattle, duelActionOk, steadyAction, firstStanding, firstPicks, type DuelMsg, type DuelTeam } from "./duel";
 import type { PvpFormat } from "./formats";
-import { RIVAL_PVP_AI } from "./rivalMatch";
+import { RIVAL_PVP_AI, rivalBrain } from "./rivalMatch";
 
 export const ANSWER_MS: [number, number] = [900, 2200];
 
@@ -42,7 +42,7 @@ export class RivalGuest {
     this.format = o.format;
     this.team = o.team;
     this.send = o.send;
-    this.level = o.level ?? RIVAL_PVP_AI;
+    this.level = rivalBrain(o.level ?? RIVAL_PVP_AI);
     this.later = o.later ?? ((f, ms) => { setTimeout(f, ms); });
     this.rng = o.rng ?? Math.random;
   }

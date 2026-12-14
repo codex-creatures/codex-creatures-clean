@@ -12,7 +12,7 @@ import { BattleView, usePlayableBattle, loadOwnedCreatures, type MemberInfo } fr
 import { RIVALS, rivalTeam, rivalName } from "@/lib/pvp/rivals";
 import { chooseFighters, firstPicks } from "@/lib/pvp/duel";
 import { PVP_FORMATS } from "@/lib/pvp/formats";
-import { RIVAL_PVP_AI } from "@/lib/pvp/rivalMatch";
+import { RIVAL_PVP_AI, rivalBrain } from "@/lib/pvp/rivalMatch";
 import { aiName } from "@/lib/combat/thinkingAi";
 import PLAYERS from "@/app/lab/brood/players.json";
 import type { Fighter } from "@/lib/combat/engine";
@@ -37,7 +37,7 @@ function MatchLab() {
   const start = () => {
     const mine = yourTeam(who), theirs = chooseFighters(rivalTeam(rival, FORMAT), firstPicks(FORMAT.size), FORMAT.size);
     const rules = (fs: Fighter[]) => fs.map((f) => ({ ...f }));
-    battle.start({ A: rules(mine.fighters), B: rules(theirs.fighters) }, { A: mine.info, B: theirs.info as MemberInfo[] }, rival.ai ?? RIVAL_PVP_AI,
+    battle.start({ A: rules(mine.fighters), B: rules(theirs.fighters) }, { A: mine.info, B: theirs.info as MemberInfo[] }, rivalBrain(rival.ai ?? RIVAL_PVP_AI),
       { title: `${who} v ${rivalName(rival)}` });
   };
   const m = battle.match, over = m && !battle.view && m.state.winner;

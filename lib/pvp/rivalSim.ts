@@ -198,6 +198,7 @@ export const tasteFor = (rng: Rng): Taste => ({ utility: rng() * 0.6, offStyle: 
 type Sim = {
   name: string; seed: number; rng: Rng; taste: Taste;
   band: Band; skill: RivalSkill; taught: boolean;
+  pvpKits?: boolean; // kits picked for PvP (pvpKit), not by taste (the codex boost, 2026-12-14)
   inventory: CreatureOrItemDrop[];
   equipment: Record<string, RivalLoadout>;
   gold: number; player: Progress;
@@ -549,6 +550,7 @@ export const TAUGHT = {
 function wouldLearn(s: Sim, d: CreatureOrItemDrop, move: string): boolean {
   const t = templateOf(d);
   if (!canLearnFromCodex(t, move) || d.learned?.includes(move) || !MOVE_BY_NAME[move]) return false;
+  if (s.pvpKits) return pvpKit({ ...d, learned: [...(d.learned ?? []), move] }).includes(move);
   const have = movesAvailableTo(t, d.learned ?? [], d.moves).map((m) => moveScore(s, t, d, m)).sort((a, b) => b - a);
   const score = moveScore(s, t, d, MOVE_BY_NAME[move]);
   return have.length < MOVE_SLOTS || score > have[MOVE_SLOTS - 1];
@@ -556,6 +558,7 @@ function wouldLearn(s: Sim, d: CreatureOrItemDrop, move: string): boolean {
 
 // Its four moves: the best by score, always with a steady one.
 function chooseMoves(s: Sim, d: CreatureOrItemDrop): string[] {
+  if (s.pvpKits) return pvpKit(d);
   const t = templateOf(d);
   const all = movesAvailableTo(t, d.learned ?? [], d.moves);
   const best = [...all].sort((a, b) => moveScore(s, t, d, b) - moveScore(s, t, d, a)).slice(0, MOVE_SLOTS);
@@ -862,6 +865,71 @@ export function boostRival(r: Rival, gear = BOOST.gear, extra = BOOST.creatures)
     }
     goHome(s);
     const out = { ...toRival(s, true), rating: r.rating };
+    if (skill === "champion") return { ...out, teams: championTeams(out, championGauntlet(out)) };
+    return s.taught ? { ...out, teams: rankedTeams(out) } : out;
+  } finally {
+    Math.random = real;
+  }
+}
+
+// A PvP kit (the user, 2026-12-14, from the principles of competitive play: docs/ideas/pvp-principles-2026-12.md):
+// a steady hit in its style, a big hit, a hit of another race (so it isn't walled), and one role move: a tank heals
+// (or clears hazards with Force Push), the rest lay Caltrops if they can (the ranked picks lead with a hazard-layer),
+// else a status move that sticks (a weaken, a cloud, a curse, a seal, a slow), else its style's ladder. A hit's worth is
+// its power in its own style, a match of its race, a lingering effect, and what it costs in energy.
+export const PVP_KIT = {
+  heals: ["Healing Blessing", "Lick Wounds", "Life Swap"],
+  status: ["weaken", "cloud", "curse", "soak", "seal", "brittle", "mark", "cripple", "slow"],
+  ladders: { melee: "Divine Strength", ranged: "Sureshot Blessing", magic: "Arcane Channel" } as Record<string, string>,
+  offStyle: 0.35, ownRace: 1.15, lingering: 1.3,
+};
+export function pvpKit(d: CreatureOrItemDrop): string[] {
+  const t = templateOf(d), all = movesAvailableTo(t, d.learned ?? [], d.moves);
+  const roles = creatureRoles(d.proficiency ?? t.proficiency), tank = roles.includes("Tank"), hybrid = roles.includes("Hybrid") || roles.includes("Balanced");
+  const races = SPECIES_RACES[t.id] ?? [];
+  const worth = (m: Skill) => {
+    const fx = m.effect?.kind;
+    const power = m.damage * (m.mult ?? 1) * (fx === "charge" ? 0.5 : fx === "multihit" ? 3 : fx === "reckless" ? 0.7 : 1);
+    return power * (m.type === t.cls || hybrid ? 1 : PVP_KIT.offStyle) * (m.race && races.includes(m.race) ? PVP_KIT.ownRace : 1)
+      * (fx && TAUGHT.lingering.includes(fx) ? PVP_KIT.lingering : 1) * Math.min(1, Math.sqrt(40 / Math.max(1, m.energyCost)));
+  };
+  const hits = all.filter((m) => !isUtility(m)).sort((a, b) => worth(b) - worth(a));
+  const kit: Skill[] = [];
+  const add = (m: Skill | undefined) => { if (m && !kit.includes(m) && kit.length < MOVE_SLOTS) kit.push(m); };
+  add(hits.find(isSteadyMove) ?? hits[0]);
+  add(hits.find((m) => !isSteadyMove(m) && !kit.includes(m)));
+  const race = (m: Skill) => m.race ?? "none";
+  add(hits.find((m) => !kit.includes(m) && kit.every((k) => race(k) !== race(m))) ?? hits.find((m) => !kit.includes(m)));
+  const named = (n: string) => all.find((m) => m.name === n);
+  const status = all.filter((m) => !kit.includes(m) && m.effect && PVP_KIT.status.includes(m.effect.kind)).sort((a, b) => Number(isUtility(b)) - Number(isUtility(a)) || worth(b) - worth(a))[0];
+  const role = tank
+    ? PVP_KIT.heals.map(named).find(Boolean) ?? named("Force Push") ?? status
+    : named("Caltrops") ?? status ?? named(PVP_KIT.ladders[t.cls]);
+  add(role);
+  for (const m of hits) add(m);
+  return kit.map((m) => m.name);
+}
+
+// The codex boost (the user, 2026-12-14: "give each 50 codexes randomly", and let the rivals rebuild their kits on the
+// new advice): each rival as it is gets CODEX_BOOST.codexes random codexes, teaches them where they'd make a PvP kit
+// (pvpKit), kits everyone on it, and picks its ranked teams again as its skill does.
+export const CODEX_BOOST = { codexes: 50, seed: 20261214 };
+export function codexBoostRival(r: Rival, n = CODEX_BOOST.codexes): Rival {
+  const skill = r.skill ?? SKILLS[r.name];
+  const s = newSim(r.seed, r.name, BAND_OF(r.name), skill);
+  const rng = dice(r.seed + CODEX_BOOST.seed), real = Math.random;
+  s.rng = rng;
+  Math.random = rng;
+  try {
+    const copy = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
+    s.inventory = copy(r.inventory); s.equipment = copy(r.equipment);
+    s.player = { ...r.player }; s.stats = copy(r.stats); s.path = [...(r.stats.path ?? [])];
+    s.gold = r.stats.gold ?? 0; s.scans = r.stats.scans ?? 0;
+    s.klutz = { ...s.klutz, level: r.stats.klutz?.level ?? 1, learned: [...(r.stats.klutz?.learned ?? [])] };
+    s.pvpKits = true;
+    for (let i = 0; i < n; i++) take(s, codexDrop(randomCodexMove()));
+    goHome(s);
+    const out = { ...toRival(s, true), rating: r.rating, ...(r.teams ? { teams: r.teams } : {}) };
     if (skill === "champion") return { ...out, teams: championTeams(out, championGauntlet(out)) };
     return s.taught ? { ...out, teams: rankedTeams(out) } : out;
   } finally {

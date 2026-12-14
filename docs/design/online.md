@@ -322,6 +322,20 @@ account, kept entirely apart from Vouchee.
       few minutes). It keeps its best three of Rare or below (the Rare queue) and every ascended creature besides its
       nine. Five-best levels rose about 3 (Ash 23 → 27, Crag 21 → 24), worn gear went from mostly Rare and Epic to
       Epic and Legendary. Done once, on top: running it again would boost them twice.
+    - ✅ **The codexes and the discipline** (the user, 2026-12-14, after reviewing their ranked games: they'd won 30 of
+      32, the rivals swapping 4.7 times a game, walking into Caltrops and fighting with plain core moves, most of their
+      best creatures having never learned a codex; docs/ideas/ai-lessons-from-ranked-2026-12.md): every rival, as it
+      was, got 50 random codexes, taught them where they make a PvP kit and kitted every creature on one: a steady hit,
+      a big hit, a hit of another race, and a role move (a tank's heal or Force Push; else Caltrops, a lasting status
+      move, or its style's ladder) (`pvpKit`, `codexBoostRival`, `RIVAL_CODEX=1 npm run pvp:rivals`); the taught ones
+      picked their ranked teams again; ratings back to 1000. Done once, on top. And a Hard or Master rival now fights
+      with discipline (lib/combat/thinkingAi.ts `Brain.discipline`, lib/pvp/rivalMatch.ts `rivalBrain`): it swaps only
+      when the matchup is clearly lost and the comer clearly wins it after the free hit and any hazard, stays in when
+      too hurt to matter rather than hand over a hit, answers a stacked, surged or wound-up foe, pushes hazards only
+      when there are some, and picks at random among near-equal options. Against today's Hard on the rivals' rosters it
+      wins 49% (±7: no stronger against an AI that doesn't punish swaps) while swapping 0.8 times a game to Hard's 2.3,
+      giving away 0.8 free hits to 2.2. The real test is the user's games. Normal rivals (poor, steady) play as before;
+      the Labyrinth's foes are untouched.
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

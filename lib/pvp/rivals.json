@@ -22,9 +22,9 @@
    },
    "fights": 352,
    "wins": 322,
-   "playTime": 29852,
-   "species": 22,
-   "gold": 12195,
+   "playTime": 29942,
+   "species": 9,
+   "gold": 12095,
    "path": [
     "E:dead:6:L1",
     "E:dead:6:L2",
@@ -78,7 +78,12 @@
     "level": 11,
     "trips": 0,
     "learned": [
-     "Crippling Shot"
+     "Crippling Shot",
+     "Rock Toss",
+     "Soul Snatch",
+     "Sun Blaze",
+     "Haunting Scream",
+     "Horn Rush"
     ]
    }
   },
@@ -118,7 +123,11 @@
     "learned": [
      "Voltage Surge",
      "Horn Rush",
-     "Hobble Hex"
+     "Hobble Hex",
+     "Lick Wounds",
+     "Brittle Snap",
+     "Emulate",
+     "Erupt"
     ]
    },
    {
@@ -156,7 +165,10 @@
      "Crippling Shot",
      "Cripple",
      "Bombard",
-     "Whiplash"
+     "Whiplash",
+     "Hunter's Mark",
+     "Barrage",
+     "Poison Dart"
     ]
    },
    {
@@ -189,7 +201,12 @@
     "soulStone": "energized",
     "createdAt": "2026-12-12T22:23:34.024Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Bone Javelin",
+     "Pin Down",
+     "Septic Shock"
+    ]
    },
    {
     "id": "78d553ad-42a9-4761-a117-b9ed95c76686",
@@ -221,7 +238,12 @@
     "soulStone": "absorbent_skin",
     "createdAt": "2026-12-12T22:23:34.025Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Ambush",
+     "Feast",
+     "Choking Smog"
+    ]
    },
    {
     "id": "ef547fff-57ac-4f73-a0eb-96ddea2a016b",
@@ -253,7 +275,13 @@
     "soulStone": "haunting_presence",
     "createdAt": "2026-12-12T22:23:34.024Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Horn Rush",
+     "Ambush",
+     "Hail of Blades",
+     "Cursed Claw"
+    ]
    },
    {
     "id": "651d04d4-f667-435f-bf85-03a6a83de743",
@@ -285,7 +313,13 @@
     "soulStone": "unstoppable_force",
     "createdAt": "2026-12-12T22:23:34.024Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Horn Rush",
+     "Spirit Blade",
+     "Brittle Snap",
+     "Force Push"
+    ]
    },
    {
     "id": "20990a9c-e8e8-40e7-abd2-6fd5c3291ada",
@@ -318,7 +352,14 @@
     "soulStone": "toxic_skin",
     "createdAt": "2026-12-12T22:23:34.024Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Smoke Bomb",
+     "Dark Seal",
+     "Soul Snatch",
+     "Curse",
+     "Emulate"
+    ]
    },
    {
     "id": "87ff8e58-17d7-4c46-91c5-f81012e4cb1f",
@@ -1357,12 +1398,12 @@
     "weaponId": "72d93650-5163-417c-b844-2e737ae39871",
     "helmetId": "bab211a5-1f34-491d-9d5a-9eb26cc1a12f",
     "chestId": "89eb3cd2-801b-4206-a00f-b0daee0b365a",
-    "legsId": "acafb412-7f25-4d00-927d-c9aaf63f6737",
+    "legsId": "d50a9db4-351d-4d69-b475-f73e6d2e6a6d",
     "moves": [
-     "Blast",
-     "Voltage Surge",
+     "Zap",
+     "Erupt",
      "Horn Rush",
-     "Zap"
+     "Lick Wounds"
     ]
    },
    "141c3462-3d3e-455e-8b21-346e56181b8d": {
@@ -1371,32 +1412,34 @@
     "chestId": "4c26d77a-c01f-4e68-b934-ebfafb3b7d70",
     "legsId": "4b7a3087-1147-472a-b09a-80e24e49b2c8",
     "moves": [
-     "Bombard",
-     "Smash",
-     "Whiplash",
-     "Strike"
+     "Strike",
+     "Barrage",
+     "Poison Dart",
+     "Hunter's Mark"
     ]
    },
    "6ba46862-c863-4bee-aeca-2a6f19e71943": {
     "weaponId": "37c42ba3-1fd7-4c26-9f6c-a1aba926e59d",
     "helmetId": "f85cc393-1c4d-49a2-8fc2-17752b0d7493",
-    "chestId": "b78abebe-e0e6-40e7-9d7d-fd93d2a51267",
-    "legsId": "d50a9db4-351d-4d69-b475-f73e6d2e6a6d",
+    "chestId": "f767ea8b-2d8c-4cfb-95ce-5eb22dc56d62",
+    "legsId": "4edfb0ac-4ea7-461f-80de-06c46735f6ec",
     "moves": [
-     "Power Shot",
-     "Quickshot",
-     "Shot"
+     "Shot",
+     "Bone Javelin",
+     "Septic Shock",
+     "Pin Down"
     ]
    },
    "78d553ad-42a9-4761-a117-b9ed95c76686": {
     "weaponId": "6c1ab15b-e6dd-46e2-99e6-ceaa7c7739d6",
     "helmetId": "ada22c7b-fff3-4a4a-a7a3-d8f63afb4151",
-    "chestId": "194b5b56-a804-4105-bb03-546b7495f7c4",
-    "legsId": "4edfb0ac-4ea7-461f-80de-06c46735f6ec",
+    "chestId": "b78abebe-e0e6-40e7-9d7d-fd93d2a51267",
+    "legsId": "acafb412-7f25-4d00-927d-c9aaf63f6737",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Feast",
+     "Ambush",
+     "Choking Smog"
     ]
    },
    "ef547fff-57ac-4f73-a0eb-96ddea2a016b": {
@@ -1405,20 +1448,22 @@
     "chestId": "16f9d017-8ad6-48fb-a4fa-2be769f5893f",
     "legsId": "7a59e65a-0b4a-4e8b-a758-1cbadc4c5ad2",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Cursed Claw",
+     "Horn Rush",
+     "Hail of Blades"
     ]
    },
    "651d04d4-f667-435f-bf85-03a6a83de743": {
     "weaponId": "eb2d1e27-af4f-4e9e-9b5b-fc79fab99334",
     "helmetId": "8df1e852-6c99-48be-96b4-3da2082cb90e",
-    "chestId": "f767ea8b-2d8c-4cfb-95ce-5eb22dc56d62",
+    "chestId": "194b5b56-a804-4105-bb03-546b7495f7c4",
     "legsId": "476ed35e-0c7f-4de3-aada-df51fe525bb8",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Horn Rush",
+     "Spirit Blade",
+     "Force Push"
     ]
    },
    "20990a9c-e8e8-40e7-abd2-6fd5c3291ada": {
@@ -1427,10 +1472,10 @@
     "chestId": "e24c2703-380b-48b8-b8cb-90bed4f0ebbc",
     "legsId": "bf19110e-9073-4f1c-b39b-d86d3370bc8d",
     "moves": [
-     "Blast",
-     "Blink",
      "Zap",
-     "Hobble Hex"
+     "Emulate",
+     "Soul Snatch",
+     "Curse"
     ]
    },
    "87ff8e58-17d7-4c46-91c5-f81012e4cb1f": {},
@@ -1484,9 +1529,9 @@
    },
    "fights": 71,
    "wins": 70,
-   "playTime": 7472,
-   "species": 18,
-   "gold": 6553,
+   "playTime": 7562,
+   "species": 8,
+   "gold": 7103,
    "path": [
     "E:cleared:8:L2",
     "E:cleared:8:L3",
@@ -1503,7 +1548,12 @@
     "level": 10,
     "trips": 0,
     "learned": [
-     "Cursed Claw"
+     "Cursed Claw",
+     "Hunter's Mark",
+     "Pin Down",
+     "Bone Javelin",
+     "Blessed Bolt",
+     "Stalactite"
     ]
    }
   },
@@ -1541,7 +1591,12 @@
     "level": 16,
     "xp": 271,
     "learned": [
-     "Cripple"
+     "Cripple",
+     "Lick Wounds",
+     "Poison Dart",
+     "Headbutt",
+     "Nibble",
+     "Implode"
     ]
    },
    {
@@ -1574,7 +1629,14 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:34.125Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Leg Sweep",
+     "Hail of Blades",
+     "Claw",
+     "Divine Strength",
+     "Feast"
+    ]
    },
    {
     "id": "dcbda9cc-f462-4843-84fe-730435964e1a",
@@ -1606,7 +1668,13 @@
     "soulStone": "haunting_presence",
     "createdAt": "2026-12-12T22:23:34.126Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Force Push",
+     "Haemorrhage",
+     "Voltage Surge",
+     "Emulate"
+    ]
    },
    {
     "id": "75f87302-b98f-49f1-9c85-71020828675b",
@@ -1638,7 +1706,11 @@
     "soulStone": "energized",
     "createdAt": "2026-12-12T22:23:34.126Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Feast",
+     "Claw"
+    ]
    },
    {
     "id": "def221a1-b929-475f-a4e1-4e98f87b0cc8",
@@ -1670,7 +1742,10 @@
     "soulStone": "trickster",
     "createdAt": "2026-12-12T22:23:34.126Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Haunting Scream"
+    ]
    },
    {
     "id": "67f73d31-011c-4f18-9cec-d40fab88ab69",
@@ -1702,7 +1777,14 @@
     "soulStone": "reckless",
     "createdAt": "2026-12-12T22:23:34.126Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Impale",
+     "Bloodthirst",
+     "Vampiric Bite",
+     "Caltrops",
+     "Rabid Bite"
+    ]
    },
    {
     "id": "f55aa514-056c-4c4f-827e-05c1794ffea7",
@@ -1734,7 +1816,10 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:34.126Z",
     "level": 8,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Sun Blaze"
+    ]
    },
    {
     "id": "961048a0-222e-43dc-bf14-68c29264e769",
@@ -2710,57 +2795,61 @@
    "c10268b7-43ac-426e-8073-54cee372b914": {
     "weaponId": "ea3c102a-c206-4885-a31e-d5aeac4442b2",
     "helmetId": "78d1753a-5597-445c-a197-701f533043bc",
-    "legsId": "2b157a49-a92f-49cf-bde7-d7383b3e02bc",
+    "legsId": "cbbb6024-8aee-48d7-910a-e64e4fb0a471",
     "moves": [
-     "Smash",
-     "Rush",
      "Strike",
-     "Cripple"
+     "Implode",
+     "Nibble",
+     "Lick Wounds"
     ],
     "chestId": "86789ab3-d2fa-4d2e-aa42-436e318601fa"
    },
    "8f7b3ccb-570f-4743-a1c8-c569ad50994c": {
     "weaponId": "607a35ea-aae2-4f08-8b1c-8c36d5eb33cd",
     "helmetId": "568411b1-57a6-40a5-966e-38d7e61579e6",
-    "chestId": "14164954-42d6-4502-bca8-0bcc4ee1ea23",
-    "legsId": "cbbb6024-8aee-48d7-910a-e64e4fb0a471",
+    "chestId": "4ba7e603-85fd-48a0-b6a7-867a6bf79c66",
+    "legsId": "2b157a49-a92f-49cf-bde7-d7383b3e02bc",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Leg Sweep",
+     "Feast",
+     "Hail of Blades",
+     "Divine Strength"
     ]
    },
    "dcbda9cc-f462-4843-84fe-730435964e1a": {
     "weaponId": "3ff445d4-44c5-47d9-b447-0e5e01287440",
     "helmetId": "72a43ebd-fe80-4dfa-8dba-6d82ee3fad0f",
-    "chestId": "4ba7e603-85fd-48a0-b6a7-867a6bf79c66",
+    "chestId": "469c67b3-1487-42c3-94a0-351aab923ea9",
     "legsId": "ea4bb2be-1e0c-41e1-913c-94c6267c68c3",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Emulate",
+     "Haemorrhage",
+     "Force Push"
     ]
    },
    "75f87302-b98f-49f1-9c85-71020828675b": {
     "weaponId": "3284e1e7-dd19-4ed6-ab07-8390fde397d8",
     "helmetId": "dc2ec27b-7a23-45a9-a8af-1541067b4b57",
-    "chestId": "368e1212-0dac-43a3-8110-61c6357eb342",
+    "chestId": "14164954-42d6-4502-bca8-0bcc4ee1ea23",
     "legsId": "58e86249-6c45-48fe-af2e-f150ca823252",
     "moves": [
+     "Claw",
+     "Feast",
      "Smash",
-     "Rush",
-     "Strike"
+     "Rush"
     ]
    },
    "def221a1-b929-475f-a4e1-4e98f87b0cc8": {
     "weaponId": "d4316798-95cf-4632-a55d-76581b369f77",
     "helmetId": "27aef357-f5fe-42a5-8715-138872ddc7e1",
-    "chestId": "469c67b3-1487-42c3-94a0-351aab923ea9",
+    "chestId": "368e1212-0dac-43a3-8110-61c6357eb342",
     "legsId": "f6a2bcf3-5523-4b6f-b70b-a2b6b1cb923f",
     "moves": [
+     "Zap",
      "Blast",
      "Blink",
-     "Zap"
+     "Haunting Scream"
     ]
    },
    "67f73d31-011c-4f18-9cec-d40fab88ab69": {
@@ -2769,9 +2858,10 @@
     "chestId": "00b5a828-3ae3-4d77-bd6d-126450d98c74",
     "legsId": "87a7c880-6c37-419b-b569-372984d16fc6",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Vampiric Bite",
+     "Rabid Bite",
+     "Caltrops"
     ]
    },
    "f55aa514-056c-4c4f-827e-05c1794ffea7": {
@@ -2780,9 +2870,10 @@
     "chestId": "e10c4525-2382-41e3-ad9c-aace1926e55f",
     "legsId": "9a874caa-af60-4592-9d33-0491edd1819f",
     "moves": [
+     "Strike",
      "Smash",
-     "Rush",
-     "Strike"
+     "Sun Blaze",
+     "Rush"
     ]
    },
    "961048a0-222e-43dc-bf14-68c29264e769": {},
@@ -2826,9 +2917,9 @@
    },
    "fights": 301,
    "wins": 285,
-   "playTime": 25236,
-   "species": 20,
-   "gold": 31352,
+   "playTime": 25326,
+   "species": 10,
+   "gold": 31152,
    "path": [
     "E:dead:7:L1",
     "E:cleared:8:L2",
@@ -2875,7 +2966,9 @@
      "Cursed Claw",
      "Erupt",
      "Blessed Bolt",
-     "Spirit Blade"
+     "Spirit Blade",
+     "Bolas Shot",
+     "Enfeeble"
     ]
    }
   },
@@ -2914,7 +3007,10 @@
     "xp": 663,
     "learned": [
      "Leg Sweep",
-     "Cripple"
+     "Cripple",
+     "Stalactite",
+     "Bloodthirst",
+     "Roar"
     ]
    },
    {
@@ -2948,7 +3044,15 @@
     "soulStone": "reckless",
     "createdAt": "2026-12-12T22:23:33.755Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Hunter's Mark",
+     "Dark Seal",
+     "Bone Javelin",
+     "Bombard",
+     "Impale",
+     "Caltrops"
+    ]
    },
    {
     "id": "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
@@ -2980,7 +3084,14 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.754Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Sun Blaze",
+     "Choking Smog",
+     "Implode",
+     "Force Push",
+     "Healing Blessing"
+    ]
    },
    {
     "id": "471d3cc6-5b48-43c2-8eca-30609499fcb6",
@@ -3012,7 +3123,11 @@
     "soulStone": "unstoppable_force",
     "createdAt": "2026-12-12T22:23:33.755Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Caltrops",
+     "Ambush"
+    ]
    },
    {
     "id": "0038dd59-0373-4cfd-b7bc-97dd40449298",
@@ -3044,7 +3159,12 @@
     "soulStone": "haunting_presence",
     "createdAt": "2026-12-12T22:23:33.755Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Emulate",
+     "Nullifying Voice",
+     "Dark Seal"
+    ]
    },
    {
     "id": "d008773b-4dcf-4861-b3cd-a6cd88aca5ac",
@@ -3076,7 +3196,11 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.755Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Septic Shock",
+     "Corrosive Soak"
+    ]
    },
    {
     "id": "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
@@ -3108,7 +3232,14 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.755Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Pounce",
+     "Hail of Blades",
+     "Horn Rush",
+     "Feast",
+     "Mega Smash"
+    ]
    },
    {
     "id": "8245eb7b-884b-4bdf-810e-251287052cbc",
@@ -3934,12 +4065,12 @@
   "equipment": {
    "afc8337d-0eea-4cd0-9783-fb0aed8b93db": {
     "weaponId": "f4218083-74e2-48af-ad1d-2cf90dfea0e2",
-    "legsId": "5dad1e5b-d801-423c-9239-370e94282330",
+    "legsId": "e4c3a270-8827-42ff-99fb-a07f86d4c15c",
     "moves": [
-     "Smash",
-     "Cripple",
      "Leg Sweep",
-     "Rush"
+     "Smash",
+     "Bloodthirst",
+     "Roar"
     ],
     "helmetId": "191d1199-5f93-47fa-87ba-63751336c21f",
     "chestId": "7a23bbdb-c7e3-4c0c-ad2e-1059e9bfd2d9"
@@ -3947,24 +4078,25 @@
    "91d8e02b-1c05-4d42-bd10-879a61cdbe0f": {
     "weaponId": "702f4c6e-7f78-4a53-9a53-d09dbcbedf0f",
     "helmetId": "9e14abc9-8e7e-4939-a050-6299d5327a3e",
-    "chestId": "49414405-7cf4-4c9f-b6c7-1d979228a0f4",
-    "legsId": "e4c3a270-8827-42ff-99fb-a07f86d4c15c",
+    "chestId": "49eebac6-4261-47b6-87c9-c94675313be8",
+    "legsId": "541520ab-953d-40f7-bcf8-777be77fd587",
     "moves": [
-     "Smash",
-     "Cripple",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Bone Javelin",
+     "Impale",
+     "Caltrops"
     ]
    },
    "9dcd0272-1430-4a14-99c7-054dfe90d7f0": {
     "weaponId": "8cd98b56-11d1-4507-8d9e-51b8358028ba",
     "helmetId": "c59dbcbe-89c3-4d96-8114-05042d817cd9",
-    "chestId": "49eebac6-4261-47b6-87c9-c94675313be8",
-    "legsId": "541520ab-953d-40f7-bcf8-777be77fd587",
+    "chestId": "a93641fa-9aa0-445c-bf3a-8709b0d1a762",
+    "legsId": "d17ca651-db23-4dcd-85e1-5a5481ba7128",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Implode",
+     "Sun Blaze",
+     "Healing Blessing"
     ]
    },
    "471d3cc6-5b48-43c2-8eca-30609499fcb6": {
@@ -3973,42 +4105,46 @@
     "chestId": "b21d17ff-3faa-4ea9-a574-4084c547beaa",
     "legsId": "0257600a-97de-4f76-a5ed-637a3b1cecba",
     "moves": [
+     "Strike",
+     "Ambush",
      "Smash",
-     "Rush",
-     "Strike"
+     "Caltrops"
     ]
    },
    "0038dd59-0373-4cfd-b7bc-97dd40449298": {
     "weaponId": "963a9206-2952-4b33-a229-de8b8d9ae6d7",
     "helmetId": "d768e5e5-5e76-4d6b-9da5-7e1079d44572",
-    "chestId": "19e00a2e-ce2d-4c73-86da-24048a4f9960",
-    "legsId": "d17ca651-db23-4dcd-85e1-5a5481ba7128",
+    "chestId": "49414405-7cf4-4c9f-b6c7-1d979228a0f4",
+    "legsId": "5dad1e5b-d801-423c-9239-370e94282330",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Emulate",
+     "Dark Seal",
+     "Nullifying Voice"
     ]
    },
    "d008773b-4dcf-4861-b3cd-a6cd88aca5ac": {
     "weaponId": "70f5acce-d1c3-4164-a0ae-3f97bc9ad6de",
     "helmetId": "b26a46a3-9c36-4b63-bbfe-b620954b8a90",
-    "chestId": "68c57171-cc05-4063-94b4-802595da5a42",
+    "chestId": "19e00a2e-ce2d-4c73-86da-24048a4f9960",
     "legsId": "c1ad20f6-d233-416e-b2d2-5cd0fc9a2013",
     "moves": [
+     "Zap",
      "Blast",
-     "Blink",
-     "Zap"
+     "Septic Shock",
+     "Corrosive Soak"
     ]
    },
    "aec2ff4c-c0d9-4868-a91c-9c88adfeb848": {
     "weaponId": "443376f1-ac13-405f-8790-eeed72dd7fa2",
     "helmetId": "a29a2cc7-a50a-4dfe-bf5a-506ec1cbfe0f",
-    "chestId": "a93641fa-9aa0-445c-bf3a-8709b0d1a762",
+    "chestId": "68c57171-cc05-4063-94b4-802595da5a42",
     "legsId": "4c04874a-dbcd-4282-bd93-b830c37b2b9e",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Mega Smash",
+     "Hail of Blades",
+     "Feast"
     ]
    },
    "8245eb7b-884b-4bdf-810e-251287052cbc": {},
@@ -4035,17 +4171,17 @@
   },
   "teams": {
    "3v3-rare-15-scaled": [
-    "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
     "50cf4bf7-00d1-4eb5-b704-1c73b786cae6",
     "1e7be0bc-16a8-48b8-bf14-a077106d889d",
+    "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
     "4e78c584-bcad-4707-85a0-f7fe454ed31d"
    ],
    "3v3-legendary-30-scaled": [
-    "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
     "471d3cc6-5b48-43c2-8eca-30609499fcb6",
+    "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
+    "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
     "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
     "91d8e02b-1c05-4d42-bd10-879a61cdbe0f",
-    "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
     "d008773b-4dcf-4861-b3cd-a6cd88aca5ac",
     "0038dd59-0373-4cfd-b7bc-97dd40449298",
     "50cf4bf7-00d1-4eb5-b704-1c73b786cae6",
@@ -4053,11 +4189,11 @@
     "39e6e934-31b9-4024-83d0-46b8645f4855"
    ],
    "5v5-legendary-50-scaled": [
-    "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
     "471d3cc6-5b48-43c2-8eca-30609499fcb6",
+    "9dcd0272-1430-4a14-99c7-054dfe90d7f0",
     "afc8337d-0eea-4cd0-9783-fb0aed8b93db",
-    "91d8e02b-1c05-4d42-bd10-879a61cdbe0f",
     "aec2ff4c-c0d9-4868-a91c-9c88adfeb848",
+    "91d8e02b-1c05-4d42-bd10-879a61cdbe0f",
     "d008773b-4dcf-4861-b3cd-a6cd88aca5ac",
     "0038dd59-0373-4cfd-b7bc-97dd40449298",
     "50cf4bf7-00d1-4eb5-b704-1c73b786cae6",
@@ -4090,9 +4226,9 @@
    },
    "fights": 324,
    "wins": 287,
-   "playTime": 27466,
-   "species": 23,
-   "gold": 28053,
+   "playTime": 27556,
+   "species": 10,
+   "gold": 27953,
    "path": [
     "E:dead:9:L1",
     "E:dead:4:L1",
@@ -4148,7 +4284,8 @@
     "learned": [
      "Blessed Bolt",
      "Haunting Scream",
-     "Implode"
+     "Implode",
+     "Pounce"
     ]
    }
   },
@@ -4186,7 +4323,12 @@
     "level": 21,
     "xp": 539,
     "learned": [
-     "Ambush"
+     "Ambush",
+     "Cull",
+     "Rabid Bite",
+     "Roar",
+     "Hail of Blades",
+     "Headbutt"
     ],
     "ascended": 1
    },
@@ -4226,7 +4368,11 @@
      "Bolas Shot",
      "Mega Smash",
      "Brace",
-     "Crippling Shot"
+     "Crippling Shot",
+     "Hunter's Mark",
+     "Pin Down",
+     "Razor Arrows",
+     "Caltrops"
     ]
    },
    {
@@ -4259,7 +4405,14 @@
     "soulStone": "unstoppable_force",
     "createdAt": "2026-12-12T22:23:33.372Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Cursed Claw",
+     "Dark Seal",
+     "Cull",
+     "Bolas Shot",
+     "Roar"
+    ]
    },
    {
     "id": "0c84f263-ac37-4c7f-bdfa-831f925358b4",
@@ -4291,7 +4444,13 @@
     "soulStone": "absorbent_skin",
     "createdAt": "2026-12-12T22:23:33.372Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Pounce",
+     "Blessed Bolt",
+     "Nullifying Voice",
+     "Reckless Swing"
+    ]
    },
    {
     "id": "2bb29cea-c9e2-45cd-a9e8-f36a5576687a",
@@ -4323,7 +4482,13 @@
     "soulStone": "trickster",
     "createdAt": "2026-12-12T22:23:33.372Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Smoke Bomb",
+     "Haunting Scream",
+     "Emulate",
+     "Rabid Bite"
+    ]
    },
    {
     "id": "87c379a9-d945-4757-9b2f-a7274468e1e1",
@@ -4355,7 +4520,12 @@
     "soulStone": "unstoppable_force",
     "createdAt": "2026-12-12T22:23:33.372Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Healing Blessing",
+     "Leaching Vines",
+     "Claw"
+    ]
    },
    {
     "id": "e12bbdfa-8109-4625-88f5-c8f4b73cd1e8",
@@ -4387,7 +4557,12 @@
     "soulStone": "trickster",
     "createdAt": "2026-12-12T22:23:33.372Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Poison Dart",
+     "Curse",
+     "Sun Blaze"
+    ]
    },
    {
     "id": "4a1fb442-d768-44e0-9a93-c095c5e01d8e",
@@ -5133,10 +5308,10 @@
     "weaponId": "7ddd707c-9405-4e67-81fa-4a7351a5becc",
     "chestId": "3b7e8976-9245-4baa-9d1d-1b6dd9590acc",
     "moves": [
-     "Ambush",
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Headbutt",
+     "Cull",
+     "Roar"
     ],
     "legsId": "79dea839-603d-4ccb-8e69-05cb723d5292",
     "helmetId": "653a9264-268e-47de-a4c9-7759c109bb5a"
@@ -5145,10 +5320,10 @@
     "weaponId": "d938ee47-c652-434e-8a1f-5733b98ec9da",
     "chestId": "f40d1fa4-5451-4d04-bc73-e9775434fc09",
     "moves": [
+     "Shot",
+     "Razor Arrows",
      "Mega Smash",
-     "Power Shot",
-     "Quickshot",
-     "Shot"
+     "Caltrops"
     ],
     "helmetId": "5e663c20-775e-46b9-9c53-1c122c9a44c6",
     "legsId": "e80df7cb-cf90-464b-b345-122848f4a65b"
@@ -5159,9 +5334,10 @@
     "chestId": "0b2fc3fe-4c4c-4211-a250-5dd66406a45f",
     "legsId": "7be06348-7d17-4003-b24c-a8bac1cf53eb",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Cursed Claw",
+     "Cull",
+     "Roar"
     ]
    },
    "0c84f263-ac37-4c7f-bdfa-831f925358b4": {
@@ -5170,9 +5346,10 @@
     "chestId": "83277057-e0ce-4274-8b8c-e69227f63397",
     "legsId": "648e99f6-7c5c-47ca-bd28-55a0f7cfcc65",
     "moves": [
+     "Blessed Bolt",
+     "Reckless Swing",
      "Blast",
-     "Blink",
-     "Zap"
+     "Nullifying Voice"
     ]
    },
    "2bb29cea-c9e2-45cd-a9e8-f36a5576687a": {
@@ -5181,9 +5358,10 @@
     "chestId": "5639e71c-bc91-474a-8e9c-24940d46fcb6",
     "legsId": "604542d8-69d7-4b46-b8f6-95f5a54a6578",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Emulate",
+     "Rabid Bite",
+     "Haunting Scream"
     ]
    },
    "87c379a9-d945-4757-9b2f-a7274468e1e1": {
@@ -5192,9 +5370,10 @@
     "chestId": "c8e27a7d-fe9d-4fca-994b-3a9d74a7f44e",
     "legsId": "353451c6-0cd5-4fe7-b90a-d2ba80bfef5c",
     "moves": [
+     "Strike",
      "Smash",
-     "Rush",
-     "Strike"
+     "Claw",
+     "Healing Blessing"
     ]
    },
    "e12bbdfa-8109-4625-88f5-c8f4b73cd1e8": {
@@ -5203,9 +5382,10 @@
     "chestId": "e114bd54-d567-4652-8a28-bc38fdde9781",
     "legsId": "49b12dfc-a61c-4d0a-8aa7-69b04d813c64",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Sun Blaze",
+     "Poison Dart",
+     "Curse"
     ]
    },
    "4a1fb442-d768-44e0-9a93-c095c5e01d8e": {},
@@ -5238,9 +5418,9 @@
    },
    "fights": 307,
    "wins": 267,
-   "playTime": 26958,
-   "species": 21,
-   "gold": 29599,
+   "playTime": 27048,
+   "species": 12,
+   "gold": 29874,
    "path": [
     "E:dead:4:L1",
     "E:cleared:10:L2",
@@ -5296,7 +5476,11 @@
     "learned": [
      "Healing Blessing",
      "Razor Arrows",
-     "Voltage Surge"
+     "Voltage Surge",
+     "Stalactite",
+     "Blessed Bolt",
+     "Choking Smog",
+     "Implode"
     ]
    }
   },
@@ -5338,7 +5522,10 @@
      "Sureshot Blessing",
      "Headbutt",
      "Vampiric Bite",
-     "Spirit Blade"
+     "Spirit Blade",
+     "Hail of Blades",
+     "Cursed Claw",
+     "Roar"
     ]
    },
    {
@@ -5377,7 +5564,9 @@
      "Voltage Surge",
      "Soul Snatch",
      "Emulate",
-     "Smite"
+     "Smite",
+     "Sun Blaze",
+     "Arcane Channel"
     ]
    },
    {
@@ -5414,7 +5603,10 @@
     "xp": 370,
     "learned": [
      "Flame Body",
-     "Cripple"
+     "Cripple",
+     "Flame Spit",
+     "Whiplash",
+     "Haunting Scream"
     ]
    },
    {
@@ -5447,7 +5639,15 @@
     "soulStone": "energized",
     "createdAt": "2026-12-12T22:23:34.424Z",
     "level": 13,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Divine Strength",
+     "Obsidian Arrows",
+     "Claw",
+     "Cull",
+     "Headbutt",
+     "Caltrops"
+    ]
    },
    {
     "id": "7984acbe-0d25-46a6-9f2e-50f133dc8cc8",
@@ -5479,7 +5679,11 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:34.423Z",
     "level": 13,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Ice Spike",
+     "Roar"
+    ]
    },
    {
     "id": "6f24f13d-2c2d-4b26-a067-04c05f6cc0c0",
@@ -5512,7 +5716,14 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:34.424Z",
     "level": 13,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Enfeeble",
+     "Smoke Bomb",
+     "Emulate",
+     "Rabid Bite",
+     "Dark Seal"
+    ]
    },
    {
     "id": "36188eaf-a2d6-4c69-811a-6f64d4c2dce4",
@@ -5544,7 +5755,12 @@
     "soulStone": "perfectionist",
     "createdAt": "2026-12-12T22:23:34.424Z",
     "level": 13,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Septic Shock",
+     "Cursed Claw",
+     "Haunting Scream"
+    ]
    },
    {
     "id": "3f62d524-8b92-44d3-83a6-390c7d384f6f",
@@ -6328,10 +6544,10 @@
    "9a0e9bb8-79ed-4bad-b94a-5c395da6bb3f": {
     "weaponId": "8de27b04-03fe-4a47-a2bd-77746a756890",
     "moves": [
+     "Leg Sweep",
      "Headbutt",
-     "Vampiric Bite",
-     "Smash",
-     "Leg Sweep"
+     "Cursed Claw",
+     "Roar"
     ],
     "helmetId": "1765ca12-c064-4853-b121-67d7c18e6348",
     "chestId": "51c9398b-65d8-4c05-8a69-eecffb2b7d2a",
@@ -6339,24 +6555,24 @@
    },
    "648cfcd8-bf3f-4672-8150-99832aee56bf": {
     "moves": [
+     "Zap",
      "Smite",
-     "Soul Snatch",
      "Emulate",
-     "Zap"
+     "Arcane Channel"
     ],
-    "chestId": "99c85c3d-4d56-42a9-b72a-fa8a7ca42f08",
+    "chestId": "f6fbf003-9ce4-4363-b414-2dcec109fa07",
     "helmetId": "cb780ccb-4246-43a9-bd69-8fe05cb87840",
     "weaponId": "2a9ca65c-6b1e-4edc-882d-fd9ad1e79d40",
     "legsId": "4bf6e183-bdab-4255-b8ec-147eed915417"
    },
    "7cc41854-3103-41aa-899b-fdfc0933ea32": {
     "weaponId": "9d916a61-5c61-4509-8920-a118b6e1e8d5",
-    "chestId": "cad1d4b8-3e1c-4d2e-a2c3-af93c1540a7a",
+    "chestId": "99c85c3d-4d56-42a9-b72a-fa8a7ca42f08",
     "moves": [
-     "Smash",
-     "Rush",
      "Strike",
-     "Cripple"
+     "Smash",
+     "Whiplash",
+     "Haunting Scream"
     ],
     "helmetId": "e5c3391d-304b-4038-8723-c3172ae812dd",
     "legsId": "6bfa9957-dcb3-448d-b689-3f1be1bf5c6f"
@@ -6364,46 +6580,49 @@
    "39fec17c-28b0-4eb8-9396-b54092eae90d": {
     "weaponId": "42b2c904-603f-473c-9d4e-26dbace354fd",
     "helmetId": "7fa2e642-8886-4426-bc08-4c4a06756308",
-    "chestId": "f6fbf003-9ce4-4363-b414-2dcec109fa07",
-    "legsId": "9c52b0b3-7853-4246-a5fd-1e8c0bda31ed",
+    "chestId": "c434a899-9da1-4995-93a8-e12cdb5b73f3",
+    "legsId": "b72a20db-eade-4811-ac58-f187741bcb45",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Claw",
+     "Headbutt",
+     "Cull",
+     "Caltrops"
     ]
    },
    "7984acbe-0d25-46a6-9f2e-50f133dc8cc8": {
     "weaponId": "8479adea-4952-4c35-ad4f-317383e07d2b",
     "helmetId": "179389f1-0a72-4c23-b2a3-51ec8eecf2c5",
-    "chestId": "84614be4-f0fe-4665-8404-f75877385333",
-    "legsId": "b72a20db-eade-4811-ac58-f187741bcb45",
+    "chestId": "cad1d4b8-3e1c-4d2e-a2c3-af93c1540a7a",
+    "legsId": "9c52b0b3-7853-4246-a5fd-1e8c0bda31ed",
     "moves": [
+     "Strike",
      "Smash",
-     "Rush",
-     "Strike"
+     "Ice Spike",
+     "Roar"
     ]
    },
    "6f24f13d-2c2d-4b26-a067-04c05f6cc0c0": {
     "weaponId": "3ecdabac-9868-4570-bd89-dc5ef34eb983",
     "helmetId": "63772d56-163b-4b0a-90b1-6380aec1e788",
-    "chestId": "c434a899-9da1-4995-93a8-e12cdb5b73f3",
+    "chestId": "0c1a1904-f6df-422e-96e5-5b33c22ffb40",
     "legsId": "407fdac0-58f5-4366-9754-4826a8eafcfe",
     "moves": [
-     "Blast",
-     "Blink",
      "Zap",
-     "Hobble Hex"
+     "Emulate",
+     "Dark Seal",
+     "Enfeeble"
     ]
    },
    "36188eaf-a2d6-4c69-811a-6f64d4c2dce4": {
     "weaponId": "d215fabf-0b8a-4d7f-909c-6ff1f72a254d",
     "helmetId": "ed477154-7d4c-4caa-a30b-b9fefeae7b41",
-    "chestId": "0c1a1904-f6df-422e-96e5-5b33c22ffb40",
+    "chestId": "84614be4-f0fe-4665-8404-f75877385333",
     "legsId": "43540b8d-c3ed-43c8-a394-6e3997676437",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Cursed Claw",
+     "Septic Shock",
+     "Haunting Scream"
     ]
    },
    "3f62d524-8b92-44d3-83a6-390c7d384f6f": {},
@@ -6444,9 +6663,9 @@
    },
    "fights": 274,
    "wins": 235,
-   "playTime": 24385,
-   "species": 24,
-   "gold": 18047,
+   "playTime": 24475,
+   "species": 11,
+   "gold": 17947,
    "path": [
     "E:dead:8:L1",
     "E:dead:6:L2",
@@ -6501,7 +6720,9 @@
     "trips": 0,
     "learned": [
      "Razor Arrows",
-     "Blessed Bolt"
+     "Blessed Bolt",
+     "Pin Down",
+     "Ice Spike"
     ]
    }
   },
@@ -6541,7 +6762,10 @@
     "learned": [
      "Brace",
      "Cleansing Water",
-     "Impale"
+     "Impale",
+     "Emulate",
+     "Erupt",
+     "Nullifying Voice"
     ],
     "ascended": 1
    },
@@ -6579,7 +6803,9 @@
     "learned": [
      "Headbutt",
      "Arcane Channel",
-     "Caltrops"
+     "Caltrops",
+     "Impale",
+     "Haemorrhage"
     ]
    },
    {
@@ -6615,7 +6841,11 @@
     "xp": 196,
     "learned": [
      "Enfeeble",
-     "Nullifying Voice"
+     "Nullifying Voice",
+     "Soul Snatch",
+     "Smoke Bomb",
+     "Brittle Snap",
+     "Erupt"
     ]
    },
    {
@@ -6648,7 +6878,16 @@
     "soulStone": "toxic_skin",
     "createdAt": "2026-12-12T22:23:34.091Z",
     "level": 12,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Headbutt",
+     "Bloodthirst",
+     "Vampiric Bite",
+     "Mega Smash",
+     "Pounce",
+     "Feast",
+     "Nullifying Voice"
+    ]
    },
    {
     "id": "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
@@ -6680,7 +6919,15 @@
     "soulStone": "unstoppable_force",
     "createdAt": "2026-12-12T22:23:34.091Z",
     "level": 12,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Impale",
+     "Whiplash",
+     "Razor Arrows",
+     "Headbutt",
+     "Cursed Claw",
+     "Caltrops"
+    ]
    },
    {
     "id": "aa773941-bb57-48ad-af54-d352786502c0",
@@ -6712,7 +6959,14 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:34.091Z",
     "level": 12,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Bounce",
+     "Ice Spike",
+     "Whiplash",
+     "Claw",
+     "Ambush"
+    ]
    },
    {
     "id": "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded",
@@ -6745,7 +6999,14 @@
     "soulStone": "trickster",
     "createdAt": "2026-12-12T22:23:34.091Z",
     "level": 12,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Smite",
+     "Ice Spike",
+     "Curse",
+     "Brittle Snap",
+     "Soul Snatch"
+    ]
    },
    {
     "id": "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd",
@@ -7532,10 +7793,10 @@
     "helmetId": "0bc3d3d4-878b-4edf-91c8-3bd67f6aac54",
     "legsId": "7ac7bd32-acaa-4b5e-bd39-525d67d1558b",
     "moves": [
-     "Impale",
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Erupt",
+     "Emulate",
+     "Nullifying Voice"
     ],
     "chestId": "6562cbf4-44e3-456b-a15e-33427333396f"
    },
@@ -7543,19 +7804,19 @@
     "weaponId": "d8c089e7-efd1-4665-91ea-bef55a141816",
     "helmetId": "7d9c22ae-4cb7-493c-b0fa-2a2a2b3a03eb",
     "moves": [
+     "Strike",
      "Headbutt",
-     "Smash",
-     "Caltrops",
-     "Strike"
+     "Haemorrhage",
+     "Caltrops"
     ],
     "legsId": "f3992c3e-3ff9-4d80-a8de-92d23f13ff61",
     "chestId": "dd23e48d-febc-4df5-a1d0-add97bf6a42b"
    },
    "35df54f1-18f3-4764-8d57-ea5d5e7f94ac": {
     "moves": [
-     "Blast",
-     "Blink",
      "Zap",
+     "Erupt",
+     "Soul Snatch",
      "Enfeeble"
     ],
     "weaponId": "02ab8670-4f70-4e64-8a10-49af7be2f97d",
@@ -7566,46 +7827,49 @@
    "a8cc7726-a4ac-40bd-9b94-42cae3a30518": {
     "weaponId": "9787c56f-f29b-40a6-a27c-2d8d336427d9",
     "helmetId": "4842b035-36f9-4f76-a73d-9161932fb377",
-    "chestId": "c0df2f1e-d41e-4da8-80b3-75b28564fc77",
-    "legsId": "e22e50d2-039b-4430-9fc6-77435de20243",
+    "chestId": "a5723e1c-4042-4458-9a9c-ccc3f0028ba1",
+    "legsId": "3cb7bd63-3160-4cb4-86f2-51958a0c6b03",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Headbutt",
+     "Mega Smash",
+     "Nullifying Voice"
     ]
    },
    "bdba457c-593e-473f-86ca-3f6c0cb76dd5": {
     "weaponId": "892042c7-f2ba-4d0e-a47c-952d8000138e",
     "helmetId": "15d7390d-045b-435c-ba34-01f7cd01be03",
-    "chestId": "14f22b0b-d32a-41e0-b3ef-030343ae3d41",
-    "legsId": "8503b363-0c5e-4292-988c-206e3937014a",
+    "chestId": "c0df2f1e-d41e-4da8-80b3-75b28564fc77",
+    "legsId": "e22e50d2-039b-4430-9fc6-77435de20243",
     "moves": [
-     "Smash",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Headbutt",
+     "Cursed Claw",
+     "Caltrops"
     ]
    },
    "aa773941-bb57-48ad-af54-d352786502c0": {
     "weaponId": "0c5ee101-ab6c-47d9-b493-487ae97d8b24",
     "helmetId": "3c983dea-bf26-4d5c-a4a6-b9fa85559187",
-    "chestId": "a5723e1c-4042-4458-9a9c-ccc3f0028ba1",
-    "legsId": "5de78652-69bd-4c59-8473-9843bf48a7a8",
+    "chestId": "14f22b0b-d32a-41e0-b3ef-030343ae3d41",
+    "legsId": "8503b363-0c5e-4292-988c-206e3937014a",
     "moves": [
+     "Claw",
      "Smash",
-     "Rush",
-     "Strike"
+     "Ambush",
+     "Rush"
     ]
    },
    "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded": {
     "weaponId": "4374b577-adb2-46fd-9623-4334547eaced",
     "helmetId": "01afd878-34c5-4d56-9a01-b86c84625ab5",
     "chestId": "92da8b02-ebad-442c-8d3d-c024b2029c95",
-    "legsId": "3cb7bd63-3160-4cb4-86f2-51958a0c6b03",
+    "legsId": "5de78652-69bd-4c59-8473-9843bf48a7a8",
     "moves": [
-     "Blast",
-     "Hobble Hex",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Smite",
+     "Soul Snatch",
+     "Curse"
     ]
    },
    "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd": {},
@@ -7625,15 +7889,15 @@
   "teams": {
    "3v3-rare-15-scaled": [
     "2c09531c-b1e6-44d2-886d-e57d317a44fb",
+    "35df54f1-18f3-4764-8d57-ea5d5e7f94ac",
     "929efca0-d2df-4438-bff4-4a9bcee1ab5d",
     "099d0d0d-0760-4af8-bbd0-076ff1194acc",
-    "f9a4b832-6be0-49ba-ac6a-08f8d444ffec",
-    "35df54f1-18f3-4764-8d57-ea5d5e7f94ac"
+    "f9a4b832-6be0-49ba-ac6a-08f8d444ffec"
    ],
    "3v3-legendary-30-scaled": [
+    "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
     "72bad14d-4dfe-491c-bd3d-6fd9ffe66636",
     "a8cc7726-a4ac-40bd-9b94-42cae3a30518",
-    "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
     "35df54f1-18f3-4764-8d57-ea5d5e7f94ac",
     "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded",
     "2c09531c-b1e6-44d2-886d-e57d317a44fb",
@@ -7643,15 +7907,15 @@
     "f9a4b832-6be0-49ba-ac6a-08f8d444ffec"
    ],
    "5v5-legendary-50-scaled": [
-    "2c09531c-b1e6-44d2-886d-e57d317a44fb",
+    "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
     "72bad14d-4dfe-491c-bd3d-6fd9ffe66636",
     "a8cc7726-a4ac-40bd-9b94-42cae3a30518",
-    "bdba457c-593e-473f-86ca-3f6c0cb76dd5",
     "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded",
     "35df54f1-18f3-4764-8d57-ea5d5e7f94ac",
+    "2c09531c-b1e6-44d2-886d-e57d317a44fb",
+    "aa773941-bb57-48ad-af54-d352786502c0",
     "5d1838a9-3dee-4250-81af-8d2af9e5fba2",
     "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd",
-    "aa773941-bb57-48ad-af54-d352786502c0",
     "f9a4b832-6be0-49ba-ac6a-08f8d444ffec"
    ]
   }
@@ -7679,9 +7943,9 @@
    },
    "fights": 304,
    "wins": 277,
-   "playTime": 26272,
-   "species": 20,
-   "gold": 27477,
+   "playTime": 26362,
+   "species": 12,
+   "gold": 27377,
    "path": [
     "E:dead:6:L1",
     "E:cleared:9:L2",
@@ -7734,7 +7998,10 @@
      "Ambush",
      "Horn Rush",
      "Blessed Bolt",
-     "Cursed Claw"
+     "Cursed Claw",
+     "Bolas Shot",
+     "Razor Arrows",
+     "Stalactite"
     ]
    }
   },
@@ -7773,7 +8040,11 @@
     "xp": 485,
     "learned": [
      "Cripple",
-     "Bone Javelin"
+     "Bone Javelin",
+     "Bloodthirst",
+     "Cull",
+     "Bounce",
+     "Hail of Blades"
     ]
    },
    {
@@ -7806,7 +8077,14 @@
     "soulStone": "spiked_plating",
     "createdAt": "2026-12-12T22:23:33.529Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Rabid Bite",
+     "Claw",
+     "Mega Smash",
+     "Caltrops",
+     "Reckless Swing"
+    ]
    },
    {
     "id": "1aab9230-2c00-4e4d-a1b2-ee75172000e9",
@@ -7843,7 +8121,10 @@
     "learned": [
      "Hobble Hex",
      "Soul Snatch",
-     "Smite"
+     "Smite",
+     "Nullifying Voice",
+     "Sun Blaze",
+     "Erupt"
     ]
    },
    {
@@ -7876,7 +8157,13 @@
     "soulStone": "haunting_presence",
     "createdAt": "2026-12-12T22:23:33.529Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Dark Seal",
+     "Spirit Blade",
+     "Claw",
+     "Curse"
+    ]
    },
    {
     "id": "e5954264-9e44-4696-ba64-6c9e68e67141",
@@ -7908,7 +8195,12 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.529Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Arcane Channel",
+     "Barrage",
+     "Corrosive Soak"
+    ]
    },
    {
     "id": "dd433c47-000b-4042-8cb4-04e472e9cffb",
@@ -7940,7 +8232,12 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.529Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Poison Dart",
+     "Implode",
+     "Smoke Bomb"
+    ]
    },
    {
     "id": "85cda1fc-f4ff-4e66-b925-c2a3a16752ca",
@@ -7972,7 +8269,10 @@
     "soulStone": null,
     "createdAt": "2026-12-12T22:23:33.530Z",
     "level": 15,
-    "xp": 0
+    "xp": 0,
+    "learned": [
+     "Nibble"
+    ]
    },
    {
     "id": "53934742-2db2-49ae-9193-23b616c21e22",
@@ -8763,30 +9063,31 @@
     "chestId": "4ee45899-8e7f-417d-a00d-6309dab77255",
     "legsId": "3c58187b-6ac9-4c7f-bc6b-057d0263440a",
     "moves": [
-     "Smash",
-     "Bone Javelin",
-     "Rush",
-     "Strike"
+     "Strike",
+     "Cull",
+     "Hail of Blades",
+     "Cripple"
     ]
    },
    "0501ac79-fb09-42b4-9ff9-5ea376e10e28": {
     "weaponId": "56eb8650-81e8-463e-b0a8-dac145733de9",
     "helmetId": "255554bd-c68d-4dba-83b7-b24ef9ac97bb",
-    "chestId": "b9603797-4ea1-414b-8b0c-c19b8f5c21df",
+    "chestId": "4fafb463-4e93-432a-b00f-8f158bc04b8e",
     "legsId": "ce1a1c8b-8d15-446f-81cb-02c70153ad21",
     "moves": [
+     "Claw",
+     "Reckless Swing",
      "Smash",
-     "Rush",
-     "Strike"
+     "Caltrops"
     ]
    },
    "1aab9230-2c00-4e4d-a1b2-ee75172000e9": {
     "weaponId": "f7e2330f-62b8-42b4-8689-0c53b169ba32",
     "moves": [
-     "Soul Snatch",
+     "Zap",
+     "Erupt",
      "Smite",
-     "Blast",
-     "Zap"
+     "Nullifying Voice"
     ],
     "chestId": "79ee457b-ab57-45f6-9fa1-42ee781d490f",
     "legsId": "4ab9bcc8-c157-4297-870d-1960278c676f",
@@ -8795,23 +9096,25 @@
    "b0b57424-0bd7-45c0-a9f5-97355974952c": {
     "weaponId": "4220eec0-2d6e-4f1c-ad92-ae967764a45b",
     "helmetId": "b0bce762-3a76-45e6-b5fa-0e0e9e4b5237",
-    "chestId": "bb5da265-e8a6-4c4d-b157-214e3ccf2d2b",
+    "chestId": "b9603797-4ea1-414b-8b0c-c19b8f5c21df",
     "legsId": "1089be1b-3891-411c-b1c6-00ae7d09a692",
     "moves": [
+     "Zap",
      "Blast",
-     "Blink",
-     "Zap"
+     "Claw",
+     "Curse"
     ]
    },
    "e5954264-9e44-4696-ba64-6c9e68e67141": {
     "weaponId": "7069d953-f23b-4305-afee-899b70944efe",
     "helmetId": "0fb5e60f-bc7f-416b-b501-85787eadfec9",
-    "chestId": "4fafb463-4e93-432a-b00f-8f158bc04b8e",
+    "chestId": "bb5da265-e8a6-4c4d-b157-214e3ccf2d2b",
     "legsId": "0952c99f-d10c-4c4b-b6e6-fa6256e2b1c2",
     "moves": [
+     "Zap",
      "Blast",
-     "Blink",
-     "Zap"
+     "Barrage",
+     "Corrosive Soak"
     ]
    },
    "dd433c47-000b-4042-8cb4-04e472e9cffb": {
@@ -8820,9 +9123,10 @@
     "chestId": "f9eed504-f6f6-42ed-a5e9-e3fc1930b929",
     "legsId": "f5312fc6-dcf9-4870-9c85-da2e60aa1b7c",
     "moves": [
-     "Blast",
-     "Blink",
-     "Zap"
+     "Zap",
+     "Implode",
+     "Smoke Bomb",
+     "Blast"
     ]
    },
    "85cda1fc-f4ff-4e66-b925-c2a3a16752ca": {
@@ -8831,9 +9135,10 @@
     "chestId": "5551d741-c0df-4559-9194-b3cc5b28c6d1",
     "legsId": "2aad988a-8768-423c-a552-e41104a5cdc5",
     "moves": [
+     "Zap",
      "Blast",
-     "Blink",
-     "Zap"
+     "Nibble",
+     "Blink"
     ]
    },
    "53934742-2db2-49ae-9193-23b616c21e22": {},

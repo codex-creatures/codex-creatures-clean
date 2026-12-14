@@ -181,3 +181,42 @@ describe("the brain's settings", () => {
     expect(stackedAgainst(me, them)).toBe(true);
   });
 });
+
+// Brain.discipline (the user's ranked games, 2026-12-14): the rivals' AI.
+describe("a disciplined brain fights like a good player", () => {
+  const disc = { ...THINKING.hard, name: "disc", discipline: true };
+  it("pushes hazards only when there are some under its own field", () => {
+    const s = createBattle(
+      [big(fighter("crystal_golem", ["Strike", "Force Push"])), big(fighter("glob", ["Strike"]))],
+      [big(fighter("cave_bat", ["Strike", "Caltrops"])), big(fighter("moss_wolf", ["Strike"]))],
+    );
+    for (let i = 0; i < 6; i++) {
+      const a = chooseAiAction(s, "A", disc);
+      expect(a.kind === "attack" && a.skillName === "Force Push").toBe(false);
+    }
+  });
+  it("stays in a matchup that isn't clearly lost instead of handing over a free hit", () => {
+    // Two identical Globs: no swap is ever worth its free hit.
+    let swaps = 0;
+    for (let i = 0; i < 10; i++) {
+      const s = createBattle([big(fighter("cave_bat", ["Strike"]))], [big(fighter("glob", ["Strike"])), big(fighter("glob", ["Strike"]))]);
+      if (chooseAiAction(s, "B", disc).kind === "swap") swaps++;
+    }
+    expect(swaps).toBe(0);
+  });
+  it("a hurt creature stays in and fights rather than swapping out, unless it's threatened", () => {
+    const s = createBattle(
+      [big(fighter("dire_wolf", ["Strike"]))],
+      [{ ...fighter("dust_sprite", ["Zap"]), maxHp: 1000, hp: 200 }, big(fighter("tunnel_wyrm", ["Strike"]))],
+    );
+    s.round = 10;
+    for (let i = 0; i < 5; i++) expect(chooseAiAction(s, "B", disc).kind).toBe("attack");
+  });
+  it("mix picks among near-equal options, so it can't be read every time", () => {
+    const mixed = { ...disc, name: "mixed", mix: 1 }; // (everything counts as near-equal)
+    const s = createBattle([big(fighter("cave_bat", ["Strike", "Smash", "Rush"]))], [big(fighter("moss_wolf", ["Strike"]))]);
+    const seen = new Set<string>();
+    for (let i = 0; i < 30; i++) { const a = chooseAiAction(s, "A", mixed); if (a.kind === "attack") seen.add(a.skillName); }
+    expect(seen.size).toBeGreaterThan(1);
+  });
+});

@@ -53,6 +53,7 @@ export type AiLevel = "easy" | "normal" | "hard" | "master";
 export type Brain = {
   name: string; rollouts: number; depth: number; noise: number; swapBelow: number;
   readSwap?: number; energy?: number; ladders?: number; imagine?: boolean;
+  discipline?: boolean; mix?: number;
 };
 // Who plays a side: a level, or a brain with its own settings.
 export type AiPlayer = AiLevel | Brain;
@@ -96,9 +97,43 @@ function candidates(state: BattleState, key: SideKey, t: Thinking): BattleAction
   // Swapping is an option only while it's losing the matchup on the field (and maySwap allows it); the
   // lookahead then weighs it against hitting as before.
   const them = activeOf(state.sides[other(key)]);
+  if (t.discipline) return disciplined(state, key, acts, moves.length === 0);
   if (maySwap(state, key, them) && (matchupAdvantage(me, them) < t.swapBelow || (t.ladders && stackedAgainst(me, them)))) for (const i of swapTargets(side)) acts.push({ kind: "swap", to: i });
   if (moves.length === 0) acts.push({ kind: "pass" });
   return acts;
+}
+
+// Brain.discipline (the user's ranked games against the rivals, 2026-12-14, docs/ideas/ai-lessons-from-ranked-2026-12.md:
+// the rivals swapped 4.7 times a game to the user's 1.9, 60% of what they swapped in went out again, almost every swap
+// handed over a free hit, they walked into Caltrops about 7 times a game and never cleared it, and let a stacked
+// attacker sweep). Fighting as a good player does (docs/ideas/pvp-principles-2026-12.md):
+// - a swap must pay for itself: it's thought of only when the matchup is clearly lost (TACTICS.swapBelow), and only to a
+//   creature that clearly wins it after taking the free hit and the hazard on the way in (TACTICS.swapTo); one that
+//   came in by choice fights TACTICS.cooldown rounds first;
+// - a creature too hurt to matter later stays in and fights (TACTICS.sacrificeBelow) rather than handing over a hit;
+// - a threat is answered: a foe that has stacked a buff or a surge, or is wound up, or a weaken stacked on itself, opens
+//   a swap to its best answer whatever the matchup;
+// - Force Push only when there's something under its own field to push.
+export const TACTICS = { swapBelow: 0.7, swapTo: 1.2, cooldown: 4, sacrificeBelow: 0.3, mix: 0.015, threatBonus: 0.03 };
+export function threatened(me: Combatant, them: Combatant): boolean {
+  return stackedAgainst(me, them) || stacksOf(them, "boost") >= 1 || (them.surge ?? 0) >= 0.5 || them.statuses.some((x) => x.id === "charged");
+}
+function disciplined(state: BattleState, key: SideKey, acts: BattleAction[], none: boolean): BattleAction[] {
+  const side = state.sides[key], me = activeOf(side), them = activeOf(state.sides[other(key)]);
+  const hazard = (side.ground ?? []).some((g) => HAZARDS.includes(g.kind));
+  const kept = acts.filter((a) => a.kind !== "attack" || hazard || me.skills.find((x) => x.name === a.skillName)?.effect?.kind !== "forcepush");
+  const out = kept.length ? kept : acts;
+  const threat = threatened(me, them);
+  const cooled = state.round - side.lastSwapRound >= TACTICS.cooldown || threat;
+  if (maySwap(state, key, them) && cooled && (threat || (matchupAdvantage(me, them) < TACTICS.swapBelow && me.hp / me.maxHp >= TACTICS.sacrificeBelow))) {
+    for (const i of swapTargets(side)) {
+      const f = side.team[i], hit = expectedDamage(them, f) + entryCost(state, key, i) * side.team.length * f.maxHp;
+      if (f.hp - hit <= 0) continue;
+      if (threat || matchupAdvantage({ ...f, hp: f.hp - hit }, them) >= TACTICS.swapTo) out.push({ kind: "swap", to: i });
+    }
+  }
+  if (none) out.push({ kind: "pass" });
+  return out;
 }
 
 // How good the position is for `key`: a win/loss outweighs any HP lead. The two creatures on the
@@ -319,6 +354,7 @@ function nudge(state: BattleState, key: SideKey, a: BattleAction, t?: Thinking):
   const kind = me.skills.find((s) => s.name === a.skillName)?.effect?.kind;
   if (t?.ladders && kind) n += t.ladders * ladderNudge(state, key, kind);
   if (kind && DEBUFFS.includes(kind)) n += DEBUFF_BONUS * foeSwapChance(state, key) * jitter();
+  if (t?.discipline && kind && (kind === "weaken" || kind === "seal" || kind === "soak") && threatened(me, activeOf(state.sides[other(key)]))) n += TACTICS.threatBonus;
   if (kind && HAZARDS.includes(kind)) {
     const foe = state.sides[other(key)];
     const benched = foe.team.filter((f, i) => f.hp > 0 && !fieldOf(foe).includes(i)).length;
@@ -361,13 +397,12 @@ function wallFor(state: BattleState, key: SideKey): number {
   return best;
 }
 
-function pickBest<T>(options: T[], score: (o: T) => number, noise: number): T {
-  let best = options[0], bestScore = -Infinity;
-  for (const o of options) {
-    const v = score(o) + (Math.random() - 0.5) * 2 * noise;
-    if (v > bestScore) { best = o; bestScore = v; }
-  }
-  return best;
+// mix (Brain.mix): among the options within this of the best, one at random, so a player can't read it every time.
+function pickBest<T>(options: T[], score: (o: T) => number, noise: number, mix = 0): T {
+  const scored = options.map((o) => ({ o, v: score(o) + (Math.random() - 0.5) * 2 * noise }));
+  const top = Math.max(...scored.map((x) => x.v));
+  const near = mix > 0 ? scored.filter((x) => x.v >= top - mix) : scored.filter((x) => x.v === top);
+  return near[Math.floor(Math.random() * near.length)].o;
 }
 
 function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
@@ -391,7 +426,7 @@ function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
     }
     const value = nSwap ? (1 - threat) * (stay / nStay) + threat * (swapped / nSwap) : stay / nStay;
     return value + nudge(state, key, action, t);
-  }, t.noise);
+  }, t.noise, t.mix);
 }
 
 function thinkReplacement(state: BattleState, key: SideKey, t: Thinking): number {
