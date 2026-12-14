@@ -8,7 +8,7 @@ import { ELO_K, eloUpdate } from "../lib/pvp/elo";
 import { LOG_BYTES_KEPT, LOG_EVENTS_KEPT, fetchLadder, logToKeep, parseLadder, parseRatingMove, postRivalMatch, postRivalRound, reportRanked, startRanked, parseQueue, paired, queueJoin, queuePoll, reportPair } from "../lib/online/ranked";
 import { ROUND_MAX, playRound, roundPairs, startDailyRound } from "../lib/pvp/dailyRound";
 import { pickSidePair, startSideMatch } from "../lib/pvp/sideMatch";
-import { RIVALS, rivalCandidates } from "../lib/pvp/rivals";
+import { RIVALS, rivalCandidates, rivalTeam } from "../lib/pvp/rivals";
 import type { BattleEvent } from "../lib/combat/battle";
 
 describe("the queues", () => {
@@ -48,6 +48,18 @@ describe("the rivals' rosters (2026-12-02)", () => {
       expect(r.inventory.some((d) => d.dropType === "creature" && d.ascended === 2 && d.rarity === "epic")).toBe(true);
     }
     expect(RIVALS.filter((r) => r.inventory.some((d) => (d.ascended ?? 0) > 0)).length).toBe(13);
+  });
+  it("Underdog (2026-12-15) fields five Rare-or-below creatures in Legendary gear, in both rated queues, with the Master AI", () => {
+    const u = RIVALS.find((r) => r.id === "underdog")!;
+    expect(u.ai).toBe("master");
+    for (const q of ["5v5", "3v3L"] as const) {
+      const team = rivalTeam(u, RANKED_FORMATS[q]);
+      expect(team.fighters.length).toBe(5);
+      expect(team.info.every((i) => ["common", "uncommon", "rare"].includes(i.rarity))).toBe(true);
+    }
+    const worn = rivalCandidates(u, RANKED_FORMATS["5v5"]).flatMap((c) => [c.weapon, ...c.pieces]);
+    expect(worn.length).toBe(20);
+    expect(worn.every((g) => g?.rarity === "legendary")).toBe(true);
   });
 });
 

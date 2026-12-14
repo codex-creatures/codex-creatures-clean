@@ -343,6 +343,13 @@ account, kept entirely apart from Vouchee.
       `RIVAL_REKIT=1 npm run pvp:rivals`) and its ranked teams picked again.
       And the steady rivals (Ember, Grim, Onyx) fight with discipline too, on their Normal level (`STEADY_BRAIN`,
       lib/pvp/rivals.ts; the user, 2026-12-14); only the poor ones (Cinder, Ash) play as before.
+    - ✅ **Underdog** (the user, 2026-12-15: "lower rarity creatures with the best AI… how did that team do so well"): a
+      sixteenth rival, five Rare-and-below creatures (Thicket Archer, Glob, Rust Beetle, Shambler, Troglodyte Brute) at
+      Lv 50 in Legendary gear, played by the Master AI with discipline. Hand-made, not played through the game
+      (lib/pvp/rivals-underdog.json, so `npm run pvp:rivals` leaves it alone): the AI sims' best such team from 61 random
+      ones (each kitted from a box of 50 Legendary weapons and 200 armour pieces; 100% against the fifteen in 30 games on
+      Hard+; the average such team 56%, random Legendary teams kitted the same way 98%). Starts at 1000 on both ladders
+      (supabase/migrations/20261215120000_rival_underdog.sql).
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

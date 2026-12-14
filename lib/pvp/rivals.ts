@@ -25,6 +25,10 @@ import { TACTICS, THINKING, type AiPlayer } from "../combat/thinkingAi";
 import type { Variant } from "../creatures/variants";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
+// Underdog (the user, 2026-12-15): Rare-and-below creatures in Legendary gear, played by the Master AI, so a weak-looking
+// team sometimes wins ("how did that team do so well?"). Hand-made from the AI sims' best such team (100% against the
+// fifteen in 30 games on Hard), not played through the game, so `npm run pvp:rivals` leaves it alone.
+import underdogData from "./rivals-underdog.json";
 
 // What a creature wears and fights with (the save's shape: hooks/useGameState.ts Loadout).
 export type RivalLoadout = { weaponId?: string; helmetId?: string; chestId?: string; legsId?: string; moves?: string[] };
@@ -89,7 +93,7 @@ export const loadRival = (r: Rival): Rival => ({
 // new AI"; lib/pvp/rivalMatch.ts rivalBrain gives it to the Hard and Master ones). The poor ones stay plain Normal.
 export const STEADY_BRAIN: AiPlayer = { ...THINKING.normal, name: "normal+", discipline: true, mix: TACTICS.mix };
 const withRivalBrain = (r: Rival): Rival => (r.skill === "steady" ? { ...r, ai: STEADY_BRAIN } : r);
-export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival).map(withRivalVariant).map(withRivalBrain);
+export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[]), ...(underdogData as unknown as Rival[])].map(loadRival).map(withRivalVariant).map(withRivalBrain);
 export const rivalById = (id: string) => RIVALS.find((r) => r.id === id);
 
 const SLOT_FIELD: Record<ArmorSlot, "helmetId" | "chestId" | "legsId"> = { helmet: "helmetId", chest: "chestId", legs: "legsId" };

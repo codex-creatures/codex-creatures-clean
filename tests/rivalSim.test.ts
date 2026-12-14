@@ -17,6 +17,8 @@ import { existsSync } from "node:fs";
 import { RANKED_FORMATS } from "../lib/pvp/ranked";
 import { playRivalMatch, rivalBrain } from "../lib/pvp/rivalMatch";
 import { teamFits } from "../lib/pvp/duel";
+// The rivals played through the game (Underdog, 2026-12-15, is hand-made: tests/ranked.test.ts).
+const SIMMED = RIVALS.filter((r) => r.id !== "underdog");
 
 // What every rival must satisfy, written or loaded.
 function checkRival(r: Rival) {
@@ -78,10 +80,10 @@ describe("a rival plays", () => {
 
 describe("the rivals in the repo", () => {
   it(`are ${RIVAL_COUNT}, each fielding a team in both ranked formats`, () => {
-    expect(RIVALS.length).toBe(RIVAL_COUNT);
-    expect(new Set(RIVALS.map((r) => r.id)).size).toBe(RIVAL_COUNT);
-    expect(RIVALS.flatMap(checkRival)).toEqual([]);
-    for (const r of RIVALS) expect(rivalName(r).endsWith(AI_SUFFIX)).toBe(true);
+    expect(SIMMED.length).toBe(RIVAL_COUNT);
+    expect(new Set(SIMMED.map((r) => r.id)).size).toBe(RIVAL_COUNT);
+    expect(SIMMED.flatMap(checkRival)).toEqual([]);
+    for (const r of SIMMED) expect(rivalName(r).endsWith(AI_SUFFIX)).toBe(true);
   });
 });
 
@@ -153,13 +155,13 @@ describe("the bands", () => {
     expect(placementPairs(ids, 10)).toEqual(pairs);
   });
   it("the Gold band is eight, two of them champions; skills as the user set them, the taught carrying their ranked picks", () => {
-    expect(RIVALS.filter((r) => r.band === "gold" || r.band === "champion").map((r) => r.name)).toEqual(GOLD_NAMES);
-    expect(RIVALS.filter((r) => r.band === "champion").map((r) => r.name)).toEqual(CHAMPION_NAMES);
-    expect(RIVALS.filter((r) => !r.band).map((r) => r.name)).toEqual(RIVAL_NAMES);
-    for (const r of RIVALS) expect(r.skill).toBe(SKILLS[r.name]);
-    const count = (k: string) => RIVALS.filter((r) => r.skill === k).length;
+    expect(SIMMED.filter((r) => r.band === "gold" || r.band === "champion").map((r) => r.name)).toEqual(GOLD_NAMES);
+    expect(SIMMED.filter((r) => r.band === "champion").map((r) => r.name)).toEqual(CHAMPION_NAMES);
+    expect(SIMMED.filter((r) => !r.band).map((r) => r.name)).toEqual(RIVAL_NAMES);
+    for (const r of SIMMED) expect(r.skill).toBe(SKILLS[r.name]);
+    const count = (k: string) => SIMMED.filter((r) => r.skill === k).length;
     expect([count("champion"), count("clever"), count("average"), count("steady"), count("poor")]).toEqual([2, 3, 5, 3, 2]);
-    for (const r of RIVALS) {
+    for (const r of SIMMED) {
       // (A steady rival's is a brain on the Normal level with discipline: "normal+".)
       const ai = r.ai ?? "hard";
       expect(typeof ai === "string" ? ai : ai.name.replace(/\+$/, "")).toBe(SKILL_AI[r.skill!]);

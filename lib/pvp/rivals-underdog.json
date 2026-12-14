@@ -1,0 +1,719 @@
+[
+  {
+    "id": "underdog",
+    "name": "Underdog",
+    "seed": 1006,
+    "player": {
+      "level": 30,
+      "xp": 0
+    },
+    "rating": 1000,
+    "band": "gold",
+    "skill": "clever",
+    "ai": "master",
+    "stats": {
+      "scans": 120,
+      "runs": {
+        "0": 10,
+        "1": 20,
+        "2": 25
+      },
+      "clears": {
+        "0": 8,
+        "1": 10,
+        "2": 2
+      },
+      "fights": 400,
+      "wins": 330,
+      "playTime": 36000,
+      "species": 5,
+      "gold": 12000
+    },
+    "inventory": [
+      {
+        "id": "bc43bd25-f229-48cb-a2af-c8f8ade004f1",
+        "barcode": "",
+        "dropType": "creature",
+        "creatureId": "thicket_archer",
+        "rarity": "common",
+        "roll": 0,
+        "name": "Thicket Archer",
+        "desc": "",
+        "proficiency": {
+          "atk": 4,
+          "rng": 18,
+          "mag": 4,
+          "agil": 10,
+          "mdef": 1,
+          "rdef": 5,
+          "magdef": 4,
+          "hp": 5
+        },
+        "moves": [
+          "Pin Down",
+          "Impale",
+          "Caltrops",
+          "Barrage"
+        ],
+        "learned": [
+          "Pin Down",
+          "Impale",
+          "Caltrops",
+          "Barrage"
+        ],
+        "moveSet": 2,
+        "codexSet": 2,
+        "styleSet": 1,
+        "pctSet": 3,
+        "soulStone": null,
+        "createdAt": "2026-12-15T12:00:00.000Z",
+        "level": 50,
+        "xp": 0
+      },
+      {
+        "id": "2c5e23df-a33d-4812-b509-9b048449d08c",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "weapon",
+        "itemKey": "weeping_greatbow",
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Weeping Great-Bow",
+        "desc": "Heavy ranged weapon. Massive ranged damage, low agility.",
+        "stats": {
+          "melee": 0,
+          "ranged": 78,
+          "magic": 0,
+          "agility": 26,
+          "hp": 46
+        },
+        "enchant": "keen",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "c7e7b27a-a4a4-4356-bfad-c04a3cb5db83",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "helmet",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Helm",
+        "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 14,
+          "rDef": 28,
+          "magDef": 25,
+          "agility": 33,
+          "hp": 50
+        },
+        "enchant": "runed",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "b2146898-ead3-4422-9ddf-65d7c8493863",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "chest",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Chestpiece",
+        "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 27,
+          "rDef": 0,
+          "magDef": 10,
+          "agility": 89,
+          "hp": 24
+        },
+        "enchant": "ironbound",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "f2ffcd17-ae52-4f15-962f-9c1c40ba7e04",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "legs",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Greaves",
+        "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 24,
+          "rDef": 10,
+          "magDef": 22,
+          "agility": 44,
+          "hp": 50
+        },
+        "enchant": "fleet",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "5f3501cc-190f-4a95-acc7-80e5c032d20a",
+        "barcode": "",
+        "dropType": "creature",
+        "creatureId": "glob",
+        "rarity": "rare",
+        "roll": 0,
+        "name": "Glob",
+        "desc": "",
+        "proficiency": {
+          "atk": 14,
+          "rng": 2,
+          "mag": 2,
+          "agil": 5,
+          "mdef": 19,
+          "rdef": 15,
+          "magdef": 4,
+          "hp": 50
+        },
+        "moves": [
+          "Strike",
+          "Headbutt",
+          "Vampiric Bite",
+          "Lick Wounds"
+        ],
+        "learned": [
+          "Headbutt",
+          "Vampiric Bite",
+          "Lick Wounds"
+        ],
+        "moveSet": 2,
+        "codexSet": 2,
+        "styleSet": 1,
+        "pctSet": 3,
+        "soulStone": "revitalise",
+        "createdAt": "2026-12-15T12:00:00.000Z",
+        "level": 50,
+        "xp": 0
+      },
+      {
+        "id": "8cad74c3-8891-47b5-b223-0c223d94fbe1",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "weapon",
+        "itemKey": "basalt_bulwark",
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Basalt Bulwark",
+        "desc": "True tank weapon. Massive HP, minimal offensive stats.",
+        "stats": {
+          "melee": 23,
+          "ranged": 10,
+          "magic": 0,
+          "agility": 29,
+          "hp": 88
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "79f1625f-3546-475e-8c03-3fad5843f2e2",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "colossal_shellarmor",
+        "armorSlot": "helmet",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Colossal Shellarmor Helm",
+        "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
+        "stats": {
+          "mDef": 20,
+          "rDef": 55,
+          "magDef": 6,
+          "agility": 13,
+          "hp": 56
+        },
+        "enchant": "fleet",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "9a67d508-c0a5-4ddb-94f9-ac4eb33571c5",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arrowward_mantle",
+        "armorSlot": "chest",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arrowward Mantle Chestpiece",
+        "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+        "stats": {
+          "mDef": 45,
+          "rDef": 30,
+          "magDef": 28,
+          "agility": 0,
+          "hp": 47
+        },
+        "enchant": "shielded",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "ace8fbc3-588f-41f6-a258-b839fe8e14ea",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arcane_nullifier",
+        "armorSlot": "legs",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arcane Nullifier Greaves",
+        "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+        "stats": {
+          "mDef": 12,
+          "rDef": 8,
+          "magDef": 75,
+          "agility": 0,
+          "hp": 55
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "db44922e-ec28-4ded-b5c5-621dba18f0d8",
+        "barcode": "",
+        "dropType": "creature",
+        "creatureId": "rust_beetle",
+        "rarity": "uncommon",
+        "roll": 0,
+        "name": "Rust Beetle",
+        "desc": "",
+        "proficiency": {
+          "atk": 8,
+          "rng": 3,
+          "mag": 4,
+          "agil": 4,
+          "mdef": 18,
+          "rdef": 29,
+          "magdef": 7,
+          "hp": 60
+        },
+        "moves": [
+          "Claw",
+          "Headbutt",
+          "Divine Strength",
+          "Rabid Bite"
+        ],
+        "learned": [
+          "Claw",
+          "Headbutt",
+          "Divine Strength",
+          "Rabid Bite"
+        ],
+        "moveSet": 2,
+        "codexSet": 2,
+        "styleSet": 1,
+        "pctSet": 3,
+        "soulStone": null,
+        "createdAt": "2026-12-15T12:00:00.000Z",
+        "level": 50,
+        "xp": 0
+      },
+      {
+        "id": "f0570ea2-f923-4520-bf75-d17f6a237ee6",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "weapon",
+        "itemKey": "ironfang_guard",
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Ironfang Guard",
+        "desc": "Defensive weapon with melee focus. High HP, moderate melee.",
+        "stats": {
+          "melee": 54,
+          "ranged": 20,
+          "magic": 18,
+          "agility": 21,
+          "hp": 37
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "592cd28d-bcc0-48f5-a656-b45fb91a75eb",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "helmet",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Helm",
+        "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 15,
+          "rDef": 33,
+          "magDef": 23,
+          "agility": 46,
+          "hp": 33
+        },
+        "enchant": "ironbound",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "fbc65b9e-842c-47a3-bc65-abc16fd5ae41",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "chest",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Chestpiece",
+        "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 26,
+          "rDef": 5,
+          "magDef": 19,
+          "agility": 75,
+          "hp": 25
+        },
+        "enchant": "shielded",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "c26c4e93-3be9-4c67-998d-05de55ef7502",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "dragonscale_tunic",
+        "armorSlot": "legs",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Dragonscale Tunic Greaves",
+        "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
+        "stats": {
+          "mDef": 29,
+          "rDef": 20,
+          "magDef": 10,
+          "agility": 90,
+          "hp": 1
+        },
+        "enchant": "runed",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "7c432b36-8f23-4c81-a75c-ce9154bfe15e",
+        "barcode": "",
+        "dropType": "creature",
+        "creatureId": "shambler",
+        "rarity": "uncommon",
+        "roll": 0,
+        "name": "Shambler",
+        "desc": "",
+        "proficiency": {
+          "atk": 18,
+          "rng": 2,
+          "mag": 4,
+          "agil": 4,
+          "mdef": 22,
+          "rdef": 12,
+          "magdef": 5,
+          "hp": 49
+        },
+        "moves": [
+          "Nibble",
+          "Vampiric Bite",
+          "Hail of Blades",
+          "Feast"
+        ],
+        "learned": [
+          "Nibble",
+          "Vampiric Bite",
+          "Hail of Blades",
+          "Feast"
+        ],
+        "moveSet": 2,
+        "codexSet": 2,
+        "styleSet": 1,
+        "pctSet": 3,
+        "soulStone": null,
+        "createdAt": "2026-12-15T12:00:00.000Z",
+        "level": 50,
+        "xp": 0
+      },
+      {
+        "id": "10763dbb-efdd-4afd-b514-41de58928f33",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "weapon",
+        "itemKey": "void_scythe",
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Void Scythe",
+        "desc": "Bruiser melee weapon. High melee and HP, moderate agility.",
+        "stats": {
+          "melee": 82,
+          "ranged": 0,
+          "magic": 18,
+          "agility": 0,
+          "hp": 50
+        },
+        "enchant": "piercing",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "094a6c0c-3cf3-4af4-a845-e8b4dc312aaf",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arrowward_mantle",
+        "armorSlot": "helmet",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arrowward Mantle Helm",
+        "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+        "stats": {
+          "mDef": 28,
+          "rDef": 35,
+          "magDef": 13,
+          "agility": 47,
+          "hp": 27
+        },
+        "enchant": "shielded",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "11d25060-f92b-41ad-86e6-7748af00440b",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arrowward_mantle",
+        "armorSlot": "chest",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arrowward Mantle Chestpiece",
+        "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+        "stats": {
+          "mDef": 0,
+          "rDef": 15,
+          "magDef": 61,
+          "agility": 31,
+          "hp": 43
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "e6d091be-2d33-4503-92f5-40697fcbd50d",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arrowward_mantle",
+        "armorSlot": "legs",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arrowward Mantle Greaves",
+        "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
+        "stats": {
+          "mDef": 0,
+          "rDef": 14,
+          "magDef": 28,
+          "agility": 58,
+          "hp": 50
+        },
+        "enchant": "fleet",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "5787c89e-88be-43dc-8a8a-0bd252661c3b",
+        "barcode": "",
+        "dropType": "creature",
+        "creatureId": "troglodyte_brute",
+        "rarity": "rare",
+        "roll": 0,
+        "name": "Troglodyte Brute",
+        "desc": "",
+        "proficiency": {
+          "atk": 24,
+          "rng": 4,
+          "mag": 3,
+          "agil": 4,
+          "mdef": 16,
+          "rdef": 16,
+          "magdef": 4,
+          "hp": 25
+        },
+        "moves": [
+          "Backstab",
+          "Hail of Blades",
+          "Roar",
+          "Bolas Shot"
+        ],
+        "learned": [
+          "Backstab",
+          "Hail of Blades",
+          "Roar",
+          "Bolas Shot"
+        ],
+        "moveSet": 2,
+        "codexSet": 2,
+        "styleSet": 1,
+        "pctSet": 3,
+        "soulStone": "unstoppable_force",
+        "createdAt": "2026-12-15T12:00:00.000Z",
+        "level": 50,
+        "xp": 0
+      },
+      {
+        "id": "3b275971-ce97-48bd-abb9-f3b279e5e9fd",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "weapon",
+        "itemKey": "stormlash_whip",
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Stormlash Whip",
+        "desc": "Hybrid melee weapon. Balanced melee and ranged capabilities.",
+        "stats": {
+          "melee": 81,
+          "ranged": 1,
+          "magic": 0,
+          "agility": 36,
+          "hp": 32
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "c749ee78-978a-4a94-b557-dad4b91b5054",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arcane_nullifier",
+        "armorSlot": "helmet",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arcane Nullifier Helm",
+        "desc": "Helmet piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+        "stats": {
+          "mDef": 6,
+          "rDef": 8,
+          "magDef": 37,
+          "agility": 32,
+          "hp": 67
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "d796aca7-20fb-49cd-9aba-efff3d4020fa",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arcane_nullifier",
+        "armorSlot": "chest",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arcane Nullifier Chestpiece",
+        "desc": "Chest piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+        "stats": {
+          "mDef": 31,
+          "rDef": 22,
+          "magDef": 29,
+          "agility": 22,
+          "hp": 46
+        },
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      },
+      {
+        "id": "bd33d2f9-e6f0-42e8-bd06-da76591c7809",
+        "barcode": "",
+        "dropType": "item",
+        "itemCategory": "armor",
+        "armorKey": "arcane_nullifier",
+        "armorSlot": "legs",
+        "armorV": 2,
+        "rarity": "legendary",
+        "roll": 50,
+        "name": "Arcane Nullifier Greaves",
+        "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
+        "stats": {
+          "mDef": 25,
+          "rDef": 19,
+          "magDef": 49,
+          "agility": 0,
+          "hp": 57
+        },
+        "enchant": "stalwart",
+        "createdAt": "2026-12-15T12:00:00.000Z"
+      }
+    ],
+    "equipment": {
+      "bc43bd25-f229-48cb-a2af-c8f8ade004f1": {
+        "moves": [
+          "Pin Down",
+          "Impale",
+          "Caltrops",
+          "Barrage"
+        ],
+        "weaponId": "2c5e23df-a33d-4812-b509-9b048449d08c",
+        "helmetId": "c7e7b27a-a4a4-4356-bfad-c04a3cb5db83",
+        "chestId": "b2146898-ead3-4422-9ddf-65d7c8493863",
+        "legsId": "f2ffcd17-ae52-4f15-962f-9c1c40ba7e04"
+      },
+      "5f3501cc-190f-4a95-acc7-80e5c032d20a": {
+        "moves": [
+          "Strike",
+          "Headbutt",
+          "Vampiric Bite",
+          "Lick Wounds"
+        ],
+        "weaponId": "8cad74c3-8891-47b5-b223-0c223d94fbe1",
+        "helmetId": "79f1625f-3546-475e-8c03-3fad5843f2e2",
+        "chestId": "9a67d508-c0a5-4ddb-94f9-ac4eb33571c5",
+        "legsId": "ace8fbc3-588f-41f6-a258-b839fe8e14ea"
+      },
+      "db44922e-ec28-4ded-b5c5-621dba18f0d8": {
+        "moves": [
+          "Claw",
+          "Headbutt",
+          "Divine Strength",
+          "Rabid Bite"
+        ],
+        "weaponId": "f0570ea2-f923-4520-bf75-d17f6a237ee6",
+        "helmetId": "592cd28d-bcc0-48f5-a656-b45fb91a75eb",
+        "chestId": "fbc65b9e-842c-47a3-bc65-abc16fd5ae41",
+        "legsId": "c26c4e93-3be9-4c67-998d-05de55ef7502"
+      },
+      "7c432b36-8f23-4c81-a75c-ce9154bfe15e": {
+        "moves": [
+          "Nibble",
+          "Vampiric Bite",
+          "Hail of Blades",
+          "Feast"
+        ],
+        "weaponId": "10763dbb-efdd-4afd-b514-41de58928f33",
+        "helmetId": "094a6c0c-3cf3-4af4-a845-e8b4dc312aaf",
+        "chestId": "11d25060-f92b-41ad-86e6-7748af00440b",
+        "legsId": "e6d091be-2d33-4503-92f5-40697fcbd50d"
+      },
+      "5787c89e-88be-43dc-8a8a-0bd252661c3b": {
+        "moves": [
+          "Backstab",
+          "Hail of Blades",
+          "Roar",
+          "Bolas Shot"
+        ],
+        "weaponId": "3b275971-ce97-48bd-abb9-f3b279e5e9fd",
+        "helmetId": "c749ee78-978a-4a94-b557-dad4b91b5054",
+        "chestId": "d796aca7-20fb-49cd-9aba-efff3d4020fa",
+        "legsId": "bd33d2f9-e6f0-42e8-bd06-da76591c7809"
+      }
+    }
+  }
+]
