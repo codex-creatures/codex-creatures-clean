@@ -21,7 +21,7 @@ import { ARMOR_META, ARMOR_SLOTS, wornArmor, type ArmorSlot } from "../items/arm
 import { RARITIES } from "../items/gear";
 import { bringMax, duelLevel, rarityAllowed, type PvpFormat } from "./formats";
 import type { DuelTeam } from "./duel";
-import type { AiPlayer } from "../combat/thinkingAi";
+import { TACTICS, THINKING, type AiPlayer } from "../combat/thinkingAi";
 import type { Variant } from "../creatures/variants";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
@@ -85,7 +85,11 @@ export const loadRival = (r: Rival): Rival => ({
     return c;
   }),
 });
-export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival).map(withRivalVariant);
+// The steady rivals think as the Normal AI but fight with discipline too (the user, 2026-12-14: "give steady rivals the
+// new AI"; lib/pvp/rivalMatch.ts rivalBrain gives it to the Hard and Master ones). The poor ones stay plain Normal.
+export const STEADY_BRAIN: AiPlayer = { ...THINKING.normal, name: "normal+", discipline: true, mix: TACTICS.mix };
+const withRivalBrain = (r: Rival): Rival => (r.skill === "steady" ? { ...r, ai: STEADY_BRAIN } : r);
+export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[])].map(loadRival).map(withRivalVariant).map(withRivalBrain);
 export const rivalById = (id: string) => RIVALS.find((r) => r.id === id);
 
 const SLOT_FIELD: Record<ArmorSlot, "helmetId" | "chestId" | "legsId"> = { helmet: "helmetId", chest: "chestId", legs: "legsId" };

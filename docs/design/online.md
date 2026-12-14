@@ -341,6 +341,8 @@ account, kept entirely apart from Vouchee.
       random pick among near-equal options only ever chooses between hits; and the kits' hits only in the styles a
       creature fights in (a melee-and-magic Deep Angler had Rock Toss), every rival re-kitted on that (`rekitRival`,
       `RIVAL_REKIT=1 npm run pvp:rivals`) and its ranked teams picked again.
+      And the steady rivals (Ember, Grim, Onyx) fight with discipline too, on their Normal level (`STEADY_BRAIN`,
+      lib/pvp/rivals.ts; the user, 2026-12-14); only the poor ones (Cinder, Ash) play as before.
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

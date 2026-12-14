@@ -160,7 +160,9 @@ describe("the bands", () => {
     const count = (k: string) => RIVALS.filter((r) => r.skill === k).length;
     expect([count("champion"), count("clever"), count("average"), count("steady"), count("poor")]).toEqual([2, 3, 5, 3, 2]);
     for (const r of RIVALS) {
-      expect(r.ai ?? "hard").toBe(SKILL_AI[r.skill!]);
+      // (A steady rival's is a brain on the Normal level with discipline: "normal+".)
+      const ai = r.ai ?? "hard";
+      expect(typeof ai === "string" ? ai : ai.name.replace(/\+$/, "")).toBe(SKILL_AI[r.skill!]);
       const taught = r.skill === "clever" || r.skill === "champion";
       for (const f of Object.values(RANKED_FORMATS)) expect(taught ? r.teams?.[f.id]?.length ?? 0 : f.size).toBeGreaterThanOrEqual(f.size);
     }
@@ -227,5 +229,8 @@ describe("the rivals' PvP kits", () => {
     expect((rivalBrain("hard") as { discipline?: boolean }).discipline).toBe(true);
     expect((rivalBrain("master") as { discipline?: boolean }).discipline).toBe(true);
     expect(rivalBrain("normal")).toBe("normal");
+    // The steady rivals fight with discipline on the Normal AI; the poor ones as before.
+    for (const r of RIVALS.filter((x) => x.skill === "steady")) expect((r.ai as { discipline?: boolean }).discipline).toBe(true);
+    for (const r of RIVALS.filter((x) => x.skill === "poor")) expect(r.ai).toBe("normal");
   });
 });
