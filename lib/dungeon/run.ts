@@ -652,7 +652,27 @@ export const ENCAMP_DRUNK_HP = 3;
 export const ENCAMP_FUSE = 20;
 export const ENCAMP_GOLD: [number, number] = [60, 100];
 export const ENCAMP_CAGES: [number, number] = [1, 3];
-export const CAGE_CREATURE_CHANCE = 0.5;
+export const CAGE_CREATURE_CHANCE = 0.5; // (till 2026-12-14; ENCAMP_CAGE_CHANCE since)
+// The big ⛺ rooms pay more the deeper they are (the user, 2026-12-14: "you barely get anything for the huge risk of
+// taking one on"): their gold and cages by dungeon, and the rarity a caged creature comes in at: never below `floor`,
+// a rarity up `lift` of the time, never above `cap` (Rare in the Cyclops, Epic from the Hydra down), so Rares and
+// Epics get commoner the deeper you go. Each cage holds a creature ENCAMP_CAGE_CHANCE of the time (the user: 30%).
+// The gold is as listed, not times the dungeon's goldScale. (Dungeon 0's top room is its chief's, with no cages.)
+export const ENCAMP_CAGE_CHANCE = 0.3;
+export const ENCAMP_BY_DUNGEON: Record<DungeonId, { gold: [number, number]; cages: [number, number]; floor: Rarity; lift: number; cap: Rarity }> = {
+  0: { gold: ENCAMP_GOLD, cages: ENCAMP_CAGES, floor: "common", lift: 0, cap: "rare" },
+  1: { gold: [100, 150], cages: [1, 3], floor: "uncommon", lift: 0.15, cap: "rare" },
+  2: { gold: [150, 250], cages: [2, 3], floor: "uncommon", lift: 0.25, cap: "epic" },
+  4: { gold: [200, 300], cages: [2, 4], floor: "rare", lift: 0.25, cap: "epic" },
+  3: { gold: [300, 450], cages: [2, 4], floor: "rare", lift: 0.35, cap: "epic" },
+};
+// A caged creature's rarity in this dungeon's encampment: the scan odds, then its floor, lift and cap.
+export function encampCageRarity(dungeon: DungeonId, rand: Rng = Math.random): Rarity {
+  const e = ENCAMP_BY_DUNGEON[dungeon];
+  let i = Math.max(RARITIES.indexOf(pickRarity("", "random")), RARITIES.indexOf(e.floor));
+  if (rand() < e.lift) i++;
+  return RARITIES[Math.min(i, RARITIES.indexOf(e.cap))];
+}
 
 // ── How many fight ──────────────────────────────────────────────────
 // Your team, and the creatures you face in each kind of fight. The Minotaur
@@ -1286,9 +1306,10 @@ function rollRoom(kind: RoomKind, rng: Rng, depth: number, dungeon: DungeonId, b
       const variant = pick(ENCAMP_VARIANTS, rng);
       const enemies = foes("camp", variant === "ambush" ? N.ambush : randInt(...N.camp, rng));
       if (variant === "drunk") for (const e of enemies) e.hpMult = ENCAMP_DRUNK_HP;
-      const cages: Cage[] = Array.from({ length: randInt(...ENCAMP_CAGES, rng) }, () =>
-        (rng() < CAGE_CREATURE_CHANCE ? { creatureId: pickCreatureId(pickRarity("", "random")) } : {}));
-      return { kind, variant, enemies, cages, level: "normal", gold: gold(ENCAMP_GOLD), done: false };
+      const camp = ENCAMP_BY_DUNGEON[dungeon];
+      const cages: Cage[] = Array.from({ length: randInt(...camp.cages, rng) }, () =>
+        (rng() < ENCAMP_CAGE_CHANCE ? { creatureId: pickCreatureId(encampCageRarity(dungeon)) } : {}));
+      return { kind, variant, enemies, cages, level: "normal", gold: randInt(...camp.gold, rng), done: false };
     }
     case "library": {
       if (rng() < LIBRARY_FIND) {

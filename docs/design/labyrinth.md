@@ -101,7 +101,13 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   scroll marks 7 corridors from the start (`KNOWN_CORRIDORS`), no two touching the same room.
 - ✅ **Large rooms** (`LARGE_MIX`): Encampment (Rares guarding cages that may hold a creature you
   keep, in 3 variants: plain, ambush, rigged; no ambushes in walked runs for now, the user, 2026-11-09:
-  one rolls as a plain camp, `WALK_AMBUSH`). The ambush pair stand side by side in the battle room,
+  one rolls as a plain camp, `WALK_AMBUSH`). What one pays grows with the dungeon (the user, 2026-12-14: "you barely
+  get anything for the huge risk"; `ENCAMP_BY_DUNGEON`): gold 100–150 in the Cyclops, 150–250 the Hydra, 200–300 the
+  Minotaur, 300–450 the Brood Mother (as listed, not times goldScale); cages 1–3, 2–3, 2–4, 2–4, each holding a creature
+  30% of the time (`ENCAMP_CAGE_CHANCE`; it was 50%); and the creature's rarity at least Uncommon (Rare from the
+  Minotaur down), a rarity up 15% / 25% / 25% / 35% of the time, at most Rare in the Cyclops and Epic below it (never
+  Legendary). Rare-or-better creatures per room: about 0.24, 0.39, 0.9, 0.9 (Epics about 0, 0.11, 0.29, 0.37); it was
+  0.3 everywhere. 🧪 The ambush pair stand side by side in the battle room,
   drawn like the Cyclops's hands (tap the one to hit), not as cards. The drunk one, foes on ×3 HP, was removed by the user
   on 2026-10-26: nothing answered it once damage types went), Library (codexes to find, or a librarian
   selling) and Storehouse (mostly materials, sometimes guarded by a mini boss).
