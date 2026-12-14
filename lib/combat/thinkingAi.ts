@@ -113,7 +113,10 @@ function candidates(state: BattleState, key: SideKey, t: Thinking): BattleAction
 // - a creature too hurt to matter later stays in and fights (TACTICS.sacrificeBelow) rather than handing over a hit;
 // - a threat is answered: a foe that has stacked a buff or a surge, or is wound up, or a weaken stacked on itself, opens
 //   a swap to its best answer whatever the matchup;
-// - Force Push only when there's something under its own field to push.
+// - Force Push only when there's something under its own field to push;
+// - no hazard laid that's already down, nor in front of a creature that has Force Pushed this fight (the user,
+//   2026-12-14: a rival laid Caltrops three rounds running, twice while they were down, into a Crystalback that
+//   pushed them away each time).
 export const TACTICS = { swapBelow: 0.7, swapTo: 1.2, cooldown: 4, sacrificeBelow: 0.3, mix: 0.015, threatBonus: 0.03 };
 export function threatened(me: Combatant, them: Combatant): boolean {
   return stackedAgainst(me, them) || stacksOf(them, "boost") >= 1 || (them.surge ?? 0) >= 0.5 || them.statuses.some((x) => x.id === "charged");
@@ -121,7 +124,15 @@ export function threatened(me: Combatant, them: Combatant): boolean {
 function disciplined(state: BattleState, key: SideKey, acts: BattleAction[], none: boolean): BattleAction[] {
   const side = state.sides[key], me = activeOf(side), them = activeOf(state.sides[other(key)]);
   const hazard = (side.ground ?? []).some((g) => HAZARDS.includes(g.kind));
-  const kept = acts.filter((a) => a.kind !== "attack" || hazard || me.skills.find((x) => x.name === a.skillName)?.effect?.kind !== "forcepush");
+  const foe = state.sides[other(key)];
+  const pusher = state.log.some((e) => e.type === "attack" && e.side === other(key) && e.attacker === them.name && e.skill.effect?.kind === "forcepush");
+  const kept = acts.filter((a) => {
+    if (a.kind !== "attack") return true;
+    const kind = me.skills.find((x) => x.name === a.skillName)?.effect?.kind;
+    if (kind === "forcepush") return hazard;
+    if (kind && HAZARDS.includes(kind)) return !pusher && !(foe.ground ?? []).some((g) => g.kind === kind);
+    return true;
+  });
   const out = kept.length ? kept : acts;
   const threat = threatened(me, them);
   const cooled = state.round - side.lastSwapRound >= TACTICS.cooldown || threat;
@@ -398,10 +409,13 @@ function wallFor(state: BattleState, key: SideKey): number {
 }
 
 // mix (Brain.mix): among the options within this of the best, one at random, so a player can't read it every time.
-function pickBest<T>(options: T[], score: (o: T) => number, noise: number, mix = 0): T {
+// (mixable: which options may be picked that way; the rest only when they're the best. The AIs mix between hits, so
+// a move that does nothing now is never played by chance.)
+function pickBest<T>(options: T[], score: (o: T) => number, noise: number, mix = 0, mixable: (o: T) => boolean = () => true): T {
   const scored = options.map((o) => ({ o, v: score(o) + (Math.random() - 0.5) * 2 * noise }));
   const top = Math.max(...scored.map((x) => x.v));
-  const near = mix > 0 ? scored.filter((x) => x.v >= top - mix) : scored.filter((x) => x.v === top);
+  const best = scored.find((x) => x.v === top)!;
+  const near = mix > 0 ? scored.filter((x) => x === best || (x.v >= top - mix && mixable(x.o) && mixable(best.o))) : [best];
   return near[Math.floor(Math.random() * near.length)].o;
 }
 
@@ -426,7 +440,7 @@ function think(state: BattleState, key: SideKey, t: Thinking): BattleAction {
     }
     const value = nSwap ? (1 - threat) * (stay / nStay) + threat * (swapped / nSwap) : stay / nStay;
     return value + nudge(state, key, action, t);
-  }, t.noise, t.mix);
+  }, t.noise, t.mix, (a) => a.kind === "attack" && (activeOf(state.sides[key]).skills.find((x) => x.name === a.skillName)?.damage ?? 0) > 0);
 }
 
 function thinkReplacement(state: BattleState, key: SideKey, t: Thinking): number {

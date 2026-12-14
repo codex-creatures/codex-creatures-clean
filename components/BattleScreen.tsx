@@ -89,6 +89,9 @@ const FX_TAIL_MS = 150; // a move's step: its effect, then this beat before the 
 // feeding on each straight after it, and the brood scuttles out in a blink. (The rules are as they were: only the pace.)
 export const BROOD_MS = { bite: 280, feed: 180, out: 220 };
 // What the top of the screen says as her spiderlings bite you, in her lair or out on patrol (the user, 2026-12-10).
+// Who used the move, as the top note says it: the foe's marked, a long title cut at its comma ("Sylvaran, the Last
+// Archer" → "Sylvaran").
+export const whoUsed = (side: SideKey, name: string) => `${side === "B" ? "Foe's " : ""}${name.split(",")[0]}`;
 export const BROOD_CAPTION = "The brood feasts on you for their mother";
 export function broodStep(e: BattleEvent, after: BattleState): number | undefined {
   if (!("side" in e) || after.sides[e.side]?.boss?.kind !== "broodmother") return undefined;
@@ -363,12 +366,12 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
       setFx(e.type === "attack"
         ? { id: ++n, kind: "attack", side: e.side, damage: e.damage, precise: e.precise, missed: e.missed, crippled: e.crippled,
             attackerIndex: e.attackerIndex, targetIndex: e.targetIndex, evaded: e.evaded, ignited: e.ignited,
-            ...(e.side === "B" && e.attacker === "Spiderling" ? { caption: BROOD_CAPTION, bare: true } : { caption: `${e.side === "B" ? "Foe's " : ""}${e.attacker} used` }),
+            ...(e.side === "B" && e.attacker === "Spiderling" ? { caption: BROOD_CAPTION, bare: true } : { caption: whoUsed(e.side, e.attacker) }),
             move: e.skill.name, style: e.skill.type,
             landed: hitLanding(e.skill, shown.sides[e.side === "A" ? "B" : "A"].team[e.targetIndex ?? shown.sides[e.side === "A" ? "B" : "A"].active]), hits }
         : e.type === "lineup" ? { id: ++n, kind: "lineup", side: e.side, text: e.text }
         : e.type === "effect" ? { id: ++n, kind: "effect", side: e.side, index: e.index,
-            ...(e.kind === "self" ? { caption: `${e.side === "B" ? "Foe's " : ""}${e.name} used ${selfMove(e.text)}`, move: selfMove(e.text) } : {}),
+            ...(e.kind === "self" ? { caption: whoUsed(e.side, e.name), move: selfMove(e.text) } : {}),
             reflect: e.reflected,
             text: e.reflected ? (e.damage ? `-${e.damage}` : "REFLECTED") : e.kind === "illness" ? `-${e.damage} ILLNESS` : e.kind === "venom" ? `-${e.damage} VENOM` : e.kind === "poison" ? `-${e.damage} POISON` : e.kind === "burn" ? `-${e.damage} BURN` : e.kind === "curse" ? `-${e.damage} CURSE` : e.kind === "fear" ? "FEAR!" : e.kind === "revive" ? "RISES AGAIN!" : e.kind === "item" || e.kind === "heal" ? `+${e.damage} HP` : e.kind === "stumble" ? "STUMBLES!" : e.kind === "poisoned" ? "POISONED!" : e.kind === "regrow" ? "GROWS BACK!" : e.kind === "blood" ? `-${e.damage} BLOOD` : e.kind === "burst" ? `-${e.damage} ${e.text.includes("cloud") ? "CLOUD FIRE" : "BURST"}!` : `${e.text.split(" — ")[0].replace(/^uses /, "").toUpperCase()}!`,
             color: e.reflected ? "#ffffff" : e.kind === "illness" || e.kind === "curse" ? "#b06cff" : e.kind === "burn" || (e.kind === "burst" && e.text.includes("cloud")) ? "#ff9b4d" : e.kind === "blood" || e.kind === "burst" ? "#ff4d5e" : e.kind === "venom" || e.kind === "poison" || e.kind === "poisoned" ? "#9be15d" : e.kind === "fear" ? "#b9e6ff" : e.kind === "revive" || e.kind === "regrow" ? "#9fd3a8" : e.kind === "item" || e.kind === "heal" ? "#5ee08a" : e.kind === "stumble" ? "#d7a6ff" : "#c7b8ff" }
@@ -495,7 +498,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
     if (!replaying || !fx || !("caption" in fx) || !fx.caption) return;
     const n = ++moveSeen.current;
     const said: string = fx.caption;
-    setMoveNote({ caption: said, ...(fx.kind === "attack" && !fx.bare ? { move: fx.move, style: fx.style } : {}), n });
+    setMoveNote({ caption: said, ...(fx.kind === "attack" && !fx.bare ? { move: fx.move, style: fx.style } : fx.kind === "effect" && fx.move ? { move: fx.move } : {}), n });
     const t = window.setTimeout(() => setMoveNote((m) => (m?.n === n ? null : m)), MOVE_NOTE_MS);
     return () => window.clearTimeout(t);
   }, [fx, replaying]);
@@ -525,9 +528,11 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
       <div ref={stageRef} className={`battle-stage${roomStage ? " battle-stage-room" : ""}`}>
         <BattleFx show={fxShow} stage={stageRef} />
         {moveNote && (
-          <div className="stone-panel pixel-font" title={moveNote.move ? `${moveNote.caption} ${moveNote.move}` : moveNote.caption}
-            style={{ position: "absolute", top: 6, left: 8, right: 8, zIndex: 5, pointerEvents: "none", textAlign: "center", fontSize: 15, color: "#f1d9a0", padding: "6px 10px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {moveNote.caption}{moveNote.move && <> <span style={{ color: STYLE_COLOR[moveNote.style!] }}>{moveNote.move}</span></>}
+          <div className="stone-panel pixel-font" title={moveNote.move ? `${moveNote.caption} used ${moveNote.move}` : moveNote.caption}
+            style={{ position: "absolute", top: 6, left: 8, right: 8, zIndex: 5, pointerEvents: "none", textAlign: "center", color: "#f1d9a0", padding: "4px 10px" }}>
+            {/* Two fixed lines (the user, 2026-12-14: one line got cut off): who, small; the move, in its style's colour. */}
+            <div style={{ fontSize: 12, color: "#c9b48a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{moveNote.caption}</div>
+            <div style={{ fontSize: 16, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: moveNote.style ? STYLE_COLOR[moveNote.style] : "#f1d9a0", visibility: moveNote.move ? "visible" : "hidden" }}>{moveNote.move ?? "·"}</div>
           </div>
         )}
         {ill && (
@@ -848,7 +853,7 @@ function LevelTag({ level }: { level?: number }) {
 
 // Klutz, at the side of the guided fight, telling you what to do (pops up with each new tip).
 // Below the move-used box (moveNote), its room always kept, so a hit's note never covers what he says.
-const MOVE_NOTE_ROOM = 44; // px: the box's top (6) and its height
+const MOVE_NOTE_ROOM = 54; // px: the box's top (6) and its height (two lines)
 function KlutzSays({ say }: { say: string }) {
   return (
     <div className="klutz-say" style={{ display: "flex", alignItems: "flex-end", gap: 8, marginTop: MOVE_NOTE_ROOM, marginBottom: 10 }}>

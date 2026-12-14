@@ -29,6 +29,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ **Who used what:** as each move is used, a note across the top of the stage says "Moss Wolf used
   Gore" ("Foe's …" for theirs), like the Labyrinth's notes, and stays 4 s (`MOVE_NOTE_MS`; the next move
   replaces it; the user, 2026-11-20: it was in the dock's line, gone with its step).
+  Two fixed lines since 2026-12-14 (the user: one line got cut off): who, small ("Foe's Sylvaran", a long title
+  cut at its comma), then the move in its style's colour (`whoUsed`, components/BattleScreen.tsx).
 - ✅ **Precise hits:** 5% chance, ignoring 25% of defence, and 1.75× damage (`PRECISE_DAMAGE`, the user, 2026-10-24; a brief try at 75% ignored instead was reverted).
 - **The armour gap was removed** (the user, 2026-10-25): repeating a move no longer raises the
   precise chance or cracks armour. The Perfectionist soul stone is the only thing that rewards

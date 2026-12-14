@@ -36,7 +36,7 @@
 import type { CreatureOrItemDrop, Drop } from "../types";
 import { isCreatureDrop, isItemDrop } from "../types";
 import {
-  CREATURE_BY_ID, MOVE_BY_NAME, MOVE_SLOTS, canLearnFromCodex, findCreatureTemplate, isSteadyMove, isUtility, movesAvailableTo,
+  CREATURE_BY_ID, MOVE_BY_NAME, MOVE_SLOTS, canLearnFromCodex, findCreatureTemplate, isSteadyMove, isUtility, movesAvailableTo, stylesOf,
   type CreatureTemplate, type Skill,
 } from "../creatures/creatureData";
 import { SPECIES_RACES } from "../creatures/racesV2";
@@ -893,7 +893,12 @@ export function pvpKit(d: CreatureOrItemDrop): string[] {
     return power * (m.type === t.cls || hybrid ? 1 : PVP_KIT.offStyle) * (m.race && races.includes(m.race) ? PVP_KIT.ownRace : 1)
       * (fx && TAUGHT.lingering.includes(fx) ? PVP_KIT.lingering : 1) * Math.min(1, Math.sqrt(40 / Math.max(1, m.energyCost)));
   };
-  const hits = all.filter((m) => !isUtility(m)).sort((a, b) => worth(b) - worth(a));
+  // Only hits in a style it fights in (its archetype's: the user, 2026-12-14, a Deep Angler, melee and magic, was given
+  // Rock Toss, a ranged move it has no ranged stats for); any hit if that leaves none.
+  const styles = new Set<string>([t.cls, ...stylesOf(t)]);
+  const inStyle = (m: Skill) => styles.has(m.type);
+  const anyHits = all.filter((m) => !isUtility(m)), styled = anyHits.filter(inStyle);
+  const hits = (styled.length ? styled : anyHits).sort((a, b) => worth(b) - worth(a));
   const kit: Skill[] = [];
   const add = (m: Skill | undefined) => { if (m && !kit.includes(m) && kit.length < MOVE_SLOTS) kit.push(m); };
   add(hits.find(isSteadyMove) ?? hits[0]);
@@ -901,7 +906,7 @@ export function pvpKit(d: CreatureOrItemDrop): string[] {
   const race = (m: Skill) => m.race ?? "none";
   add(hits.find((m) => !kit.includes(m) && kit.every((k) => race(k) !== race(m))) ?? hits.find((m) => !kit.includes(m)));
   const named = (n: string) => all.find((m) => m.name === n);
-  const status = all.filter((m) => !kit.includes(m) && m.effect && PVP_KIT.status.includes(m.effect.kind)).sort((a, b) => Number(isUtility(b)) - Number(isUtility(a)) || worth(b) - worth(a))[0];
+  const status = all.filter((m) => !kit.includes(m) && m.effect && PVP_KIT.status.includes(m.effect.kind) && (isUtility(m) || inStyle(m))).sort((a, b) => Number(isUtility(b)) - Number(isUtility(a)) || worth(b) - worth(a))[0];
   const role = tank
     ? PVP_KIT.heals.map(named).find(Boolean) ?? named("Force Push") ?? status
     : named("Caltrops") ?? status ?? named(PVP_KIT.ladders[t.cls]);
@@ -932,6 +937,25 @@ export function codexBoostRival(r: Rival, n = CODEX_BOOST.codexes): Rival {
     const out = { ...toRival(s, true), rating: r.rating, ...(r.teams ? { teams: r.teams } : {}) };
     if (skill === "champion") return { ...out, teams: championTeams(out, championGauntlet(out)) };
     return s.taught ? { ...out, teams: rankedTeams(out) } : out;
+  } finally {
+    Math.random = real;
+  }
+}
+
+// Kits picked again on pvpKit as it stands, and the ranked teams after them: no new codexes (the user, 2026-12-14,
+// after the kit picker stopped giving off-style hits).
+export function rekitRival(r: Rival): Rival {
+  const skill = r.skill ?? SKILLS[r.name], real = Math.random;
+  Math.random = dice(r.seed + 47);
+  try {
+    const byId = new Map(r.inventory.map((d) => [d.id, d]));
+    const equipment = Object.fromEntries(Object.entries(r.equipment).map(([id, l]) => {
+      const d = byId.get(id);
+      return [id, d && isCreatureDrop(d) && findCreatureTemplate(d.creatureId, d.name) ? { ...l, moves: pvpKit(d) } : l];
+    }));
+    const out = { ...r, equipment };
+    if (skill === "champion") return { ...out, teams: championTeams(out, championGauntlet(out)) };
+    return taughtSkill(skill) ? { ...out, teams: rankedTeams(out) } : out;
   } finally {
     Math.random = real;
   }

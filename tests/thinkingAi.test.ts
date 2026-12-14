@@ -212,6 +212,17 @@ describe("a disciplined brain fights like a good player", () => {
     s.round = 10;
     for (let i = 0; i < 5; i++) expect(chooseAiAction(s, "B", disc).kind).toBe("attack");
   });
+  it("never lays a hazard that's already down, nor in front of a creature that has Force Pushed this fight", () => {
+    const mixed = { ...disc, name: "mixed", mix: 1 }; // (it would pick anything near the best by chance)
+    const s = createBattle(
+      [big(fighter("aurelius", ["Shot", "Caltrops"]))],
+      [big(fighter("crystal_golem", ["Strike", "Force Push"])), big(fighter("glob", ["Strike"]))],
+    );
+    resolveRound(s, { A: attack("Caltrops"), B: attack("Strike") });
+    for (let i = 0; i < 8; i++) { const a = chooseAiAction(s, "A", mixed); expect(a.kind === "attack" && a.skillName === "Caltrops").toBe(false); }
+    resolveRound(s, { A: attack("Shot"), B: attack("Force Push") }); // pushed away: none down now, but this one pushes
+    for (let i = 0; i < 8; i++) { const a = chooseAiAction(s, "A", mixed); expect(a.kind === "attack" && a.skillName === "Caltrops").toBe(false); }
+  });
   it("mix picks among near-equal options, so it can't be read every time", () => {
     const mixed = { ...disc, name: "mixed", mix: 1 }; // (everything counts as near-equal)
     const s = createBattle([big(fighter("cave_bat", ["Strike", "Smash", "Rush"]))], [big(fighter("moss_wolf", ["Strike"]))]);

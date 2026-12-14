@@ -336,6 +336,11 @@ account, kept entirely apart from Vouchee.
       wins 49% (±7: no stronger against an AI that doesn't punish swaps) while swapping 0.8 times a game to Hard's 2.3,
       giving away 0.8 free hits to 2.2. The real test is the user's games. Normal rivals (poor, steady) play as before;
       the Labyrinth's foes are untouched.
+      Then (the user, 2026-12-14, after their first games against it): no hazard laid that's already down, nor in front
+      of a creature that has Force Pushed this fight (a rival had laid Caltrops three rounds running into one); the
+      random pick among near-equal options only ever chooses between hits; and the kits' hits only in the styles a
+      creature fights in (a melee-and-magic Deep Angler had Rock Toss), every rival re-kitted on that (`rekitRival`,
+      `RIVAL_REKIT=1 npm run pvp:rivals`) and its ranked teams picked again.
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

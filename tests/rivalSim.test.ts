@@ -9,7 +9,7 @@ import { CREATURE_BY_ID, MOVE_BY_NAME, findCreatureTemplate, isSteadyMove } from
 import { makeCreatureDrop } from "../lib/creatures/summon";
 import type { CreatureOrItemDrop } from "../lib/types";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams, codexBoostRival, pvpKit } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams, codexBoostRival, pvpKit, rekitRival } from "../lib/pvp/rivalSim";
 import { ELO_START } from "../lib/pvp/elo";
 import { existsSync } from "node:fs";
 
@@ -102,7 +102,7 @@ it.skipIf(mode !== "part")("plays one rival", () => {
     // (RIVAL_CODEX: the same, given codexes and kitted for PvP: rivalSim.ts codexBoostRival.)
     // (RIVAL_REPICK: the same, its ranked teams picked again for the queues as they are now.)
     const now = () => [...silverFile(), ...goldFile()].find((x) => x.name === name)!;
-    const r = process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
+    const r = process.env.RIVAL_REKIT ? rekitRival(now()) : process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);
@@ -216,6 +216,12 @@ describe("the rivals' PvP kits", () => {
     expect(learned(out)).toBeGreaterThan(learned(r));
     expect(out.inventory.filter(isCreatureDrop).length).toBeGreaterThanOrEqual(r.inventory.filter(isCreatureDrop).length - 3);
   }, 120_000);
+  it("a kit's hits are in the styles the creature fights in (no ranged hit for a melee-and-magic Deep Angler)", () => {
+    const angler = { ...makeCreatureDrop(CREATURE_BY_ID.deep_angler, "creature", ""), learned: ["Rock Toss", "Stalactite", "Vampiric Bite", "Ambush"] } as CreatureOrItemDrop;
+    const kit = pvpKit(angler);
+    expect(kit).not.toContain("Rock Toss");
+    expect(kit).not.toContain("Stalactite");
+  });
   it("Hard and Master rivals fight with discipline; Normal ones as before", () => {
     expect((rivalBrain("hard") as { discipline?: boolean }).discipline).toBe(true);
     expect((rivalBrain("master") as { discipline?: boolean }).discipline).toBe(true);

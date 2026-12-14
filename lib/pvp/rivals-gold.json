@@ -1170,10 +1170,10 @@
     "weaponId": "44434b5b-6257-4ba7-8411-61eca577bc92",
     "helmetId": "9749aebe-464a-49d0-8e24-692997d7f9bb",
     "moves": [
-     "Rock Toss",
+     "Strike",
      "Headbutt",
-     "Impale",
-     "Crippling Shot"
+     "Vampiric Bite",
+     "Pounce"
     ],
     "chestId": "9cc677d4-e5bc-4402-801d-e754b0cb686b",
     "legsId": "ddf2a7f9-d119-445c-82ce-87a4292ce391"
@@ -1210,7 +1210,7 @@
     "moves": [
      "Zap",
      "Reckless Swing",
-     "Septic Shock",
+     "Ambush",
      "Choking Smog"
     ]
    },
@@ -1238,11 +1238,41 @@
      "Enfeeble"
     ]
    },
-   "91933e5e-ca59-43c7-9c35-aa281832b44c": {},
-   "e91d75fc-6b03-470b-abf4-5f08df3db09d": {},
-   "e44a66ac-dc26-44b4-b36b-7427eeaca81a": {},
-   "8b08d3e0-e805-46a2-9e89-f85683857961": {},
-   "4bdc53e4-8f41-441b-9c6d-4792f291669c": {}
+   "91933e5e-ca59-43c7-9c35-aa281832b44c": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   },
+   "e91d75fc-6b03-470b-abf4-5f08df3db09d": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "e44a66ac-dc26-44b4-b36b-7427eeaca81a": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "8b08d3e0-e805-46a2-9e89-f85683857961": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "4bdc53e4-8f41-441b-9c6d-4792f291669c": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   }
   }
  },
  {
@@ -2384,7 +2414,7 @@
     "helmetId": "1bfa6e28-2f48-4154-8792-8d0a84980aa7",
     "chestId": "f88f001c-9377-4871-9001-a825402bea39",
     "moves": [
-     "Rock Toss",
+     "Strike",
      "Headbutt",
      "Feast",
      "Cripple"
@@ -2423,7 +2453,7 @@
     "moves": [
      "Zap",
      "Implode",
-     "Ice Spike",
+     "Whiplash",
      "Corrosive Soak"
     ]
    },
@@ -2435,7 +2465,7 @@
     "moves": [
      "Zap",
      "Smite",
-     "Obsidian Arrows",
+     "Blast",
      "Hobble Hex"
     ]
    },
@@ -2463,11 +2493,41 @@
      "Choking Smog"
     ]
    },
-   "a093a52b-a0d3-49f3-8a5c-564be40bdf28": {},
-   "5ded39ad-1dda-4302-be97-f24956adec8b": {},
-   "b4c448dc-f335-4317-a3d3-6cd89618808a": {},
-   "daf57fe0-5d00-4f38-b10e-473a98b8e7d6": {},
-   "8baff09a-9c9a-4bf0-b83f-c891787538b8": {}
+   "a093a52b-a0d3-49f3-8a5c-564be40bdf28": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "5ded39ad-1dda-4302-be97-f24956adec8b": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "b4c448dc-f335-4317-a3d3-6cd89618808a": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "daf57fe0-5d00-4f38-b10e-473a98b8e7d6": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "8baff09a-9c9a-4bf0-b83f-c891787538b8": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   }
   }
  },
  {
@@ -3635,7 +3695,7 @@
   "equipment": {
    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33": {
     "moves": [
-     "Rock Toss",
+     "Strike",
      "Headbutt",
      "Reckless Swing",
      "Roar"
@@ -3666,7 +3726,7 @@
      "Shot",
      "Bone Javelin",
      "Impale",
-     "Brittle Snap"
+     "Sureshot Blessing"
     ]
    },
    "3deff427-167e-4644-b6e2-5e473bce477d": {
@@ -3677,8 +3737,8 @@
     "moves": [
      "Strike",
      "Feast",
-     "Obsidian Arrows",
-     "Smash"
+     "Smash",
+     "Rush"
     ]
    },
    "dbec7f45-1056-434f-8178-8584ca18ca18": {
@@ -3686,7 +3746,7 @@
      "Leg Sweep",
      "Mega Smash",
      "Whiplash",
-     "Crippling Shot"
+     "Smash"
     ],
     "weaponId": "1c1931b0-2210-4b96-aee5-fa482d6a2cd3",
     "helmetId": "32f5d97c-1030-4003-8f7d-c5b75c8d0d4b",
@@ -3701,7 +3761,7 @@
     "moves": [
      "Zap",
      "Blast",
-     "Septic Shock",
+     "Blink",
      "Choking Smog"
     ]
    },
@@ -3717,35 +3777,65 @@
      "Cripple"
     ]
    },
-   "08a7af53-150b-4f35-882b-b8e99895af21": {},
-   "5dabb255-2d0b-4eef-b310-6420d5c2d4be": {},
-   "e2819621-f7f9-4608-9cf2-0a859dc6378c": {},
-   "746f65b7-d9ec-4e45-a395-57f3f1b4e656": {},
-   "9628f63d-a79c-4426-8b2a-f4649b2feb78": {},
+   "08a7af53-150b-4f35-882b-b8e99895af21": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "5dabb255-2d0b-4eef-b310-6420d5c2d4be": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "e2819621-f7f9-4608-9cf2-0a859dc6378c": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "746f65b7-d9ec-4e45-a395-57f3f1b4e656": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   },
+   "9628f63d-a79c-4426-8b2a-f4649b2feb78": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
    "c879f5bb-ae2e-4b65-afa6-fb88bee84923": {
     "moves": [
-     "Implode",
+     "Zap",
      "Blast",
-     "Hobble Hex",
-     "Zap"
+     "Voltage Surge",
+     "Hobble Hex"
     ]
    }
   },
   "teams": {
    "3v3-rare-15-scaled": [
-    "9628f63d-a79c-4426-8b2a-f4649b2feb78",
-    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
     "dbec7f45-1056-434f-8178-8584ca18ca18",
     "746f65b7-d9ec-4e45-a395-57f3f1b4e656",
-    "e2819621-f7f9-4608-9cf2-0a859dc6378c"
+    "e2819621-f7f9-4608-9cf2-0a859dc6378c",
+    "9628f63d-a79c-4426-8b2a-f4649b2feb78",
+    "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33"
    ],
    "3v3-legendary-30-scaled": [
-    "f813b836-cb41-437b-9544-4db413fa590f",
     "2cf12574-5f57-4cc9-afe3-91403f26c8f5",
     "dbec7f45-1056-434f-8178-8584ca18ca18",
     "6605a622-fba5-4dc3-bf94-cf7645739550",
     "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
     "f842b7bf-94ea-469e-92be-2399689b2069",
+    "f813b836-cb41-437b-9544-4db413fa590f",
     "3deff427-167e-4644-b6e2-5e473bce477d",
     "5dabb255-2d0b-4eef-b310-6420d5c2d4be",
     "08a7af53-150b-4f35-882b-b8e99895af21"
@@ -3754,12 +3844,12 @@
     "f813b836-cb41-437b-9544-4db413fa590f",
     "2cf12574-5f57-4cc9-afe3-91403f26c8f5",
     "dbec7f45-1056-434f-8178-8584ca18ca18",
-    "6605a622-fba5-4dc3-bf94-cf7645739550",
     "0a1b80d1-db69-4dc0-83e5-78e4d34b3e33",
+    "6605a622-fba5-4dc3-bf94-cf7645739550",
     "f842b7bf-94ea-469e-92be-2399689b2069",
     "3deff427-167e-4644-b6e2-5e473bce477d",
     "5dabb255-2d0b-4eef-b310-6420d5c2d4be",
-    "08a7af53-150b-4f35-882b-b8e99895af21"
+    "e2819621-f7f9-4608-9cf2-0a859dc6378c"
    ]
   }
  },
@@ -4895,9 +4985,9 @@
     "chestId": "0e75fa27-25a2-41a1-bb55-0fe5b44a5705",
     "legsId": "715ee2c2-af2f-4a96-b7b4-7dabf36e0b19",
     "moves": [
-     "Blessed Bolt",
+     "Zap",
      "Reckless Swing",
-     "Septic Shock",
+     "Blast",
      "Choking Smog"
     ]
    },
@@ -4919,9 +5009,9 @@
     "chestId": "69296fd5-6007-4a49-9ed5-f163fea78715",
     "legsId": "fb5c0cf0-dadb-496b-b07c-fe6728f9ba86",
     "moves": [
-     "Blessed Bolt",
+     "Zap",
      "Mega Smash",
-     "Septic Shock",
+     "Blast",
      "Roar"
     ]
    },
@@ -4945,7 +5035,7 @@
     "moves": [
      "Zap",
      "Soul Snatch",
-     "Barrage",
+     "Force Push",
      "Blast"
     ]
    },
@@ -4973,24 +5063,48 @@
      "Rush"
     ]
    },
-   "940ab12d-3cc0-4032-bd8f-d00e3dcfd657": {},
-   "55f44ad9-65d4-4bcb-ac97-a8eb5cf1bceb": {},
-   "b5d28519-af81-47ec-a982-2440068cff7f": {
+   "940ab12d-3cc0-4032-bd8f-d00e3dcfd657": {
     "moves": [
-     "Mega Smash",
-     "Caltrops",
-     "Razor Arrows",
-     "Shot"
+     "Strike",
+     "Smash",
+     "Rush"
     ]
    },
-   "72e7eb9e-c335-46df-9750-635491e11d58": {},
-   "df8f8590-7ffd-454e-87fd-74a76425981e": {},
+   "55f44ad9-65d4-4bcb-ac97-a8eb5cf1bceb": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "b5d28519-af81-47ec-a982-2440068cff7f": {
+    "moves": [
+     "Shot",
+     "Razor Arrows",
+     "Mega Smash",
+     "Caltrops"
+    ]
+   },
+   "72e7eb9e-c335-46df-9750-635491e11d58": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "df8f8590-7ffd-454e-87fd-74a76425981e": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
    "166c8d0c-f850-4bf8-80b2-7b63a1832173": {
     "moves": [
+     "Shot",
      "Power Shot",
-     "Cripple",
-     "Quickshot",
-     "Shot"
+     "Flame Spit",
+     "Quickshot"
     ]
    }
   },
@@ -4998,14 +5112,14 @@
    "3v3-rare-15-scaled": [
     "05cae88c-8fd7-416f-959f-92390eebef8c",
     "b5d28519-af81-47ec-a982-2440068cff7f",
-    "72e7eb9e-c335-46df-9750-635491e11d58",
-    "df8f8590-7ffd-454e-87fd-74a76425981e"
+    "df8f8590-7ffd-454e-87fd-74a76425981e",
+    "72e7eb9e-c335-46df-9750-635491e11d58"
    ],
    "3v3-legendary-30-scaled": [
-    "11e9f21f-7e0a-4daf-a508-99f2f6940955",
-    "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
-    "05cae88c-8fd7-416f-959f-92390eebef8c",
     "df356d12-7e33-4730-94d7-6ff9a31b168a",
+    "05cae88c-8fd7-416f-959f-92390eebef8c",
+    "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
+    "11e9f21f-7e0a-4daf-a508-99f2f6940955",
     "e4d0434b-cc80-4622-80cc-84d295a58f0c",
     "9e2b0426-ef9c-4965-bf6f-f60ed61cdc1b",
     "635e9bdd-eb7a-4bc1-b2af-bcb03e9874df",
@@ -5015,13 +5129,13 @@
    "5v5-legendary-50-scaled": [
     "05cae88c-8fd7-416f-959f-92390eebef8c",
     "48d5fa08-0bd8-497d-b91f-8906b63a4a59",
-    "11e9f21f-7e0a-4daf-a508-99f2f6940955",
     "df356d12-7e33-4730-94d7-6ff9a31b168a",
+    "11e9f21f-7e0a-4daf-a508-99f2f6940955",
     "e4d0434b-cc80-4622-80cc-84d295a58f0c",
     "9e2b0426-ef9c-4965-bf6f-f60ed61cdc1b",
     "635e9bdd-eb7a-4bc1-b2af-bcb03e9874df",
     "b5d28519-af81-47ec-a982-2440068cff7f",
-    "940ab12d-3cc0-4032-bd8f-d00e3dcfd657"
+    "55f44ad9-65d4-4bcb-ac97-a8eb5cf1bceb"
    ]
   }
  },
@@ -6144,9 +6258,9 @@
    "bc8ec169-2f2b-4225-a16c-f3b1eac0c7a1": {
     "weaponId": "18acb3b0-dddd-459c-978d-7e5f13afb6e7",
     "moves": [
-     "Blessed Bolt",
+     "Strike",
      "Cursed Claw",
-     "Impale",
+     "Cull",
      "Roar"
     ],
     "legsId": "45eaa587-c6bf-4bf0-9772-a5e630a5cb0d",
@@ -6185,7 +6299,7 @@
     "moves": [
      "Strike",
      "Cursed Claw",
-     "Razor Arrows",
+     "Hail of Blades",
      "Haunting Scream"
     ]
    },
@@ -6198,7 +6312,7 @@
      "Claw",
      "Reckless Swing",
      "Smash",
-     "Brittle Snap"
+     "Mega Smash"
     ]
    },
    "fc7c5564-5a21-4f60-b696-39ff73838eb0": {
@@ -6225,11 +6339,42 @@
      "Ambush"
     ]
    },
-   "cd868b5b-a6f6-49f7-af27-ea1b797248cb": {},
-   "a40f4963-3978-4b5f-a312-0e5701fe499e": {},
-   "a30d1576-cef7-47c6-874a-924c5d036b06": {},
-   "76a788d3-5a3b-4dba-8ae2-f4438cdae8a3": {},
-   "ce834a74-bf1d-43f5-9d6d-f7cb1161f47d": {}
+   "cd868b5b-a6f6-49f7-af27-ea1b797248cb": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "a40f4963-3978-4b5f-a312-0e5701fe499e": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink",
+     "Hobble Hex"
+    ]
+   },
+   "a30d1576-cef7-47c6-874a-924c5d036b06": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   },
+   "76a788d3-5a3b-4dba-8ae2-f4438cdae8a3": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "ce834a74-bf1d-43f5-9d6d-f7cb1161f47d": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   }
   }
  },
  {
@@ -7509,10 +7654,10 @@
     "weaponId": "f72e55eb-0679-4e79-9a50-d079d5088556",
     "chestId": "dfcf7679-7efa-4dbb-8e67-9c4cfee5c817",
     "moves": [
-     "Blessed Bolt",
+     "Strike",
      "Headbutt",
      "Reckless Swing",
-     "Impale"
+     "Divine Strength"
     ],
     "helmetId": "cb0294c8-19c2-4332-afc4-c7d685e724f6",
     "legsId": "5f0e33fe-029f-4af1-94bd-e7d67461dbcf"
@@ -7537,7 +7682,7 @@
     "moves": [
      "Zap",
      "Reckless Swing",
-     "Septic Shock",
+     "Blast",
      "Choking Smog"
     ]
    },
@@ -7548,7 +7693,7 @@
     "legsId": "fc6a0f9d-1be2-4f1b-9114-7acfa8437805",
     "moves": [
      "Zap",
-     "Septic Shock",
+     "Blast",
      "Ambush",
      "Curse"
     ]
@@ -7577,11 +7722,42 @@
      "Emulate"
     ]
    },
-   "2ae47277-06a9-4a92-b401-21e145cf2607": {},
-   "74909d5e-6876-4af5-8385-daff24b6c505": {},
-   "b832e5c2-5c03-445c-9329-6e173e7329f2": {},
-   "3dc60c4b-43d2-40c6-b791-88046bbac812": {},
-   "e7eb6ff4-2bd1-48fa-8e36-3923ad51a2d0": {}
+   "2ae47277-06a9-4a92-b401-21e145cf2607": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "74909d5e-6876-4af5-8385-daff24b6c505": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "b832e5c2-5c03-445c-9329-6e173e7329f2": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "3dc60c4b-43d2-40c6-b791-88046bbac812": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink",
+     "Hobble Hex"
+    ]
+   },
+   "e7eb6ff4-2bd1-48fa-8e36-3923ad51a2d0": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   }
   }
  },
  {
@@ -8836,7 +9012,7 @@
     "moves": [
      "Strike",
      "Cursed Claw",
-     "Impale",
+     "Feast",
      "Dark Seal"
     ]
    },
@@ -8848,7 +9024,7 @@
     "moves": [
      "Zap",
      "Erupt",
-     "Vampiric Bite",
+     "Blast",
      "Nullifying Voice"
     ]
    },
@@ -8860,8 +9036,8 @@
     "moves": [
      "Strike",
      "Smash",
-     "Stalactite",
-     "Impale"
+     "Brittle Snap",
+     "Rush"
     ]
    },
    "52ee28d9-7f52-4312-b464-9e2b52854851": {
@@ -8876,26 +9052,56 @@
      "Rush"
     ]
    },
-   "e1f49ae9-31c9-45f2-9ca1-bdeb5dc2d748": {},
-   "8d47eb9e-0c02-4631-8a1f-4897dc310b57": {},
-   "05c6b7e6-0dda-44fb-b3d3-03369eae8b10": {},
-   "a615c0f5-db10-4197-831f-236cd2ba6ec3": {},
-   "5b17b3d2-8a67-4636-9461-a6e0b8427040": {},
+   "e1f49ae9-31c9-45f2-9ca1-bdeb5dc2d748": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "8d47eb9e-0c02-4631-8a1f-4897dc310b57": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "05c6b7e6-0dda-44fb-b3d3-03369eae8b10": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "a615c0f5-db10-4197-831f-236cd2ba6ec3": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   },
+   "5b17b3d2-8a67-4636-9461-a6e0b8427040": {
+    "moves": [
+     "Shot",
+     "Power Shot",
+     "Quickshot"
+    ]
+   },
    "7430a8f6-2fab-4a5a-b3f6-4193e4ed6047": {
     "moves": [
+     "Strike",
      "Cursed Claw",
-     "Smash",
      "Vampiric Bite",
-     "Strike"
+     "Smash"
     ]
    },
    "5d75d267-85a7-4bc0-b865-9c20f39369b3": {
     "legsId": "e1117c8e-ec56-402d-a041-f747c493dd66",
     "moves": [
+     "Strike",
      "Smash",
-     "Rush",
      "Nibble",
-     "Strike"
+     "Rush"
     ]
    }
   },
@@ -8905,16 +9111,16 @@
     "4a8c2ea3-4104-4eeb-b745-63613a0ddade",
     "5d75d267-85a7-4bc0-b865-9c20f39369b3",
     "05c6b7e6-0dda-44fb-b3d3-03369eae8b10",
-    "5b17b3d2-8a67-4636-9461-a6e0b8427040",
-    "a615c0f5-db10-4197-831f-236cd2ba6ec3"
+    "a615c0f5-db10-4197-831f-236cd2ba6ec3",
+    "5b17b3d2-8a67-4636-9461-a6e0b8427040"
    ],
    "3v3-legendary-30-scaled": [
     "f85aaa67-1f33-452a-956d-6caa7fe7642d",
     "f26f8fd3-47e1-4bf6-8312-ce9d351629ca",
     "5baa08a8-ff4e-4886-96f0-cfb2418aa857",
     "65b7366d-1082-4903-9970-d0309711d293",
-    "e3c48a91-2e7b-4d55-8427-b407808cb657",
     "52ee28d9-7f52-4312-b464-9e2b52854851",
+    "e3c48a91-2e7b-4d55-8427-b407808cb657",
     "4a8c2ea3-4104-4eeb-b745-63613a0ddade",
     "8d47eb9e-0c02-4631-8a1f-4897dc310b57",
     "e1f49ae9-31c9-45f2-9ca1-bdeb5dc2d748",
@@ -8925,8 +9131,8 @@
     "f26f8fd3-47e1-4bf6-8312-ce9d351629ca",
     "5baa08a8-ff4e-4886-96f0-cfb2418aa857",
     "65b7366d-1082-4903-9970-d0309711d293",
-    "e3c48a91-2e7b-4d55-8427-b407808cb657",
     "52ee28d9-7f52-4312-b464-9e2b52854851",
+    "e3c48a91-2e7b-4d55-8427-b407808cb657",
     "4a8c2ea3-4104-4eeb-b745-63613a0ddade",
     "8d47eb9e-0c02-4631-8a1f-4897dc310b57",
     "e1f49ae9-31c9-45f2-9ca1-bdeb5dc2d748",
@@ -10177,9 +10383,9 @@
     "weaponId": "d3d50449-d7a2-4618-8a83-af1236344eb6",
     "chestId": "ddb30539-62c6-43eb-b413-849aac2336a2",
     "moves": [
-     "Rock Toss",
+     "Strike",
      "Headbutt",
-     "Impale",
+     "Vampiric Bite",
      "Cripple"
     ],
     "helmetId": "ff23291f-8197-4848-8ebe-0324f0697929",
@@ -10200,7 +10406,7 @@
    "26c17366-9dcd-4bdf-9ecc-0727e3a73891": {
     "weaponId": "55f05b1a-c473-4e50-a573-611ecaf2776a",
     "moves": [
-     "Blessed Bolt",
+     "Strike",
      "Headbutt",
      "Cursed Claw",
      "Nullifying Voice"
@@ -10257,18 +10463,48 @@
      "Nullifying Voice"
     ]
    },
-   "a4b1aa45-768d-41dd-8d17-baea2ca577f1": {},
-   "e90c44ac-4bcd-4643-b6bc-0cafe5496b46": {},
-   "8576802f-e024-44d2-8749-fd6021a11986": {},
-   "2131fa4b-b383-42da-b21f-82a89d5aab87": {},
-   "970a5a14-83ff-493c-a55f-4f237bcc534b": {},
+   "a4b1aa45-768d-41dd-8d17-baea2ca577f1": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "e90c44ac-4bcd-4643-b6bc-0cafe5496b46": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "8576802f-e024-44d2-8749-fd6021a11986": {
+    "moves": [
+     "Zap",
+     "Blast",
+     "Blink"
+    ]
+   },
+   "2131fa4b-b383-42da-b21f-82a89d5aab87": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
+   "970a5a14-83ff-493c-a55f-4f237bcc534b": {
+    "moves": [
+     "Strike",
+     "Smash",
+     "Rush"
+    ]
+   },
    "bd374dc9-5381-4df0-b956-012c636219cc": {
     "helmetId": "31d8b766-3b67-4ea2-af19-fead1d104387",
     "moves": [
-     "Implode",
+     "Zap",
      "Smite",
-     "Blast",
-     "Zap"
+     "Soul Snatch",
+     "Hobble Hex"
     ]
    }
   }
