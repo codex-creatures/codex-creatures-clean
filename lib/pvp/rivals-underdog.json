@@ -98,16 +98,16 @@
         "armorKey": "dragonscale_tunic",
         "armorSlot": "helmet",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Dragonscale Tunic Helm",
         "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
         "stats": {
-          "mDef": 14,
-          "rDef": 28,
-          "magDef": 25,
-          "agility": 33,
-          "hp": 50
+          "mDef": 26,
+          "rDef": 0,
+          "magDef": 13,
+          "agility": 60,
+          "hp": 21
         },
         "enchant": "runed",
         "createdAt": "2026-12-15T12:00:00.000Z"
@@ -131,7 +131,6 @@
           "agility": 89,
           "hp": 24
         },
-        "enchant": "ironbound",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -142,18 +141,17 @@
         "armorKey": "dragonscale_tunic",
         "armorSlot": "legs",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Dragonscale Tunic Greaves",
         "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
         "stats": {
-          "mDef": 24,
-          "rDef": 10,
-          "magDef": 22,
-          "agility": 44,
-          "hp": 50
+          "mDef": 19,
+          "rDef": 22,
+          "magDef": 47,
+          "agility": 24,
+          "hp": 8
         },
-        "enchant": "fleet",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -222,18 +220,17 @@
         "armorKey": "colossal_shellarmor",
         "armorSlot": "helmet",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Colossal Shellarmor Helm",
         "desc": "Helmet piece. True frontliner plate. Massive MDef + HP, low agility.",
         "stats": {
-          "mDef": 20,
-          "rDef": 55,
-          "magDef": 6,
-          "agility": 13,
-          "hp": 56
+          "mDef": 42,
+          "rDef": 40,
+          "magDef": 7,
+          "agility": 10,
+          "hp": 21
         },
-        "enchant": "fleet",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -244,18 +241,17 @@
         "armorKey": "arrowward_mantle",
         "armorSlot": "chest",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arrowward Mantle Chestpiece",
         "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
         "stats": {
-          "mDef": 45,
-          "rDef": 30,
-          "magDef": 28,
-          "agility": 0,
-          "hp": 47
+          "mDef": 20,
+          "rDef": 25,
+          "magDef": 29,
+          "agility": 24,
+          "hp": 22
         },
-        "enchant": "shielded",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -266,16 +262,16 @@
         "armorKey": "arcane_nullifier",
         "armorSlot": "legs",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arcane Nullifier Greaves",
         "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
         "stats": {
-          "mDef": 12,
-          "rDef": 8,
-          "magDef": 75,
-          "agility": 0,
-          "hp": 55
+          "mDef": 0,
+          "rDef": 41,
+          "magDef": 58,
+          "agility": 7,
+          "hp": 14
         },
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
@@ -346,18 +342,17 @@
         "armorKey": "dragonscale_tunic",
         "armorSlot": "helmet",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Dragonscale Tunic Helm",
         "desc": "Helmet piece. Light armour with survivability. High agility + HP ceiling profile.",
         "stats": {
-          "mDef": 15,
-          "rDef": 33,
-          "magDef": 23,
-          "agility": 46,
-          "hp": 33
+          "mDef": 36,
+          "rDef": 0,
+          "magDef": 49,
+          "agility": 34,
+          "hp": 1
         },
-        "enchant": "ironbound",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -368,18 +363,17 @@
         "armorKey": "dragonscale_tunic",
         "armorSlot": "chest",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Dragonscale Tunic Chestpiece",
         "desc": "Chest piece. Light armour with survivability. High agility + HP ceiling profile.",
         "stats": {
-          "mDef": 26,
-          "rDef": 5,
-          "magDef": 19,
-          "agility": 75,
+          "mDef": 0,
+          "rDef": 42,
+          "magDef": 17,
+          "agility": 36,
           "hp": 25
         },
-        "enchant": "shielded",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -390,18 +384,17 @@
         "armorKey": "dragonscale_tunic",
         "armorSlot": "legs",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Dragonscale Tunic Greaves",
         "desc": "Legs piece. Light armour with survivability. High agility + HP ceiling profile.",
         "stats": {
-          "mDef": 29,
-          "rDef": 20,
-          "magDef": 10,
-          "agility": 90,
-          "hp": 1
+          "mDef": 8,
+          "rDef": 50,
+          "magDef": 24,
+          "agility": 23,
+          "hp": 15
         },
-        "enchant": "runed",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -472,18 +465,17 @@
         "armorKey": "arrowward_mantle",
         "armorSlot": "helmet",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arrowward Mantle Helm",
         "desc": "Helmet piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
         "stats": {
-          "mDef": 28,
-          "rDef": 35,
-          "magDef": 13,
-          "agility": 47,
-          "hp": 27
+          "mDef": 0,
+          "rDef": 42,
+          "magDef": 38,
+          "agility": 0,
+          "hp": 40
         },
-        "enchant": "shielded",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -494,16 +486,16 @@
         "armorKey": "arrowward_mantle",
         "armorSlot": "chest",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arrowward Mantle Chestpiece",
         "desc": "Chest piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
         "stats": {
-          "mDef": 0,
-          "rDef": 15,
-          "magDef": 61,
-          "agility": 31,
-          "hp": 43
+          "mDef": 38,
+          "rDef": 28,
+          "magDef": 21,
+          "agility": 21,
+          "hp": 12
         },
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
@@ -515,18 +507,17 @@
         "armorKey": "arrowward_mantle",
         "armorSlot": "legs",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arrowward Mantle Greaves",
         "desc": "Legs piece. Balanced anti-ranged armour. Strong RDef + HP for stopping projectiles.",
         "stats": {
-          "mDef": 0,
-          "rDef": 14,
-          "magDef": 28,
-          "agility": 58,
-          "hp": 50
+          "mDef": 34,
+          "rDef": 61,
+          "magDef": 18,
+          "agility": 0,
+          "hp": 7
         },
-        "enchant": "fleet",
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
       {
@@ -596,16 +587,16 @@
         "armorKey": "arcane_nullifier",
         "armorSlot": "helmet",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arcane Nullifier Helm",
         "desc": "Helmet piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
         "stats": {
           "mDef": 6,
-          "rDef": 8,
-          "magDef": 37,
-          "agility": 32,
-          "hp": 67
+          "rDef": 45,
+          "magDef": 25,
+          "agility": 23,
+          "hp": 21
         },
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
@@ -617,16 +608,16 @@
         "armorKey": "arcane_nullifier",
         "armorSlot": "chest",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arcane Nullifier Chestpiece",
         "desc": "Chest piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
         "stats": {
-          "mDef": 31,
-          "rDef": 22,
-          "magDef": 29,
-          "agility": 22,
-          "hp": 46
+          "mDef": 6,
+          "rDef": 24,
+          "magDef": 28,
+          "agility": 28,
+          "hp": 34
         },
         "createdAt": "2026-12-15T12:00:00.000Z"
       },
@@ -638,18 +629,17 @@
         "armorKey": "arcane_nullifier",
         "armorSlot": "legs",
         "armorV": 2,
-        "rarity": "legendary",
+        "rarity": "epic",
         "roll": 50,
         "name": "Arcane Nullifier Greaves",
         "desc": "Legs piece. True anti-magic tank. Massive Magic Def + HP, low agility.",
         "stats": {
-          "mDef": 25,
-          "rDef": 19,
-          "magDef": 49,
-          "agility": 0,
-          "hp": 57
+          "mDef": 6,
+          "rDef": 69,
+          "magDef": 20,
+          "agility": 24,
+          "hp": 1
         },
-        "enchant": "stalwart",
         "createdAt": "2026-12-15T12:00:00.000Z"
       }
     ],

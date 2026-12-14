@@ -1395,102 +1395,110 @@
   ],
   "equipment": {
    "f35a6c58-4617-4c20-8702-27bd0ac57de4": {
-    "weaponId": "72d93650-5163-417c-b844-2e737ae39871",
-    "helmetId": "bab211a5-1f34-491d-9d5a-9eb26cc1a12f",
-    "chestId": "89eb3cd2-801b-4206-a00f-b0daee0b365a",
-    "legsId": "d50a9db4-351d-4d69-b475-f73e6d2e6a6d",
     "moves": [
      "Zap",
      "Erupt",
      "Emulate",
      "Lick Wounds"
-    ]
+    ],
+    "weaponId": "6c1ab15b-e6dd-46e2-99e6-ceaa7c7739d6",
+    "helmetId": "f85cc393-1c4d-49a2-8fc2-17752b0d7493",
+    "chestId": "f767ea8b-2d8c-4cfb-95ce-5eb22dc56d62",
+    "legsId": "4b7a3087-1147-472a-b09a-80e24e49b2c8"
    },
    "141c3462-3d3e-455e-8b21-346e56181b8d": {
-    "weaponId": "142cada6-d995-4a5e-985e-456ef6daebb9",
-    "helmetId": "497df637-bbc0-4030-9c0a-e0d0a3b8da93",
-    "chestId": "4c26d77a-c01f-4e68-b934-ebfafb3b7d70",
-    "legsId": "4b7a3087-1147-472a-b09a-80e24e49b2c8",
     "moves": [
      "Strike",
      "Barrage",
      "Poison Dart",
      "Hunter's Mark"
-    ]
+    ],
+    "weaponId": "37c42ba3-1fd7-4c26-9f6c-a1aba926e59d",
+    "helmetId": "497df637-bbc0-4030-9c0a-e0d0a3b8da93",
+    "chestId": "b78abebe-e0e6-40e7-9d7d-fd93d2a51267",
+    "legsId": "4edfb0ac-4ea7-461f-80de-06c46735f6ec"
    },
    "6ba46862-c863-4bee-aeca-2a6f19e71943": {
-    "weaponId": "37c42ba3-1fd7-4c26-9f6c-a1aba926e59d",
-    "helmetId": "f85cc393-1c4d-49a2-8fc2-17752b0d7493",
-    "chestId": "f767ea8b-2d8c-4cfb-95ce-5eb22dc56d62",
-    "legsId": "4edfb0ac-4ea7-461f-80de-06c46735f6ec",
     "moves": [
      "Shot",
      "Bone Javelin",
      "Septic Shock",
      "Pin Down"
-    ]
+    ],
+    "weaponId": "eb2d1e27-af4f-4e9e-9b5b-fc79fab99334",
+    "helmetId": "8df1e852-6c99-48be-96b4-3da2082cb90e",
+    "chestId": "194b5b56-a804-4105-bb03-546b7495f7c4",
+    "legsId": "7a59e65a-0b4a-4e8b-a758-1cbadc4c5ad2"
    },
    "78d553ad-42a9-4761-a117-b9ed95c76686": {
-    "weaponId": "6c1ab15b-e6dd-46e2-99e6-ceaa7c7739d6",
-    "helmetId": "ada22c7b-fff3-4a4a-a7a3-d8f63afb4151",
-    "chestId": "b78abebe-e0e6-40e7-9d7d-fd93d2a51267",
-    "legsId": "acafb412-7f25-4d00-927d-c9aaf63f6737",
     "moves": [
      "Zap",
      "Feast",
      "Ambush",
      "Choking Smog"
-    ]
+    ],
+    "weaponId": "72d93650-5163-417c-b844-2e737ae39871",
+    "helmetId": "da17eb9e-f0ee-4c59-9e4e-fde259a994f9",
+    "chestId": "4c26d77a-c01f-4e68-b934-ebfafb3b7d70",
+    "legsId": "bf19110e-9073-4f1c-b39b-d86d3370bc8d"
    },
    "ef547fff-57ac-4f73-a0eb-96ddea2a016b": {
-    "weaponId": "a2697e2c-304a-4502-9f01-fe3ea53fe755",
-    "helmetId": "f168d928-70f3-404c-b39c-b07702e83c30",
-    "chestId": "16f9d017-8ad6-48fb-a4fa-2be769f5893f",
-    "legsId": "7a59e65a-0b4a-4e8b-a758-1cbadc4c5ad2",
     "moves": [
      "Strike",
      "Cursed Claw",
      "Horn Rush",
      "Hail of Blades"
-    ]
+    ],
+    "weaponId": "142cada6-d995-4a5e-985e-456ef6daebb9",
+    "helmetId": "bab211a5-1f34-491d-9d5a-9eb26cc1a12f",
+    "chestId": "16f9d017-8ad6-48fb-a4fa-2be769f5893f",
+    "legsId": "d50a9db4-351d-4d69-b475-f73e6d2e6a6d"
    },
    "651d04d4-f667-435f-bf85-03a6a83de743": {
-    "weaponId": "eb2d1e27-af4f-4e9e-9b5b-fc79fab99334",
-    "helmetId": "8df1e852-6c99-48be-96b4-3da2082cb90e",
-    "chestId": "194b5b56-a804-4105-bb03-546b7495f7c4",
-    "legsId": "476ed35e-0c7f-4de3-aada-df51fe525bb8",
     "moves": [
      "Strike",
      "Horn Rush",
      "Spirit Blade",
      "Force Push"
-    ]
+    ],
+    "weaponId": "52bb5a8a-8e73-436e-915e-5a3d83789c3d",
+    "helmetId": "f168d928-70f3-404c-b39c-b07702e83c30",
+    "chestId": "e24c2703-380b-48b8-b8cb-90bed4f0ebbc",
+    "legsId": "acafb412-7f25-4d00-927d-c9aaf63f6737"
    },
    "20990a9c-e8e8-40e7-abd2-6fd5c3291ada": {
-    "weaponId": "11453104-bd9a-44bc-82cd-35e15b4930d3",
-    "helmetId": "6d44c67d-9bdd-433f-8143-8a1c3d53bc97",
-    "chestId": "e24c2703-380b-48b8-b8cb-90bed4f0ebbc",
-    "legsId": "bf19110e-9073-4f1c-b39b-d86d3370bc8d",
     "moves": [
      "Zap",
      "Emulate",
      "Soul Snatch",
      "Curse"
-    ]
+    ],
+    "weaponId": "11453104-bd9a-44bc-82cd-35e15b4930d3",
+    "helmetId": "088fd9bd-6164-4db1-a8e7-19a268c51405",
+    "chestId": "89eb3cd2-801b-4206-a00f-b0daee0b365a",
+    "legsId": "bb471037-7fa0-489d-94c0-be07005a7a03"
    },
    "87ff8e58-17d7-4c46-91c5-f81012e4cb1f": {
     "moves": [
      "Strike",
      "Smash",
      "Rush"
-    ]
+    ],
+    "weaponId": "a2697e2c-304a-4502-9f01-fe3ea53fe755",
+    "helmetId": "0cf424e3-8ae4-47fc-a33b-97fa5843b494",
+    "chestId": "c6326270-fae6-4618-b8b2-6a28b35bc929",
+    "legsId": "476ed35e-0c7f-4de3-aada-df51fe525bb8"
    },
    "79bb2338-4b25-4dfe-aa7f-ddeaef6e3400": {
     "moves": [
      "Zap",
      "Blast",
      "Blink"
-    ]
+    ],
+    "weaponId": "74e1e5cb-40a3-4f94-82ff-365b4fe210b0",
+    "helmetId": "ada22c7b-fff3-4a4a-a7a3-d8f63afb4151",
+    "chestId": "77437eee-8431-4723-8cc7-b17b9c934158",
+    "legsId": "cf2cc712-4ddb-41b4-b978-6b04e861ce62"
    },
    "48633ba2-72f2-4bef-af71-75d3ae0e2fd4": {
     "moves": [
@@ -1499,26 +1507,26 @@
      "Haemorrhage",
      "Rush"
     ],
-    "helmetId": "428c2068-a3ad-4cbb-a1f8-1a8762756f31",
-    "chestId": "77437eee-8431-4723-8cc7-b17b9c934158"
+    "weaponId": "68417a94-e5bd-4dc3-be44-6056c29a4b57",
+    "helmetId": "da694a53-c0a1-4a4d-8842-e4c7d1b9a3ab"
    },
    "3deac3c4-48ab-4675-ad61-7edb3cc1de78": {
     "moves": [
      "Zap",
      "Blast",
      "Blink"
-    ]
+    ],
+    "helmetId": "6d44c67d-9bdd-433f-8143-8a1c3d53bc97"
    },
    "c7e17d8e-db68-4e57-8466-0f5f1af70d0b": {
     "moves": [
      "Strike",
      "Smash",
      "Rush"
-    ]
+    ],
+    "helmetId": "428c2068-a3ad-4cbb-a1f8-1a8762756f31"
    },
    "fac01677-7252-43a3-b52e-1bfa0bd498b9": {
-    "helmetId": "da694a53-c0a1-4a4d-8842-e4c7d1b9a3ab",
-    "chestId": "c6326270-fae6-4618-b8b2-6a28b35bc929",
     "moves": [
      "Strike",
      "Smash",
@@ -1538,7 +1546,6 @@
   },
   "rating": 1000,
   "skill": "poor",
-  "ai": "normal",
   "stats": {
    "scans": 59,
    "runs": {
@@ -2940,7 +2947,8 @@
      "Rush"
     ]
    }
-  }
+  },
+  "ai": "normal"
  },
  {
   "id": "dusk",
@@ -4113,88 +4121,88 @@
   ],
   "equipment": {
    "afc8337d-0eea-4cd0-9783-fb0aed8b93db": {
-    "weaponId": "f4218083-74e2-48af-ad1d-2cf90dfea0e2",
-    "legsId": "e4c3a270-8827-42ff-99fb-a07f86d4c15c",
     "moves": [
      "Leg Sweep",
      "Smash",
      "Bloodthirst",
      "Roar"
     ],
-    "helmetId": "191d1199-5f93-47fa-87ba-63751336c21f",
-    "chestId": "7a23bbdb-c7e3-4c0c-ad2e-1059e9bfd2d9"
+    "weaponId": "443376f1-ac13-405f-8790-eeed72dd7fa2",
+    "helmetId": "d768e5e5-5e76-4d6b-9da5-7e1079d44572",
+    "chestId": "19e00a2e-ce2d-4c73-86da-24048a4f9960",
+    "legsId": "5dad1e5b-d801-423c-9239-370e94282330"
    },
    "91d8e02b-1c05-4d42-bd10-879a61cdbe0f": {
-    "weaponId": "702f4c6e-7f78-4a53-9a53-d09dbcbedf0f",
-    "helmetId": "9e14abc9-8e7e-4939-a050-6299d5327a3e",
-    "chestId": "49eebac6-4261-47b6-87c9-c94675313be8",
-    "legsId": "541520ab-953d-40f7-bcf8-777be77fd587",
     "moves": [
      "Strike",
      "Smash",
      "Dark Seal",
      "Caltrops"
-    ]
+    ],
+    "weaponId": "8cd98b56-11d1-4507-8d9e-51b8358028ba",
+    "helmetId": "a29a2cc7-a50a-4dfe-bf5a-506ec1cbfe0f",
+    "chestId": "49414405-7cf4-4c9f-b6c7-1d979228a0f4",
+    "legsId": "541520ab-953d-40f7-bcf8-777be77fd587"
    },
    "9dcd0272-1430-4a14-99c7-054dfe90d7f0": {
-    "weaponId": "8cd98b56-11d1-4507-8d9e-51b8358028ba",
-    "helmetId": "c59dbcbe-89c3-4d96-8114-05042d817cd9",
-    "chestId": "a93641fa-9aa0-445c-bf3a-8709b0d1a762",
-    "legsId": "d17ca651-db23-4dcd-85e1-5a5481ba7128",
     "moves": [
      "Strike",
      "Implode",
      "Sun Blaze",
      "Healing Blessing"
-    ]
+    ],
+    "weaponId": "702f4c6e-7f78-4a53-9a53-d09dbcbedf0f",
+    "helmetId": "191d1199-5f93-47fa-87ba-63751336c21f",
+    "chestId": "a93641fa-9aa0-445c-bf3a-8709b0d1a762",
+    "legsId": "4c04874a-dbcd-4282-bd93-b830c37b2b9e"
    },
    "471d3cc6-5b48-43c2-8eca-30609499fcb6": {
-    "weaponId": "b0fc9a0f-7d3a-40a1-8ef6-5cc4ba2d4a4d",
-    "helmetId": "932976c1-b82a-4130-968b-82adc7123901",
-    "chestId": "b21d17ff-3faa-4ea9-a574-4084c547beaa",
-    "legsId": "0257600a-97de-4f76-a5ed-637a3b1cecba",
     "moves": [
      "Strike",
      "Ambush",
      "Smash",
      "Caltrops"
-    ]
+    ],
+    "weaponId": "f4218083-74e2-48af-ad1d-2cf90dfea0e2",
+    "helmetId": "9e14abc9-8e7e-4939-a050-6299d5327a3e",
+    "chestId": "68c57171-cc05-4063-94b4-802595da5a42",
+    "legsId": "0257600a-97de-4f76-a5ed-637a3b1cecba"
    },
    "0038dd59-0373-4cfd-b7bc-97dd40449298": {
-    "weaponId": "963a9206-2952-4b33-a229-de8b8d9ae6d7",
-    "helmetId": "d768e5e5-5e76-4d6b-9da5-7e1079d44572",
-    "chestId": "49414405-7cf4-4c9f-b6c7-1d979228a0f4",
-    "legsId": "5dad1e5b-d801-423c-9239-370e94282330",
     "moves": [
      "Zap",
      "Emulate",
      "Dark Seal",
      "Nullifying Voice"
-    ]
+    ],
+    "weaponId": "70f5acce-d1c3-4164-a0ae-3f97bc9ad6de",
+    "helmetId": "932976c1-b82a-4130-968b-82adc7123901",
+    "chestId": "b21d17ff-3faa-4ea9-a574-4084c547beaa",
+    "legsId": "c1ad20f6-d233-416e-b2d2-5cd0fc9a2013"
    },
    "d008773b-4dcf-4861-b3cd-a6cd88aca5ac": {
-    "weaponId": "70f5acce-d1c3-4164-a0ae-3f97bc9ad6de",
-    "helmetId": "b26a46a3-9c36-4b63-bbfe-b620954b8a90",
-    "chestId": "19e00a2e-ce2d-4c73-86da-24048a4f9960",
-    "legsId": "c1ad20f6-d233-416e-b2d2-5cd0fc9a2013",
     "moves": [
      "Zap",
      "Blast",
      "Blink",
      "Corrosive Soak"
-    ]
+    ],
+    "weaponId": "b0fc9a0f-7d3a-40a1-8ef6-5cc4ba2d4a4d",
+    "helmetId": "b26a46a3-9c36-4b63-bbfe-b620954b8a90",
+    "chestId": "49eebac6-4261-47b6-87c9-c94675313be8",
+    "legsId": "e4c3a270-8827-42ff-99fb-a07f86d4c15c"
    },
    "aec2ff4c-c0d9-4868-a91c-9c88adfeb848": {
-    "weaponId": "443376f1-ac13-405f-8790-eeed72dd7fa2",
-    "helmetId": "a29a2cc7-a50a-4dfe-bf5a-506ec1cbfe0f",
-    "chestId": "68c57171-cc05-4063-94b4-802595da5a42",
-    "legsId": "4c04874a-dbcd-4282-bd93-b830c37b2b9e",
     "moves": [
      "Strike",
      "Mega Smash",
      "Hail of Blades",
      "Feast"
-    ]
+    ],
+    "weaponId": "963a9206-2952-4b33-a229-de8b8d9ae6d7",
+    "helmetId": "c59dbcbe-89c3-4d96-8114-05042d817cd9",
+    "chestId": "7a23bbdb-c7e3-4c0c-ad2e-1059e9bfd2d9",
+    "legsId": "d17ca651-db23-4dcd-85e1-5a5481ba7128"
    },
    "8245eb7b-884b-4bdf-810e-251287052cbc": {
     "moves": [
@@ -5384,88 +5392,88 @@
   ],
   "equipment": {
    "4bce66a4-5783-481e-b058-5d6fea1767b2": {
-    "weaponId": "7ddd707c-9405-4e67-81fa-4a7351a5becc",
-    "chestId": "3b7e8976-9245-4baa-9d1d-1b6dd9590acc",
     "moves": [
      "Strike",
      "Headbutt",
      "Cull",
      "Roar"
     ],
-    "legsId": "79dea839-603d-4ccb-8e69-05cb723d5292",
-    "helmetId": "653a9264-268e-47de-a4c9-7759c109bb5a"
+    "weaponId": "7ddd707c-9405-4e67-81fa-4a7351a5becc",
+    "helmetId": "fa629886-5440-4676-8ede-2a71027a4b2c",
+    "chestId": "c8e27a7d-fe9d-4fca-994b-3a9d74a7f44e",
+    "legsId": "e80df7cb-cf90-464b-b345-122848f4a65b"
    },
    "b87ddc6b-d237-4d3c-95da-48b0822c780e": {
-    "weaponId": "d938ee47-c652-434e-8a1f-5733b98ec9da",
-    "chestId": "f40d1fa4-5451-4d04-bc73-e9775434fc09",
     "moves": [
      "Shot",
      "Razor Arrows",
      "Mega Smash",
      "Caltrops"
     ],
-    "helmetId": "5e663c20-775e-46b9-9c53-1c122c9a44c6",
-    "legsId": "e80df7cb-cf90-464b-b345-122848f4a65b"
-   },
-   "42847d48-d102-4436-abd3-a820fe45175d": {
-    "weaponId": "90bb5d83-a85e-466a-b717-e73bea1d33b7",
+    "weaponId": "d938ee47-c652-434e-8a1f-5733b98ec9da",
     "helmetId": "0d6cc494-14b4-4e3f-98e9-314a1133435d",
     "chestId": "0b2fc3fe-4c4c-4211-a250-5dd66406a45f",
-    "legsId": "7be06348-7d17-4003-b24c-a8bac1cf53eb",
+    "legsId": "7be06348-7d17-4003-b24c-a8bac1cf53eb"
+   },
+   "42847d48-d102-4436-abd3-a820fe45175d": {
     "moves": [
      "Strike",
      "Cursed Claw",
      "Cull",
      "Roar"
-    ]
+    ],
+    "weaponId": "1de12651-dfcf-42fd-bed3-811c56cd28c3",
+    "helmetId": "5e1ea316-f951-49b4-812a-8355f970813b",
+    "chestId": "f40d1fa4-5451-4d04-bc73-e9775434fc09",
+    "legsId": "604542d8-69d7-4b46-b8f6-95f5a54a6578"
    },
    "0c84f263-ac37-4c7f-bdfa-831f925358b4": {
-    "weaponId": "42802329-fa51-44c5-81a4-a4950006a8e0",
-    "helmetId": "2ceb8106-9bfd-43d5-bfd8-c896d310c536",
-    "chestId": "83277057-e0ce-4274-8b8c-e69227f63397",
-    "legsId": "648e99f6-7c5c-47ca-bd28-55a0f7cfcc65",
     "moves": [
      "Zap",
      "Reckless Swing",
      "Pounce",
      "Nullifying Voice"
-    ]
+    ],
+    "weaponId": "ba153931-4f26-43a6-8ed9-671585e87eb4",
+    "helmetId": "2ceb8106-9bfd-43d5-bfd8-c896d310c536",
+    "chestId": "5639e71c-bc91-474a-8e9c-24940d46fcb6",
+    "legsId": "49b12dfc-a61c-4d0a-8aa7-69b04d813c64"
    },
    "2bb29cea-c9e2-45cd-a9e8-f36a5576687a": {
-    "weaponId": "354b1d58-5876-4771-9698-7a8fd4a66f93",
-    "helmetId": "5e1ea316-f951-49b4-812a-8355f970813b",
-    "chestId": "5639e71c-bc91-474a-8e9c-24940d46fcb6",
-    "legsId": "604542d8-69d7-4b46-b8f6-95f5a54a6578",
     "moves": [
      "Zap",
      "Emulate",
      "Blast",
      "Haunting Scream"
-    ]
+    ],
+    "weaponId": "42802329-fa51-44c5-81a4-a4950006a8e0",
+    "helmetId": "653a9264-268e-47de-a4c9-7759c109bb5a",
+    "chestId": "e114bd54-d567-4652-8a28-bc38fdde9781",
+    "legsId": "648e99f6-7c5c-47ca-bd28-55a0f7cfcc65"
    },
    "87c379a9-d945-4757-9b2f-a7274468e1e1": {
-    "weaponId": "1de12651-dfcf-42fd-bed3-811c56cd28c3",
-    "helmetId": "d2a1b136-0df0-4872-8758-694bcc80b5d7",
-    "chestId": "c8e27a7d-fe9d-4fca-994b-3a9d74a7f44e",
-    "legsId": "353451c6-0cd5-4fe7-b90a-d2ba80bfef5c",
     "moves": [
      "Strike",
      "Smash",
      "Claw",
      "Healing Blessing"
-    ]
+    ],
+    "weaponId": "90bb5d83-a85e-466a-b717-e73bea1d33b7",
+    "helmetId": "d2a1b136-0df0-4872-8758-694bcc80b5d7",
+    "chestId": "3b7e8976-9245-4baa-9d1d-1b6dd9590acc",
+    "legsId": "79dea839-603d-4ccb-8e69-05cb723d5292"
    },
    "e12bbdfa-8109-4625-88f5-c8f4b73cd1e8": {
-    "weaponId": "ba153931-4f26-43a6-8ed9-671585e87eb4",
-    "helmetId": "fa629886-5440-4676-8ede-2a71027a4b2c",
-    "chestId": "e114bd54-d567-4652-8a28-bc38fdde9781",
-    "legsId": "49b12dfc-a61c-4d0a-8aa7-69b04d813c64",
     "moves": [
      "Zap",
      "Sun Blaze",
      "Blast",
      "Curse"
-    ]
+    ],
+    "weaponId": "354b1d58-5876-4771-9698-7a8fd4a66f93",
+    "helmetId": "5e663c20-775e-46b9-9c53-1c122c9a44c6",
+    "chestId": "83277057-e0ce-4274-8b8c-e69227f63397",
+    "legsId": "353451c6-0cd5-4fe7-b90a-d2ba80bfef5c"
    },
    "4a1fb442-d768-44e0-9a93-c095c5e01d8e": {
     "moves": [
@@ -6651,16 +6659,16 @@
   ],
   "equipment": {
    "9a0e9bb8-79ed-4bad-b94a-5c395da6bb3f": {
-    "weaponId": "8de27b04-03fe-4a47-a2bd-77746a756890",
     "moves": [
      "Leg Sweep",
      "Headbutt",
      "Cursed Claw",
      "Roar"
     ],
-    "helmetId": "1765ca12-c064-4853-b121-67d7c18e6348",
+    "weaponId": "8de27b04-03fe-4a47-a2bd-77746a756890",
+    "helmetId": "cb780ccb-4246-43a9-bd69-8fe05cb87840",
     "chestId": "51c9398b-65d8-4c05-8a69-eecffb2b7d2a",
-    "legsId": "178cb129-1418-4090-8456-83136fe5b447"
+    "legsId": "9c52b0b3-7853-4246-a5fd-1e8c0bda31ed"
    },
    "648cfcd8-bf3f-4672-8150-99832aee56bf": {
     "moves": [
@@ -6669,70 +6677,70 @@
      "Emulate",
      "Arcane Channel"
     ],
-    "chestId": "f6fbf003-9ce4-4363-b414-2dcec109fa07",
-    "helmetId": "cb780ccb-4246-43a9-bd69-8fe05cb87840",
-    "weaponId": "2a9ca65c-6b1e-4edc-882d-fd9ad1e79d40",
-    "legsId": "4bf6e183-bdab-4255-b8ec-147eed915417"
+    "weaponId": "42b2c904-603f-473c-9d4e-26dbace354fd",
+    "helmetId": "1765ca12-c064-4853-b121-67d7c18e6348",
+    "chestId": "84614be4-f0fe-4665-8404-f75877385333",
+    "legsId": "178cb129-1418-4090-8456-83136fe5b447"
    },
    "7cc41854-3103-41aa-899b-fdfc0933ea32": {
-    "weaponId": "9d916a61-5c61-4509-8920-a118b6e1e8d5",
-    "chestId": "99c85c3d-4d56-42a9-b72a-fa8a7ca42f08",
     "moves": [
      "Strike",
      "Smash",
      "Whiplash",
      "Haunting Scream"
     ],
-    "helmetId": "e5c3391d-304b-4038-8723-c3172ae812dd",
+    "weaponId": "d215fabf-0b8a-4d7f-909c-6ff1f72a254d",
+    "helmetId": "ed477154-7d4c-4caa-a30b-b9fefeae7b41",
+    "chestId": "c434a899-9da1-4995-93a8-e12cdb5b73f3",
     "legsId": "6bfa9957-dcb3-448d-b689-3f1be1bf5c6f"
    },
    "39fec17c-28b0-4eb8-9396-b54092eae90d": {
-    "weaponId": "42b2c904-603f-473c-9d4e-26dbace354fd",
-    "helmetId": "7fa2e642-8886-4426-bc08-4c4a06756308",
-    "chestId": "c434a899-9da1-4995-93a8-e12cdb5b73f3",
-    "legsId": "b72a20db-eade-4811-ac58-f187741bcb45",
     "moves": [
      "Claw",
      "Headbutt",
      "Cull",
      "Caltrops"
-    ]
+    ],
+    "weaponId": "2a9ca65c-6b1e-4edc-882d-fd9ad1e79d40",
+    "helmetId": "63772d56-163b-4b0a-90b1-6380aec1e788",
+    "chestId": "cad1d4b8-3e1c-4d2e-a2c3-af93c1540a7a",
+    "legsId": "4bf6e183-bdab-4255-b8ec-147eed915417"
    },
    "7984acbe-0d25-46a6-9f2e-50f133dc8cc8": {
-    "weaponId": "8479adea-4952-4c35-ad4f-317383e07d2b",
-    "helmetId": "179389f1-0a72-4c23-b2a3-51ec8eecf2c5",
-    "chestId": "cad1d4b8-3e1c-4d2e-a2c3-af93c1540a7a",
-    "legsId": "9c52b0b3-7853-4246-a5fd-1e8c0bda31ed",
     "moves": [
      "Strike",
      "Smash",
      "Rush",
      "Roar"
-    ]
+    ],
+    "weaponId": "3ecdabac-9868-4570-bd89-dc5ef34eb983",
+    "helmetId": "e5c3391d-304b-4038-8723-c3172ae812dd",
+    "chestId": "f6fbf003-9ce4-4363-b414-2dcec109fa07",
+    "legsId": "407fdac0-58f5-4366-9754-4826a8eafcfe"
    },
    "6f24f13d-2c2d-4b26-a067-04c05f6cc0c0": {
-    "weaponId": "3ecdabac-9868-4570-bd89-dc5ef34eb983",
-    "helmetId": "63772d56-163b-4b0a-90b1-6380aec1e788",
-    "chestId": "0c1a1904-f6df-422e-96e5-5b33c22ffb40",
-    "legsId": "407fdac0-58f5-4366-9754-4826a8eafcfe",
     "moves": [
      "Zap",
      "Emulate",
      "Dark Seal",
      "Enfeeble"
-    ]
+    ],
+    "weaponId": "9d916a61-5c61-4509-8920-a118b6e1e8d5",
+    "helmetId": "179389f1-0a72-4c23-b2a3-51ec8eecf2c5",
+    "chestId": "99c85c3d-4d56-42a9-b72a-fa8a7ca42f08",
+    "legsId": "b72a20db-eade-4811-ac58-f187741bcb45"
    },
    "36188eaf-a2d6-4c69-811a-6f64d4c2dce4": {
-    "weaponId": "d215fabf-0b8a-4d7f-909c-6ff1f72a254d",
-    "helmetId": "ed477154-7d4c-4caa-a30b-b9fefeae7b41",
-    "chestId": "84614be4-f0fe-4665-8404-f75877385333",
-    "legsId": "43540b8d-c3ed-43c8-a394-6e3997676437",
     "moves": [
      "Zap",
      "Cursed Claw",
      "Blast",
      "Haunting Scream"
-    ]
+    ],
+    "weaponId": "8479adea-4952-4c35-ad4f-317383e07d2b",
+    "helmetId": "7fa2e642-8886-4426-bc08-4c4a06756308",
+    "chestId": "0c1a1904-f6df-422e-96e5-5b33c22ffb40",
+    "legsId": "43540b8d-c3ed-43c8-a394-6e3997676437"
    },
    "3f62d524-8b92-44d3-83a6-390c7d384f6f": {
     "moves": [
@@ -7928,28 +7936,28 @@
   ],
   "equipment": {
    "72bad14d-4dfe-491c-bd3d-6fd9ffe66636": {
-    "weaponId": "ca88c574-b4bc-437a-a793-d9fa395d5815",
-    "helmetId": "0bc3d3d4-878b-4edf-91c8-3bd67f6aac54",
-    "legsId": "7ac7bd32-acaa-4b5e-bd39-525d67d1558b",
     "moves": [
      "Zap",
      "Erupt",
      "Emulate",
      "Nullifying Voice"
     ],
-    "chestId": "6562cbf4-44e3-456b-a15e-33427333396f"
+    "weaponId": "ca88c574-b4bc-437a-a793-d9fa395d5815",
+    "helmetId": "0bc3d3d4-878b-4edf-91c8-3bd67f6aac54",
+    "chestId": "14f22b0b-d32a-41e0-b3ef-030343ae3d41",
+    "legsId": "7ac7bd32-acaa-4b5e-bd39-525d67d1558b"
    },
    "2c09531c-b1e6-44d2-886d-e57d317a44fb": {
-    "weaponId": "d8c089e7-efd1-4665-91ea-bef55a141816",
-    "helmetId": "7d9c22ae-4cb7-493c-b0fa-2a2a2b3a03eb",
     "moves": [
      "Strike",
      "Headbutt",
      "Haemorrhage",
      "Caltrops"
     ],
-    "legsId": "f3992c3e-3ff9-4d80-a8de-92d23f13ff61",
-    "chestId": "dd23e48d-febc-4df5-a1d0-add97bf6a42b"
+    "weaponId": "4374b577-adb2-46fd-9623-4334547eaced",
+    "helmetId": "3c983dea-bf26-4d5c-a4a6-b9fa85559187",
+    "chestId": "a5723e1c-4042-4458-9a9c-ccc3f0028ba1",
+    "legsId": "e22e50d2-039b-4430-9fc6-77435de20243"
    },
    "35df54f1-18f3-4764-8d57-ea5d5e7f94ac": {
     "moves": [
@@ -7958,58 +7966,58 @@
      "Soul Snatch",
      "Enfeeble"
     ],
-    "weaponId": "02ab8670-4f70-4e64-8a10-49af7be2f97d",
-    "helmetId": "fb3c7b4d-20e9-4b20-ab2f-0d6bd21624d8",
-    "legsId": "e57f2103-0575-4d62-9213-5cd1b6ad3b75",
-    "chestId": "a1b0ae71-921a-43ec-a79a-843122f3585d"
+    "weaponId": "9787c56f-f29b-40a6-a27c-2d8d336427d9",
+    "helmetId": "01afd878-34c5-4d56-9a01-b86c84625ab5",
+    "chestId": "6562cbf4-44e3-456b-a15e-33427333396f",
+    "legsId": "3cb7bd63-3160-4cb4-86f2-51958a0c6b03"
    },
    "a8cc7726-a4ac-40bd-9b94-42cae3a30518": {
-    "weaponId": "9787c56f-f29b-40a6-a27c-2d8d336427d9",
-    "helmetId": "4842b035-36f9-4f76-a73d-9161932fb377",
-    "chestId": "a5723e1c-4042-4458-9a9c-ccc3f0028ba1",
-    "legsId": "3cb7bd63-3160-4cb4-86f2-51958a0c6b03",
     "moves": [
      "Zap",
      "Headbutt",
      "Mega Smash",
      "Nullifying Voice"
-    ]
+    ],
+    "weaponId": "d8c089e7-efd1-4665-91ea-bef55a141816",
+    "helmetId": "4842b035-36f9-4f76-a73d-9161932fb377",
+    "chestId": "dd23e48d-febc-4df5-a1d0-add97bf6a42b",
+    "legsId": "8503b363-0c5e-4292-988c-206e3937014a"
    },
    "bdba457c-593e-473f-86ca-3f6c0cb76dd5": {
-    "weaponId": "892042c7-f2ba-4d0e-a47c-952d8000138e",
-    "helmetId": "15d7390d-045b-435c-ba34-01f7cd01be03",
-    "chestId": "c0df2f1e-d41e-4da8-80b3-75b28564fc77",
-    "legsId": "e22e50d2-039b-4430-9fc6-77435de20243",
     "moves": [
      "Strike",
      "Headbutt",
      "Cursed Claw",
      "Caltrops"
-    ]
+    ],
+    "weaponId": "892042c7-f2ba-4d0e-a47c-952d8000138e",
+    "helmetId": "7d9c22ae-4cb7-493c-b0fa-2a2a2b3a03eb",
+    "chestId": "a1b0ae71-921a-43ec-a79a-843122f3585d",
+    "legsId": "5de78652-69bd-4c59-8473-9843bf48a7a8"
    },
    "aa773941-bb57-48ad-af54-d352786502c0": {
-    "weaponId": "0c5ee101-ab6c-47d9-b493-487ae97d8b24",
-    "helmetId": "3c983dea-bf26-4d5c-a4a6-b9fa85559187",
-    "chestId": "14f22b0b-d32a-41e0-b3ef-030343ae3d41",
-    "legsId": "8503b363-0c5e-4292-988c-206e3937014a",
     "moves": [
      "Claw",
      "Smash",
      "Ambush",
      "Rush"
-    ]
+    ],
+    "weaponId": "0c5ee101-ab6c-47d9-b493-487ae97d8b24",
+    "helmetId": "15d7390d-045b-435c-ba34-01f7cd01be03",
+    "chestId": "92da8b02-ebad-442c-8d3d-c024b2029c95",
+    "legsId": "f3992c3e-3ff9-4d80-a8de-92d23f13ff61"
    },
    "3cf11c83-7d2c-4d07-bcaa-8e2af5f10ded": {
-    "weaponId": "4374b577-adb2-46fd-9623-4334547eaced",
-    "helmetId": "01afd878-34c5-4d56-9a01-b86c84625ab5",
-    "chestId": "92da8b02-ebad-442c-8d3d-c024b2029c95",
-    "legsId": "5de78652-69bd-4c59-8473-9843bf48a7a8",
     "moves": [
      "Zap",
      "Smite",
      "Soul Snatch",
      "Curse"
-    ]
+    ],
+    "weaponId": "02ab8670-4f70-4e64-8a10-49af7be2f97d",
+    "helmetId": "fb3c7b4d-20e9-4b20-ab2f-0d6bd21624d8",
+    "chestId": "c0df2f1e-d41e-4da8-80b3-75b28564fc77",
+    "legsId": "e57f2103-0575-4d62-9213-5cd1b6ad3b75"
    },
    "ee19ea68-0cd4-4bb9-8792-f9ce81e67ecd": {
     "moves": [
@@ -9227,87 +9235,87 @@
   ],
   "equipment": {
    "f29d12e1-f63a-4d98-aeeb-5226ab0fa5a1": {
-    "weaponId": "d08bb3f7-b68f-44b8-9435-034025c985ce",
-    "helmetId": "45ac74f8-a68f-42a8-b08d-994bf8457683",
-    "chestId": "4ee45899-8e7f-417d-a00d-6309dab77255",
-    "legsId": "3c58187b-6ac9-4c7f-bc6b-057d0263440a",
     "moves": [
      "Strike",
      "Cull",
      "Hail of Blades",
      "Cripple"
-    ]
+    ],
+    "weaponId": "d08bb3f7-b68f-44b8-9435-034025c985ce",
+    "helmetId": "255554bd-c68d-4dba-83b7-b24ef9ac97bb",
+    "chestId": "79ee457b-ab57-45f6-9fa1-42ee781d490f",
+    "legsId": "3c58187b-6ac9-4c7f-bc6b-057d0263440a"
    },
    "0501ac79-fb09-42b4-9ff9-5ea376e10e28": {
-    "weaponId": "56eb8650-81e8-463e-b0a8-dac145733de9",
-    "helmetId": "255554bd-c68d-4dba-83b7-b24ef9ac97bb",
-    "chestId": "4fafb463-4e93-432a-b00f-8f158bc04b8e",
-    "legsId": "ce1a1c8b-8d15-446f-81cb-02c70153ad21",
     "moves": [
      "Claw",
      "Reckless Swing",
      "Smash",
      "Caltrops"
-    ]
+    ],
+    "weaponId": "4220eec0-2d6e-4f1c-ad92-ae967764a45b",
+    "helmetId": "b0bce762-3a76-45e6-b5fa-0e0e9e4b5237",
+    "chestId": "f9eed504-f6f6-42ed-a5e9-e3fc1930b929",
+    "legsId": "2aad988a-8768-423c-a552-e41104a5cdc5"
    },
    "1aab9230-2c00-4e4d-a1b2-ee75172000e9": {
-    "weaponId": "f7e2330f-62b8-42b4-8689-0c53b169ba32",
     "moves": [
      "Zap",
      "Erupt",
      "Smite",
      "Nullifying Voice"
     ],
-    "chestId": "79ee457b-ab57-45f6-9fa1-42ee781d490f",
-    "legsId": "4ab9bcc8-c157-4297-870d-1960278c676f",
-    "helmetId": "2afd1fb1-5382-4163-b68d-e5f80d7a67ee"
+    "weaponId": "a3847cdd-5181-4b37-af8d-c92a50b6fcb7",
+    "helmetId": "45ac74f8-a68f-42a8-b08d-994bf8457683",
+    "chestId": "5551d741-c0df-4559-9194-b3cc5b28c6d1",
+    "legsId": "0952c99f-d10c-4c4b-b6e6-fa6256e2b1c2"
    },
    "b0b57424-0bd7-45c0-a9f5-97355974952c": {
-    "weaponId": "4220eec0-2d6e-4f1c-ad92-ae967764a45b",
-    "helmetId": "b0bce762-3a76-45e6-b5fa-0e0e9e4b5237",
-    "chestId": "b9603797-4ea1-414b-8b0c-c19b8f5c21df",
-    "legsId": "1089be1b-3891-411c-b1c6-00ae7d09a692",
     "moves": [
      "Zap",
      "Blast",
      "Claw",
      "Curse"
-    ]
+    ],
+    "weaponId": "f7e2330f-62b8-42b4-8689-0c53b169ba32",
+    "helmetId": "eb66b422-c1dd-404e-b0ee-2b770713a457",
+    "chestId": "4ee45899-8e7f-417d-a00d-6309dab77255",
+    "legsId": "f5312fc6-dcf9-4870-9c85-da2e60aa1b7c"
    },
    "e5954264-9e44-4696-ba64-6c9e68e67141": {
-    "weaponId": "7069d953-f23b-4305-afee-899b70944efe",
-    "helmetId": "0fb5e60f-bc7f-416b-b501-85787eadfec9",
-    "chestId": "bb5da265-e8a6-4c4d-b157-214e3ccf2d2b",
-    "legsId": "0952c99f-d10c-4c4b-b6e6-fa6256e2b1c2",
     "moves": [
      "Zap",
      "Blast",
      "Blink",
      "Corrosive Soak"
-    ]
+    ],
+    "weaponId": "850871ef-3a3d-4d34-906c-d451a9c6f819",
+    "helmetId": "2afd1fb1-5382-4163-b68d-e5f80d7a67ee",
+    "chestId": "b9603797-4ea1-414b-8b0c-c19b8f5c21df",
+    "legsId": "ce1a1c8b-8d15-446f-81cb-02c70153ad21"
    },
    "dd433c47-000b-4042-8cb4-04e472e9cffb": {
-    "weaponId": "a3847cdd-5181-4b37-af8d-c92a50b6fcb7",
-    "helmetId": "bb9dc256-ef52-4a36-90c6-0b17925202ba",
-    "chestId": "f9eed504-f6f6-42ed-a5e9-e3fc1930b929",
-    "legsId": "f5312fc6-dcf9-4870-9c85-da2e60aa1b7c",
     "moves": [
      "Zap",
      "Blast",
      "Smoke Bomb",
      "Blink"
-    ]
+    ],
+    "weaponId": "7069d953-f23b-4305-afee-899b70944efe",
+    "helmetId": "0fb5e60f-bc7f-416b-b501-85787eadfec9",
+    "chestId": "4fafb463-4e93-432a-b00f-8f158bc04b8e",
+    "legsId": "4ab9bcc8-c157-4297-870d-1960278c676f"
    },
    "85cda1fc-f4ff-4e66-b925-c2a3a16752ca": {
-    "weaponId": "850871ef-3a3d-4d34-906c-d451a9c6f819",
-    "helmetId": "eb66b422-c1dd-404e-b0ee-2b770713a457",
-    "chestId": "5551d741-c0df-4559-9194-b3cc5b28c6d1",
-    "legsId": "2aad988a-8768-423c-a552-e41104a5cdc5",
     "moves": [
      "Zap",
      "Blast",
      "Blink"
-    ]
+    ],
+    "weaponId": "56eb8650-81e8-463e-b0a8-dac145733de9",
+    "helmetId": "bb9dc256-ef52-4a36-90c6-0b17925202ba",
+    "chestId": "bb5da265-e8a6-4c4d-b157-214e3ccf2d2b",
+    "legsId": "1089be1b-3891-411c-b1c6-00ae7d09a692"
    },
    "53934742-2db2-49ae-9193-23b616c21e22": {
     "moves": [

@@ -25,7 +25,7 @@ import { TACTICS, THINKING, type AiPlayer } from "../combat/thinkingAi";
 import type { Variant } from "../creatures/variants";
 import data from "./rivals.json";
 import goldData from "./rivals-gold.json";
-// Underdog (the user, 2026-12-15): Rare-and-below creatures in Legendary gear, played by the Master AI, so a weak-looking
+// Underdog (the user, 2026-12-15): Rare-and-below creatures in a player's gear, played by the Master AI, so a weak-looking
 // team sometimes wins ("how did that team do so well?"). Hand-made from the AI sims' best such team (100% against the
 // fifteen in 30 games on Hard), not played through the game, so `npm run pvp:rivals` leaves it alone.
 import underdogData from "./rivals-underdog.json";

@@ -90,17 +90,22 @@ const worth = (i: Item, w: Wants, style: CombatClass) => {
 const best = (xs: Item[], f: (i: Item) => number): Item | undefined => xs.reduce<Item | undefined>((b, x) => (!b || f(x) > f(b) ? x : b), undefined);
 
 function takeGear(box: Box, taken: Set<string>, role: Role, style: CombatClass, rng: Rng): { weapon: Item; armour: Item[] } {
-  const w = WANTS[role], f = (i: Item) => worth(i, w, style);
   const hand = (xs: Item[]) => xs.filter((x) => !taken.has(x.id) && rng() < HAND);
-  const weapon = best(hand(box.weapons), f) ?? box.weapons.find((x) => !taken.has(x.id))!;
-  const pieces = hand(box.armour);
-  // The best piece for each slot, against the best full set of each armour.
+  const pick = bestGear(hand(box.weapons), hand(box.armour), role, style);
+  const weapon = pick.weapon ?? box.weapons.find((x) => !taken.has(x.id))!, armour = pick.armour;
+  for (const i of [weapon, ...armour]) taken.add(i.id);
+  return { weapon, armour };
+}
+
+// The best weapon and armour for a role and style from what's given: the best piece for each slot, against the best
+// full set of each armour (the rivals' gear too since 2026-12-15: lib/pvp/rivalSim.ts regearRival).
+export function bestGear(weapons: Item[], pieces: Item[], role: Role, style: CombatClass): { weapon?: Item; armour: Item[] } {
+  const w = WANTS[role], f = (i: Item) => worth(i, w, style);
   const outfit = (key?: string) => ARMOR_SLOTS.map((s) => best(pieces.filter((p) => p.armorSlot === s && (!key || p.armorKey === key)), f)).filter((p): p is Item => !!p);
   const total = (o: Item[]) => o.reduce((t, p) => t + f(p), 0);
   let armour = outfit(), top = total(armour);
   for (const k of ARMOR_KEYS) { const o = outfit(k); if (o.length === 3 && total(o) * SET_WORTH > top) { armour = o; top = total(o) * SET_WORTH; } }
-  for (const i of [weapon, ...armour]) taken.add(i.id);
-  return { weapon, armour };
+  return { weapon: best(weapons, f), armour };
 }
 
 // Codexes as rare as lib/drops.ts codexRarityOf has them.

@@ -37,8 +37,9 @@ import type { CreatureOrItemDrop, Drop } from "../types";
 import { isCreatureDrop, isItemDrop } from "../types";
 import {
   CREATURE_BY_ID, MOVE_BY_NAME, MOVE_SLOTS, canLearnFromCodex, findCreatureTemplate, isSteadyMove, isUtility, movesAvailableTo, stylesOf,
-  type CreatureTemplate, type Skill,
+  type CombatClass, type CreatureTemplate, type Skill,
 } from "../creatures/creatureData";
+import { bestGear, type Item as SimItem, type Role as SimRole } from "../sim/teamSim";
 import { SPECIES_RACES } from "../creatures/racesV2";
 import { addPlayerXp, addXp, canFind, impactsFromLog, shareXp, xpForEnemy, SCROLL_XP, MAX_LEVEL, type Progress } from "../creatures/levels";
 import { fighterFor } from "../creatures/instance";
@@ -959,6 +960,38 @@ export function rekitRival(r: Rival): Rival {
   } finally {
     Math.random = real;
   }
+}
+
+// Gear picked again from what it owns (the user, 2026-12-15, option B: no new items): goHome ranks gear by rarity and
+// stat total, so a tank wore an attacker's pieces, a Legendary weapon of the wrong style beat an Epic of its own, and
+// full sets came by chance. Now its ranked picks dress first (5v5's, then 3v3 Legendary's, then the rest), each as the
+// AI sims' kitter does (lib/sim/teamSim.ts bestGear): for its role (a tank by its %s; support if half its kit is utility;
+// else an attacker) and the style its hits are in, the best piece in each slot against the best full set. Moves and
+// teams stay as they are. Klutz wears nothing in PvP, so he keeps none.
+export function regearRival(r: Rival): Rival {
+  const byId = new Map(r.inventory.map((d) => [d.id, d]));
+  const queue = [RANKED_FORMATS["5v5"], RANKED_FORMATS["3v3L"]].flatMap((f) => rivalCandidates(r, f).slice(0, bringMax(f)).map((c) => c.drop.id));
+  const rest = r.inventory.filter(isCreatureDrop).filter((d) => findCreatureTemplate(d.creatureId, d.name)).sort((a, b) => (b.level ?? 1) - (a.level ?? 1) || order(b.rarity) - order(a.rarity)).map((d) => d.id);
+  const gear = r.inventory.filter(isItemDrop).filter((g) => g.itemCategory === "weapon" && g.itemKey !== "klutz_club" || g.itemCategory === "armor") as unknown as SimItem[];
+  const taken = new Set<string>(), equipment: Record<string, RivalLoadout> = {};
+  for (const [id, l] of Object.entries(r.equipment)) {
+    const { weaponId: _w, helmetId: _h, chestId: _c, legsId: _l, ...keep } = l;
+    equipment[id] = keep;
+  }
+  for (const id of [...new Set([...queue, ...rest])]) {
+    const d = byId.get(id)!, t = templateOf(d), l = equipment[id] ?? {};
+    const kit = (l.moves ?? d.moves ?? []).map((n) => t.skills.find((m) => m.name === n) ?? MOVE_BY_NAME[n]).filter(Boolean);
+    const hits = kit.filter((m) => !isUtility(m) && m.damage > 0);
+    const styles = [t.cls, ...stylesOf(t)] as CombatClass[];
+    const style = styles.map((s) => [s, hits.filter((m) => m.type === s).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+    const role: SimRole = creatureRoles(d.proficiency ?? t.proficiency).includes("Tank") ? "tank" : kit.filter(isUtility).length * 2 >= kit.length && kit.length ? "support" : "attacker";
+    const free = gear.filter((g) => !taken.has(g.id));
+    const pick = bestGear(free.filter((g) => g.itemCategory === "weapon"), free.filter((g) => g.itemCategory === "armor"), role, style);
+    if (pick.weapon) { l.weaponId = pick.weapon.id; taken.add(pick.weapon.id); }
+    for (const p of pick.armour) { l[SLOT_FIELD[p.armorSlot!]] = p.id; taken.add(p.id); }
+    equipment[id] = l;
+  }
+  return { ...r, equipment };
 }
 
 // Its ranked teams picked again and nothing else (2026-12-11: the queues changed, 3v3 Legendary at Lv 30 and

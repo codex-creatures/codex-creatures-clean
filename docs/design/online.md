@@ -350,6 +350,15 @@ account, kept entirely apart from Vouchee.
       ones (each kitted from a box of 50 Legendary weapons and 200 armour pieces; 100% against the fifteen in 30 games on
       Hard+; the average such team 56%, random Legendary teams kitted the same way 98%). Starts at 1000 on both ladders
       (supabase/migrations/20261215120000_rival_underdog.sql).
+      Then (the user, 2026-12-15, after a sim had it beating the rivals 96–98%): its gear toned to a player's, as the
+      rivals' and Stix's and Testing's are (3–9 Legendary pieces of the 20 a 5v5 team wears): its five weapons and the
+      archer's chest stay Legendary, the other armour is Epic of the same sets (rolled again), three enchantments kept.
+    - ✅ **The rivals' gear picked again** (the user, 2026-12-15, option B: no new items): goHome ranked gear by rarity and
+      stat total, so tanks wore attackers' pieces, a Legendary weapon of the wrong style beat an Epic of its own, and full
+      sets came by chance. Each rival now dresses its ranked picks first, each for its role and the style its hits are in,
+      the best piece in each slot against the best full set (lib/pvp/rivalSim.ts `regearRival`, the AI sims' kitter
+      lib/sim/teamSim.ts `bestGear`; `RIVAL_REGEAR=1`). Re-geared rivals beat their old selves 69% (90 games, Hard+). Done
+      for thirteen; Cinder and Crag kept theirs (each lost to its old self, 2 of 6).
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

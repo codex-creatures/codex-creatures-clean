@@ -9,7 +9,7 @@ import { CREATURE_BY_ID, MOVE_BY_NAME, findCreatureTemplate, isSteadyMove } from
 import { makeCreatureDrop } from "../lib/creatures/summon";
 import type { CreatureOrItemDrop } from "../lib/types";
 import { RIVALS, loadRival, rivalCandidates, rivalFits, rivalTeam, rivalName, AI_SUFFIX, type Rival } from "../lib/pvp/rivals";
-import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams, codexBoostRival, pvpKit, rekitRival } from "../lib/pvp/rivalSim";
+import { CHAMPION_NAMES, GOLD_NAMES, RIVAL_COUNT, RIVAL_NAMES, SKILLS, SKILL_AI, goHome, newSim, simRun, simScan, placementPairs, placeRivals, simulateNamed, boostRival, repickTeams, codexBoostRival, pvpKit, regearRival, rekitRival } from "../lib/pvp/rivalSim";
 import { ELO_START } from "../lib/pvp/elo";
 import { existsSync } from "node:fs";
 
@@ -104,7 +104,7 @@ it.skipIf(mode !== "part")("plays one rival", () => {
     // (RIVAL_CODEX: the same, given codexes and kitted for PvP: rivalSim.ts codexBoostRival.)
     // (RIVAL_REPICK: the same, its ranked teams picked again for the queues as they are now.)
     const now = () => [...silverFile(), ...goldFile()].find((x) => x.name === name)!;
-    const r = process.env.RIVAL_REKIT ? rekitRival(now()) : process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
+    const r = process.env.RIVAL_REGEAR ? regearRival(now()) : process.env.RIVAL_REKIT ? rekitRival(now()) : process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);
@@ -234,5 +234,18 @@ describe("the rivals' PvP kits", () => {
     // The steady rivals fight with discipline on the Normal AI; the poor ones as before.
     for (const r of RIVALS.filter((x) => x.skill === "steady")) expect((r.ai as { discipline?: boolean }).discipline).toBe(true);
     for (const r of RIVALS.filter((x) => x.skill === "poor")) expect(r.ai).toBe("normal");
+  });
+  it("regearing (2026-12-15) dresses the ranked picks from the rival's own bag, nothing worn twice, moves and teams kept", () => {
+    const bad: string[] = [];
+    for (const r of SIMMED) {
+      const n = regearRival(r), own = new Set(r.inventory.map((d) => d.id));
+      const worn = Object.values(n.equipment).flatMap((l) => [l.weaponId, l.helmetId, l.chestId, l.legsId].filter((x): x is string => !!x));
+      if (worn.some((id) => !own.has(id))) bad.push(`${r.name}: wears something it doesn't own`);
+      if (new Set(worn).size !== worn.length) bad.push(`${r.name}: a piece worn twice`);
+      if (JSON.stringify(n.teams) !== JSON.stringify(r.teams)) bad.push(`${r.name}: teams changed`);
+      for (const [id, l] of Object.entries(r.equipment)) if (JSON.stringify(n.equipment[id]?.moves) !== JSON.stringify(l.moves)) bad.push(`${r.name}: moves changed`);
+      for (const c of rivalCandidates(n, RANKED_FORMATS["5v5"]).slice(0, 5)) if (!c.weapon || c.pieces.some((p) => !p)) bad.push(`${r.name}: ${c.drop.name} not fully dressed`);
+    }
+    expect(bad).toEqual([]);
   });
 });

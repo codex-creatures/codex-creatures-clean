@@ -49,7 +49,7 @@ describe("the rivals' rosters (2026-12-02)", () => {
     }
     expect(RIVALS.filter((r) => r.inventory.some((d) => (d.ascended ?? 0) > 0)).length).toBe(13);
   });
-  it("Underdog (2026-12-15) fields five Rare-or-below creatures in Legendary gear, in both rated queues, with the Master AI", () => {
+  it("Underdog (2026-12-15) fields five Rare-or-below creatures in a player's gear (6 Legendary pieces, the rest Epic), in both rated queues, with the Master AI", () => {
     const u = RIVALS.find((r) => r.id === "underdog")!;
     expect(u.ai).toBe("master");
     for (const q of ["5v5", "3v3L"] as const) {
@@ -59,7 +59,8 @@ describe("the rivals' rosters (2026-12-02)", () => {
     }
     const worn = rivalCandidates(u, RANKED_FORMATS["5v5"]).flatMap((c) => [c.weapon, ...c.pieces]);
     expect(worn.length).toBe(20);
-    expect(worn.every((g) => g?.rarity === "legendary")).toBe(true);
+    expect(worn.filter((g) => g?.rarity === "legendary").length).toBe(6);
+    expect(worn.every((g) => g?.rarity === "legendary" || g?.rarity === "epic")).toBe(true);
   });
 });
 
