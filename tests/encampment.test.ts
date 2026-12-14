@@ -9,7 +9,11 @@ const share = (d: DungeonId, n = 4000) => {
   return c;
 };
 describe("an encampment's cages", () => {
-  it("a cage holds something 30% of the time", () => expect(ENCAMP_CAGE_CHANCE).toBe(0.3));
+  it("a cage holds something half the time, and never a Common", () => {
+    expect(ENCAMP_CAGE_CHANCE).toBe(0.5);
+    for (const d of [1, 2, 4, 3] as DungeonId[]) expect(share(d, 2000).common ?? 0).toBe(0);
+    for (const d of [4, 3] as DungeonId[]) expect(share(d, 2000).uncommon ?? 0).toBe(0);
+  });
   it("the Cyclops's top out at Rare; from the Hydra down, at Epic (never Legendary)", () => {
     for (const d of [1, 2, 4, 3] as DungeonId[]) {
       const cap = RARITIES.indexOf(ENCAMP_BY_DUNGEON[d].cap);

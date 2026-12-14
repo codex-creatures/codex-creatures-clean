@@ -652,13 +652,13 @@ export const ENCAMP_DRUNK_HP = 3;
 export const ENCAMP_FUSE = 20;
 export const ENCAMP_GOLD: [number, number] = [60, 100];
 export const ENCAMP_CAGES: [number, number] = [1, 3];
-export const CAGE_CREATURE_CHANCE = 0.5; // (till 2026-12-14; ENCAMP_CAGE_CHANCE since)
 // The big ⛺ rooms pay more the deeper they are (the user, 2026-12-14: "you barely get anything for the huge risk of
 // taking one on"): their gold and cages by dungeon, and the rarity a caged creature comes in at: never below `floor`,
 // a rarity up `lift` of the time, never above `cap` (Rare in the Cyclops, Epic from the Hydra down), so Rares and
-// Epics get commoner the deeper you go. Each cage holds a creature ENCAMP_CAGE_CHANCE of the time (the user: 30%).
+// Epics get commoner the deeper you go; no Commons anywhere, nothing below Rare from the Minotaur down. Each cage holds a
+// creature ENCAMP_CAGE_CHANCE of the time (as it always has: the user, 2026-12-14).
 // The gold is as listed, not times the dungeon's goldScale. (Dungeon 0's top room is its chief's, with no cages.)
-export const ENCAMP_CAGE_CHANCE = 0.3;
+export const ENCAMP_CAGE_CHANCE = 0.5;
 export const ENCAMP_BY_DUNGEON: Record<DungeonId, { gold: [number, number]; cages: [number, number]; floor: Rarity; lift: number; cap: Rarity }> = {
   0: { gold: ENCAMP_GOLD, cages: ENCAMP_CAGES, floor: "common", lift: 0, cap: "rare" },
   1: { gold: [100, 150], cages: [1, 3], floor: "uncommon", lift: 0.15, cap: "rare" },
