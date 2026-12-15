@@ -198,6 +198,7 @@ export default function CreatureDetailModal({
   // The stat-model lab's rules: the creature with no gear, to show what its gear adds.
   const bare = combatRules().divideK ? summary(undefined, []) : null;
   const armed = bare ? summary(weapon, []) : null; // the creature with its weapon only: the armour's % is on top
+  const unrolled = bare ? summary(undefined, [], { ...creature, proficiency: undefined }) : null; // its species and level alone: its base stats
   // Klutz with his unconfirmed points added (to preview them on his stats).
   const withPending = (): CreatureOrItemDrop => {
     const p = { ...(creature.proficiency ?? template!.proficiency) };
@@ -479,25 +480,41 @@ export default function CreatureDetailModal({
               {STATS.map((st) => {
                 const total = Math.round(now.s[st.key]);
                 // (The stat-model lab: what the creature brings and what its gear adds, in place of gear × %.)
-                const own = bare ? Math.round(bare.s[st.key]) : 0;
+                const own = bare ? Math.round(bare.s[st.key]) : 0, baseV = unrolled ? Math.round(unrolled.s[st.key]) : 0, rolled = own - baseV;
                 const byWeapon = armed ? Math.round(armed.s[st.key]) - own : 0;
                 const byArmour = armed && armed.s[st.key] > 0 ? Math.round((now.s[st.key] / armed.s[st.key] - 1) * 100) : 0;
                 const after = next ? Math.round(next.s[st.key]) : total;
                 const p = now.f.proficiency[st.key];
-                const diff = st.key === "hp" || !base || points ? 0 : prof![st.key] - base[st.key];
+                const diff = st.key === "hp" || !base || points || bare ? 0 : prof![st.key] - base[st.key];
                 // (Its HP % is on the whole: level and gear together.)
-                const gear = bare ? `${own} creature${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
+                const gear = bare ? `${baseV} base${rolled ? ` ${rolled > 0 ? "+" : ""}${rolled} roll` : ""}${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
                   : `${gearValue(now.f, st.key)} gear × +${p}%`;
                 return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} total={total} after={after} detail={gear} diff={diff} />;
               })}
             </div>
             {/* The stat-model lab: no gear multipliers there; how its stats are made, in one line. */}
-            {bare ? (
+            {bare && unrolled ? (<>
+            <div className="pixel-font" style={{ fontSize: 14, color: GOLD, margin: "16px 0 8px" }}>
+              Base stats <span style={{ fontSize: 12, color: MUTED }}>· its species and level; its rolls never change</span>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5, maxWidth: 420, margin: "0 auto" }}>
+              {STATS.map((st) => {
+                const k = st.key, b = Math.round(unrolled.s[k]), r = Math.round(bare.s[k]) - b;
+                return (
+                  <div key={k} title={`${st.label}: ${b} from its species at level ${level}${r ? `, ${r > 0 ? "+" : ""}${r} from the rolls it was born with` : ""}`}
+                    style={{ textAlign: "center", padding: "6px 2px", minWidth: 0, background: "#12131a", border: "2px solid #2a2d38", borderTop: `3px solid ${st.color}` }}>
+                    <div style={{ fontSize: 13 }}><Glyph icon={st.icon} art={st.art} /></div>
+                    <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.label}</div>
+                    <div style={{ ...NUM, fontSize: 18, color: st.color, whiteSpace: "nowrap" }}>{b}</div>
+                    <div style={{ fontSize: 11, color: r > 0 ? "#7CFC9A" : r < 0 ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r > 0 ? `+${r} roll` : r < 0 ? `${r} roll` : "standard"}</div>
+                  </div>
+                );
+              })}
+            </div>
             <p style={{ fontSize: 11, color: MUTED, margin: "8px 0 0", lineHeight: 1.4 }}>
-              New stats: its base comes from its species and level, and its birth rolls (the small ± by a stat) are part of it. A
-              weapon adds flat points; armour adds a % of the creature&apos;s own.
+              Its stats above are these base stats, plus its rolls, plus its gear: a weapon adds flat points, armour a % of the creature&apos;s own.
             </p>
-            ) : <>
+            </>) : <>
             {/* The creature's own %s: what each point of gear is multiplied by. */}
             <div className="pixel-font" style={{ fontSize: 14, color: GOLD, margin: "16px 0 8px" }}>
               Gear multipliers <span style={{ fontSize: 12, color: MUTED }}>· {points ? "tap a stat to spend a point" : "grow with level; its rolls never change"}</span>
