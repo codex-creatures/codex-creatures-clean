@@ -43,9 +43,9 @@ export default function GameScreen({ children }: { children: React.ReactNode }) 
     else if (needsTitle(path, false)) router.replace("/start");
   }, [path, router, started]);
   // The New stats test (lib/statModelSwitch.ts): set as the page draws, so every creature on it is built under the same
-  // rules. Only on its pages; the labs set their own.
+  // rules. The Labyrinth's page sets its run's own, and the labs theirs.
   const statModel = useStatModel();
-  if (!path.startsWith("/lab")) setCombatRules(statModel && statModelRoute(path) ? STAT_MODEL_RULES : LIVE_RULES);
+  if (statModelRoute(path)) setCombatRules(statModel ? STAT_MODEL_RULES : LIVE_RULES);
   if (path.startsWith("/lab")) return <>{children}</>;
   const show = started || !needsTitle(path, false);
   return (

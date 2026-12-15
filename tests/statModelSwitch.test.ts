@@ -1,6 +1,6 @@
 // The New stats test switch (lib/statModelSwitch.ts): per device, Testing only, its pages only.
 import { describe, it, expect } from "vitest";
-import { readStatModel, writeStatModel, isStatModelTester, statModelRoute, STAT_MODEL_KEY } from "@/lib/statModelSwitch";
+import { readStatModel, writeStatModel, isStatModelTester, statModelRoute, stampRun, STAT_MODEL_KEY } from "@/lib/statModelSwitch";
 
 const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }; };
 
@@ -23,8 +23,14 @@ describe("New stats test switch", () => {
     expect(isStatModelTester("Stix")).toBe(false);
     expect(isStatModelTester(null)).toBe(false);
   });
-  it("applies on PvP, rival fights and the Storehouse, never the Labyrinth or Klutz", () => {
-    for (const p of ["/pvp", "/duel", "/chest"]) expect(statModelRoute(p)).toBe(true);
-    for (const p of ["/", "/dungeon", "/klutz", "/pit", "/training", "/pvpx", "/lab/statmodel"]) expect(statModelRoute(p)).toBe(false);
+  it("decides the rules everywhere but the Labyrinth (its run decides) and the labs", () => {
+    for (const p of ["/", "/pvp", "/duel", "/chest", "/klutz", "/pit", "/training", "/dungeonx"]) expect(statModelRoute(p)).toBe(true);
+    for (const p of ["/dungeon", "/lab", "/lab/statmodel"]) expect(statModelRoute(p)).toBe(false);
+  });
+  it("stamps a new run with the switch's mode, and a run keeps it", () => {
+    expect(stampRun({ id: "a" }, undefined, true)).toEqual({ id: "a", statModel: true });
+    expect(stampRun({ id: "a" }, undefined, false)).toEqual({ id: "a" });
+    expect(stampRun({ id: "a" }, "a", true)).toEqual({ id: "a" }); // a run under way started without it: stays without
+    expect(stampRun({ id: "a", statModel: true }, "a", false)).toEqual({ id: "a", statModel: true }); // and with it: keeps it
   });
 });

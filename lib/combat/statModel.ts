@@ -80,11 +80,11 @@ export const WEAPON_FLAT = { atk: 0.585, agil: 0.465, hp: 2.313 };
 export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
 // Lower rarities give less: an item's rolls × (its budget ÷ Legendary's)^GEAR_EXP. 0.5 aims at today's gaps (the user,
 // 2026-12-15: "happy with where it is today"); round 2 ran 0.75 (Legendary v Epic 82 against today's 74). Untested at 0.5.
-export const GEAR_EXP = 0.5;
+// (One object, so the sims can tune it: STAT_TUNING.)
+export const STAT_TUNING = { gearExp: 0.5, hpPace: 1.278 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
-export const HP_PACE = 1.278;
 export const DIVIDE_K = 3.837;
-export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K };
+export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K, additive: true };
 
 type S8 = { atk: number; rng: number; mag: number; agil: number; mdef: number; rdef: number; magdef: number; hp: number };
 const zero8 = (): S8 => ({ atk: 0, rng: 0, mag: 0, agil: 0, mdef: 0, rdef: 0, magdef: 0, hp: 0 });
@@ -104,7 +104,7 @@ function unitsOf() {
   return units;
 }
 const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
-const rarityMult = (r: Rarity | undefined) => Math.pow(RARITY_BUDGETS[r ?? "common"] / RARITY_BUDGETS.legendary, GEAR_EXP);
+const rarityMult = (r: Rarity | undefined) => Math.pow(RARITY_BUDGETS[r ?? "common"] / RARITY_BUDGETS.legendary, STAT_TUNING.gearExp);
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
   for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k]) o[KEY8[k]] += (v ?? 0) * rarityMult(it.rarity as Rarity);
@@ -123,7 +123,7 @@ export function modelStats(drop: Pick<CreatureOrItemDrop, "proficiency" | "level
   const unit = (k: keyof S8) => (k === "agil" ? u.agil : k === "hp" ? u.hp : k === "mdef" || k === "rdef" || k === "magdef" ? u.def : u.atk);
   const o = zero8();
   for (const k of Object.keys(o) as (keyof S8)[]) o[k] = (r[k] * unit(k) * g + flat(k) * w[k]) * (1 + pct(k) * a[k]);
-  o.hp *= HP_PACE;
+  o.hp *= STAT_TUNING.hpPace;
   return o;
 }
 // Today's fighter, rebuilt under the model: moves, races, set, enchantments and soul stone stay; the stats and HP change.
@@ -147,4 +147,13 @@ export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value
   }
   const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
   return { value: Math.round(roll * k), pct: true };
+}
+
+// A foe or a boss under the model (lib/dungeon/run.ts enemyFighter, lib/creatures/bosses.ts bossTeam): their gear is plain
+// stats with a rarity, so it's read as one weapon and one armour piece.
+export function foeToStatModel(f: Fighter, t: CreatureTemplate, level: number, proficiency: CreatureProficiency | undefined,
+  weapon?: { stats?: Record<string, number>; rarity?: Rarity }, armour?: { stats?: Record<string, number>; rarity?: Rarity }): Fighter {
+  const asItem = (g: { stats?: Record<string, number>; rarity?: Rarity } | undefined, itemCategory: "weapon" | "armor") =>
+    g?.stats ? ({ id: itemCategory, dropType: "item", itemCategory, rarity: g.rarity ?? "legendary", stats: g.stats } as unknown as CreatureOrItemDrop) : undefined;
+  return toStatModel(f, { level, proficiency }, t, asItem(weapon, "weapon"), [asItem(armour, "armor")]);
 }

@@ -21,7 +21,9 @@ import { raceMultiplier, type MoveRaceMode } from "./raceChart";
 export type StatLadders = { buff: number[]; debuff: number[] };
 // divideK (the stat-identity lab, app/lab/statmodel, 2026-12-15; off in the game): defence divides the hit, power × attack ÷
 // defence × divideK, armour counting in full (lib/combat/statModel.ts).
-export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number };
+// additive (with divideK only; the user, 2026-12-16): a hit's bonuses add instead of multiplying (a weakness ×2 and an empower
+// ×1.75 make ×2.75, not ×3.5), while its penalties (a resisted hit, a weaken) still multiply, so walled hits stay as they are.
+export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number; additive?: boolean };
 // Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
 // 60% → 40% → 20%; every stat change goes when the creature swaps out.
 export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
@@ -44,6 +46,7 @@ export type HitWhy = {
   defence: number; defenceCut: number; guard: number; ignored: number; // the defender's side (defence as it counts in the model)
   model: "divide" | "add" | "multiply"; K: number; roll: number; base: number; // the formula and what it gave
   race: number; triangle: number; weakSpot: number; precise: number; mult: number; dealt: number; taken: number; stance: number; braced: boolean;
+  added?: number; // additive rules: all its multipliers together (bonuses added, penalties multiplied); the attack in base is then before buffs
   damage: number;
 };
 export const HIT_WHY: { on: boolean; last?: HitWhy } = { on: false };
@@ -270,15 +273,22 @@ export function calcDamage(
 
   // Attack against defence as a ratio: defence always cuts damage, but a hit
   // never drops to nothing (a hit as big as the counted defence does half).
+  // (Additive bonuses: the attack's own buffs, an empower and Cull, leave the attack and join the sum below.)
+  const additive = !!(rules.divideK && rules.additive);
+  const atkUp = additive ? (1 + Math.max(0, attacker.boost?.[moveType] ?? 0)) * (moveType === "melee" && skill.effect?.kind !== "agilstrike" ? 1 + cullOf(attacker) : 1) : 1;
   const afterArmor = rules.divideK
-    ? (skill.damage * Math.max(1, effectiveAtk) * roll * rules.divideK) / Math.max(1, defenseApplied / ARMOR_DEFENCE_WEIGHT)
+    ? (skill.damage * Math.max(1, effectiveAtk / atkUp) * roll * rules.divideK) / Math.max(1, defenseApplied / ARMOR_DEFENCE_WEIGHT)
     : raw > 0 ? (raw * raw) / (raw + defenseApplied) : 0;
   const arcane = Math.min(ARCANE_CAP * (defender.hpMult ?? 1), defender.maxHp * dmgType.maxHp * (skill.damage / ARCANE_REF_POWER));
 
   const preciseMult = precise ? PRECISE_DAMAGE : 1;
   const mult = (skill.mult ?? 1) * (moveType === "magic" ? 1 + (attacker.surge ?? 0) : 1);
   // (The vending machine's run-long effects last: Fighter.dealt and .taken.)
-  let finalDmg = Math.max(1, Math.round((afterArmor * dmgType.mult * affinity + arcane) * atkStance * defStance * elemental * triangle * race * weakSpot * preciseMult * mult * (attacker.dealt ?? 1) * (defender.taken ?? 1)));
+  const factors = [affinity, atkStance, defStance, elemental, triangle, race, weakSpot, preciseMult, mult, attacker.dealt ?? 1, defender.taken ?? 1, atkUp];
+  const together = (1 + factors.reduce((sum, f) => sum + Math.max(0, f - 1), 0)) * factors.reduce((p, f) => p * Math.min(1, f), 1);
+  let finalDmg = additive
+    ? Math.max(1, Math.round((afterArmor * dmgType.mult + arcane) * together))
+    : Math.max(1, Math.round((afterArmor * dmgType.mult * affinity + arcane) * atkStance * defStance * elemental * triangle * race * weakSpot * preciseMult * mult * (attacker.dealt ?? 1) * (defender.taken ?? 1)));
   if (braceBlocked) finalDmg = Math.max(1, Math.floor(finalDmg * 0.5));
   if (HIT_WHY.on) HIT_WHY.last = {
     power: skill.damage, attack: Math.round(swing), boost: attacker.boost?.[moveType] ?? 0, weaken: weakenOf(attacker, moveType),
@@ -287,6 +297,7 @@ export function calcDamage(
     ignored: 1 - (defenseApplied / (effectiveDef || 1)),
     model: rules.divideK ? "divide" : rules.powerModel === "multiply" ? "multiply" : "add", K: rules.divideK ?? 1, roll, base: Math.round(afterArmor * dmgType.mult * affinity + arcane),
     race, triangle, weakSpot, precise: preciseMult, mult, dealt: attacker.dealt ?? 1, taken: defender.taken ?? 1, stance: atkStance * defStance * elemental, braced: braceBlocked,
+    ...(additive ? { added: together } : {}),
     damage: finalDmg,
   };
 

@@ -30,7 +30,8 @@ import { CHEST_ODDS, rollBarcodeOutcome } from "@/lib/barcodeRegistry";
 import { itemToCombatStats } from "@/lib/combat/loadout";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
 import { DAMAGE_TYPE_INFO } from "@/lib/creatures/creatureData";
-import { damageTypesOn } from "@/lib/combat/engine";
+import { damageTypesOn, setCombatRules, LIVE_RULES } from "@/lib/combat/engine";
+import { STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import { dropFromOutcome, weaponDrop, armorDrop, codexDrop, randomCodexMove, randomArmorSlot, scrollDrop, potionDrop } from "@/lib/drops";
 import { goldenDrops, roomDepth } from "@/lib/dungeon/walkRooms";
@@ -302,6 +303,9 @@ export default function DungeonPage() {
 
   const byId = (id: string) => owned.find((c) => c.id === id);
   const run = lab?.run ?? null;
+  // (🧪 This run's rules: New stats if it started with them, the game's otherwise. Set as the page draws, so every fighter
+  // built on it follows them: lib/statModelSwitch.ts.)
+  setCombatRules(run?.statModel ? STAT_MODEL_RULES : LIVE_RULES);
   // No going back to the Den mid-fight, or from a room you haven't dealt with
   // yet (the same rule as taking a tunnel on).
   const denLocked = !!run && run.status === "exploring" && ((!canMoveOn(run) && !run.walk) || (!!battle.match && !battle.match.state.winner));

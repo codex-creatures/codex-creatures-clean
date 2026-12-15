@@ -272,7 +272,8 @@ export default function SettingsPage() {
             <Help title="New stats (test)">
               <ul>
                 <li>Every creature has a main, second and weak style and one weak defence. Its species and level give most of its stats; a weapon adds flat points, armour a % of the creature&apos;s own; defence divides damage.</li>
-                <li>Only in <b>PvP</b>, <b>rival fights</b> and the <b>Storehouse</b>. The Labyrinth, Klutz and everything else stay as they are.</li>
+                <li>Everywhere: your creatures, the Labyrinth&apos;s foes and bosses, Klutz, PvP. A Labyrinth run keeps the stats it started with, so switch before you set off.</li>
+                <li>A hit&apos;s bonuses add (a weakness and an empower: ×2.75, not ×3.5); a resisted hit still counts in full.</li>
                 <li>While it&apos;s on: nothing goes on the ranked ladder, ranked meets a rival straight away, and duels with players are off.</li>
                 <li>Nothing in your save changes. It&apos;s for <b>this device only</b>.</li>
               </ul>

@@ -5,6 +5,7 @@
 // entry holds, and to carry what you find. Moved out of the page as it was.
 
 import { useState } from "react";
+import { stampRun, statModelOn } from "@/lib/statModelSwitch";
 import type { useGameState, EquipSlot } from "@/hooks/useGameState";
 import type { CreatureOrItemDrop, Drop } from "@/lib/types";
 import {
@@ -17,6 +18,8 @@ export function useDungeonSave(game: ReturnType<typeof useGameState>) {
 
   // Every change to the run is saved straight away.
   function update(next: DungeonSave) {
+    // (🧪 A new run takes New stats if the switch is on, and keeps it: lib/statModelSwitch.ts.)
+    if (next.run) next = { ...next, run: stampRun(next.run, loadDungeon().run?.id, statModelOn()) };
     saveDungeon(next);
     setLab(next);
   }

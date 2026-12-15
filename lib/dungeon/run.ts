@@ -31,7 +31,8 @@ import { SPECIES_RACES, type RaceV2 } from "../creatures/racesV2";
 import { rollCreature } from "../creatures/creatureRoll";
 import { randomSoulStone, seeded, type SoulStoneKey } from "../creatures/soulStones";
 import { buildFighter } from "../combat/loadout";
-import type { Fighter } from "../combat/engine";
+import { combatRules, type Fighter } from "../combat/engine";
+import { foeToStatModel } from "../combat/statModel";
 import type { AiLevel } from "../combat/thinkingAi";
 import { rollGear, RARITIES } from "../items/gear";
 import type { BossKind } from "../combat/bossAi";
@@ -1025,7 +1026,9 @@ export function enemyFighter(e: Enemy): Fighter {
   const t = CREATURE_BY_ID[e.creatureId];
   const w = e.gear.find((p) => p.slot === "weapon");
   const a = e.gear.find((p) => p.slot === "armor");
-  const built = buildFighter(t, w?.stats, a?.stats, e.moves, e.proficiency, undefined, w?.key as ItemKey | undefined, e.level ?? REF_LEVEL);
+  const built0 = buildFighter(t, w?.stats, a?.stats, e.moves, e.proficiency, undefined, w?.key as ItemKey | undefined, e.level ?? REF_LEVEL);
+  // (🧪 New stats, lib/statModelSwitch.ts: the foe under the locked-identity model too.)
+  const built = combatRules().divideK ? foeToStatModel(built0, t, e.level ?? REF_LEVEL, e.proficiency, w, a) : built0;
   const quick = e.creatureId === "brood_spiderling" ? { armor: { ...built.armor, agil: built.armor.agil + BROOD_PATROL_AGILITY } } : {};
   const f = { ...built, ...quick, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}) };
   if (!e.hpMult) return f;
@@ -1394,6 +1397,7 @@ export type Illness = { id: string; left: number };
 
 export type DungeonRun = {
   id: string;
+  statModel?: boolean;         // 🧪 started with New stats on (lib/statModelSwitch.ts): its fights use the model, whatever the switch says now
   broodBites?: number;         // (the Abyss) bites her spiderlings have landed on your creatures this run: her max HP grows (broodGrowth)
   dungeon?: DungeonId;         // which dungeon (missing = 1)
   lastOnField?: string;        // the creature on the field when the last fight ended

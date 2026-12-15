@@ -8,6 +8,9 @@ import { calcDamage, setCombatRules, LIVE_RULES, combatRules, HIT_WHY } from "@/
 import { createBattle } from "@/lib/combat/battle";
 import { playBattle } from "@/lib/pvp/rivalMatch";
 import { damageRange } from "@/components/BattleScreen";
+import { makeEnemy, enemyFighter } from "@/lib/dungeon/run";
+import { bossTeam } from "@/lib/creatures/bosses";
+import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
 import { itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
 
@@ -117,5 +120,36 @@ describe("🛠 Admin: why each hit", () => {
     // (Its own sum: the formula's result times the multipliers that weren't ×1, give or take rounding.)
     const sum = w.base * w.race * w.triangle * w.weakSpot * w.precise * w.mult * w.dealt * w.taken * w.stance * (w.braced ? 0.5 : 1);
     expect(Math.abs(sum - w.damage)).toBeLessThanOrEqual(Math.max(2, w.damage * 0.02));
+  });
+});
+
+describe("additive bonuses (CombatRules.additive)", () => {
+  it("adds a hit's bonuses and still multiplies its penalties", () => {
+    const t = CREATURE_BY_ID.dire_wolf, mk = (id: string) => fighterFor({ id, level: 50 } as never, CREATURE_BY_ID[id]);
+    setCombatRules(STAT_MODEL_RULES); // (additive is on in the model)
+    const a = mk("dire_wolf"), d = mk("glob"), sk = { ...t.skills[0], race: undefined };
+    const hit = (skill: typeof sk, att = a) => calcDamage(skill, att, d, false, undefined, 1).damage;
+    const plain = hit(sk), twice = hit({ ...sk, mult: 2 }), empowered = hit(sk, { ...a, boost: { melee: 0.75 } });
+    expect(twice / plain).toBeCloseTo(2, 1);
+    expect(empowered / plain).toBeCloseTo(1.75, 1);
+    expect(hit({ ...sk, mult: 2 }, { ...a, boost: { melee: 0.75 } }) / plain).toBeCloseTo(2.75, 1); // not 3.5
+    expect(hit({ ...sk, mult: 0.5 }, { ...a, boost: { melee: 0.75 } }) / plain).toBeCloseTo(0.875, 1); // a penalty still multiplies
+    setCombatRules({ ...STAT_MODEL_RULES, additive: false });
+    expect(hit({ ...sk, mult: 2 }, { ...a, boost: { melee: 0.75 } }) / plain).toBeCloseTo(3.5, 1); // off: they multiply
+  });
+});
+
+describe("foes and bosses under New stats", () => {
+  it("builds a Labyrinth foe and a boss under the model only while its rules are on", () => {
+    const e = makeEnemy("epic", "rare", [], dice(7), 20);
+    const today = enemyFighter(e), boss = bossTeam("cyclops", 20)[0];
+    setCombatRules(STAT_MODEL_RULES);
+    const foe = enemyFighter(e), boss2 = bossTeam("cyclops", 20)[0];
+    expect(foe.maxHp).not.toBe(today.maxHp);
+    expect(foe.skills.map((s) => s.name)).toEqual(today.skills.map((s) => s.name));
+    expect(boss2.maxHp).not.toBe(boss.maxHp);
+    expect(boss2.name).toBe(boss.name);
+    setCombatRules(LIVE_RULES);
+    expect(enemyFighter(e).maxHp).toBe(today.maxHp);
   });
 });
