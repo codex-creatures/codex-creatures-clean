@@ -21,6 +21,10 @@ import DuelInbox from "@/components/DuelInbox";
 import FriendOnline from "@/components/FriendOnline";
 import TourOverlay from "@/components/TourOverlay";
 import { needsTitle, STARTED_KEY } from "@/lib/saveSlots";
+import { useStatModel } from "@/hooks/useStatModel";
+import { statModelRoute } from "@/lib/statModelSwitch";
+import { setCombatRules, LIVE_RULES } from "@/lib/combat/engine";
+import { STAT_MODEL_RULES } from "@/lib/combat/statModel";
 
 export default function GameScreen({ children }: { children: React.ReactNode }) {
   const path = usePathname();
@@ -38,6 +42,10 @@ export default function GameScreen({ children }: { children: React.ReactNode }) 
     if (picked) setStarted(true);
     else if (needsTitle(path, false)) router.replace("/start");
   }, [path, router, started]);
+  // The New stats test (lib/statModelSwitch.ts): set as the page draws, so every creature on it is built under the same
+  // rules. Only on its pages; the labs set their own.
+  const statModel = useStatModel();
+  if (!path.startsWith("/lab")) setCombatRules(statModel && statModelRoute(path) ? STAT_MODEL_RULES : LIVE_RULES);
   if (path.startsWith("/lab")) return <>{children}</>;
   const show = started || !needsTitle(path, false);
   return (

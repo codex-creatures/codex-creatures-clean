@@ -16,7 +16,7 @@ import DenFrame from "@/components/DenFrame";
 import Help from "@/components/Help";
 import { lockSaves, readSave, unlockSaves } from "@/lib/save";
 import { markPlayed } from "@/lib/online/cloudSave";
-import { onlineConfig } from "@/lib/online/client";
+import { onlineClient, onlineConfig } from "@/lib/online/client";
 import { formatPlayTime, readPlayTime, PLAY_TIME_EVENT } from "@/lib/playTime";
 import {
   checkSaveFile, exportSave, importAllowed, importSave, readBackup, restoreBackup, saveFileName, startNewGame, summarise,
@@ -25,6 +25,9 @@ import {
 import { writeUiScale, UI_SCALES, UI_SCALE_EVENT } from "@/lib/uiScale";
 import { useUiScale } from "@/hooks/useUiScale";
 import { useUiLook, setUiLook } from "@/hooks/useUiLook";
+import { useStatModel, setStatModel } from "@/hooks/useStatModel";
+import { isStatModelTester } from "@/lib/statModelSwitch";
+import { readAccount } from "@/lib/online/account";
 import { canVibrate, readHaptics, writeHaptics, buzz } from "@/lib/haptics";
 import { useLeftHanded, writeLeftHanded } from "@/lib/handedness";
 import { useDenOptions, setDenOptions } from "@/hooks/useNewDen";
@@ -90,6 +93,16 @@ export default function SettingsPage() {
   const canLoad = importAllowed(onlineConfig.ok); // (off in the online game: lib/saveFile.ts IMPORT_ONLINE)
   const scale = useUiScale();
   const look = useUiLook(); // Classic, or the Ember overhaul (lib/uiLook.ts)
+  // The New stats test (lib/statModelSwitch.ts): only the Testing account sees it (or anyone with it already on, to turn it off).
+  const statModel = useStatModel();
+  const [tester, setTester] = useState(false);
+  useEffect(() => {
+    const client = onlineClient();
+    if (!client) return;
+    let live = true;
+    readAccount(client).then((a) => { if (live && a.status === "in") setTester(isStatModelTester(a.name)); }, () => {});
+    return () => { live = false; };
+  }, []);
   function resize(step: number) {
     const i = Math.min(UI_SCALES.length - 1, Math.max(0, UI_SCALES.indexOf(scale) + step));
     writeUiScale(window.localStorage, UI_SCALES[i]);
@@ -251,6 +264,26 @@ export default function SettingsPage() {
           <button className="dock-tab" style={{ minHeight: 44 }} data-active={look === "classic"} onClick={() => setUiLook("classic")}>Classic</button>
         </div>
       </div>
+
+      {(tester || statModel) && (
+        <div className="stone-panel" style={panel}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <div className="pixel-font" style={{ fontSize: 16, color: "#f1d9a0" }}>🧪 New stats (test)</div>
+            <Help title="New stats (test)">
+              <ul>
+                <li>Every creature has a main, second and weak style and one weak defence. Its species and level give most of its stats; a weapon adds flat points, armour a % of the creature&apos;s own; defence divides damage.</li>
+                <li>Only in <b>PvP</b>, <b>rival fights</b> and the <b>Storehouse</b>. The Labyrinth, Klutz and everything else stay as they are.</li>
+                <li>While it&apos;s on: nothing goes on the ranked ladder, ranked meets a rival straight away, and duels with players are off.</li>
+                <li>Nothing in your save changes. It&apos;s for <b>this device only</b>.</li>
+              </ul>
+            </Help>
+          </div>
+          <div className="dock-tabs" style={{ marginTop: 8 }}>
+            <button className="dock-tab" style={{ minHeight: 44 }} data-active={!statModel} onClick={() => setStatModel(false)}>Today</button>
+            <button className="dock-tab" style={{ minHeight: 44 }} data-active={statModel} onClick={() => setStatModel(true)}>🧪 New stats</button>
+          </div>
+        </div>
+      )}
 
       {haptics !== null && (
         <div className="stone-panel" style={panel}>

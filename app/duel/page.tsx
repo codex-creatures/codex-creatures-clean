@@ -47,7 +47,10 @@ import { bringMax, ineligibleReason, parseFormat, TURN_SECONDS, type PvpFormat }
 import { RivalGuest } from "@/lib/pvp/rivalGuest";
 import { rivalById, rivalName, rivalTeam, type Rival } from "@/lib/pvp/rivals";
 import { reportPair, reportRanked, startRanked, type RatingMove } from "@/lib/online/ranked";
-import { isRated } from "@/lib/pvp/ranked";
+import { isRated as ladderRated } from "@/lib/pvp/ranked";
+import { statModelOn } from "@/lib/statModelSwitch";
+// (The New stats test, lib/statModelSwitch.ts: while it's on, nothing goes on the ladder.)
+const isRated = (format: string) => ladderRated(format) && !statModelOn();
 import { startSideMatch } from "@/lib/pvp/sideMatch";
 import { sidePlayer } from "@/lib/pvp/workerPlay";
 import { PVP_TEAM_SLOTS, readPvpTeams, teamPicks } from "@/lib/pvp/teams";
@@ -150,6 +153,8 @@ export default function DuelPage() {
     setParams(p);
     const client = onlineClient();
     if (!p || !client) { setProblem(!client ? "Duels are part of the online game." : "This duel's link is broken."); return; }
+    // The New stats test (lib/statModelSwitch.ts): the other player would be on the game's rules.
+    if (!p.rival && statModelOn()) { setProblem("New stats test is on (Settings): duels with players are off. Rivals only."); return; }
     // ── A ranked match against a rival: the duel machine as host, the rival as its guest, in this browser ──
     if (p.rival) {
       const r = p.rival;
