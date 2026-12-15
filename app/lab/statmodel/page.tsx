@@ -14,10 +14,12 @@ import { BattleView, usePlayableBattle, loadOwnedCreatures, rarityColor, type Me
 import CreatureDetailModal from "@/components/CreatureDetailModal";
 import CreaturePortrait from "@/components/CreaturePortrait";
 import { gearMarks } from "@/components/CreatureMarks";
-import { RIVALS, rivalTeam, rivalName, rivalFits } from "@/lib/pvp/rivals";
+import { RIVALS, rivalTeam, rivalName, rivalFits, rivalCandidates, type Rival } from "@/lib/pvp/rivals";
+import { fighterFor } from "@/lib/creatures/instance";
+import { findCreatureTemplate } from "@/lib/creatures/creatureData";
 import { chooseFighters, firstPicks } from "@/lib/pvp/duel";
-import { makeFormat } from "@/lib/pvp/formats";
-import { RIVAL_PVP_AI, rivalBrain } from "@/lib/pvp/rivalMatch";
+import { makeFormat, duelLevel } from "@/lib/pvp/formats";
+import { rivalBrain } from "@/lib/pvp/rivalMatch";
 import { setCombatRules, LIVE_RULES, HIT_WHY } from "@/lib/combat/engine";
 import { identityOf, STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import { loadSave, SLOT_FIELD, EQUIP_SLOTS, type Loadout, type EquipSlot } from "@/hooks/useGameState";
@@ -47,6 +49,17 @@ function gearBox(): CreatureOrItemDrop[] {
   return out;
 }
 
+// A rival's team, with its gear or bare (the user, 2026-12-16: "remove their items"), in the order the game brings it.
+function rivalSide(r: Rival, bare: boolean) {
+  const team = rivalTeam(r, FORMAT);
+  if (!bare) return team;
+  const cands = rivalCandidates(r, FORMAT).slice(0, team.fighters.length);
+  return {
+    fighters: cands.map((c) => fighterFor({ ...c.drop, level: duelLevel(c.drop.level ?? 1, FORMAT) }, findCreatureTemplate(c.drop.creatureId, c.drop.name)!, undefined, [], c.moves)),
+    info: team.info.map((i) => ({ ...i, weaponName: undefined, armorName: undefined })),
+  };
+}
+
 function StatModelLab() {
   const battle = usePlayableBattle(undefined, { history: false });
   const fits = RIVALS.filter((r) => rivalFits(r, FORMAT));
@@ -58,6 +71,9 @@ function StatModelLab() {
   const [equipment, setEquipment] = useState<Record<string, Loadout>>(() => save?.equipment ?? {});
   const [team, setTeam] = useState<string[]>(() => firstTeam(who));
   const [open, setOpen] = useState<string | null>(null);
+  // Who plays them (the sims ran Master both sides), and whether they wear their gear.
+  const [ai, setAi] = useState<"hard" | "master">("master");
+  const [theirGear, setTheirGear] = useState(false);
   const [box, setBox] = useState<CreatureOrItemDrop[]>(gearBox);
   // A fresh box: everything in it comes off whoever wore it.
   const newBox = () => { const ids = new Set(box.map((b) => b.id)); setEquipment((prev) => Object.fromEntries(Object.entries(prev).map(([c, l]) => [c, { ...l,
@@ -97,8 +113,8 @@ function StatModelLab() {
     setCombatRules(mode === "new" ? STAT_MODEL_RULES : LIVE_RULES);
     const fresh = loadOwnedCreatures(FORMAT.level, FORMAT.scaleUp, true, raw);
     const mine = team.map((id) => fresh.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c);
-    const theirs = chooseFighters(rivalTeam(rival, FORMAT), firstPicks(FORMAT.size), FORMAT.size);
-    battle.start({ A: mine.map((c) => c.fighter), B: theirs.fighters }, { A: mine as MemberInfo[], B: theirs.info as MemberInfo[] }, rivalBrain(rival.ai ?? RIVAL_PVP_AI),
+    const theirs = chooseFighters(rivalSide(rival, !theirGear), firstPicks(FORMAT.size), FORMAT.size);
+    battle.start({ A: mine.map((c) => c.fighter), B: theirs.fighters }, { A: mine as MemberInfo[], B: theirs.info as MemberInfo[] }, rivalBrain(ai),
       { title: `${who} v ${rivalName(rival)} (${mode === "new" ? "new stats" : "today"})` });
   };
   const m = battle.match, over = m && !battle.view && m.state.winner;
@@ -160,8 +176,18 @@ function StatModelLab() {
           })}
         </div>
       </div>
+      {/* Who plays them, and their gear. */}
+      <div style={{ padding: "6px 8px 0", borderTop: "1px solid #3a3024", display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+        <span className="pixel-font" style={{ fontSize: 12, color: MUTED }}>AI</span>
+        <button style={BTN(ai === "hard")} onClick={() => setAi("hard")}>Hard</button>
+        <button style={BTN(ai === "master")} onClick={() => setAi("master")}>Master</button>
+        <span style={{ flex: 1 }} />
+        <span className="pixel-font" style={{ fontSize: 12, color: MUTED }}>Their gear</span>
+        <button style={BTN(!theirGear)} onClick={() => setTheirGear(false)}>Off</button>
+        <button style={BTN(theirGear)} onClick={() => setTheirGear(true)}>On</button>
+      </div>
       {/* The dock: who you fight. */}
-      <div style={{ padding: 8, borderTop: "1px solid #3a3024", display: "flex", gap: 6, alignItems: "center" }}>
+      <div style={{ padding: 8, display: "flex", gap: 6, alignItems: "center" }}>
         <select value={rival?.id} onChange={(e) => setRivalId(e.target.value)} aria-label="Rival"
           style={{ minHeight: 44, flex: 1, minWidth: 0, background: "#2a2622", color: GOLD, border: "1px solid #6b5a40", borderRadius: 6 }}>
           {fits.map((r) => <option key={r.id} value={r.id}>{rivalName(r)}</option>)}
