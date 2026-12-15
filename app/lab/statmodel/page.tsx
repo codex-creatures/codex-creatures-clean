@@ -22,6 +22,9 @@ import { setCombatRules, LIVE_RULES } from "@/lib/combat/engine";
 import { identityOf, STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import { loadSave, SLOT_FIELD, EQUIP_SLOTS, type Loadout, type EquipSlot } from "@/hooks/useGameState";
 import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
+import { weaponDrop, armorDrop } from "@/lib/drops";
+import { ITEM_KEYS } from "@/lib/items/ceilings";
+import { ARMOR_KEYS, ARMOR_SLOTS } from "@/lib/items/armor";
 import PLAYERS from "@/app/lab/brood/players.json";
 
 // Ranked's format, Lv 50: the level the model's numbers were tuned at.
@@ -31,6 +34,18 @@ const GOLD = "#f1d9a0", MUTED = "#a89a80";
 const BTN = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: GOLD, border: "1px solid #6b5a40", borderRadius: 6, fontSize: 13 });
 type Mode = "today" | "new";
 const firstTeam = (n: string) => (COPIES[n].teams?.[0] ?? []).slice(0, FORMAT.size);
+// A box of gear to build with (the user, 2026-12-16: "give me more items to choose from so I can build the creatures before
+// I battle"): every weapon type and every armour piece, rolled fresh with the game's roller, so five creatures can each wear
+// the same set.
+const BOX: { rarity: "legendary" | "epic"; copies: number }[] = [{ rarity: "legendary", copies: 3 }, { rarity: "epic", copies: 2 }];
+function gearBox(): CreatureOrItemDrop[] {
+  const out: CreatureOrItemDrop[] = [];
+  for (const { rarity, copies } of BOX) for (let i = 0; i < copies; i++) {
+    for (const k of ITEM_KEYS) if (k !== "klutz_club") out.push(weaponDrop(k, rarity, "lab") as CreatureOrItemDrop);
+    for (const k of ARMOR_KEYS) for (const slot of ARMOR_SLOTS) out.push(armorDrop(k, rarity, "lab", undefined, slot) as CreatureOrItemDrop);
+  }
+  return out;
+}
 
 function StatModelLab() {
   const battle = usePlayableBattle(undefined, { history: false });
@@ -43,6 +58,11 @@ function StatModelLab() {
   const [equipment, setEquipment] = useState<Record<string, Loadout>>(() => save?.equipment ?? {});
   const [team, setTeam] = useState<string[]>(() => firstTeam(who));
   const [open, setOpen] = useState<string | null>(null);
+  const [box, setBox] = useState<CreatureOrItemDrop[]>(gearBox);
+  // A fresh box: everything in it comes off whoever wore it.
+  const newBox = () => { const ids = new Set(box.map((b) => b.id)); setEquipment((prev) => Object.fromEntries(Object.entries(prev).map(([c, l]) => [c, { ...l,
+    ...Object.fromEntries((["weaponId", "helmetId", "chestId", "legsId"] as const).map((k) => [k, l[k] && ids.has(l[k]!) ? undefined : l[k]])) }]))); setBox(gearBox()); };
+  const stripAll = () => setEquipment((prev) => Object.fromEntries(Object.entries(prev).map(([c, l]) => [c, { moves: l.moves }])));
   const scrollMemo = useRef(0), tabMemo = useRef<"gear" | "moves">("gear");
   const pickPlayer = (n: string) => { setWho(n); setEquipment(loadSave(COPIES[n])?.equipment ?? {}); setTeam(firstTeam(n)); setOpen(null); };
 
@@ -51,9 +71,9 @@ function StatModelLab() {
   setCombatRules(mode === "new" ? STAT_MODEL_RULES : LIVE_RULES);
   useEffect(() => () => setCombatRules(LIVE_RULES), []);
 
-  const inv = useMemo(() => save?.inventory ?? [], [save]);
+  const inv = useMemo(() => [...(save?.inventory ?? []), ...box], [save, box]);
   const items = inv.filter(isItemDrop) as CreatureOrItemDrop[];
-  const raw = useMemo(() => ({ ...COPIES[who], equipment }), [who, equipment]);
+  const raw = useMemo(() => ({ ...COPIES[who], inventory: inv, equipment }), [who, inv, equipment]);
   // (mode: the rules it's built under.)
   const owned = useMemo(() => loadOwnedCreatures(FORMAT.level, FORMAT.scaleUp, true, raw), [raw, mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const equippedOn = useMemo(() => {
@@ -109,6 +129,11 @@ function StatModelLab() {
       </div>
       <div className="pixel-font" style={{ padding: "0 10px 4px", fontSize: 12, color: MUTED, minHeight: 32 }}>
         All at Lv {FORMAT.level}. Tap a creature for its stats, gear and moves; ＋ puts it in your team. Nothing is saved.
+      </div>
+      <div style={{ padding: "0 10px 6px", display: "flex", gap: 6, alignItems: "center" }}>
+        <span className="pixel-font" style={{ fontSize: 12, color: MUTED, flex: 1 }}>Gear box: {box.length} extra pieces (Legendary and Epic)</span>
+        <button style={BTN(false)} onClick={newBox}>Reroll box</button>
+        <button style={BTN(false)} onClick={stripAll}>Take all off</button>
       </div>
       {/* Your creatures. */}
       <div style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: "0 8px" }}>
