@@ -840,8 +840,10 @@ function MoveButton({ sk, me, them, myAgil, theirAgil, raceHint, disabled, glow,
 const MOVE_NAME_COLOR = "#fbf1dc"; // (MoveTile's name)
 export function damageRange(sk: Skill, me: Combatant, them: Combatant, raceHint = false): string | undefined {
   if (sk.damage <= 0) return undefined;
-  // (A brace's coin toss isn't the move's; nor are their defences.)
-  const steady = { ...them, braceActive: false, armor: { ...them.armor, mdef: 0, rdef: 0, magdef: 0 }, proficiency: { ...them.proficiency, mdef: 0, rdef: 0, magdef: 0 },
+  // (A brace's coin toss isn't the move's; nor are their defences. Where defence divides the hit, the stat-model lab's
+  // rules, a hit with no defence has no size, so it's shown against theirs.)
+  const divide = !!combatRules().divideK;
+  const steady = { ...them, braceActive: false, ...(divide ? {} : { armor: { ...them.armor, mdef: 0, rdef: 0, magdef: 0 }, proficiency: { ...them.proficiency, mdef: 0, rdef: 0, magdef: 0 } }),
     ...(raceHint ? {} : { races: [] }) };
   const lo = calcDamage(sk, me, steady, false, PRECISE_IGNORE, 1 - DAMAGE_VARIANCE).damage;
   const hi = calcDamage(sk, me, steady, false, PRECISE_IGNORE, 1 + DAMAGE_VARIANCE).damage;

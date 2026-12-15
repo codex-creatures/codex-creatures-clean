@@ -1,9 +1,12 @@
+// @vitest-environment happy-dom
 // The locked-identity stat model (lib/combat/statModel.ts) and the divide-damage flag (CombatRules.divideK): lab only.
 import { describe, it, expect, afterEach } from "vitest";
 import { CREATURE_BY_ID, CREATURE_TEMPLATES } from "@/lib/creatures/creatureData";
 import { SPECIES_RACES } from "@/lib/creatures/racesV2";
 import { buildFighter } from "@/lib/combat/loadout";
 import { calcDamage, setCombatRules, LIVE_RULES, combatRules } from "@/lib/combat/engine";
+import { damageRange } from "@/components/BattleScreen";
+import { fighterFor } from "@/lib/creatures/instance";
 import { IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
@@ -58,6 +61,22 @@ describe("stat model", () => {
 });
 
 describe("divide-damage flag", () => {
+  it("builds fighters with the model only while the lab's rules are on", () => {
+    const t = CREATURE_BY_ID.dire_wolf, drop = { id: "x", level: 50 } as never;
+    const today = fighterFor(drop, t);
+    setCombatRules(STAT_MODEL_RULES);
+    const lab = fighterFor(drop, t);
+    expect(lab.maxHp).not.toBe(today.maxHp);
+    setCombatRules(LIVE_RULES);
+    expect(fighterFor(drop, t).maxHp).toBe(today.maxHp);
+  });
+  it("shows a move's damage as a real number, not one divided by no defence", () => {
+    setCombatRules(STAT_MODEL_RULES);
+    const t = CREATURE_BY_ID.dire_wolf, a = fighterFor({ id: "a", level: 50 } as never, t), d = fighterFor({ id: "d", level: 50 } as never, CREATURE_BY_ID.glob);
+    const hi = Number(damageRange(t.skills[0], { ...a, statuses: [] }, { ...d, statuses: [] })!.split("–").pop());
+    expect(hi).toBeGreaterThan(0);
+    expect(hi).toBeLessThan(d.maxHp);
+  });
   it("is off in the game's rules", () => {
     expect(LIVE_RULES.divideK).toBeUndefined();
     expect(combatRules().divideK).toBeUndefined();

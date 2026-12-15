@@ -8,6 +8,8 @@ import { wornArmor } from "../items/armor";
 import { fighterEnchants } from "../items/enchantments";
 import type { ItemKey } from "../items/ceilings";
 import { RESTYLED_SPECIES } from "./rosterV2";
+import { combatRules } from "../combat/engine";
+import { toStatModel } from "../combat/statModel";
 import { defaultMoveNames, isRetiredMove, renamedMove, replaceRetired, resolveMoves, REUSED_NAMES_BY_SET, startingMoveCount, STARTING_MOVES, type CreatureProficiency, type CreatureTemplate, type Skill } from "./creatureData";
 
 type Stats = Record<string, number> | undefined;
@@ -166,5 +168,7 @@ export function fighterFor(drop: CreatureOrItemDrop, t: CreatureTemplate, weapon
   const f = buildFighter(t, weapon, worn.stats, chosenMoves ?? drop.moves, drop.proficiency, worn.set, weaponKey, drop.level ?? 1, drop.ascended ?? 0);
   const enchant = fighterEnchants(weaponItem, armor);
   // (Its own name, if you gave it one: lib/creatures/nickname.ts.)
-  return { ...f, ...(drop.nick ? { name: drop.nick } : {}), ...(drop.soulStone ? { soulStone: drop.soulStone } : {}), ...(enchant ? { enchant } : {}) };
+  const out = { ...f, ...(drop.nick ? { name: drop.nick } : {}), ...(drop.soulStone ? { soulStone: drop.soulStone } : {}), ...(enchant ? { enchant } : {}) };
+  // The stat-model lab's rules (app/lab/statmodel; never on in the game): its stats as the locked-identity model has them.
+  return combatRules().divideK ? toStatModel(out, drop, t, weaponItem ?? (weapon ? ({ stats: weapon } as CreatureOrItemDrop) : undefined), armor) : out;
 }

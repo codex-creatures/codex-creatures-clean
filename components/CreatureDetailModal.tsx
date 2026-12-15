@@ -13,7 +13,7 @@ import type { CreatureOrItemDrop } from "@/lib/types";
 import type { Rarity } from "@/lib/items/budgets";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
-import { damageTypesOn } from "@/lib/combat/engine";
+import { combatRules, damageTypesOn } from "@/lib/combat/engine";
 import { canLearnFromCodex, CLASS_INFO, DAMAGE_TYPE_INFO, defaultMoveNames, findCreatureTemplate, MOVE_BY_NAME, MOVE_SLOTS, resolveMoves, type CombatClass, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { combatSummary } from "@/lib/combat/loadout";
 import { fighterFor, proficiencyOf } from "@/lib/creatures/instance";
@@ -194,6 +194,8 @@ export default function CreatureDetailModal({
     const f = fighterFor(cr, template, w?.stats, pieces, loadout?.moves, w?.itemKey, w);
     return { f, s: combatSummary(f) };
   };
+  // The stat-model lab's rules: the creature with no gear, to show what its gear adds.
+  const bare = combatRules().divideK ? summary(undefined, []) : null;
   // Klutz with his unconfirmed points added (to preview them on his stats).
   const withPending = (): CreatureOrItemDrop => {
     const p = { ...(creature.proficiency ?? template!.proficiency) };
@@ -474,11 +476,13 @@ export default function CreatureDetailModal({
             <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
               {STATS.map((st) => {
                 const total = Math.round(now.s[st.key]);
+                // (The stat-model lab: what the creature brings and what its gear adds, in place of gear × %.)
+                const own = bare ? Math.round(bare.s[st.key]) : 0;
                 const after = next ? Math.round(next.s[st.key]) : total;
                 const p = now.f.proficiency[st.key];
                 const diff = st.key === "hp" || !base || points ? 0 : prof![st.key] - base[st.key];
                 // (Its HP % is on the whole: level and gear together.)
-                const gear = st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
+                const gear = bare ? `${own} creature + ${total - own} gear` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
                   : `${gearValue(now.f, st.key)} gear × +${p}%`;
                 return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} total={total} after={after} detail={gear} diff={diff} />;
               })}
