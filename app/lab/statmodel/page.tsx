@@ -35,7 +35,8 @@ const COPIES = PLAYERS as unknown as Record<string, Record<string, unknown> & { 
 const GOLD = "#f1d9a0", MUTED = "#a89a80";
 const BTN = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: GOLD, border: "1px solid #6b5a40", borderRadius: 6, fontSize: 13 });
 type Mode = "today" | "new";
-const firstTeam = (n: string) => (COPIES[n].teams?.[0] ?? []).slice(0, FORMAT.size);
+// (Their first full team: the biggest of their saved teams, the first on a tie.)
+const firstTeam = (n: string) => (COPIES[n].teams ?? []).reduce<string[]>((best, t) => (t.length > best.length ? t : best), []).slice(0, FORMAT.size);
 // A box of gear to build with (the user, 2026-12-16: "give me more items to choose from so I can build the creatures before
 // I battle"): every weapon type and every armour piece, rolled fresh with the game's roller, so five creatures can each wear
 // the same set.

@@ -22,11 +22,11 @@ const RIVAL_ID = "crag"; // the strongest: a champion playing with the master AI
 const COPIES = PLAYERS as unknown as Record<string, Record<string, unknown> & { teams?: string[][] }>;
 const BTN = (on: boolean): React.CSSProperties => ({ minHeight: 44, padding: "0 12px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
 
-// A copied player's first saved team, at the format's level.
+// A copied player's biggest saved team (the first on a tie), at the format's level.
 function yourTeam(name: string): { fighters: Fighter[]; info: MemberInfo[] } {
   const raw = COPIES[name];
   const owned = loadOwnedCreatures(FORMAT.level, FORMAT.scaleUp, false, raw);
-  const picks = (raw.teams?.[0] ?? []).map((id) => owned.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c).slice(0, FORMAT.size);
+  const picks = (raw.teams ?? []).reduce<string[]>((best, t) => (t.length > best.length ? t : best), []).map((id) => owned.find((c) => c.id === id)).filter((c): c is NonNullable<typeof c> => !!c).slice(0, FORMAT.size);
   return { fighters: picks.map((c) => c.fighter), info: picks as MemberInfo[] };
 }
 
