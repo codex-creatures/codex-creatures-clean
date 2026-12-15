@@ -29,7 +29,9 @@ import {
   combatRules,
   calcDamage, cullOf, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS, DEFENCE_STAT,
   MAX_ENERGY, ENERGY_REGEN, PRECISE_CHANCE, PRECISE_IGNORE,
+  HIT_WHY,
   type Fighter,
+  type HitWhy,
   type CombatItem,
 } from "./engine";
 import type { CombatClass, Skill } from "../creatures/creatureData";
@@ -389,7 +391,8 @@ export type BattleEvent =
       ignited?: boolean; // it set the cloud under the target alight (Flame Spit, Emulate): the screen shows it burn
       sealed?: number; soaked?: number; // rounds it can't swap out; share of defences it lost
       braced?: boolean; // the target's Brace took most of it (and is used up)
-      armorFx?: string } // an armour set mechanic that kicked in on this hit
+      armorFx?: string; // an armour set mechanic that kicked in on this hit
+      why?: HitWhy } // the stat-model lab only: why it came out as it did (engine.ts HIT_WHY)
   // Anything else that changes a creature: a self move, a venom tick, a
   // corpse rising. hp and statuses are the creature's values afterwards.
   | { type: "effect"; side: SideKey; index: number; name: string; text: string; hp: number; statuses: StatusEffect[];
@@ -951,7 +954,8 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       // (a drain, a status, a burst, recoil…). Later parts are filled in below.
       const hit: Extract<BattleEvent, { type: "attack" }> = { type: "attack", side: key, attacker: actor.name, target: target.name, skill, damage, precise, missed, crippled, targetHpAfter: target.hp, attackerEnergyAfter: actor.energy,
         streak: { ...streak }, defenceIgnored: precise ? PRECISE_IGNORE : 0, attackerIndex: actorIdx, targetIndex: targetIdx, crippleLoss, crippleRounds: crippledFor, hasted,
-        evaded: evaded || undefined, venom, pounced: pounced || undefined, ignited: burnt ? true : undefined, sealed, soaked, braced: brace ? true : undefined };
+        evaded: evaded || undefined, venom, pounced: pounced || undefined, ignited: burnt ? true : undefined, sealed, soaked, braced: brace ? true : undefined,
+        ...(HIT_WHY.on && !missed && damage > 0 && HIT_WHY.last ? { why: HIT_WHY.last } : {}) };
       const hitAt = state.log.length;
       state.log.push(hit);
       // A fire move sets the Brood Mother's silk alight: it burns away (bossAi.ts SILK).
@@ -1384,7 +1388,8 @@ function backstabBeforeSwap(state: BattleState, key: SideKey, skillName: string)
   if (!missed && skill.damage > 0) { state.hits++; if (damage <= 1) state.minDamageHits++; }
   target.hp = Math.max(bossMinHp(state, foeKey, targetIdx), target.hp - damage);
   state.log.push({ type: "attack", side: key, attacker: actor.name, target: target.name, skill, damage, precise, missed, crippled: false, targetHpAfter: target.hp, attackerEnergyAfter: actor.energy,
-    streak: { ...streak }, defenceIgnored: precise ? PRECISE_IGNORE : 0, attackerIndex: s.active, targetIndex: targetIdx, evaded: missed || undefined, armorFx: missed ? undefined : `Backstab: ×${fx.mult} as it turns to flee` });
+    streak: { ...streak }, defenceIgnored: precise ? PRECISE_IGNORE : 0, attackerIndex: s.active, targetIndex: targetIdx, evaded: missed || undefined, armorFx: missed ? undefined : `Backstab: ×${fx.mult} as it turns to flee`,
+    ...(HIT_WHY.on && !missed && damage > 0 && HIT_WHY.last ? { why: HIT_WHY.last } : {}) });
   if (target.hp <= 0) knockedOut(state, foeKey, targetIdx);
   return true;
 }

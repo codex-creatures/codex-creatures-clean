@@ -36,6 +36,18 @@ export const combatRules = () => rules;
 export const setCombatRules = (r: CombatRules) => { rules = r; };
 export const damageTypesOn = () => rules.damageTypes !== false;
 
+// Why a hit came out as it did (the stat-model lab's 🛠 Admin window, the user 2026-12-16: "explains why it was so big or
+// small"). Off in the game: only a lab turns HIT_WHY.on, and then each calcDamage notes its factors in HIT_WHY.last, which
+// the battle puts on the hit's log entry (BattleEvent attack .why).
+export type HitWhy = {
+  power: number; attack: number; boost: number; weaken: number; cull: number; agilstrike: boolean; // the attacker's side
+  defence: number; defenceCut: number; guard: number; ignored: number; // the defender's side (defence as it counts in the model)
+  model: "divide" | "add" | "multiply"; K: number; roll: number; base: number; // the formula and what it gave
+  race: number; triangle: number; weakSpot: number; precise: number; mult: number; dealt: number; taken: number; stance: number; braced: boolean;
+  damage: number;
+};
+export const HIT_WHY: { on: boolean; last?: HitWhy } = { on: false };
+
 // Type guard for brace skill
 function isBraceSkill(skill: Skill): boolean {
   return (skill as { isBrace?: boolean }).isBrace === true;
@@ -268,6 +280,15 @@ export function calcDamage(
   // (The vending machine's run-long effects last: Fighter.dealt and .taken.)
   let finalDmg = Math.max(1, Math.round((afterArmor * dmgType.mult * affinity + arcane) * atkStance * defStance * elemental * triangle * race * weakSpot * preciseMult * mult * (attacker.dealt ?? 1) * (defender.taken ?? 1)));
   if (braceBlocked) finalDmg = Math.max(1, Math.floor(finalDmg * 0.5));
+  if (HIT_WHY.on) HIT_WHY.last = {
+    power: skill.damage, attack: Math.round(swing), boost: attacker.boost?.[moveType] ?? 0, weaken: weakenOf(attacker, moveType),
+    cull: moveType === "melee" && skill.effect?.kind !== "agilstrike" ? cullOf(attacker) : 0, agilstrike: skill.effect?.kind === "agilstrike",
+    defence: Math.round(effectiveDef / ARMOR_DEFENCE_WEIGHT / (1 - (defender.defenceCut ?? 0) || 1) / (1 + guardOf(defender))), defenceCut: defender.defenceCut ?? 0, guard: guardOf(defender),
+    ignored: 1 - (defenseApplied / (effectiveDef || 1)),
+    model: rules.divideK ? "divide" : rules.powerModel === "multiply" ? "multiply" : "add", K: rules.divideK ?? 1, roll, base: Math.round(afterArmor * dmgType.mult * affinity + arcane),
+    race, triangle, weakSpot, precise: preciseMult, mult, dealt: attacker.dealt ?? 1, taken: defender.taken ?? 1, stance: atkStance * defStance * elemental, braced: braceBlocked,
+    damage: finalDmg,
+  };
 
   return { damage: finalDmg, braceBlocked, braceFailed };
 }

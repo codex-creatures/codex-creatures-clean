@@ -4,13 +4,15 @@ import { describe, it, expect, afterEach } from "vitest";
 import { CREATURE_BY_ID, CREATURE_TEMPLATES } from "@/lib/creatures/creatureData";
 import { SPECIES_RACES } from "@/lib/creatures/racesV2";
 import { buildFighter } from "@/lib/combat/loadout";
-import { calcDamage, setCombatRules, LIVE_RULES, combatRules } from "@/lib/combat/engine";
+import { calcDamage, setCombatRules, LIVE_RULES, combatRules, HIT_WHY } from "@/lib/combat/engine";
+import { createBattle } from "@/lib/combat/battle";
+import { playBattle } from "@/lib/pvp/rivalMatch";
 import { damageRange } from "@/components/BattleScreen";
 import { fighterFor } from "@/lib/creatures/instance";
 import { itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
-afterEach(() => setCombatRules(LIVE_RULES));
+afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
 
 describe("stat model", () => {
   it("draws every creature's identity, three different styles, budgets kept", () => {
@@ -95,5 +97,25 @@ describe("divide-damage flag", () => {
     const hit = (def: typeof d) => calcDamage(t.skills[0], a, def, false).damage;
     const doubled = { ...d, armor: { ...d.armor, mdef: d.armor.mdef * 2 } };
     expect(hit(doubled) / hit(d)).toBeCloseTo(0.5, 1);
+  });
+});
+
+describe("🛠 Admin: why each hit", () => {
+  it("puts its factors on each hit only while switched on, and they give the hit's damage", () => {
+    const mk = (id: string) => fighterFor({ id, level: 50 } as never, CREATURE_BY_ID[id]);
+    setCombatRules(STAT_MODEL_RULES);
+    const off = playBattle(createBattle([mk("dire_wolf")], [mk("glob")]), "hard", "hard");
+    expect(off.log.some((e) => e.type === "attack" && e.why)).toBe(false);
+    HIT_WHY.on = true;
+    const on = playBattle(createBattle([mk("dire_wolf"), mk("swamp_witch")], [mk("glob"), mk("sylvaran")]), "hard", "hard");
+    const hits = on.log.filter((e): e is Extract<typeof e, { type: "attack" }> => e.type === "attack" && !e.missed && e.damage > 0 && e.skill.damage > 0);
+    const why = hits.filter((e) => e.why);
+    expect(why.length).toBeGreaterThan(hits.length / 2);
+    const w = why[0].why!;
+    expect(w.model).toBe("divide");
+    expect(w.damage).toBeGreaterThan(0);
+    // (Its own sum: the formula's result times the multipliers that weren't ×1, give or take rounding.)
+    const sum = w.base * w.race * w.triangle * w.weakSpot * w.precise * w.mult * w.dealt * w.taken * w.stance * (w.braced ? 0.5 : 1);
+    expect(Math.abs(sum - w.damage)).toBeLessThanOrEqual(Math.max(2, w.damage * 0.02));
   });
 });

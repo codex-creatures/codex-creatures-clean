@@ -18,7 +18,7 @@ import { RIVALS, rivalTeam, rivalName, rivalFits } from "@/lib/pvp/rivals";
 import { chooseFighters, firstPicks } from "@/lib/pvp/duel";
 import { makeFormat } from "@/lib/pvp/formats";
 import { RIVAL_PVP_AI, rivalBrain } from "@/lib/pvp/rivalMatch";
-import { setCombatRules, LIVE_RULES } from "@/lib/combat/engine";
+import { setCombatRules, LIVE_RULES, HIT_WHY } from "@/lib/combat/engine";
 import { identityOf, STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import { loadSave, SLOT_FIELD, EQUIP_SLOTS, type Loadout, type EquipSlot } from "@/hooks/useGameState";
 import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
@@ -69,7 +69,8 @@ function StatModelLab() {
   // The rules decide how every creature on this page is built, so they're set before anything is drawn; the game's own
   // come back when you leave.
   setCombatRules(mode === "new" ? STAT_MODEL_RULES : LIVE_RULES);
-  useEffect(() => () => setCombatRules(LIVE_RULES), []);
+  // (The 🛠 Admin window: each hit notes why it was its size, on this page only.)
+  useEffect(() => { HIT_WHY.on = true; return () => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; }; }, []);
 
   const inv = useMemo(() => [...(save?.inventory ?? []), ...box], [save, box]);
   const items = inv.filter(isItemDrop) as CreatureOrItemDrop[];
@@ -110,7 +111,7 @@ function StatModelLab() {
   );
 
   if (m) return frame(
-    <BattleView battle={battle} showEstimates={false} onQuit={() => battle.clear()}
+    <BattleView battle={battle} showEstimates={false} admin onQuit={() => battle.clear()}
       finishedActions={over && <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
         <button className="pixel-btn" onClick={start}>{m.state.winner === "A" ? "Won! Again" : "Lost. Again"}</button>
         <button className="pixel-btn" onClick={() => battle.clear()}>Change</button>

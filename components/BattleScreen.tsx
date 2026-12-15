@@ -40,6 +40,7 @@ import { chooseAiAction, chooseAiReplacement, AI_LEVEL_LABELS, aiName, type AiPl
 import { RARITIES } from "@/lib/items/gear";
 import { saveBattle, type BattleMember } from "@/lib/battleHistory";
 import BattleLog, { FOE } from "@/components/BattleLog";
+import HitWhyLog from "@/components/HitWhyLog";
 import BossStage, { BOSS_YOU_TALL } from "@/components/BossStage";
 import { hasTeams, readTeams } from "@/lib/teams";
 import PixelSprite, { PotionIcon } from "@/components/PixelSprite";
@@ -424,8 +425,9 @@ export type BagItem = { key: string; name: string; icon: string; potion?: "potio
 // (seconds left to choose, shown at the end of the energy line), and onQuit: a duel's Quit in the dock,
 // in place of the details (the user, 2026-12-02).
 // dissolveIn: the fight comes up out of the walked dungeon's pixel dissolve (components/pixelDissolve.ts).
-export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock, onQuit, dissolveIn }: {
+export function BattleView({ battle, finishedActions, bag = [], onUseItem, showEstimates = true, raceChart, waiting, clock, onQuit, dissolveIn, admin }: {
   battle: ReturnType<typeof usePlayableBattle>; finishedActions: React.ReactNode;
+  admin?: boolean; // the stat-model lab: 🛠 Admin, why each hit was its size (HitWhyLog), in place of the log
   bag?: BagItem[]; onUseItem?: (key: string, activeIndex: number) => void; showEstimates?: boolean; raceChart?: boolean;
   waiting?: boolean; clock?: number; onQuit?: () => void; dissolveIn?: boolean;
 }) {
@@ -570,7 +572,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
             <StatsLine stats={combatSummary(me)} />
           </>
         ))}
-        {open === "log" && over("Battle log", <BattleLog log={match.state.log} />)}
+        {open === "log" && (admin ? over("Why each hit", <HitWhyLog log={match.state.log} sides={match.state.sides} />) : over("Battle log", <BattleLog log={match.state.log} />))}
         {open === "status" && over("Effects", <StatusPanel you={you} foe={foe} rarities={{ A: info.A.map((m) => m?.rarity), B: info.B.map((m) => m?.rarity) }} />)}
         {open === "races" && over("Race chart", <RaceChart />)}
         {open === "bag" && !mustReplace && bag.length > 0 && onUseItem && over("Battle Bag", (
@@ -631,7 +633,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
               {match.state.round} rounds · {match.opponent ? `vs ${match.opponent}` : `${typeof match.level === "string" ? AI_LEVEL_LABELS[match.level] : aiName(match.level)} AI`}
             </div>
             <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", marginTop: 4 }}>{finishedActions}</div>
-            <button className="chip" onClick={() => toggle("log")} style={{ minHeight: 44, padding: "2px 16px", fontSize: 15 }}>📜 Log</button>
+            <button className="chip" onClick={() => toggle("log")} style={{ minHeight: 44, padding: "2px 16px", fontSize: 15 }}>{admin ? "🛠 Admin" : "📜 Log"}</button>
           </div>
         ) : notStarted ? (
           <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -684,7 +686,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
             <div className="dock-tabs">
               <button className="dock-tab" data-active={open === "swap"} disabled={!canSwap} onClick={() => toggle("swap")}>⇄ Swap</button>
               {onUseItem && <button className={`dock-tab${drinkTip && open !== "bag" ? " tutorial-pulse" : ""}`} data-active={open === "bag"} disabled={bag.length === 0 || locked} onClick={() => toggle("bag")}>🎒 Bag{bagCount ? <span className="count">{bagCount}</span> : null}</button>}
-              <button className="dock-tab" data-active={open === "log"} onClick={() => toggle("log")}>📜 Log</button>
+              <button className="dock-tab" data-active={open === "log"} onClick={() => toggle("log")}>{admin ? "🛠 Admin" : "📜 Log"}</button>
               <button className="dock-tab" data-active={open === "status"} onClick={() => toggle("status")} aria-label="Statuses" title="Who has what effects">🔍</button>
               {raceChart && <button className={`dock-tab${tip?.chart && open !== "races" ? " tutorial-pulse" : ""}`} data-active={open === "races"} onClick={() => toggle("races")} aria-label="Race chart">▲▼</button>}
               {onQuit
