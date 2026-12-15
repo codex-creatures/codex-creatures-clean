@@ -7,7 +7,7 @@ import { buildFighter } from "@/lib/combat/loadout";
 import { calcDamage, setCombatRules, LIVE_RULES, combatRules } from "@/lib/combat/engine";
 import { damageRange } from "@/components/BattleScreen";
 import { fighterFor } from "@/lib/creatures/instance";
-import { IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
+import { itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => setCombatRules(LIVE_RULES));
@@ -50,6 +50,13 @@ describe("stat model", () => {
     const armoured = modelStats({ level: 50 }, t, undefined, [undefined, chest]);
     expect(armoured.mdef / bare.mdef).toBeGreaterThan(1.2);
     expect(armoured.atk).toBeCloseTo(bare.atk);
+  });
+  it("shows what an item adds: a weapon's flat points, an armour piece's %", () => {
+    const w = itemModelStat({ id: "w", rarity: "legendary", itemCategory: "weapon", stats: { melee: 100 } } as never, "melee");
+    const a = itemModelStat({ id: "a", rarity: "legendary", itemCategory: "armor", stats: { mDef: 100 } } as never, "mDef");
+    expect(w).toEqual({ value: 59, pct: false });
+    expect(a).toEqual({ value: 44, pct: true });
+    expect(itemModelStat({ id: "e", rarity: "epic", itemCategory: "weapon", stats: { melee: 100 } } as never, "melee").value).toBeLessThan(59);
   });
   it("keeps a fighter's moves and races, and changes its stats", () => {
     const t = CREATURE_BY_ID.swamp_witch, f = buildFighter(t, { magic: 50 }, {}, undefined, undefined, undefined, undefined, 50);

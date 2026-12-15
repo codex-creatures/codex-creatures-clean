@@ -14,6 +14,7 @@ import type { Rarity } from "@/lib/items/budgets";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
 import { combatRules, damageTypesOn } from "@/lib/combat/engine";
+import { itemModelStat } from "@/lib/combat/statModel";
 import { canLearnFromCodex, CLASS_INFO, DAMAGE_TYPE_INFO, defaultMoveNames, findCreatureTemplate, MOVE_BY_NAME, MOVE_SLOTS, resolveMoves, type CombatClass, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { combatSummary } from "@/lib/combat/loadout";
 import { fighterFor, proficiencyOf } from "@/lib/creatures/instance";
@@ -196,6 +197,7 @@ export default function CreatureDetailModal({
   };
   // The stat-model lab's rules: the creature with no gear, to show what its gear adds.
   const bare = combatRules().divideK ? summary(undefined, []) : null;
+  const armed = bare ? summary(weapon, []) : null; // the creature with its weapon only: the armour's % is on top
   // Klutz with his unconfirmed points added (to preview them on his stats).
   const withPending = (): CreatureOrItemDrop => {
     const p = { ...(creature.proficiency ?? template!.proficiency) };
@@ -478,15 +480,24 @@ export default function CreatureDetailModal({
                 const total = Math.round(now.s[st.key]);
                 // (The stat-model lab: what the creature brings and what its gear adds, in place of gear × %.)
                 const own = bare ? Math.round(bare.s[st.key]) : 0;
+                const byWeapon = armed ? Math.round(armed.s[st.key]) - own : 0;
+                const byArmour = armed && armed.s[st.key] > 0 ? Math.round((now.s[st.key] / armed.s[st.key] - 1) * 100) : 0;
                 const after = next ? Math.round(next.s[st.key]) : total;
                 const p = now.f.proficiency[st.key];
                 const diff = st.key === "hp" || !base || points ? 0 : prof![st.key] - base[st.key];
                 // (Its HP % is on the whole: level and gear together.)
-                const gear = bare ? `${own} creature + ${total - own} gear` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
+                const gear = bare ? `${own} creature${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
                   : `${gearValue(now.f, st.key)} gear × +${p}%`;
                 return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} total={total} after={after} detail={gear} diff={diff} />;
               })}
             </div>
+            {/* The stat-model lab: no gear multipliers there; how its stats are made, in one line. */}
+            {bare ? (
+            <p style={{ fontSize: 11, color: MUTED, margin: "8px 0 0", lineHeight: 1.4 }}>
+              New stats: its base comes from its species and level, and its birth rolls (the small ± by a stat) are part of it. A
+              weapon adds flat points; armour adds a % of the creature&apos;s own.
+            </p>
+            ) : <>
             {/* The creature's own %s: what each point of gear is multiplied by. */}
             <div className="pixel-font" style={{ fontSize: 14, color: GOLD, margin: "16px 0 8px" }}>
               Gear multipliers <span style={{ fontSize: 12, color: MUTED }}>· {points ? "tap a stat to spend a point" : "grow with level; its rolls never change"}</span>
@@ -522,6 +533,7 @@ export default function CreatureDetailModal({
             <p style={{ fontSize: 11, color: MUTED, margin: "8px 0 0", lineHeight: 1.4 }}>
               Stats come from gear: each one is the gear&apos;s value boosted by the creature&apos;s % above. With no gear on, only Health has a value.
             </p>
+            </>}
             </>}
           </>
         )}
@@ -850,7 +862,9 @@ export function StatRow({ icon, label, color, max, total, after, detail, diff, c
 // every armour piece), with the Stats list's icons and colours. Under each, how
 // it compares with what's worn in that slot now.
 function ItemStats({ item, worn, keys }: { item: CreatureOrItemDrop; worn?: CreatureOrItemDrop; keys: [string, StatKey][] }) {
-  const val = (it: CreatureOrItemDrop | undefined, k: string) => (it?.stats as Record<string, number> | undefined)?.[k] ?? 0;
+  // (The stat-model lab: what the piece adds there, a weapon's flat points or an armour piece's %, not its rolls.)
+  const model = !!combatRules().divideK, unit = model && item.itemCategory !== "weapon" ? "%" : "";
+  const val = (it: CreatureOrItemDrop | undefined, k: string) => (!it ? 0 : model ? itemModelStat(it, k).value : (it.stats as Record<string, number> | undefined)?.[k] ?? 0);
   const compare = worn && worn.id !== item.id;
   return (
     <div style={{ display: "grid", gridTemplateColumns: `repeat(${keys.length}, 1fr)`, gap: 3 }}>
@@ -860,8 +874,8 @@ function ItemStats({ item, worn, keys }: { item: CreatureOrItemDrop; worn?: Crea
         return (
           <div key={k} title={`${st.label} ${v}`} style={{ display: "grid", justifyItems: "center", alignContent: "center", background: "#101117", border: "2px solid #2a2d38", borderTop: `3px solid ${v ? st.color : "#2a2d38"}`, lineHeight: 1.1, minWidth: 0 }}>
             <span style={{ fontSize: 11, opacity: v ? 1 : 0.35 }}><Glyph icon={st.icon} art={st.art} /></span>
-            <span style={{ ...NUM, fontSize: 14, color: v ? st.color : MUTED }}>{v}</span>
-            <span style={{ ...NUM, fontSize: 10, color: d > 0 ? "#7CFC9A" : "#ff8a80", visibility: d ? "visible" : "hidden" }}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : "-"}</span>
+            <span style={{ ...NUM, fontSize: 14, color: v ? st.color : MUTED }}>{v}{v ? unit : ""}</span>
+            <span style={{ ...NUM, fontSize: 10, color: d > 0 ? "#7CFC9A" : "#ff8a80", visibility: d ? "visible" : "hidden" }}>{d > 0 ? `▲${d}${unit}` : d < 0 ? `▼${-d}${unit}` : "-"}</span>
           </div>
         );
       })}

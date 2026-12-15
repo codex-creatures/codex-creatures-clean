@@ -136,3 +136,15 @@ export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficie
     armor: { atk: 0, rng: 0, mag: 0, agil: 0, mdef: s.mdef, rdef: s.rdef, magdef: s.magdef, hp: 0 },
   };
 }
+
+// What one item adds under the model, stat by stat, as the gear picker shows it: a weapon's flat points, an armour
+// piece's % of the creature's own stat. rawKey: the item's stat name (melee, ranged, magic, agility, hp, mDef, rDef, magDef).
+export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value: number; pct: boolean } {
+  const roll = ((item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0) * rarityMult(item.rarity as Rarity);
+  if (item.itemCategory === "weapon") {
+    const k = rawKey === "agility" ? WEAPON_FLAT.agil : rawKey === "hp" ? WEAPON_FLAT.hp : rawKey === "melee" || rawKey === "ranged" || rawKey === "magic" ? WEAPON_FLAT.atk : 0;
+    return { value: Math.round(roll * k), pct: false };
+  }
+  const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
+  return { value: Math.round(roll * k), pct: true };
+}
