@@ -1,0 +1,73 @@
+// The locked-identity stat model (lib/combat/statModel.ts) and the divide-damage flag (CombatRules.divideK): lab only.
+import { describe, it, expect, afterEach } from "vitest";
+import { CREATURE_BY_ID, CREATURE_TEMPLATES } from "@/lib/creatures/creatureData";
+import { SPECIES_RACES } from "@/lib/creatures/racesV2";
+import { buildFighter } from "@/lib/combat/loadout";
+import { calcDamage, setCombatRules, LIVE_RULES, combatRules } from "@/lib/combat/engine";
+import { IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
+
+const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
+afterEach(() => setCombatRules(LIVE_RULES));
+
+describe("stat model", () => {
+  it("draws every creature's identity, three different styles, budgets kept", () => {
+    const bad: string[] = [];
+    for (const t of ROSTER) {
+      const I = identityOf(t.id), p = t.proficiency, s = shapedProf(t.id);
+      if (!IDENTITY[t.id] || new Set(I.atk).size !== 3) bad.push(`${t.id} styles`);
+      if (!I.allRound && Math.abs(s.mdef + s.rdef + s.magdef - (p.mdef + p.rdef + p.magdef)) > 0.01) bad.push(`${t.id} defence budget`);
+      if (!I.allRound && Math.abs(s.atk + s.rng + s.mag - (p.atk + p.rng + p.mag)) > 0.01) bad.push(`${t.id} attack budget`);
+    }
+    expect(bad).toEqual([]);
+  });
+  it("gives tanks two strong defences and one weak, and Ironhide none", () => {
+    const w = shapedProf("tunnel_wyrm"), I = identityOf("tunnel_wyrm");
+    const key = { melee: "mdef", ranged: "rdef", magic: "magdef" } as const;
+    expect(w[key[I.def[0]]]).toBeCloseTo(w[key[I.def[1]]]);
+    expect(w[key[I.def[2]]]).toBeLessThan(w[key[I.def[0]]] / 3);
+    const h = shapedProf("ironhide");
+    expect(h.mdef).toBeCloseTo(h.rdef);
+    expect(h.rdef).toBeCloseTo(h.magdef);
+  });
+  it("makes the creature about 70% of an average Lv 50 and grows with level", () => {
+    const sum = { atk: 0 };
+    for (const t of ROSTER) { const s = modelStats({ level: 50 }, t), k = { melee: "atk", ranged: "rng", magic: "mag" } as const; sum.atk += s[k[identityOf(t.id).atk[0]]]; }
+    expect(sum.atk / ROSTER.length / TODAY_LV50.atk).toBeCloseTo(0.7, 2);
+    const t = CREATURE_BY_ID.dire_wolf;
+    expect(modelStats({ level: 50 }, t).atk).toBeGreaterThan(modelStats({ level: 40 }, t).atk);
+    expect(curve(1)).toBeCloseTo(0.1);
+    expect(curve(50)).toBe(1);
+  });
+  it("adds a weapon flat and armour as a %, with less for lower rarities", () => {
+    const t = CREATURE_BY_ID.dire_wolf, bare = modelStats({ level: 50 }, t);
+    const weapon = (rarity: string) => ({ id: "w", rarity, stats: { melee: 100 } }) as never;
+    const leg = modelStats({ level: 50 }, t, weapon("legendary")), epic = modelStats({ level: 50 }, t, weapon("epic"));
+    expect(leg.atk - bare.atk).toBeGreaterThan(epic.atk - bare.atk);
+    const chest = { id: "c", rarity: "legendary", stats: { mDef: 100 } } as never;
+    const armoured = modelStats({ level: 50 }, t, undefined, [undefined, chest]);
+    expect(armoured.mdef / bare.mdef).toBeGreaterThan(1.2);
+    expect(armoured.atk).toBeCloseTo(bare.atk);
+  });
+  it("keeps a fighter's moves and races, and changes its stats", () => {
+    const t = CREATURE_BY_ID.swamp_witch, f = buildFighter(t, { magic: 50 }, {}, undefined, undefined, undefined, undefined, 50);
+    const g = toStatModel(f, { level: 50 }, t);
+    expect(g.skills.map((s) => s.name)).toEqual(f.skills.map((s) => s.name));
+    expect(g.races).toEqual(f.races);
+    expect(g.maxHp).not.toBe(f.maxHp);
+  });
+});
+
+describe("divide-damage flag", () => {
+  it("is off in the game's rules", () => {
+    expect(LIVE_RULES.divideK).toBeUndefined();
+    expect(combatRules().divideK).toBeUndefined();
+  });
+  it("halves a hit when defence doubles", () => {
+    setCombatRules(STAT_MODEL_RULES);
+    const t = CREATURE_BY_ID.dire_wolf, a = toStatModel(buildFighter(t, {}, {}, undefined, undefined, undefined, undefined, 50), { level: 50 }, t);
+    const d = toStatModel(buildFighter(CREATURE_BY_ID.glob, {}, {}, undefined, undefined, undefined, undefined, 50), { level: 50 }, CREATURE_BY_ID.glob);
+    const hit = (def: typeof d) => calcDamage(t.skills[0], a, def, false).damage;
+    const doubled = { ...d, armor: { ...d.armor, mdef: d.armor.mdef * 2 } };
+    expect(hit(doubled) / hit(d)).toBeCloseTo(0.5, 1);
+  });
+});

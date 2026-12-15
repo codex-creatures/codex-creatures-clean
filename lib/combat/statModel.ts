@@ -1,0 +1,138 @@
+// lib/combat/statModel.ts — 🧪 the "locked identity" stat model, for the lab only (app/lab/statmodel, the user, 2026-12-15).
+// Not the game's model: the game builds fighters with lib/combat/loadout.ts. This turns a fighter built today into the
+// one the stat-identity study's round 2 picked (docs/ideas/stat-identity-sim-2026-12.md §11–12):
+// - every creature has a locked identity: a main, second and weak attack style (drawn by who it is) and one weak
+//   defence (tanks: two strong, one weak; Ironhide none, paying with less attack and agility);
+// - about 70% of a Lv 50 creature's stats come from its species and level, about 30% from Legendary gear;
+// - the weapon adds flat stats, the armour a % of the creature's own;
+// - defence divides damage (CombatRules.divideK in engine.ts), switched on with STAT_MODEL_RULES.
+// Items keep their rolls: only how a roll becomes a stat changes. The numbers are the sim's (its Lv 50 tier).
+
+import { CREATURE_BY_ID, CREATURE_TEMPLATES, type CombatClass, type CreatureProficiency, type CreatureTemplate } from "../creatures/creatureData";
+import { SPECIES_RACES } from "../creatures/racesV2";
+import { rollsOf } from "../creatures/levels";
+import { ascendBonus, ascendHp } from "../creatures/ascendStats";
+import { RARITY_BUDGETS, type Rarity } from "../items/budgets";
+import type { CreatureOrItemDrop } from "../types";
+import { LIVE_RULES, type CombatRules, type Fighter } from "./engine";
+
+const M: CombatClass = "melee", R: CombatClass = "ranged", G: CombatClass = "magic";
+// Main and second style, drawn by who each creature is (round 2); the third is its weak style.
+export const IDENTITY: Record<string, [CombatClass, CombatClass]> = {
+  moss_wolf: [M, G], amber_wasp: [M, R], bellow_toad: [R, M], dire_wolf: [M, G], ironhide: [M, R],
+  cave_bat: [M, G], rust_beetle: [M, R], crystalback: [G, R], crystal_golem: [G, M], hollow_matriarch: [M, R],
+  dust_sprite: [G, R], flicker_wisp: [G, R], veilstalker: [M, G], the_watcher: [G, R], void_serpent: [G, M],
+  rattlebones: [M, R], shambler: [M, R], dustwraith: [G, R], mr_shadows: [G, M], storm_phoenix: [R, G],
+  thicket_archer: [R, M], leafblade_scout: [R, M], aurelius: [R, M], swamp_witch: [G, R], sylvaran: [R, G],
+  gleamling: [G, R], flame_imp: [G, R], thunderhead: [G, M], deep_angler: [M, G], tunnel_wyrm: [M, R],
+  plague_rat: [M, G], rotgut_fly: [R, M], glob: [M, R], dreadpox: [G, R], pale_rider: [M, G],
+  skinwing: [M, R], gutsnout: [M, R], grub_keeper: [M, R], mole_hag: [G, M], gloom_gnome: [G, M],
+  cinder_husk: [M, G], troglodyte_brute: [M, R], gravewarden: [M, G], hexed_puppet: [G, M], labyrinth_sprite: [G, R],
+  mazziki: [G, M], tribal_marksman: [R, G],
+};
+export const TANKS = new Set(["ironhide", "rust_beetle", "crystalback", "crystal_golem", "shambler", "tunnel_wyrm", "glob", "dreadpox", "gravewarden"]);
+// No weak defence: Ironhide pays with a quarter off its attack and agility.
+export const ALL_ROUND = new Set(["ironhide"]);
+export const ALL_ROUND_COST = 0.75;
+// How each budget is shared: attack main / second / weak; defence strong / middle / weak (tanks two strong).
+export const ATK_SHAPE = [100, 60, 25];
+export const DEF_SHAPE = [100, 80, 35];
+export const TANK_DEF_SHAPE = [100, 100, 30];
+
+const STYLES: CombatClass[] = ["melee", "ranged", "magic"];
+const ATK_P = { melee: "atk", ranged: "rng", magic: "mag" } as const;
+const DEF_P = { melee: "mdef", ranged: "rdef", magic: "magdef" } as const;
+export type Identity = { atk: CombatClass[]; def: CombatClass[]; tank: boolean; allRound: boolean };
+// Its styles (main, second, weak) and defences (strongest first; the last is the chink). A creature not drawn yet keeps
+// today's class as its main and its next-best % as its second.
+export function identityOf(id: string): Identity {
+  const t = CREATURE_BY_ID[id], p = t.proficiency;
+  const drawn = IDENTITY[id];
+  const main = drawn?.[0] ?? t.cls;
+  const second = drawn?.[1] ?? STYLES.filter((s) => s !== main).sort((a, b) => p[ATK_P[b]] - p[ATK_P[a]])[0];
+  const atk = [main, second, STYLES.find((s) => s !== main && s !== second)!];
+  // Defences in today's order; on a tie magic is the weak one first, then ranged.
+  const def = [...STYLES].sort((a, b) => p[DEF_P[b]] - p[DEF_P[a]] || STYLES.indexOf(a) - STYLES.indexOf(b));
+  return { atk, def, tank: TANKS.has(id), allRound: ALL_ROUND.has(id) };
+}
+// Its species' %s reshaped by its identity (each budget kept, only the shape moves).
+export function shapedProf(id: string): CreatureProficiency {
+  const p = CREATURE_BY_ID[id].proficiency, I = identityOf(id), o = { ...p };
+  const atkBudget = p.atk + p.rng + p.mag, defBudget = p.mdef + p.rdef + p.magdef;
+  const aSum = ATK_SHAPE.reduce((a, b) => a + b, 0);
+  I.atk.forEach((s, i) => { o[ATK_P[s]] = (atkBudget * ATK_SHAPE[i]) / aSum * (I.allRound ? ALL_ROUND_COST : 1); });
+  const shape = I.allRound ? [1, 1, 1] : I.tank ? TANK_DEF_SHAPE : DEF_SHAPE, dSum = shape.reduce((a, b) => a + b, 0);
+  I.def.forEach((s, i) => { o[DEF_P[s]] = (defBudget * shape[i]) / dSum; });
+  if (I.allRound) o.agil = p.agil * ALL_ROUND_COST;
+  return o;
+}
+
+// ── Numbers (the sim's, round 2) ──────────────────────────────────────
+// The level curve: share of a creature's Lv 50 base at a level.
+export const curve = (level: number) => 0.1 + 0.9 * Math.pow((Math.max(1, Math.min(50, level)) - 1) / 49, 1.3);
+// %s to stat units at Lv 50: attack c·(% + 8), defence c·(% + 10), agility c·(% + 10), HP c·(base HP × (1 + HP%))^0.65.
+const OFFS = { atk: 8, def: 10, agil: 10 }, HP_POW = 0.65;
+export const CREATURE_SHARE = 0.7;
+// Today's average Lv 50 creature in fitted Legendary gear (main attack, mean defence, agility, HP): the 100%.
+export const TODAY_LV50 = { atk: 119.3, def: 140.07, agil: 120.11, hp: 1078.8 };
+// Gear per roll point: the weapon flat, the armour a %; mean fitted Legendary gear is 30% of a Lv 50's stat.
+export const WEAPON_FLAT = { atk: 0.585, agil: 0.465, hp: 2.313 };
+export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
+// Lower rarities give less: an item's rolls × (its budget ÷ Legendary's)^GEAR_EXP. 0.5 aims at today's gaps (the user,
+// 2026-12-15: "happy with where it is today"); round 2 ran 0.75 (Legendary v Epic 82 against today's 74). Untested at 0.5.
+export const GEAR_EXP = 0.5;
+// Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
+export const HP_PACE = 1.278;
+export const DIVIDE_K = 3.837;
+export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K };
+
+type S8 = { atk: number; rng: number; mag: number; agil: number; mdef: number; rdef: number; magdef: number; hp: number };
+const zero8 = (): S8 => ({ atk: 0, rng: 0, mag: 0, agil: 0, mdef: 0, rdef: 0, magdef: 0, hp: 0 });
+const hpShape = (baseHp: number, hpPct: number) => Math.pow(baseHp * (1 + Math.max(0, hpPct) / 100), HP_POW);
+function rawBase(t: CreatureTemplate, p: CreatureProficiency, steps: number): S8 {
+  return { atk: p.atk + OFFS.atk, rng: p.rng + OFFS.atk, mag: p.mag + OFFS.atk, agil: p.agil + OFFS.agil,
+    mdef: p.mdef + OFFS.def, rdef: p.rdef + OFFS.def, magdef: p.magdef + OFFS.def, hp: hpShape(t.baseHp + ascendHp(t, steps), p.hp) };
+}
+// The unit constants: the pool's mean Lv 50 base is CREATURE_SHARE of today's mean.
+let units: { atk: number; def: number; agil: number; hp: number } | null = null;
+function unitsOf() {
+  if (units) return units;
+  const pool = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]), s = { atk: 0, def: 0, agil: 0, hp: 0 };
+  for (const t of pool) { const r = rawBase(t, shapedProf(t.id), 0); s.atk += r[ATK_P[identityOf(t.id).atk[0]]]; s.def += (r.mdef + r.rdef + r.magdef) / 3; s.agil += r.agil; s.hp += r.hp; }
+  const n = pool.length;
+  units = { atk: (CREATURE_SHARE * TODAY_LV50.atk) / (s.atk / n), def: (CREATURE_SHARE * TODAY_LV50.def) / (s.def / n), agil: (CREATURE_SHARE * TODAY_LV50.agil) / (s.agil / n), hp: (CREATURE_SHARE * TODAY_LV50.hp) / (s.hp / n) };
+  return units;
+}
+const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
+const rarityMult = (r: Rarity | undefined) => Math.pow(RARITY_BUDGETS[r ?? "common"] / RARITY_BUDGETS.legendary, GEAR_EXP);
+function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
+  const o = zero8();
+  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k]) o[KEY8[k]] += (v ?? 0) * rarityMult(it.rarity as Rarity);
+  return o;
+}
+
+// A creature's stats under the model: its species %s reshaped, its own rolls and ascension on top, at its level; the
+// weapon flat, the armour as a %.
+export function modelStats(drop: Pick<CreatureOrItemDrop, "proficiency" | "level" | "ascended">, t: CreatureTemplate, weapon?: CreatureOrItemDrop, armour: (CreatureOrItemDrop | undefined)[] = []): S8 {
+  const steps = drop.ascended ?? 0, shaped = shapedProf(t.id), rolls = rollsOf(t, drop.proficiency), bonus = ascendBonus(t, steps);
+  const p = {} as CreatureProficiency;
+  for (const k of Object.keys(shaped) as (keyof CreatureProficiency)[]) p[k] = shaped[k] + (rolls[k] ?? 0) + (bonus[k] ?? 0);
+  const r = rawBase(t, p, steps), u = unitsOf(), g = curve(drop.level ?? 1), w = rollsIn([weapon]), a = rollsIn(armour);
+  const flat = (k: keyof S8) => (k === "agil" ? WEAPON_FLAT.agil : k === "hp" ? WEAPON_FLAT.hp : k === "atk" || k === "rng" || k === "mag" ? WEAPON_FLAT.atk : 0);
+  const pct = (k: keyof S8) => (k === "agil" ? ARMOUR_PCT.agil : k === "hp" ? ARMOUR_PCT.hp : k === "mdef" || k === "rdef" || k === "magdef" ? ARMOUR_PCT.def : 0) / 100;
+  const unit = (k: keyof S8) => (k === "agil" ? u.agil : k === "hp" ? u.hp : k === "mdef" || k === "rdef" || k === "magdef" ? u.def : u.atk);
+  const o = zero8();
+  for (const k of Object.keys(o) as (keyof S8)[]) o[k] = (r[k] * unit(k) * g + flat(k) * w[k]) * (1 + pct(k) * a[k]);
+  o.hp *= HP_PACE;
+  return o;
+}
+// Today's fighter, rebuilt under the model: moves, races, set, enchantments and soul stone stay; the stats and HP change.
+export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficiency" | "level" | "ascended">, t: CreatureTemplate, weapon?: CreatureOrItemDrop, armour: (CreatureOrItemDrop | undefined)[] = []): Fighter {
+  const s = modelStats(drop, t, weapon, armour), hp = Math.max(1, Math.round(s.hp));
+  return {
+    ...f, hp, maxHp: hp, cls: identityOf(t.id).atk[0],
+    proficiency: { atk: 0, rng: 0, mag: 0, agil: 0, mdef: 0, rdef: 0, magdef: 0, hp: 0 },
+    weapon: { ...f.weapon, atk: s.atk, rng: s.rng, mag: s.mag, agil: s.agil, mdef: 0, rdef: 0, magdef: 0, hp: 0 },
+    armor: { atk: 0, rng: 0, mag: 0, agil: 0, mdef: s.mdef, rdef: s.rdef, magdef: s.magdef, hp: 0 },
+  };
+}

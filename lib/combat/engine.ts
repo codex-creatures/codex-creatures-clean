@@ -19,7 +19,9 @@ import { raceMultiplier, type MoveRaceMode } from "./raceChart";
 // strongest one counting. buff: the stat's share at 0, 1, 2, 3 stacks (a blessing: 175%, 250%, 300%); debuff likewise (a
 // weaken: 60%, 40%, 20%). Every stat change is wiped when the creature swaps out.
 export type StatLadders = { buff: number[]; debuff: number[] };
-export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders };
+// divideK (the stat-identity lab, app/lab/statmodel, 2026-12-15; off in the game): defence divides the hit, power × attack ÷
+// defence × divideK, armour counting in full (lib/combat/statModel.ts).
+export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number };
 // Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
 // 60% → 40% → 20%; every stat change goes when the creature swaps out.
 export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
@@ -256,7 +258,9 @@ export function calcDamage(
 
   // Attack against defence as a ratio: defence always cuts damage, but a hit
   // never drops to nothing (a hit as big as the counted defence does half).
-  const afterArmor = raw > 0 ? (raw * raw) / (raw + defenseApplied) : 0;
+  const afterArmor = rules.divideK
+    ? (skill.damage * Math.max(1, effectiveAtk) * roll * rules.divideK) / Math.max(1, defenseApplied / ARMOR_DEFENCE_WEIGHT)
+    : raw > 0 ? (raw * raw) / (raw + defenseApplied) : 0;
   const arcane = Math.min(ARCANE_CAP * (defender.hpMult ?? 1), defender.maxHp * dmgType.maxHp * (skill.damage / ARCANE_REF_POWER));
 
   const preciseMult = precise ? PRECISE_DAMAGE : 1;
