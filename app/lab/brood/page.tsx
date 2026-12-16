@@ -5,15 +5,18 @@
 // cloud saves on 2026-12-10, the user: "can you not just create a copy that I can access anyway?"), your creatures from any
 // save slot on this device (read, never written; the one you play stays as it is), or a test party; her grown by her brood's bites
 // (lib/dungeon/run.ts broodGrowth: 0, +25% or +50%). Built (page.tsx) so it can be played on the live site: it writes no
-// saves and keeps no fight in the battle history.
+// saves and keeps no fight in the battle history. Today's rules or V2, the New stats test (the user, 2026-12-17: "so I can use
+// my current testing account in v2 to battle it"): under V2 every creature is built by lib/combat/statModel.ts, she's at her
+// V2 level, and the 🛠 Admin window shows why each hit was its size.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { BattleView, usePlayableBattle, loadOwnedCreatures, type MemberInfo, type OwnedCreature } from "@/components/BattleScreen";
 import { bossTeam, broodGrown, BOSS_PARTS_OF } from "@/lib/creatures/bosses";
 import { CREATURE_BY_ID } from "@/lib/creatures/creatureData";
 import { makeEnemy, enemyFighter, bossLevel } from "@/lib/dungeon/run";
-import type { Fighter } from "@/lib/combat/engine";
+import { setCombatRules, LIVE_RULES, HIT_WHY, type Fighter } from "@/lib/combat/engine";
+import { STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import { readSlots, slotGame } from "@/lib/saveSlots";
 import PLAYERS from "./players.json";
 
@@ -32,6 +35,11 @@ function testParty(): { fighters: Fighter[]; info: MemberInfo[] } {
 const hers: MemberInfo[] = BOSS_PARTS_OF.broodmother.map((p) => ({ rarity: CREATURE_BY_ID[p.id].rarity, label: p.label, weaponName: p.weaponName, armorName: p.armorName, creatureId: p.id }));
 
 function BroodLab() {
+  // Today's rules or V2: set as the page draws, so every creature (and her) is built under them.
+  const [mode, setMode] = useState<"today" | "v2">("v2");
+  setCombatRules(mode === "v2" ? STAT_MODEL_RULES : LIVE_RULES);
+  useEffect(() => { HIT_WHY.on = mode === "v2"; }, [mode]);
+  useEffect(() => () => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; }, []);
   const battle = usePlayableBattle(undefined, { history: false });
   // Any save slot's creatures (the user, 2026-12-10: "using testing's team"): read from it, never switched to or written.
   const [slots] = useState(() => { try { return readSlots(localStorage); } catch { return null; } });
@@ -54,6 +62,9 @@ function BroodLab() {
   const pickSlot = (id: string) => { const o = ownedOf(id); setSlotId(id); setOwned(o); setMine(teamOf(id, o)); };
   const [who, setWho] = useState<"mine" | "test">("mine");
   const [growth, setGrowth] = useState(0);
+  // (A switch rebuilds the creatures under the new rules, keeping the picked team.)
+  const pickMode = (m: "today" | "v2") => { setCombatRules(m === "v2" ? STAT_MODEL_RULES : LIVE_RULES); setMode(m); setOwned(ownedOf(slotId)); };
+  const herLevel = bossTeam("broodmother", bossLevel(3))[0].level ?? bossLevel(3);
   const toggle = (id: string) => setMine((m) => (m.includes(id) ? m.filter((x) => x !== id) : m.length < TEAM ? [...m, id] : m));
   const start = () => {
     const party = who === "test" ? testParty() : (() => { const picked = mine.map((id) => owned.find((c) => c.id === id)!).filter(Boolean); return { fighters: picked.map((c) => c.fighter), info: picked as MemberInfo[] }; })();
@@ -67,7 +78,7 @@ function BroodLab() {
     <main style={{ minHeight: "100vh", background: "#0a0a12", padding: 12, display: "flex", justifyContent: "center" }}>
       <div className="game-screen" style={{ height: "calc(100dvh - 24px)", width: "min(100%, calc((100dvh - 24px) * 9 / 16))", border: "1px solid #333" }}>
         <div className="screen-scale" style={{ position: "relative" }}>
-          <BattleView battle={battle} showEstimates={false} onQuit={() => battle.clear()}
+          <BattleView battle={battle} showEstimates={false} admin={mode === "v2"} onQuit={() => battle.clear()}
             finishedActions={over && <div style={{ display: "flex", gap: 8, justifyContent: "center" }}>
               <button className="pixel-btn" onClick={start}>{m.state.winner === "A" ? "Won! Again" : "Lost. Again"}</button>
               <button className="pixel-btn" onClick={() => battle.clear()}>Change team</button>
@@ -81,10 +92,15 @@ function BroodLab() {
     <main style={{ minHeight: "100vh", background: "#0a0a12", color: "#f1d9a0", padding: 16, fontFamily: "sans-serif", maxWidth: 640 }}>
       <h1 className="pixel-font" style={{ fontSize: 20, margin: "0 0 6px" }}>You vs the Brood Mother</h1>
       <p style={{ fontSize: 13, color: "#aaa", margin: "0 0 10px" }}>
-        Her real fight, Lv {bossLevel(3)}: two spiderlings scuttle out every 2–3 of her attacks (six out at most, never running out; each one killed
+        Her real fight, Lv {herLevel}: two spiderlings scuttle out every 2–3 of her attacks (six out at most, never running out; each one killed
         bursts on you, more if they die together), she poisons, snares (no swapping for 1–3 rounds), spreads silk (you slowed,
         her quickened, nothing else on the floor; fire burns it off), and heals from every spiderling bite. Nothing is saved.
       </p>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8, alignItems: "center" }}>
+        <span style={{ fontSize: 13, color: "#aaa" }}>Rules:</span>
+        <button style={BTN(mode === "today")} onClick={() => pickMode("today")}>Today</button>
+        <button style={BTN(mode === "v2")} onClick={() => pickMode("v2")}>🧪 V2 (New stats)</button>
+      </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 8 }}>
         <button style={BTN(who === "mine")} onClick={() => setWho("mine")}>A player&apos;s team</button>
         <button style={BTN(who === "test")} onClick={() => setWho("test")}>A test party</button>
