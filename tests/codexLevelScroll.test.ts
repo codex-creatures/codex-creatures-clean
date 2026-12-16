@@ -31,6 +31,8 @@ describe("XP scrolls", () => {
     expect(scrollXp(scrollDrop() as { scroll?: string })).toBe(SCROLL_XP);
     expect(scrollXp({})).toBe(SCROLL_XP); // an old scroll with no kind: the 400 XP one
     expect(rewardText({ scrolls: 3, greaterScrolls: 1 })).toBe("3 Experience Scrolls and a Greater XP Scroll");
+    expect(rewardText({ scrolls: 0, greaterScrolls: 2 })).toBe("2 Greater XP Scrolls");
+    expect(rewardText({ scrolls: 0, greaterScrolls: 1 })).toBe("A Greater XP Scroll");
   });
   it("are all on a merchant's cart sometimes, with a third row, a codex and a second lot of materials", () => {
     let kinds = new Set<string>(), codex = 0, twice = 0, most = 0;

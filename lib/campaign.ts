@@ -158,7 +158,7 @@ const ofRarity = (c: CampaignCtx, ev: "kfind", lo: Rarity) =>
 export type CrateKind = "materials" | "gear" | "supplies" | "codex";
 export type CampaignReward =
   | { gold: number }
-  | { scrolls: number; greaterScrolls?: number } // Experience Scrolls, and (the later quests, 2026-12-16) Greater XP Scrolls on top
+  | { scrolls: number; greaterScrolls?: number } // Experience Scrolls, and (some later quests, 2026-12-16) Greater XP Scrolls
   | { crate: CrateKind; lo: Rarity; hi: Rarity; n: number }
   | { goldKey: true }
   | { enchanted: "weapon" | "armour"; rarity: Rarity }
@@ -175,7 +175,8 @@ export function rewardText(r: CampaignReward): string {
   if ("gold" in r) return `${r.gold.toLocaleString()} gold`;
   if ("scrolls" in r) {
     const xp = r.scrolls === 1 ? "An Experience Scroll" : `${r.scrolls} Experience Scrolls`, g = r.greaterScrolls ?? 0;
-    return g ? `${xp} and ${g === 1 ? "a Greater XP Scroll" : `${g} Greater XP Scrolls`}` : xp;
+    const greater = g === 1 ? "a Greater XP Scroll" : `${g} Greater XP Scrolls`;
+    return !g ? xp : !r.scrolls ? greater[0].toUpperCase() + greater.slice(1) : `${xp} and ${greater}`;
   }
   if ("crate" in r) return r.crate === "supplies" ? CRATE_NAMES.supplies : `${CRATE_NAMES[r.crate]} (${band(r.lo, r.hi)})`;
   if ("goldKey" in r) return "A Gold Key";
@@ -238,7 +239,9 @@ export type Chapter = { name: string; quests: CampaignQuest[] };
 const flag = (b: boolean) => (b ? 1 : 0);
 const gold = (n: number): CampaignReward => ({ gold: n });
 const scrolls = (n: number): CampaignReward => ({ scrolls: n });
-// (The user, 2026-12-16: "multiple xp scrolls are worth more than a single at the same total exp": the Greater ones come on top.)
+// Greater XP Scrolls (the user, 2026-12-16): some quests pay them in place of Experience Scrolls; only a quest about levels
+// pays them on top ("then its XP based so extra XP").
+const greaterScrolls = (n: number): CampaignReward => ({ scrolls: 0, greaterScrolls: n });
 const scrollsAnd = (n: number, greater: number): CampaignReward => ({ scrolls: n, greaterScrolls: greater });
 const crate = (kind: CrateKind, lo: Rarity, hi: Rarity, n = 3): CampaignReward => ({ crate: kind, lo, hi, n });
 const essence = (n: number): CampaignReward => ({ essence: n });
@@ -331,17 +334,17 @@ export const CHAPTERS: Chapter[] = [
     q.once("reinforced-cage", "Build the reinforced cage", "/cage", (c) => c.cage >= 3, essence(1)),
     q.once("box85", "Get a weapon or armour box to 85", "/chest", (c) => Math.max(...c.boxes) >= 3, mat("essence_stones", 3)),
     q.once("pit2", "Widen the Training Pit to 2 slots", "/training", (c) => c.pitSlots >= 2, essence(2)),
-    q.spar(10, scrollsAnd(3, 1)), // (the Greater one on top since 2026-12-16)
+    q.spar(10, scrolls(3)),
     q.level(20, crate("gear", "epic", "epic")),
     q.once("minotaur", "Beat the Minotaur", "/dungeon", (c) => c.wins.minotaur > 0, { enchanted: "weapon", rarity: "epic" }),
-    q.gold(15000, scrollsAnd(3, 1)),
+    q.gold(15000, greaterScrolls(1)), // (3 Experience Scrolls till 2026-12-16)
     q.fights(250, crate("codex", "rare", "epic", 2)),
     q.clean(2, "the Hydra", crate("gear", "epic", "epic")),
     q.once("abyss", "Beat the Brood Mother", "/dungeon", (c) => c.wins.abyss > 0, { enchanted: "weapon", rarity: "legendary" }),
   ] },
   { name: "Legend", quests: [
     q.level(25, crate("materials", "epic", "legendary")),
-    q.klutz(15, scrollsAnd(3, 1)),
+    q.klutz(15, scrollsAnd(3, 1)), // (a level quest: the Greater one on top since 2026-12-16)
     q.summon("epic", crate("codex", "epic", "epic", 2)),
     q.kfind("legendary", crate("materials", "epic", "legendary")),
     q.once("carved", "Build the carved bookcase", "/bookcase", (c) => c.shelf >= 4, essence(1)),
@@ -351,10 +354,10 @@ export const CHAPTERS: Chapter[] = [
     q.scan(250, essence(4)), // (5,000 gold till 2026-11-20)
     q.bestiary(35, crate("gear", "epic", "legendary")),
     q.explorer(30, crate("gear", "epic", "legendary")),
-    q.gold(50000, scrollsAnd(5, 2)),
+    q.gold(50000, greaterScrolls(2)), // (5 Experience Scrolls till 2026-12-16)
     q.clean(3, "the Brood Mother", crate("gear", "epic", "legendary")),
     q.level(30, { enchanted: "armour", rarity: "legendary" }),
-    q.klutz(20, scrollsAnd(5, 2)),
+    q.klutz(20, scrollsAnd(5, 2)), // (a level quest: the Greater ones on top)
     q.summon("legendary", crate("gear", "legendary", "legendary")),
     q.klutz(25, crate("materials", "legendary", "legendary")),
     q.klutz(30, { enchanted: "weapon", rarity: "legendary" }),

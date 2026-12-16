@@ -472,7 +472,7 @@ function rewardLook(r: CampaignReward) {
   // The Gear Barrel: its weapons (the 3D barrel's own) stick up out of it (the user, 2026-11-20: a barrel of gear).
   const back = "crate" in r && r.crate === "gear" ? "/sprites/props/barrel3d/items.png" : null;
   const tint = "gold" in r || "goldKey" in r ? "#FFCC4D" : "scrolls" in r ? (r.greaterScrolls ? RARITY_COLORS.epic.text : "#4EA1FF") : "enchanted" in r ? RARITY_COLORS[r.rarity].text : "weapon" in r ? RARITY_COLORS[r.weapon].text : "essence" in r ? RARITY_COLORS.epic.text : "material" in r ? RARITY_COLORS[MATERIALS[r.material].rarity].text : "crate" in r ? RARITY_COLORS[r.hi].text : "#c9a46a";
-  const label = "gold" in r ? r.gold.toLocaleString() : "scrolls" in r ? (r.greaterScrolls ? `×${r.scrolls}+${r.greaterScrolls}` : `×${r.scrolls}`) : "crate" in r && r.crate !== "supplies" ? (r.lo === r.hi ? SHORT_RARITY[r.lo] : `${SHORT_RARITY[r.lo]}–${SHORT_RARITY[r.hi]}`)
+  const label = "gold" in r ? r.gold.toLocaleString() : "scrolls" in r ? (!r.greaterScrolls ? `×${r.scrolls}` : !r.scrolls ? `×${r.greaterScrolls}` : `×${r.scrolls}+${r.greaterScrolls}`) : "crate" in r && r.crate !== "supplies" ? (r.lo === r.hi ? SHORT_RARITY[r.lo] : `${SHORT_RARITY[r.lo]}–${SHORT_RARITY[r.hi]}`)
     : "enchanted" in r ? SHORT_RARITY[r.rarity] : "weapon" in r ? SHORT_RARITY[r.weapon] : "essence" in r ? `×${r.essence}` : "material" in r ? `×${r.n}` : "";
   return { art, inside, back, tint, label, gold: "gold" in r };
 }

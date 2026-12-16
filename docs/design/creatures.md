@@ -276,12 +276,13 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   from the creature window: one 📜 XP Scroll button opens a chooser of the kinds you hold (components/ScrollChooser.tsx); works
   on Klutz. Or from the Inventory (the user, 2026-11-20): tap the scroll, 📜 Read, and pick who reads it, Klutz first (once
   he's helping), then your creatures (components/ScrollTargetPicker.tsx). Several small scrolls are worth more than one big
-  one of the same XP (more reads, finer aim), so the Greater ones are paid on top, never in place of the others.
+  one of the same XP (more reads, finer aim).
   - 🧪 Where they come from: Experience Scrolls in mini-boss chests 25%, boss chests 50% (Claude's numbers); a scan's Uncommon
     consumable is a Tattered scroll 35% of the time (`SCAN_TATTERED_SHARE`, else an Uncommon codex); corner crates hold a
     Tattered scroll at weight 15 (`CORNER_CONSUMABLES`); every merchant may stock each kind ([labyrinth.md](labyrinth.md)).
-  - Five later campaign quests pay Greater scrolls on top of Experience Scrolls: 10 spars and 15,000 gold (3 + 1 Greater),
-    Klutz Lv 15 (3 + 1), 50,000 gold and Klutz Lv 20 (5 + 2).
+  - Quests (the user, 2026-12-16: some Greater, some Experience; on top only for a quest about levels, "XP based so extra XP"):
+    15,000 gold pays 1 Greater and 50,000 gold 2 Greater (were 3 and 5 Experience Scrolls); Klutz Lv 15 pays 3 Experience + 1
+    Greater and Klutz Lv 20 5 + 2; 10 spars stays 3 Experience Scrolls.
 - ✅ **Codex level lock** (the user, 2026-12-16, `lib/creatures/codexLevel.ts`): a creature learns a Rare codex from Lv 10,
   an Epic from Lv 20, a Legendary from Lv 30 (Common and Uncommon at any level; Klutz by his level). Moves it already
   knows stay. The codex window shows a locked codex dimmed with its level, and tapping Read on it says "It needs to be Lv 20
