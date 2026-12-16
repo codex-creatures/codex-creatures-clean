@@ -15,7 +15,7 @@ import { findCreatureTemplate, RACE_INFO, type CombatClass, type CreatureTemplat
 import { creatureTypeLabel } from "@/lib/creatures/creatureType";
 import { fighterFor } from "@/lib/creatures/instance";
 import { combatSummary } from "@/lib/combat/loadout";
-import { calcDamage, combatRules, DAMAGE_VARIANCE, HIT_WHY, PRECISE_IGNORE, type CombatItem, type Fighter } from "@/lib/combat/engine";
+import { calcDamage, combatRules, DAMAGE_VARIANCE, HIT_WHY, PRECISE_IGNORE, raceEffectUnder, type CombatItem, type Fighter } from "@/lib/combat/engine";
 import { raceOfMove, raceVsAll } from "@/lib/combat/raceChart";
 import { CRIPPLE, isValidAction, revivable } from "@/lib/combat/battle";
 import { duelLevel } from "@/lib/pvp/formats";
@@ -735,7 +735,7 @@ function raceLanding(sk: Skill, them?: Combatant): Landed | undefined {
 function raceMatchup(sk: Skill, them: Combatant): string | undefined {
   const r = combatRules().races && !sk.self ? raceOfMove(sk) : undefined;
   if (!r || !them.races?.length) return undefined;
-  const m = raceVsAll(r, them.races);
+  const m = raceVsAll(r, them.races, raceEffectUnder(combatRules()));
   const how = raceLanding(sk, them) ?? "neutral";
   return `${RACE_INFO[r].name} vs ${them.races.map((x) => RACE_INFO[x].name).join(" / ")}: ${how}${m !== 1 ? ` (×${m.toFixed(2)})` : ""}`;
 }

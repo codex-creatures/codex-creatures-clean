@@ -4,7 +4,8 @@ import { describe, it, expect, afterEach } from "vitest";
 import { CREATURE_BY_ID, CREATURE_TEMPLATES } from "@/lib/creatures/creatureData";
 import { SPECIES_RACES } from "@/lib/creatures/racesV2";
 import { buildFighter } from "@/lib/combat/loadout";
-import { calcDamage, setCombatRules, LIVE_RULES, combatRules, HIT_WHY } from "@/lib/combat/engine";
+import { calcDamage, setCombatRules, LIVE_RULES, combatRules, HIT_WHY, raceEffectUnder } from "@/lib/combat/engine";
+import { RACE_BEATS, raceVsAll } from "@/lib/combat/raceChart";
 import { createBattle } from "@/lib/combat/battle";
 import { playBattle } from "@/lib/pvp/rivalMatch";
 import { damageRange } from "@/components/BattleScreen";
@@ -177,5 +178,13 @@ describe("foes and bosses under New stats", () => {
     const bare = { id: "w", itemCategory: "weapon", rarity: "legendary", stats: { melee: 40 } } as never;
     expect(modelStats({ level: 50 }, t, w).hp).toBe(modelStats({ level: 50 }, t, bare).hp);
     expect(itemModelStat(w, "hp").value).toBe(0);
+  });
+
+  it("a double race weakness is ×3 under the model, ×4 in the game (the user, 2026-12-17); one weakness ×2 in both", () => {
+    const [move, foes] = Object.entries(RACE_BEATS).find(([, beats]) => beats.length >= 2)! as [never, never[]];
+    const both = [foes[0], foes[1]], one = [foes[0]];
+    expect(raceVsAll(move, both, raceEffectUnder(LIVE_RULES))).toBe(4);
+    expect(raceVsAll(move, both, raceEffectUnder(STAT_MODEL_RULES))).toBe(3);
+    expect(raceVsAll(move, one, raceEffectUnder(STAT_MODEL_RULES))).toBe(2);
   });
 });

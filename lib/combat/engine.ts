@@ -2,7 +2,7 @@
 
 import type { CombatClass, CreatureProficiency, DamageType, Skill } from "../creatures/creatureData";
 import type { RaceV2 } from "../creatures/racesV2";
-import { raceMultiplier, type MoveRaceMode } from "./raceChart";
+import { raceMultiplier, RACE_EFFECT, type MoveRaceMode, type RaceEffect } from "./raceChart";
 
 // Which damage rules are in force. The live game is Combat V2 (since
 // 2026-10-26): no class triangle; a move's race against the target's races
@@ -25,7 +25,11 @@ export type StatLadders = { buff: number[]; debuff: number[] };
 // ×1.75 make ×2.75, not ×3.5), while its penalties (a resisted hit, a weaken) still multiply, so walled hits stay as they are.
 // levelScale (with divideK): a hit × this for its target (the model's: its level curve, gentler), since attack ÷ defence is
 // the same at every level while HP grows with it; without it, low-level fights end in a hit or two (the night sims, 2026-12-16).
-export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number; additive?: boolean; levelScale?: (target: Fighter) => number };
+export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number; additive?: boolean; levelScale?: (target: Fighter) => number;
+  raceDouble?: number }; // a double race weakness comes to this, not ×4 (the New stats test, the user 2026-12-17: ×3)
+// The race chart's numbers under the rules in play (raceDouble on top of a fighter's own, if any).
+export const raceEffectUnder = (rules: CombatRules, own?: RaceEffect): RaceEffect | undefined =>
+  rules.raceDouble ? { ...(own ?? RACE_EFFECT), double: rules.raceDouble } : own;
 // Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
 // 60% → 40% → 20%; every stat change goes when the creature swaps out.
 export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
@@ -264,7 +268,7 @@ export function calcDamage(
   const defStance    = stanceDamageTaken(defender.stance, moveType);
   const elemental    = elementalModifier(attacker.elemental, defender.elemental);
   const triangle     = rules.triangle ? triangleFor(moveType, attacker, defender) : 1;
-  const race         = rules.races ? raceMultiplier(skill, attacker, defender, rules.races, attacker.raceEffect) : 1;
+  const race         = rules.races ? raceMultiplier(skill, attacker, defender, rules.races, raceEffectUnder(rules, attacker.raceEffect)) : 1;
   const weakSpot     = defender.weakTo === moveType ? WEAK_SPOT : 1;
 
   // Armour defence counts at ARMOR_DEFENCE_WEIGHT. Penetration and precise

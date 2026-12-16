@@ -17,7 +17,8 @@ import { MOVE_RACES, type RaceV2 } from "../creatures/racesV2";
 // Two defending races stack (the user: "race charts do stack"): a double weakness ×4, a double resistance ×0.25.
 export const RACE_EFFECT: RaceEffect = { strong: 2, resisted: 0.5 };
 export const MATCH_BONUS = 1.15;
-export type RaceEffect = { strong: number; resisted: number; noStack?: boolean };
+// double: a double weakness comes to this in place of strong × strong (the New stats test: ×3, not ×4).
+export type RaceEffect = { strong: number; resisted: number; noStack?: boolean; double?: number };
 
 export const RACE_BEATS: Record<RaceV2, RaceV2[]> = {
   undead:     ["geo", "toxic", "humanoid"],
@@ -41,7 +42,8 @@ export function raceVs(move: RaceV2, defender: RaceV2, effect: RaceEffect = RACE
 // resisted and strong.
 export const raceVsAll = (move: RaceV2, defender: RaceV2[] = [], effect: RaceEffect = RACE_EFFECT) => {
   const m = defender.reduce((m, r) => m * raceVs(move, r, effect), 1);
-  return effect.noStack ? Math.min(effect.strong, Math.max(effect.resisted, m)) : m;
+  if (effect.noStack) return Math.min(effect.strong, Math.max(effect.resisted, m));
+  return effect.double && m > effect.strong ? effect.double : m;
 };
 
 // How a move's race is decided:

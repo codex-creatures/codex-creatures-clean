@@ -106,7 +106,10 @@ export const DIVIDE_K = 3.764;
 // hits; at 0.8 a Lv 15 fight takes about today's hits (4.2 against 4.4), a Lv 50 one is unchanged. (Pinned on the night
 // sims, 2026-12-16: 0.35 left Lv 15 at 3.4, 0.55 at 3.7.)
 export const LEVEL_SCALE_POW = 0.8; // (the default of STAT_TUNING.levelPow; 0.55 left Lv 15 at 3.7 hits a knockout, 0.8 gives 4.2)
-export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K, additive: true, levelScale: (f) => Math.pow(curve(f.level ?? 50), STAT_TUNING.levelPow) };
+// A double race weakness ×3 here, not ×4 (the user, 2026-12-17: "2X for effective, 3X for double effective"; with a move of the
+// attacker's own race, ×1.15, ×3.45).
+export const RACE_DOUBLE = 3;
+export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K, additive: true, raceDouble: RACE_DOUBLE, levelScale: (f) => Math.pow(curve(f.level ?? 50), STAT_TUNING.levelPow) };
 
 type S8 = { atk: number; rng: number; mag: number; agil: number; mdef: number; rdef: number; magdef: number; hp: number };
 const zero8 = (): S8 => ({ atk: 0, rng: 0, mag: 0, agil: 0, mdef: 0, rdef: 0, magdef: 0, hp: 0 });

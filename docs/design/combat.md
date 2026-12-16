@@ -516,5 +516,6 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   0.553% agility, 0.306% HP a roll point); item views show both (`gearStatShown`); a weapon's
   HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
+- a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
 Everyone else plays today's rules, untouched.
