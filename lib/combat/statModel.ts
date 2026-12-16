@@ -95,10 +95,11 @@ export const HP_FROM_WEAPONS = 1.135;
 // bossLevels: levels a boss gains under the model (shown on it): its own damage bonus adds rather than multiplies there, and its
 // low level shrinks it, so the model's bosses came out far softer than today's at their own level (the night sims, 2026-12-16).
 // A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
-// about today's odds: Cyclops (Lv 16) 13%, Hydra (Lv 34) 13%, Minotaur (Lv 48) 3%, Brood Mother (Lv 53: +24 gave 77%, +30 37%), against
-// today's 20 / 13 / 3 / 52%.
+// about today's odds (20 / 13 / 3 / 52%). Re-pinned 2026-12-17 after the day's changes (true rolls, no rarity factor, the creature
+// ×2) left them soft (60 / 45 / 10 / 60% at the old levels): a sweep of 20 fights a step gave Cyclops +13 (Lv 19), Hydra +22
+// (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%.
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 27 } as Record<string, number>, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 13, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
 export const DIVIDE_K = 3.764;
