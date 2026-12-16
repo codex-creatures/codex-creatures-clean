@@ -44,6 +44,7 @@ import EnchantLine from "./EnchantLine";
 import { enchantOf } from "@/lib/items/enchantments";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import type { Sprite } from "@/lib/sprites/pixels";
+import { gearStatShown } from "@/lib/combat/statModel";
 
 const MUTED = "rgba(255,255,255,0.55)";
 // The gear stats in two rows of four: each defence under the attack it guards.
@@ -335,13 +336,13 @@ export function ItemPeek({ item, look, action }: { item?: SackItem; look?: SlotL
       body = (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 4 }}>
           {STAT_GRID.map((k) => {
-            const v = stats?.[k] ?? 0;
+            const v = stats?.[k] ?? 0, m = gearStatShown(g, k); // (the box's colour its roll; the number what it adds under New stats)
             const c = getBarColor(v);
             return (
               <span key={k} style={{ minWidth: 0, display: "flex", flexDirection: "column", alignItems: "center", padding: "1px 0",
                 background: v >= 30 ? `color-mix(in srgb, ${c} 18%, rgba(0,0,0,0.4))` : "rgba(0,0,0,0.35)", border: `2px solid ${v >= 30 ? c : "#3a3326"}` }}>
                 <span style={{ fontSize: 12, lineHeight: "14px", height: 14, color: MUTED, whiteSpace: "nowrap" }}><GearStatIcon stat={k} /> {label[k]}</span>
-                <b style={{ fontSize: 16, lineHeight: "18px", fontVariantNumeric: "tabular-nums", color: v >= 30 ? c : v ? "white" : MUTED }}>{v}</b>
+                <b style={{ fontSize: 16, lineHeight: "18px", fontVariantNumeric: "tabular-nums", color: v >= 30 ? c : v ? "white" : MUTED }}>{m.value}{m.value ? m.unit : ""}</b>
               </span>
             );
           })}

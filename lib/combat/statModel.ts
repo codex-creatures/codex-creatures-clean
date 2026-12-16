@@ -14,7 +14,7 @@ import { rollsOf } from "../creatures/levels";
 import { ascendBonus, ascendHp } from "../creatures/ascendStats";
 import type { Rarity } from "../items/budgets";
 import type { CreatureOrItemDrop } from "../types";
-import { LIVE_RULES, type CombatRules, type Fighter } from "./engine";
+import { combatRules, LIVE_RULES, type CombatRules, type Fighter } from "./engine";
 
 const M: CombatClass = "melee", R: CombatClass = "ranged", G: CombatClass = "magic";
 // Main and second style, drawn by who each creature is (round 2); the third is its weak style.
@@ -113,6 +113,8 @@ function unitsOf() {
   return units;
 }
 const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
+// (The model's stats are named as a creature's %s are, so a roll finds its stat by name.)
+const PROF_KEY: Record<keyof S8, keyof CreatureProficiency> = { atk: "atk", rng: "rng", mag: "mag", agil: "agil", mdef: "mdef", rdef: "rdef", magdef: "magdef", hp: "hp" };
 const rarityMult = (r: Rarity | undefined) => STAT_TUNING.rarity[r ?? "common"] ?? 1;
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
@@ -120,18 +122,20 @@ function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   return o;
 }
 
-// A creature's stats under the model: its species %s reshaped, its own rolls and ascension on top, at its level; the
+// A creature's stats under the model: its species %s reshaped, with ascension on top, at its level; its birth rolls a % of
+// its own stat (the user, 2026-12-17: "the birth rolls should still be some %'s"; a +12 roll is +12%, as on its card); the
 // weapon flat, the armour as a %.
 export function modelStats(drop: Pick<CreatureOrItemDrop, "proficiency" | "level" | "ascended">, t: CreatureTemplate, weapon?: CreatureOrItemDrop, armour: (CreatureOrItemDrop | undefined)[] = []): S8 {
   const steps = drop.ascended ?? 0, shaped = shapedProf(t.id), rolls = rollsOf(t, drop.proficiency), bonus = ascendBonus(t, steps);
   const p = {} as CreatureProficiency;
-  for (const k of Object.keys(shaped) as (keyof CreatureProficiency)[]) p[k] = shaped[k] + (rolls[k] ?? 0) + (bonus[k] ?? 0);
+  for (const k of Object.keys(shaped) as (keyof CreatureProficiency)[]) p[k] = shaped[k] + (bonus[k] ?? 0);
   const r = rawBase(t, p, steps), u = unitsOf(), g = curve(drop.level ?? 1), w = rollsIn([weapon]), a = rollsIn(armour);
   const flat = (k: keyof S8) => (k === "agil" ? WEAPON_FLAT.agil : k === "hp" ? WEAPON_FLAT.hp : k === "atk" || k === "rng" || k === "mag" ? WEAPON_FLAT.atk : 0);
   const pct = (k: keyof S8) => (k === "agil" ? ARMOUR_PCT.agil : k === "hp" ? ARMOUR_PCT.hp : k === "mdef" || k === "rdef" || k === "magdef" ? ARMOUR_PCT.def : 0) / 100;
   const unit = (k: keyof S8) => (k === "agil" ? u.agil : k === "hp" ? u.hp : k === "mdef" || k === "rdef" || k === "magdef" ? u.def : u.atk);
   const o = zero8();
-  for (const k of Object.keys(o) as (keyof S8)[]) o[k] = (r[k] * unit(k) * g + flat(k) * w[k]) * (1 + pct(k) * a[k]);
+  const rolled = (k: keyof S8) => 1 + (rolls[PROF_KEY[k]] ?? 0) / 100;
+  for (const k of Object.keys(o) as (keyof S8)[]) o[k] = (r[k] * unit(k) * g * rolled(k) + flat(k) * w[k]) * (1 + pct(k) * a[k]);
   o.hp *= STAT_TUNING.hpPace;
   return o;
 }
@@ -156,6 +160,15 @@ export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value
   }
   const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
   return { value: Math.round(roll * k), pct: true };
+}
+
+// What a piece shows for a stat wherever items are looked at (the user, 2026-12-17: armour still showed its rolls, not a
+// %): under the model, what it adds (a weapon "+14", an armour piece "+12%"); with today's rules, its roll as before.
+export function gearStatShown(item: CreatureOrItemDrop | undefined, rawKey: string): { value: number; unit: "" | "%" } {
+  if (!item) return { value: 0, unit: "" };
+  if (!combatRules().divideK) return { value: (item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0, unit: "" };
+  const s = itemModelStat(item, rawKey);
+  return { value: s.value, unit: s.pct ? "%" : "" };
 }
 
 // A foe or a boss under the model (lib/dungeon/run.ts enemyFighter, lib/creatures/bosses.ts bossTeam): their gear is plain

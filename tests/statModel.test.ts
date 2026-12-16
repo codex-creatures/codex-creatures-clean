@@ -12,7 +12,7 @@ import { makeEnemy, enemyFighter } from "@/lib/dungeon/run";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -154,5 +154,22 @@ describe("foes and bosses under New stats", () => {
     expect(boss2.name).toBe(boss.name);
     setCombatRules(LIVE_RULES);
     expect(enemyFighter(e).maxHp).toBe(today.maxHp);
+  });
+
+  it("a birth roll is a % of the creature's own stat (the user, 2026-12-17): a +10 roll is +10%", () => {
+    const t = ROSTER[0], plain = modelStats({ level: 30 }, t);
+    const rolled = modelStats({ level: 30, proficiency: { ...t.proficiency, atk: t.proficiency.atk + 10, hp: t.proficiency.hp - 5 } }, t);
+    expect(rolled.atk / plain.atk).toBeCloseTo(1.1, 6);
+    expect(rolled.hp / plain.hp).toBeCloseTo(0.95, 6);
+    expect(rolled.mdef).toBeCloseTo(plain.mdef, 6);
+  });
+
+  it("items show what they add under the model: a weapon in points, an armour piece as a %; their rolls with it off", () => {
+    const armour = { id: "a", itemCategory: "armor", rarity: "epic", stats: { mDef: 40, hp: 20 } } as never;
+    const weapon = { id: "w", itemCategory: "weapon", rarity: "epic", stats: { melee: 40 } } as never;
+    expect(gearStatShown(armour, "mDef")).toEqual({ value: 40, unit: "" });
+    setCombatRules(STAT_MODEL_RULES);
+    expect(gearStatShown(armour, "mDef")).toEqual({ value: itemModelStat(armour, "mDef").value, unit: "%" });
+    expect(gearStatShown(weapon, "melee")).toEqual({ value: itemModelStat(weapon, "melee").value, unit: "" });
   });
 });

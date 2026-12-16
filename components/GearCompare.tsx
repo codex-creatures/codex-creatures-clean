@@ -10,6 +10,7 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import Glyph from "./Glyph";
 import { STATS, type StatKey } from "./CreatureDetailModal";
+import { gearStatShown } from "@/lib/combat/statModel";
 
 const MUTED = "rgba(255,255,255,0.5)";
 const NUM: React.CSSProperties = { fontFamily: "system-ui, -apple-system, 'Segoe UI', sans-serif", fontWeight: 700, fontVariantNumeric: "tabular-nums" };
@@ -24,11 +25,13 @@ export function GearStatIcon({ stat: k }: { stat: string }) {
   const st = STATS.find((s) => s.key === GEAR_STAT_KEYS[k]);
   return st ? <Glyph icon={st.icon} art={st.art} title={st.label} size="1.1em" /> : null;
 }
-const stat = (it: CreatureOrItemDrop | undefined, k: string) => (it?.stats as Record<string, number> | undefined)?.[k] ?? 0;
+// (Under the New stats test, what the piece adds: a weapon's points, an armour piece's %.)
+const stat = (it: CreatureOrItemDrop | undefined, k: string) => gearStatShown(it, k).value;
+const unitOf = (it: CreatureOrItemDrop | undefined) => (it ? gearStatShown(it, "hp").unit : "");
 
 // "Atk 14 · Agi 6"
 export function GearStatLine({ item }: { item: CreatureOrItemDrop }) {
-  const parts = GEAR_STATS.filter(([k]) => stat(item, k)).map(([k, l]) => `${l} ${stat(item, k)}`);
+  const parts = GEAR_STATS.filter(([k]) => stat(item, k)).map(([k, l]) => `${l} ${stat(item, k)}${unitOf(item)}`);
   return <div style={{ fontSize: 12, color: "#c9b48a", marginTop: 3 }}>{parts.length ? parts.join(" · ") : "No stats"}</div>;
 }
 
@@ -82,13 +85,13 @@ export default function GearCompare({ item, slotName, creatures, onEquip, equipL
       <div style={{ marginTop: 10, display: "grid", gap: 3 }}>
         {rows.length === 0 && <div style={{ fontSize: 12, color: MUTED }}>Neither has any stats.</div>}
         {rows.map(([k, label]) => {
-          const a = stat(worn, k), b = stat(item, k), d = b - a;
+          const a = stat(worn, k), b = stat(item, k), d = b - a, u = unitOf(item);
           return (
             <div key={k} style={{ display: "grid", gridTemplateColumns: "56px 1fr 1fr 56px", alignItems: "center", fontSize: 13 }}>
               <span style={{ color: MUTED, whiteSpace: "nowrap" }}><GearStatIcon stat={k} /> {label}</span>
-              <span style={{ ...NUM, textAlign: "center" }}>{a}</span>
-              <span style={{ ...NUM, textAlign: "center" }}>{b}</span>
-              <span style={{ ...NUM, textAlign: "right", color: d > 0 ? "#7CFC9A" : d < 0 ? "#ff8a80" : MUTED }}>{d > 0 ? `+${d}` : d < 0 ? `${d}` : "="}</span>
+              <span style={{ ...NUM, textAlign: "center" }}>{a}{a ? u : ""}</span>
+              <span style={{ ...NUM, textAlign: "center" }}>{b}{b ? u : ""}</span>
+              <span style={{ ...NUM, textAlign: "right", color: d > 0 ? "#7CFC9A" : d < 0 ? "#ff8a80" : MUTED }}>{d > 0 ? `+${d}${u}` : d < 0 ? `${d}${u}` : "="}</span>
             </div>
           );
         })}

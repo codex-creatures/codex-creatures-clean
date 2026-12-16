@@ -505,3 +505,13 @@ lib/combat/battle.ts. Not simmed.
 - 📌 More effects: vampirism, curse/blind, fear (blocks swapping). More moves from encounters,
   drops or daily quests.
 - ❓ Making agility do more (e.g. a dodge chance): mentioned, needs the user's decision.
+
+### 🧪 The New stats test (Testing account only)
+
+A switch in Settings, shown to the account named Testing (lib/statModelSwitch.ts), plays the whole game under the
+locked-identity stat model (lib/combat/statModel.ts: defence divides damage, a hit's bonuses add, bosses a few levels higher).
+A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-17):
+- a creature's birth rolls are a % of its own stat (a +12 roll is +12%), as on its card;
+- every item view shows what a piece adds: a weapon in points, an armour piece as a % (`gearStatShown`);
+- every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
+Everyone else plays today's rules, untouched.

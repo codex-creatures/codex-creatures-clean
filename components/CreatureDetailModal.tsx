@@ -19,7 +19,7 @@ import { itemModelStat } from "@/lib/combat/statModel";
 import { canLearnFromCodex, CLASS_INFO, DAMAGE_TYPE_INFO, defaultMoveNames, findCreatureTemplate, MOVE_BY_NAME, MOVE_SLOTS, resolveMoves, type CombatClass, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { combatSummary } from "@/lib/combat/loadout";
 import { fighterFor, proficiencyOf } from "@/lib/creatures/instance";
-import { clampLevel, hpAt, proficiencyAt, xpToNext, MAX_LEVEL, scrollKind, SCROLL_KINDS } from "@/lib/creatures/levels";
+import { clampLevel, hpAt, proficiencyAt, rollsOf, xpToNext, MAX_LEVEL, scrollKind, SCROLL_KINDS } from "@/lib/creatures/levels";
 import ScrollChooser, { type ScrollChoice } from "./ScrollChooser";
 import { preferredStyles, ROLE_HINT } from "@/lib/creatures/creatureType";
 import { armorPieces, type EquipSlot, type Loadout } from "@/hooks/useGameState";
@@ -483,14 +483,14 @@ export default function CreatureDetailModal({
               {STATS.map((st) => {
                 const total = Math.round(now.s[st.key]);
                 // (The stat-model lab: what the creature brings and what its gear adds, in place of gear × %.)
-                const own = bare ? Math.round(bare.s[st.key]) : 0, baseV = unrolled ? Math.round(unrolled.s[st.key]) : 0, rolled = own - baseV;
+                const own = bare ? Math.round(bare.s[st.key]) : 0, baseV = unrolled ? Math.round(unrolled.s[st.key]) : 0, rolled = bare ? rollsOf(template, creature.proficiency)[st.key] ?? 0 : 0;
                 const byWeapon = armed ? Math.round(armed.s[st.key]) - own : 0;
                 const byArmour = armed && armed.s[st.key] > 0 ? Math.round((now.s[st.key] / armed.s[st.key] - 1) * 100) : 0;
                 const after = next ? Math.round(next.s[st.key]) : total;
                 const p = now.f.proficiency[st.key];
                 const diff = st.key === "hp" || !base || points || bare ? 0 : prof![st.key] - base[st.key];
                 // (Its HP % is on the whole: level and gear together.)
-                const gear = bare ? `${baseV} base${rolled ? ` ${rolled > 0 ? "+" : ""}${rolled} roll` : ""}${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
+                const gear = bare ? `${baseV} base${rolled ? ` ${rolled > 0 ? "+" : ""}${rolled}% roll` : ""}${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
                   : `${gearValue(now.f, st.key)} gear × +${p}%`;
                 return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} total={total} after={after} detail={gear} diff={diff} />;
               })}
@@ -502,14 +502,14 @@ export default function CreatureDetailModal({
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5, maxWidth: 420, margin: "0 auto" }}>
               {STATS.map((st) => {
-                const k = st.key, b = Math.round(unrolled.s[k]), r = Math.round(bare.s[k]) - b;
+                const k = st.key, b = Math.round(unrolled.s[k]), r = rollsOf(template, creature.proficiency)[k] ?? 0; // (its birth roll, a %)
                 return (
-                  <div key={k} title={`${st.label}: ${b} from its species at level ${level}${r ? `, ${r > 0 ? "+" : ""}${r} from the rolls it was born with` : ""}`}
+                  <div key={k} title={`${st.label}: ${b} from its species at level ${level}${r ? `, ${r > 0 ? "+" : ""}${r}% from the rolls it was born with` : ""}`}
                     style={{ textAlign: "center", padding: "6px 2px", minWidth: 0, background: "#12131a", border: "2px solid #2a2d38", borderTop: `3px solid ${st.color}` }}>
                     <div style={{ fontSize: 13 }}><Glyph icon={st.icon} art={st.art} /></div>
                     <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.label}</div>
                     <div style={{ ...NUM, fontSize: 18, color: st.color, whiteSpace: "nowrap" }}>{b}</div>
-                    <div style={{ fontSize: 11, color: r > 0 ? "#7CFC9A" : r < 0 ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r > 0 ? `+${r} roll` : r < 0 ? `${r} roll` : "standard"}</div>
+                    <div style={{ fontSize: 11, color: r > 0 ? "#7CFC9A" : r < 0 ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r > 0 ? `+${r}% roll` : r < 0 ? `${r}% roll` : "standard"}</div>
                   </div>
                 );
               })}

@@ -16,11 +16,12 @@ import { ARMOR_META, ARMOR_SLOT_INFO, SET_BONUS } from "@/lib/items/armor";
 import { computeSellGold } from "@/lib/items/economy/sell";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
 import { DAMAGE_TYPE_INFO } from "@/lib/creatures/creatureData";
-import { AFFINITY_BONUS, damageTypesOn } from "@/lib/combat/engine";
+import { AFFINITY_BONUS, combatRules, damageTypesOn } from "@/lib/combat/engine";
 import EnchantLine from "./EnchantLine";
 import { MaterialIcon } from "./PixelSprite";
 import { MATERIALS, SCHEMATICS, STORAGE_PLANS, STORAGE_TIER, countMaterial, type MaterialKey, type StoragePlan } from "@/lib/items/materials";
 import { BOX_CAPS, BOX_NAMES } from "@/lib/items/storage";
+import { gearStatShown } from "@/lib/combat/statModel";
 
 type Props = {
   item: CreatureOrItemDrop;
@@ -70,7 +71,8 @@ export function getBarColor(value: number): string {
   return "rgba(255,255,255,0.25)";                 // grey
 }
 
-function StatBar({ label, value, cap }: { label: string; value: number; cap: number }) {
+// shown: under the New stats test, what the piece adds ("+12%"), in place of its roll out of the cap (the bar stays its roll).
+function StatBar({ label, value, cap, shown }: { label: string; value: number; cap: number; shown?: string }) {
   const pct = cap > 0 ? Math.min(100, Math.round((value / cap) * 100)) : 0;
   const barColor = getBarColor(value);
 
@@ -79,8 +81,8 @@ function StatBar({ label, value, cap }: { label: string; value: number; cap: num
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 4, opacity: 0.9 }}>
         <span>{label}</span>
         <span style={{ fontVariantNumeric: "tabular-nums" }}>
-          <b style={{ color: value >= 70 ? barColor : "white" }}>{value}</b>
-          <span style={{ opacity: 0.45 }}> / {cap}</span>
+          <b style={{ color: value >= 70 ? barColor : "white" }}>{shown ?? value}</b>
+          {shown === undefined && <span style={{ opacity: 0.45 }}> / {cap}</span>}
         </span>
       </div>
       <div style={{ height: 8, background: "rgba(255,255,255,0.08)", borderRadius: 999, overflow: "hidden" }}>
@@ -195,7 +197,8 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
             {statDefs.map(({ label, key }) => {
               const value = (stats as any)[key] ?? 0;
               const cap   = getStatCapForDrop(item as any, key) ?? 0;
-              return <StatBar key={key} label={label} value={value} cap={cap} />;
+              const m = combatRules().divideK ? gearStatShown(item, key) : undefined;
+              return <StatBar key={key} label={label} value={value} cap={cap} shown={m ? `+${m.value}${m.unit}` : undefined} />;
             })}
           </div>
 

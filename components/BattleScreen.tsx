@@ -15,7 +15,7 @@ import { findCreatureTemplate, RACE_INFO, type CombatClass, type CreatureTemplat
 import { creatureTypeLabel } from "@/lib/creatures/creatureType";
 import { fighterFor } from "@/lib/creatures/instance";
 import { combatSummary } from "@/lib/combat/loadout";
-import { calcDamage, combatRules, DAMAGE_VARIANCE, PRECISE_IGNORE, type CombatItem, type Fighter } from "@/lib/combat/engine";
+import { calcDamage, combatRules, DAMAGE_VARIANCE, HIT_WHY, PRECISE_IGNORE, type CombatItem, type Fighter } from "@/lib/combat/engine";
 import { raceOfMove, raceVsAll } from "@/lib/combat/raceChart";
 import { CRIPPLE, isValidAction, revivable } from "@/lib/combat/battle";
 import { duelLevel } from "@/lib/pvp/formats";
@@ -431,6 +431,7 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
   bag?: BagItem[]; onUseItem?: (key: string, activeIndex: number) => void; showEstimates?: boolean; raceChart?: boolean;
   waiting?: boolean; clock?: number; onQuit?: () => void; dissolveIn?: boolean;
 }) {
+  admin = admin || HIT_WHY.on; // (the New stats test, in the game: components/GameScreen.tsx)
   const [targetPick, setTargetPick] = useState<number | null>(null);
   // What's opened over the stage (from the dock's tabs): the bag, a swap, the log, details, the race chart.
   const [open, setOpen] = useState<"bag" | "swap" | "bounce" | "log" | "details" | "races" | "status" | null>(null);
