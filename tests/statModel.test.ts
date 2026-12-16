@@ -46,7 +46,7 @@ describe("stat model", () => {
     expect(curve(1)).toBeCloseTo(0.1);
     expect(curve(50)).toBe(1);
   });
-  it("adds gear's true rolls, a point a point, weapon and armour alike (the user, 2026-12-17)", () => {
+  it("adds a weapon's true rolls, a point a point, and armour as a % of the creature's own stat (the user, 2026-12-17)", () => {
     const t = CREATURE_BY_ID.dire_wolf, bare = modelStats({ level: 50 }, t);
     const weapon = { id: "w", rarity: "epic", itemCategory: "weapon", stats: { melee: 100, agility: 20 } } as never;
     const armed = modelStats({ level: 50 }, t, weapon);
@@ -54,13 +54,13 @@ describe("stat model", () => {
     expect(armed.agil - bare.agil).toBeCloseTo(20, 6);
     const chest = { id: "c", rarity: "legendary", itemCategory: "armor", stats: { mDef: 100, hp: 30 } } as never;
     const armoured = modelStats({ level: 50 }, t, undefined, [undefined, chest]);
-    expect(armoured.mdef - bare.mdef).toBeCloseTo(100, 6);
-    expect(armoured.hp - bare.hp).toBeCloseTo(30, 6);
+    expect(armoured.mdef / bare.mdef).toBeCloseTo(1 + 0.44, 6);
+    expect(armoured.hp / bare.hp).toBeCloseTo(1 + 0.306 * 0.3, 6);
     expect(armoured.atk).toBeCloseTo(bare.atk);
   });
-  it("shows what an item adds: its true rolls", () => {
+  it("shows what an item adds: a weapon's true rolls, an armour piece's %", () => {
     expect(itemModelStat({ id: "w", rarity: "legendary", itemCategory: "weapon", stats: { melee: 100 } } as never, "melee")).toEqual({ value: 100, pct: false });
-    expect(itemModelStat({ id: "a", rarity: "legendary", itemCategory: "armor", stats: { mDef: 44 } } as never, "mDef")).toEqual({ value: 44, pct: false });
+    expect(itemModelStat({ id: "a", rarity: "legendary", itemCategory: "armor", stats: { mDef: 100 } } as never, "mDef")).toEqual({ value: 44, pct: true });
   });
   it("keeps a fighter's moves and races, and changes its stats", () => {
     const t = CREATURE_BY_ID.swamp_witch, f = buildFighter(t, { magic: 50 }, {}, undefined, undefined, undefined, undefined, 50);
@@ -163,12 +163,12 @@ describe("foes and bosses under New stats", () => {
     expect(rolled.mdef).toBeCloseTo(plain.mdef, 6);
   });
 
-  it("items show their true rolls under the model too (a weapon's HP: none)", () => {
+  it("items show what they add under the model: a weapon its true rolls (its HP none), an armour piece a %", () => {
     const armour = { id: "a", itemCategory: "armor", rarity: "epic", stats: { mDef: 40, hp: 20 } } as never;
     const weapon = { id: "w", itemCategory: "weapon", rarity: "epic", stats: { melee: 40 } } as never;
     expect(gearStatShown(armour, "mDef")).toEqual({ value: 40, unit: "" });
     setCombatRules(STAT_MODEL_RULES);
-    expect(gearStatShown(armour, "mDef")).toEqual({ value: 40, unit: "" });
+    expect(gearStatShown(armour, "mDef")).toEqual({ value: Math.round(40 * 0.44), unit: "%" });
     expect(gearStatShown(weapon, "melee")).toEqual({ value: itemModelStat(weapon, "melee").value, unit: "" });
   });
 
