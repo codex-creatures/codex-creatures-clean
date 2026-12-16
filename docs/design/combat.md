@@ -512,6 +512,8 @@ A switch in Settings, shown to the account named Testing (lib/statModelSwitch.ts
 locked-identity stat model (lib/combat/statModel.ts: defence divides damage, a hit's bonuses add, bosses a few levels higher).
 A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-17):
 - a creature's birth rolls are a % of its own stat (a +12 roll is +12%), as on its card;
-- every item view shows what a piece adds: a weapon in points, an armour piece as a % (`gearStatShown`);
+- gear adds its true rolls, a roll point a stat point, weapon and armour alike, and shows them (`gearStatShown`); a weapon's
+  HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
+- a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
 Everyone else plays today's rules, untouched.

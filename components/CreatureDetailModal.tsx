@@ -485,12 +485,12 @@ export default function CreatureDetailModal({
                 // (The stat-model lab: what the creature brings and what its gear adds, in place of gear × %.)
                 const own = bare ? Math.round(bare.s[st.key]) : 0, baseV = unrolled ? Math.round(unrolled.s[st.key]) : 0, rolled = bare ? rollsOf(template, creature.proficiency)[st.key] ?? 0 : 0;
                 const byWeapon = armed ? Math.round(armed.s[st.key]) - own : 0;
-                const byArmour = armed && armed.s[st.key] > 0 ? Math.round((now.s[st.key] / armed.s[st.key] - 1) * 100) : 0;
+                const byArmour = armed ? Math.round(now.s[st.key]) - Math.round(armed.s[st.key]) : 0;
                 const after = next ? Math.round(next.s[st.key]) : total;
                 const p = now.f.proficiency[st.key];
                 const diff = st.key === "hp" || !base || points || bare ? 0 : prof![st.key] - base[st.key];
                 // (Its HP % is on the whole: level and gear together.)
-                const gear = bare ? `${baseV} base${rolled ? ` ${rolled > 0 ? "+" : ""}${rolled}% roll` : ""}${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour}% armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
+                const gear = bare ? `${baseV} base${rolled ? ` ${rolled > 0 ? "+" : ""}${rolled}% roll` : ""}${byWeapon ? ` +${byWeapon} weapon` : ""}${byArmour ? ` +${byArmour} armour` : ""}` : st.key === "hp" ? `(${hpAt(template, level, creature.ascended ?? 0)} at Lv ${level} + ${now.f.weapon.hp + now.f.armor.hp} gear) × +${p}%`
                   : `${gearValue(now.f, st.key)} gear × +${p}%`;
                 return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} total={total} after={after} detail={gear} diff={diff} />;
               })}
@@ -886,8 +886,8 @@ export function StatRow({ icon, label, color, max, total, after, detail, diff, c
 // every armour piece), with the Stats list's icons and colours. Under each, how
 // it compares with what's worn in that slot now.
 function ItemStats({ item, worn, keys }: { item: CreatureOrItemDrop; worn?: CreatureOrItemDrop; keys: [string, StatKey][] }) {
-  // (The stat-model lab: what the piece adds there, a weapon's flat points or an armour piece's %, not its rolls.)
-  const model = !!combatRules().divideK, unit = model && item.itemCategory !== "weapon" ? "%" : "";
+  // (The New stats test: what the piece adds there, its true rolls, a weapon's HP none.)
+  const model = !!combatRules().divideK, unit = "";
   const val = (it: CreatureOrItemDrop | undefined, k: string) => (!it ? 0 : model ? itemModelStat(it, k).value : (it.stats as Record<string, number> | undefined)?.[k] ?? 0);
   const compare = worn && worn.id !== item.id;
   return (

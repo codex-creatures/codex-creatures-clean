@@ -76,16 +76,24 @@ const OFFS = { atk: 8, def: 10, agil: 10 }, HP_POW = 0.65;
 export const CREATURE_SHARE = 0.7;
 // Today's average Lv 50 creature in fitted Legendary gear (main attack, mean defence, agility, HP): the 100%.
 export const TODAY_LV50 = { atk: 119.3, def: 140.07, agil: 120.11, hp: 1078.8 };
-// Gear per roll point: the weapon flat, the armour a %; mean fitted Legendary gear is 30% of a Lv 50's stat.
-export const WEAPON_FLAT = { atk: 0.585, agil: 0.465, hp: 2.313 };
-export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
+// Gear adds its true rolls (the user, 2026-12-17: "keep the true rolls on items"): a roll point is a stat point, weapon and
+// armour alike, as in the game today (till then the weapon 0.585 a point to attack, the armour a %, to hold gear to 30%).
+// No HP from weapons (the user, 2026-12-17: "to encourage people to try build some damage on tanks": an all-HP weapon left a
+// Glob's strong moves worthless); a weapon's HP roll counts for nothing here, and a creature's own HP is higher instead
+// (HP_FROM_WEAPONS).
+// A creature's own attack, defence and agility ×2 alongside them (the user, 2026-12-17: "2x for all bar hp"), so the creature
+// keeps its weight against true rolls; HP as it was. (Damage is attack ÷ defence, so both ×2 leaves hits their size.)
+export const BASE_SCALE = { atk: 2, def: 2, agil: 2, hp: 1 };
+// What a Lv 50 creature's HP gained from a Legendary weapon on average (×1.135; shields ×1.15–1.20, Epic weapons ×1.08, Rare
+// ×1.05), now in its own HP, so fights at the model's Lv 50 Legendary pin keep their length.
+export const HP_FROM_WEAPONS = 1.135;
 // bossLevels: levels a boss gains under the model (shown on it): its own damage bonus adds rather than multiplies there, and its
 // low level shrinks it, so the model's bosses came out far softer than today's at their own level (the night sims, 2026-12-16).
 // A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
 // about today's odds: Cyclops (Lv 16) 13%, Hydra (Lv 34) 13%, Minotaur (Lv 48) 3%, Brood Mother (Lv 53: +24 gave 77%, +30 37%), against
 // today's 20 / 13 / 3 / 52%.
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 27 } as Record<string, number>, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 27 } as Record<string, number>, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
 export const DIVIDE_K = 3.764;
@@ -115,28 +123,28 @@ function unitsOf() {
 const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
 // (The model's stats are named as a creature's %s are, so a roll finds its stat by name.)
 const PROF_KEY: Record<keyof S8, keyof CreatureProficiency> = { atk: "atk", rng: "rng", mag: "mag", agil: "agil", mdef: "mdef", rdef: "rdef", magdef: "magdef", hp: "hp" };
-const rarityMult = (r: Rarity | undefined) => STAT_TUNING.rarity[r ?? "common"] ?? 1;
+// Gear's true rolls, stat by stat (a weapon's HP left out).
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
-  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k]) o[KEY8[k]] += (v ?? 0) * rarityMult(it.rarity as Rarity);
+  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k] && !(k === "hp" && it.itemCategory === "weapon")) o[KEY8[k]] += v ?? 0;
   return o;
 }
 
 // A creature's stats under the model: its species %s reshaped, with ascension on top, at its level; its birth rolls a % of
-// its own stat (the user, 2026-12-17: "the birth rolls should still be some %'s"; a +12 roll is +12%, as on its card); the
-// weapon flat, the armour as a %.
+// its own stat (the user, 2026-12-17: "the birth rolls should still be some %'s"; a +12 roll is +12%, as on its card); then
+// its gear's true rolls on top.
 export function modelStats(drop: Pick<CreatureOrItemDrop, "proficiency" | "level" | "ascended">, t: CreatureTemplate, weapon?: CreatureOrItemDrop, armour: (CreatureOrItemDrop | undefined)[] = []): S8 {
   const steps = drop.ascended ?? 0, shaped = shapedProf(t.id), rolls = rollsOf(t, drop.proficiency), bonus = ascendBonus(t, steps);
   const p = {} as CreatureProficiency;
   for (const k of Object.keys(shaped) as (keyof CreatureProficiency)[]) p[k] = shaped[k] + (bonus[k] ?? 0);
-  const r = rawBase(t, p, steps), u = unitsOf(), g = curve(drop.level ?? 1), w = rollsIn([weapon]), a = rollsIn(armour);
-  const flat = (k: keyof S8) => (k === "agil" ? WEAPON_FLAT.agil : k === "hp" ? WEAPON_FLAT.hp : k === "atk" || k === "rng" || k === "mag" ? WEAPON_FLAT.atk : 0);
-  const pct = (k: keyof S8) => (k === "agil" ? ARMOUR_PCT.agil : k === "hp" ? ARMOUR_PCT.hp : k === "mdef" || k === "rdef" || k === "magdef" ? ARMOUR_PCT.def : 0) / 100;
-  const unit = (k: keyof S8) => (k === "agil" ? u.agil : k === "hp" ? u.hp : k === "mdef" || k === "rdef" || k === "magdef" ? u.def : u.atk);
+  const r = rawBase(t, p, steps), u = unitsOf(), g = curve(drop.level ?? 1), gear = rollsIn([weapon, ...armour]);
+  const group = (k: keyof S8) => (k === "agil" ? "agil" : k === "hp" ? "hp" : k === "mdef" || k === "rdef" || k === "magdef" ? "def" : "atk");
   const o = zero8();
   const rolled = (k: keyof S8) => 1 + (rolls[PROF_KEY[k]] ?? 0) / 100;
-  for (const k of Object.keys(o) as (keyof S8)[]) o[k] = (r[k] * unit(k) * g * rolled(k) + flat(k) * w[k]) * (1 + pct(k) * a[k]);
-  o.hp *= STAT_TUNING.hpPace;
+  for (const k of Object.keys(o) as (keyof S8)[]) {
+    const own = r[k] * u[group(k)] * g * rolled(k) * BASE_SCALE[group(k)] * (k === "hp" ? STAT_TUNING.hpPace : 1);
+    o[k] = own + gear[k];
+  }
   return o;
 }
 // Today's fighter, rebuilt under the model: moves, races, set, enchantments and soul stone stay; the stats and HP change.
@@ -150,16 +158,11 @@ export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficie
   };
 }
 
-// What one item adds under the model, stat by stat, as the gear picker shows it: a weapon's flat points, an armour
-// piece's % of the creature's own stat. rawKey: the item's stat name (melee, ranged, magic, agility, hp, mDef, rDef, magDef).
+// What one item adds under the model, stat by stat, as the gear picker shows it: its true roll (a weapon's HP: nothing).
+// rawKey: the item's stat name (melee, ranged, magic, agility, hp, mDef, rDef, magDef).
 export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value: number; pct: boolean } {
-  const roll = ((item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0) * rarityMult(item.rarity as Rarity);
-  if (item.itemCategory === "weapon") {
-    const k = rawKey === "agility" ? WEAPON_FLAT.agil : rawKey === "hp" ? WEAPON_FLAT.hp : rawKey === "melee" || rawKey === "ranged" || rawKey === "magic" ? WEAPON_FLAT.atk : 0;
-    return { value: Math.round(roll * k), pct: false };
-  }
-  const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
-  return { value: Math.round(roll * k), pct: true };
+  const roll = (item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0;
+  return { value: item.itemCategory === "weapon" && rawKey === "hp" ? 0 : roll, pct: false };
 }
 
 // What a piece shows for a stat wherever items are looked at (the user, 2026-12-17: armour still showed its rolls, not a
