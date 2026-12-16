@@ -6,7 +6,7 @@
 import { CREATURE_BY_ID } from "./creatureData";
 import { buildFighter } from "../combat/loadout";
 import { combatRules, type Fighter } from "../combat/engine";
-import { foeToStatModel } from "../combat/statModel";
+import { foeToStatModel, STAT_TUNING } from "../combat/statModel";
 import { REF_LEVEL } from "./levels";
 import type { BossKind } from "../combat/bossAi";
 
@@ -100,7 +100,9 @@ export function bossTeam(kind: BossKind, level?: number, tougher = BOSS_TOUGHER[
   return BOSS_PARTS_OF[kind].map((p) => {
     const f0 = buildFighter(CREATURE_BY_ID[p.id], p.weapon, p.armor, undefined, undefined, undefined, undefined, level);
     // (🧪 New stats: the boss under the locked-identity model too, its gear read as Legendary. Its HP and damage as below.)
-    const f = combatRules().divideK ? foeToStatModel(f0, CREATURE_BY_ID[p.id], level ?? REF_LEVEL, undefined, { stats: p.weapon }, { stats: p.armor }) : f0;
+    const m = combatRules().divideK ? foeToStatModel(f0, CREATURE_BY_ID[p.id], level ?? REF_LEVEL, undefined, { stats: p.weapon }, { stats: p.armor }) : f0;
+    const a = STAT_TUNING.bossAtk;
+    const f = m === f0 ? m : { ...m, hp: Math.round(m.maxHp * STAT_TUNING.bossHp), maxHp: Math.round(m.maxHp * STAT_TUNING.bossHp), weapon: { ...m.weapon, atk: m.weapon.atk * a, rng: m.weapon.rng * a, mag: m.weapon.mag * a } };
     const hpMul = p.minion ? 1 : tougher.hp, hp = Math.round(f.maxHp * hpMul);
     // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse; each hit × its damage)
     const skills = CREATURE_BY_ID[p.id].skills.map((s) => (tougher.damage === 1 || s.damage <= 0 ? s : { ...s, mult: (s.mult ?? 1) * tougher.damage }));

@@ -23,7 +23,9 @@ export type StatLadders = { buff: number[]; debuff: number[] };
 // defence × divideK, armour counting in full (lib/combat/statModel.ts).
 // additive (with divideK only; the user, 2026-12-16): a hit's bonuses add instead of multiplying (a weakness ×2 and an empower
 // ×1.75 make ×2.75, not ×3.5), while its penalties (a resisted hit, a weaken) still multiply, so walled hits stay as they are.
-export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number; additive?: boolean };
+// levelScale (with divideK): a hit × this for its target (the model's: its level curve, gentler), since attack ÷ defence is
+// the same at every level while HP grows with it; without it, low-level fights end in a hit or two (the night sims, 2026-12-16).
+export type CombatRules = { triangle: boolean; races: MoveRaceMode | null; damageTypes?: boolean; powerModel?: "add" | "multiply"; ladders?: StatLadders; divideK?: number; additive?: boolean; levelScale?: (target: Fighter) => number };
 // Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
 // 60% → 40% → 20%; every stat change goes when the creature swaps out.
 export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
@@ -277,7 +279,7 @@ export function calcDamage(
   const additive = !!(rules.divideK && rules.additive);
   const atkUp = additive ? (1 + Math.max(0, attacker.boost?.[moveType] ?? 0)) * (moveType === "melee" && skill.effect?.kind !== "agilstrike" ? 1 + cullOf(attacker) : 1) : 1;
   const afterArmor = rules.divideK
-    ? (skill.damage * Math.max(1, effectiveAtk / atkUp) * roll * rules.divideK) / Math.max(1, defenseApplied / ARMOR_DEFENCE_WEIGHT)
+    ? (skill.damage * Math.max(1, effectiveAtk / atkUp) * roll * rules.divideK * (rules.levelScale?.(defender) ?? 1)) / Math.max(1, defenseApplied / ARMOR_DEFENCE_WEIGHT)
     : raw > 0 ? (raw * raw) / (raw + defenseApplied) : 0;
   const arcane = Math.min(ARCANE_CAP * (defender.hpMult ?? 1), defender.maxHp * dmgType.maxHp * (skill.damage / ARCANE_REF_POWER));
 

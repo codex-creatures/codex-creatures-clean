@@ -12,7 +12,7 @@ import { CREATURE_BY_ID, CREATURE_TEMPLATES, type CombatClass, type CreatureProf
 import { SPECIES_RACES } from "../creatures/racesV2";
 import { rollsOf } from "../creatures/levels";
 import { ascendBonus, ascendHp } from "../creatures/ascendStats";
-import { RARITY_BUDGETS, type Rarity } from "../items/budgets";
+import type { Rarity } from "../items/budgets";
 import type { CreatureOrItemDrop } from "../types";
 import { LIVE_RULES, type CombatRules, type Fighter } from "./engine";
 
@@ -78,13 +78,20 @@ export const TODAY_LV50 = { atk: 119.3, def: 140.07, agil: 120.11, hp: 1078.8 };
 // Gear per roll point: the weapon flat, the armour a %; mean fitted Legendary gear is 30% of a Lv 50's stat.
 export const WEAPON_FLAT = { atk: 0.585, agil: 0.465, hp: 2.313 };
 export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
-// Lower rarities give less: an item's rolls × (its budget ÷ Legendary's)^GEAR_EXP. 0.5 aims at today's gaps (the user,
-// 2026-12-15: "happy with where it is today"); round 2 ran 0.75 (Legendary v Epic 82 against today's 74). Untested at 0.5.
-// (One object, so the sims can tune it: STAT_TUNING.)
-export const STAT_TUNING = { gearExp: 0.5, hpPace: 1.278 };
+// bossHp, bossAtk: a boss's HP and attack under the model (on top of its own toughness): its own damage bonus adds rather
+// than multiplies there, and its low level shrinks it, so the model's bosses came out far softer than today's. HP ×3 and attack
+// ×1.5 gave a test party about today's odds (the night sims, 2026-12-16: Cyclops 7%, Hydra 7%, Minotaur 22%, Brood Mother 53%
+// against today's 20 / 13 / 3 / 52%).
+// levelPow: see LEVEL_SCALE_POW.
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossHp: 3, bossAtk: 1.5, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
-export const DIVIDE_K = 3.837;
-export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K, additive: true };
+// (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
+export const DIVIDE_K = 3.764;
+// A hit × its target's level curve to this power: HP follows the curve in full, so fights at Lv 15 would end in two or three
+// hits; at 0.8 a Lv 15 fight takes about today's hits (4.2 against 4.4), a Lv 50 one is unchanged. (Pinned on the night
+// sims, 2026-12-16: 0.35 left Lv 15 at 3.4, 0.55 at 3.7.)
+export const LEVEL_SCALE_POW = 0.8; // (the default of STAT_TUNING.levelPow; 0.55 left Lv 15 at 3.7 hits a knockout, 0.8 gives 4.2)
+export const STAT_MODEL_RULES: CombatRules = { ...LIVE_RULES, divideK: DIVIDE_K, additive: true, levelScale: (f) => Math.pow(curve(f.level ?? 50), STAT_TUNING.levelPow) };
 
 type S8 = { atk: number; rng: number; mag: number; agil: number; mdef: number; rdef: number; magdef: number; hp: number };
 const zero8 = (): S8 => ({ atk: 0, rng: 0, mag: 0, agil: 0, mdef: 0, rdef: 0, magdef: 0, hp: 0 });
@@ -104,7 +111,7 @@ function unitsOf() {
   return units;
 }
 const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
-const rarityMult = (r: Rarity | undefined) => Math.pow(RARITY_BUDGETS[r ?? "common"] / RARITY_BUDGETS.legendary, STAT_TUNING.gearExp);
+const rarityMult = (r: Rarity | undefined) => STAT_TUNING.rarity[r ?? "common"] ?? 1;
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
   for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k]) o[KEY8[k]] += (v ?? 0) * rarityMult(it.rarity as Rarity);
