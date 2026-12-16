@@ -103,7 +103,8 @@ export function bossTeam(kind: BossKind, level?: number, tougher = BOSS_TOUGHER[
     const f0 = buildFighter(CREATURE_BY_ID[p.id], p.weapon, p.armor, undefined, undefined, undefined, undefined, lvl);
     // (Past Lv 50 too: buildFighter stops at 50, so its level is put back for the screen and the level scale.)
     const f = model ? { ...foeToStatModel(f0, CREATURE_BY_ID[p.id], lvl ?? REF_LEVEL, undefined, { stats: p.weapon }, { stats: p.armor }), level: lvl } : f0;
-    const hpMul = p.minion ? 1 : tougher.hp, hp = Math.round(f.maxHp * hpMul);
+    // (and under the model its own HP × STAT_TUNING.bossHp, if any: not its brood's)
+    const hpMul = p.minion ? 1 : tougher.hp * (model ? STAT_TUNING.bossHp[kind] ?? 1 : 1), hp = Math.round(f.maxHp * hpMul);
     // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse; each hit × its damage)
     const skills = CREATURE_BY_ID[p.id].skills.map((s) => (tougher.damage === 1 || s.damage <= 0 ? s : { ...s, mult: (s.mult ?? 1) * tougher.damage }));
     return { ...f, name: p.name, stance: p.stance ?? "neutral", ...(p.weakTo ? { weakTo: p.weakTo } : {}), skills,

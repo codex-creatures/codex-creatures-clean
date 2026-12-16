@@ -98,8 +98,10 @@ export const HP_FROM_WEAPONS = 1.135;
 // about today's odds (20 / 13 / 3 / 52%). Re-pinned 2026-12-17 after the day's changes (true rolls, no rarity factor, the creature
 // ×2) left them soft (60 / 45 / 10 / 60% at the old levels): a sweep of 20 fights a step gave Cyclops +13 (Lv 19), Hydra +22
 // (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%.
+// bossHp: a boss's own HP × this under the model, on top of its level (the user, 2026-12-17, the Brood Mother ×1.5: "she needs
+// more HP, it takes a few turns for healing brood to come out to help her sustain"; her damage left as it is).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 13, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 13, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5 } as Record<string, number>, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
 export const DIVIDE_K = 3.764;

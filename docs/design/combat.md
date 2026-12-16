@@ -517,5 +517,7 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
+- the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 19, Hydra Lv 38, Minotaur Lv 50, Brood Mother Lv 54, re-pinned
+  2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her);
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
 Everyone else plays today's rules, untouched.
