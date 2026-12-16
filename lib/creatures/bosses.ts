@@ -99,9 +99,10 @@ export function broodGrown(team: Fighter[], kind: BossKind, share: number): Figh
 export function bossTeam(kind: BossKind, level?: number, tougher = BOSS_TOUGHER[kind]): Fighter[] {
   return BOSS_PARTS_OF[kind].map((p) => {
     // (🧪 New stats: the boss under the locked-identity model too, its gear read as Legendary, a few levels up: STAT_TUNING.bossLevels.)
-    const model = !!combatRules().divideK, lvl = model ? Math.min(50, (level ?? REF_LEVEL) + (STAT_TUNING.bossLevels[kind] ?? 0)) : level;
+    const model = !!combatRules().divideK, lvl = model ? (level ?? REF_LEVEL) + (STAT_TUNING.bossLevels[kind] ?? 0) : level;
     const f0 = buildFighter(CREATURE_BY_ID[p.id], p.weapon, p.armor, undefined, undefined, undefined, undefined, lvl);
-    const f = model ? foeToStatModel(f0, CREATURE_BY_ID[p.id], lvl ?? REF_LEVEL, undefined, { stats: p.weapon }, { stats: p.armor }) : f0;
+    // (Past Lv 50 too: buildFighter stops at 50, so its level is put back for the screen and the level scale.)
+    const f = model ? { ...foeToStatModel(f0, CREATURE_BY_ID[p.id], lvl ?? REF_LEVEL, undefined, { stats: p.weapon }, { stats: p.armor }), level: lvl } : f0;
     const hpMul = p.minion ? 1 : tougher.hp, hp = Math.round(f.maxHp * hpMul);
     // (every move its species has, past the 4 slots: the Cyclops's and the Minotaur's 5, with Cleanse; each hit × its damage)
     const skills = CREATURE_BY_ID[p.id].skills.map((s) => (tougher.damage === 1 || s.damage <= 0 ? s : { ...s, mult: (s.mult ?? 1) * tougher.damage }));

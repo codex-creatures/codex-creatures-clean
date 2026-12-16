@@ -64,6 +64,10 @@ Start here to find the one file a task needs. Read that file's relevant section,
   is in [archive/2026-11-09/world-spec.md](archive/2026-11-09/world-spec.md); its current results
   are in the "as built" sections of `world/placement.md` and `world/persistence.md`.
 - **By heading:** `grep -n "^#" docs/design/<file>.md` lists a file's sections.
+- **Legacy run names** (the user, 2026-12-16): each run is named after the boss at its end: the Encampment, the Cyclops,
+  the Hydra, the Minotaur and the Brood Mother (`DUNGEONS` in lib/dungeon/run.ts). Older docs, code comments and history
+  still say "the Labyrinth" for the Cyclops run, "the Deep Labyrinth" for the Hydra run and "the Abyss" for the Brood
+  Mother run. Read those as legacy names; new writing uses the boss's.
 
 ## Status tags
 

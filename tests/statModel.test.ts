@@ -150,6 +150,7 @@ describe("foes and bosses under New stats", () => {
     expect(boss2.maxHp).not.toBe(boss.maxHp);
     expect(boss2.level).toBe(20 + STAT_TUNING.bossLevels.cyclops); // a few levels up under the model, shown on it
     expect(boss.level).toBe(20);
+    expect(bossTeam("broodmother", 26)[0].level).toBe(26 + STAT_TUNING.bossLevels.broodmother); // no cap at 50
     expect(boss2.name).toBe(boss.name);
     setCombatRules(LIVE_RULES);
     expect(enemyFighter(e).maxHp).toBe(today.maxHp);

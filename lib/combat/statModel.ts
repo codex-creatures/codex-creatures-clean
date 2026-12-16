@@ -69,7 +69,8 @@ export function shapedProf(id: string): CreatureProficiency {
 
 // ── Numbers (the sim's, round 2) ──────────────────────────────────────
 // The level curve: share of a creature's Lv 50 base at a level.
-export const curve = (level: number) => 0.1 + 0.9 * Math.pow((Math.max(1, Math.min(50, level)) - 1) / 49, 1.3);
+// (No cap: a boss can be past Lv 50 under the model, the user 2026-12-16 "There is no cap for bosses"; creatures stop at 50.)
+export const curve = (level: number) => 0.1 + 0.9 * Math.pow((Math.max(1, level) - 1) / 49, 1.3);
 // %s to stat units at Lv 50: attack c·(% + 8), defence c·(% + 10), agility c·(% + 10), HP c·(base HP × (1 + HP%))^0.65.
 const OFFS = { atk: 8, def: 10, agil: 10 }, HP_POW = 0.65;
 export const CREATURE_SHARE = 0.7;
@@ -81,10 +82,10 @@ export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
 // bossLevels: levels a boss gains under the model (shown on it): its own damage bonus adds rather than multiplies there, and its
 // low level shrinks it, so the model's bosses came out far softer than today's at their own level (the night sims, 2026-12-16).
 // A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
-// about today's odds: Cyclops (Lv 16) 13%, Hydra (Lv 34) 13%, Minotaur (Lv 48) 3%, Brood Mother (Lv 50, the cap) 77%, against
+// about today's odds: Cyclops (Lv 16) 13%, Hydra (Lv 34) 13%, Minotaur (Lv 48) 3%, Brood Mother (Lv 53: +24 gave 77%, +30 37%), against
 // today's 20 / 13 / 3 / 52%.
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 24 } as Record<string, number>, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 27 } as Record<string, number>, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
 export const DIVIDE_K = 3.764;
