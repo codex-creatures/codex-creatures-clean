@@ -14,7 +14,7 @@ import { CLASS_INFO, CREATURE_BY_ID, isRetiredMove, LEARNABLE_MOVES, MOVE_BY_NAM
 import { creatureOrCard } from "./creatures/summon";
 import { CORE_MOVE_NAMES, CORE_SLOTS, coreFor } from "./creatures/raceKitsV2";
 import type { BarcodeOutcome } from "./barcodeRegistry";
-import { SCROLL_XP, GREATER_SCROLL_XP } from "./creatures/levels";
+import { SCROLLS, type ScrollKind } from "./creatures/levels";
 import { materialBundle } from "./items/materials";
 import { seeded, SOUL_STONES, SOUL_STONE_REPLACE_COST, type SoulStoneKey } from "./creatures/soulStones";
 
@@ -139,13 +139,14 @@ export function potionDrop(barcode = "", kind: keyof typeof STORED_POTIONS = "le
   };
 }
 
-// An XP scroll: read it on a creature (or Klutz) for SCROLL_XP (a Greater one: GREATER_SCROLL_XP), then it's gone.
-export function scrollDrop(barcode = "", kind: "xp" | "greater" = "xp"): Drop {
-  const greater = kind === "greater";
+// An XP scroll of a kind (SCROLLS in lib/creatures/levels.ts): read it on a creature (or Klutz) for its XP, then it's gone.
+export const scrollDesc = (kind: ScrollKind) => `Read it to give one creature, or Klutz, ${SCROLLS[kind].xp} XP.`;
+// Of a scan's Uncommon consumables, this share is a Tattered XP Scroll (the rest an Uncommon codex: the user, 2026-12-16).
+export const SCAN_TATTERED_SHARE = 0.35;
+export function scrollDrop(barcode = "", kind: ScrollKind = "xp"): Drop {
   return {
-    id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: greater ? "epic" : "rare", roll: 0,
-    name: greater ? "Greater XP Scroll" : "Tattered XP Scroll", scroll: kind,
-    desc: `Read it to give one creature, or Klutz, ${greater ? GREATER_SCROLL_XP : SCROLL_XP} XP.`, createdAt: now(),
+    id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: SCROLLS[kind].rarity, roll: 0,
+    name: SCROLLS[kind].name, scroll: kind, desc: scrollDesc(kind), createdAt: now(),
   };
 }
 
@@ -178,7 +179,7 @@ export function dropFromOutcome(result: BarcodeOutcome, barcode = ""): Drop | nu
   if (itemCategory === "consumable") {
     if (rarity === "common") return Math.random() < BASIC_CODEX_SHARE ? codexDrop(randomBasicMove(), barcode) : potionDrop(barcode);
     if (rarity === "rare") return Math.random() < STRONG_CODEX_SHARE ? codexDrop(randomStrongMove(), barcode) : potionDrop(barcode, "potion");
-    return codexDrop(randomUncommonMove(), barcode);
+    return Math.random() < SCAN_TATTERED_SHARE ? scrollDrop(barcode, "tattered") : codexDrop(randomUncommonMove(), barcode);
   }
   if (itemCategory === "weapon") return itemKey ? weaponDrop(itemKey, rarity, barcode) : null;
   if (itemCategory === "armor") return armorKey ? armorDrop(armorKey, rarity, barcode, undefined, armorSlot) : null;

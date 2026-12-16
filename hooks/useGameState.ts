@@ -12,7 +12,7 @@ import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMo
 import { summonFromCards } from "@/lib/creatures/summon";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, type Ware } from "@/lib/dungeon/run";
-import { codexDrop, potionDrop, retiredCodexMove } from "@/lib/drops";
+import { codexDrop, potionDrop, retiredCodexMove, scrollDesc } from "@/lib/drops";
 import type { Rarity } from "@/lib/items/budgets";
 import { collectKlutz, klutzGainXp, klutzProficiency, recallKlutz, respecKlutz, giveKlutzStone, spendPoints, RESPEC_COST, sendKlutz as sendKlutzOut, sendBlock, klutzStatus, drinkPotion, destCost, spendSkill, canPickTrait, pickTrait, selectiveOpen, cageFilterOpen, chestUpgradePrice, repairShack, NEW_KLUTZ, SHACK_REPAIR, packSize, PACK_TRAIT, PACK_MAX, type KlutzState, type KlutzDest, type SkillKey, type TraitKey, type BossClears, type SendBlock } from "@/lib/klutz";
 import { NEW_QUEST, klutzHelping, skipTutorial, type QuestState } from "@/lib/quest";
@@ -24,7 +24,7 @@ import { clearChallenge } from "@/lib/challenge";
 import { clearCampaign, countCampaign, loadCampaign } from "@/lib/campaign";
 import { fighterFor, pruneMoves, retireLearned, retireMoves, upgradeMoveSet, upgradePcts, upgradeStyle, wipeReusedNames } from "@/lib/creatures/instance";
 import { cleanNick } from "@/lib/creatures/nickname";
-import { addXp, addPlayerXp, clampLevel, scrollXp, type Progress } from "@/lib/creatures/levels";
+import { addXp, addPlayerXp, clampLevel, scrollXp, scrollKind, SCROLLS, type Progress } from "@/lib/creatures/levels";
 import { rarityAfter, stepsOf } from "@/lib/creatures/ascendStats";
 import { ascend, ritualProblem } from "@/lib/creatures/ascend";
 import { collectorCreatures, creaturePrice, tradeUpCard } from "@/lib/collector";
@@ -150,6 +150,11 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
   // codex, so the rename is read once (RENAMED_ONCE), in move slots, learned lists, codexes and discoveries.
   const renameOnce = parsed.moveSet === MOVE_SET ? (n: string) => n : (n: string) => RENAMED_ONCE[n] ?? n;
   const renamedList = (names?: string[]) => (names ? [...new Set(names.map(renameOnce))] : names);
+  // A scroll named by its kind (the 400 XP one was "Tattered XP Scroll" till 2026-12-16: now an Experience Scroll).
+  for (const d of inventory) if (d.dropType === "item" && (d as CreatureOrItemDrop).scroll) {
+    const sc = d as CreatureOrItemDrop, k = scrollKind(sc);
+    Object.assign(sc, { scroll: k, name: SCROLLS[k].name, rarity: SCROLLS[k].rarity, desc: scrollDesc(k) });
+  }
   for (const d of [...inventory, ...caged, ...caches]) {
     if (!isCreatureDrop(d) && !isCardDrop(d)) continue;
     const c = d as CreatureOrItemDrop & { ability?: unknown };

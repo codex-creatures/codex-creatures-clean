@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   rollWares, waresFor, priceUp, wareDrop, minibossExtras, bagUpgradePrice,
-  BACKPACK, BAG_MAX, BAG_UPGRADE_PRICES, MERCHANT_SLOTS, type Ware,
+  BACKPACK, BAG_MAX, BAG_UPGRADE_PRICES, MERCHANT_SLOTS, MERCHANT_SCROLL_CHANCES, type Ware,
 } from "../lib/dungeon/run";
 import { TOOLS } from "../lib/items/materials";
 import { BOX_CAP, BOX_CAPS, boxCap, buildBox, fullBoxes, forFullBox, fitInBoxes, storageFromOld } from "../lib/items/storage";
@@ -22,7 +22,7 @@ describe("the merchant's rare wares", () => {
     expect(share(n, has("bag_up"))).toBeCloseTo(0.2, 1);
     for (const l of Object.values(LADDERS)) expect(share(n, has(l[0]))).toBeCloseTo(0.2, 1); // (a schematic a ladder, as its first plan)
     expect(share(n, has("revival"))).toBeCloseTo(0.25, 1);
-    expect(share(n, has("scroll"))).toBeCloseTo(0.2, 1);
+    expect(share(n, has("scroll_xp"))).toBeCloseTo(MERCHANT_SCROLL_CHANCES.xp, 1); // (the others on the extra row: tests/codexLevelScroll.test.ts)
   });
 
   it("the backpack while you're on the bindle, never an upgrade then", () => {

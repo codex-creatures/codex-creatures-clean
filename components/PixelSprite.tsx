@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { fineGrid, outlined, runs, type Sprite } from "@/lib/sprites/pixels";
 import { artFor, isShining, shining } from "@/lib/sprites/art";
 import { enchantOf } from "@/lib/items/enchantments";
-import { WEAPON_SPRITES, ARMOR_SPRITES, HELMET_SPRITES, LEGS_SPRITES, POTION_SPRITES, MATERIAL_SPRITES, TOOL_SPRITES, STONE_SPRITES, TRINKET_SPRITES, CODEX_SPRITE, SCROLL_SPRITE, SCHEMATIC_SPRITE } from "@/lib/sprites/items";
+import { WEAPON_SPRITES, ARMOR_SPRITES, HELMET_SPRITES, LEGS_SPRITES, POTION_SPRITES, MATERIAL_SPRITES, TOOL_SPRITES, STONE_SPRITES, TRINKET_SPRITES, CODEX_SPRITE, SCROLL_SPRITE, TATTERED_SCROLL_SPRITE, SCHEMATIC_SPRITE } from "@/lib/sprites/items";
 import { MATERIALS, type MaterialKey } from "@/lib/items/materials";
 import { CREATURE_SPRITES, EGG } from "@/lib/sprites/creatures";
 import type { CreatureOrItemDrop } from "@/lib/types";
@@ -85,7 +85,7 @@ function plainItemSprite(item: CreatureOrItemDrop): Sprite | undefined {
   if (item.stone) return STONE_SPRITES[item.stone];
   if (item.trinket) return TRINKET_SPRITES[item.trinket]; // (a vending machine's: lib/dungeon/vend.ts)
   if (item.codexMove) return CODEX_SPRITE;
-  if (item.scroll) return SCROLL_SPRITE;
+  if (item.scroll) return item.scroll === "tattered" ? TATTERED_SCROLL_SPRITE : SCROLL_SPRITE;
   if (item.schematic) return SCHEMATIC_SPRITE;
   if (item.itemKey) return WEAPON_SPRITES[item.itemKey];
   if (item.armorKey) {

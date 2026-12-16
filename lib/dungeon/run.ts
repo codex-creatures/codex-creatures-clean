@@ -38,7 +38,7 @@ import { rollGear, RARITIES } from "../items/gear";
 import type { BossKind } from "../combat/bossAi";
 import { rollMap, routeLength, waysOn, type DungeonMap, type MapSpec } from "./map";
 import { newWitchGame, type WitchGame } from "./witch";
-import { BOSS_XP, REF_LEVEL } from "../creatures/levels";
+import { BOSS_XP, REF_LEVEL, SCROLLS, scrollKind, type ScrollKind } from "../creatures/levels";
 import { readSave, writeSaveField } from "../save";
 import { ITEM_KEYS } from "../items/ceilings";
 import { ARMOR_KEYS, ARMOR_SLOTS, ARMOR_V2 } from "../items/armor";
@@ -513,14 +513,14 @@ export function bossChest(dungeon: DungeonId, rng: Rng = Math.random): SackItem[
 export const CORNER_FIND = 0.5;
 export const CORNER_MATERIAL = 0.5;          // …of the finds, a material bundle (else a consumable)
 export const CORNER_UNCOMMON = 0.25;         // …a bundle Uncommon this often
-export const CORNER_CONSUMABLES: [string, number][] = [["lesser", 40], ["potion", 15], ["flare", 30], ["clairvoyance", 15]];
+export const CORNER_CONSUMABLES: [string, number][] = [["lesser", 40], ["potion", 15], ["flare", 30], ["clairvoyance", 15], ["tattered", 15]]; // (the Tattered XP Scroll since 2026-12-16)
 export function cornerCrateFind(rng: Rng = Math.random): SackItem[] {
   if (rng() >= CORNER_FIND) return [];
   if (rng() < CORNER_MATERIAL) return [{ gear: materialBundle(rng() < CORNER_UNCOMMON ? "uncommon" : "common", rng) }];
   const total = CORNER_CONSUMABLES.reduce((n, [, w]) => n + w, 0);
   let x = rng() * total, k = CORNER_CONSUMABLES[0][0];
   for (const [key, w] of CORNER_CONSUMABLES) { if (x < w) { k = key; break; } x -= w; }
-  return [k === "lesser" || k === "potion" ? { potion: k as PotionKey } : { gear: toolDrop(k as ToolKey) }];
+  return [k === "lesser" || k === "potion" ? { potion: k as PotionKey } : k === "tattered" ? { gear: scrollDrop("", "tattered") } : { gear: toolDrop(k as ToolKey) }];
 }
 
 // backpack: the rugged backpack (in the Cyclops' chest, the first time you beat it).
@@ -604,9 +604,13 @@ export const ENEMY_DROP_CHANCE = 0.2;  // any enemy: one of its items (at random
 export const CHEST_DROPS = 3;
 export const CHEST_CODEX_CHANCE = 0.1; // a chest holds a codex (instead of one of its drops)
 export const LIBRARIAN_OFFERS = 3;
-export const MERCHANT_SCROLL_CHANCE = 0.2; // a wandering merchant also has an XP scroll
-export const SCROLL_PRICE = 200;
-export const GREATER_SCROLL_PRICE = 1000; // (none for sale: a merchant buys one at half; only quests pay them)
+// A wandering merchant's XP scrolls, each kind on this share of carts (the user, 2026-12-16: he sells all of them; the 400 XP one
+// was on 0.2 of carts before).
+export const MERCHANT_SCROLL_CHANCES: Record<ScrollKind, number> = { tattered: 0.5, xp: 0.3, greater: 0.1 };
+// …and, since the same day, a codex (Common or Uncommon) on this share, and a second offer of one of his materials on this share.
+export const MERCHANT_CODEX_CHANCE = 0.3;
+export const MERCHANT_SECOND_MATERIAL = 0.35;
+export const SCROLL_PRICE = SCROLLS.xp.price; // (the Experience Scroll's; each kind's price: SCROLLS)
 export const MINIBOSS_SCROLL_CHANCE = 0.25; // a beaten mini boss's chest holds an XP scroll
 export const BOSS_SCROLL_CHANCE = 0.5;      // …and a boss's
 // A mini boss's chest: potions instead of the heal it used to give, now and
@@ -753,10 +757,11 @@ const STORE_RARITY: [Rarity, number][] = [["common", 50], ["uncommon", 30], ["ra
 //    it (always), or once you have, a backpack upgrade (BAG_UPGRADE_CHANCE);
 //    a schematic for each of the Den's ladders (STORAGE_PLAN_CHANCE each: the
 //    one you need next, at its PLAN_PRICES, lib/items/plans.ts: waresFor); a Revival Elixir (REVIVAL_CHANCE); an XP scroll
-//    (MERCHANT_SCROLL_CHANCE) and a clairvoyance scroll (MERCHANT_CLAIRVOYANCE);
-// then materials fill what's left (one stack of each kind).
+//    (MERCHANT_SCROLL_CHANCES, each kind), a codex (MERCHANT_CODEX_CHANCE) and a clairvoyance scroll (MERCHANT_CLAIRVOYANCE);
+// then materials fill what's left (one stack of each kind, and sometimes a second of one: MERCHANT_SECOND_MATERIAL).
 // (Gear on the cart, the plan's step 3, isn't in yet.)
-export const MERCHANT_SLOTS = 10;
+export const MERCHANT_SLOTS = 15; // (three rows of five: 10, two rows, till 2026-12-16, the user: "an extra row of potential items")
+export const MERCHANT_FIRST_ROWS = 10; // the first two rows, rolled as they always were
 export const MERCHANT_CLAIRVOYANCE = 0.4;
 // Backpack upgrades: one more slot each, from the backpack's 5 up to
 // BAG_MAX, at BAG_UPGRADE_PRICES (the first is for a 6th slot).
@@ -791,11 +796,12 @@ export const MERCHANT_MATERIALS: { material: MaterialKey; qty: number; price: nu
 ];
 // bagUp: a backpack upgrade (its price is set by your bag's size when you see it).
 export type Ware = { key: string; price: number } & (
-  | { potion: PotionKey } | { scroll: true } | { tool: ToolKey } | { material: MaterialKey; qty: number } | { backpack: true }
+  | { potion: PotionKey } | { scroll: ScrollKind | true } | { codex: string } | { tool: ToolKey } | { material: MaterialKey; qty: number } | { backpack: true }
   | { bagUp: true } | { schematic: SchematicKey });
 // backpack: you're still on the bindle (the backpack's on the cart; once
 // you've got it, an upgrade may be instead).
-export function rollWares(rng: Rng = Math.random, backpack = false): Ware[] {
+// extra: the dice for the third row (Math.random in the game; a test's own to pin it).
+export function rollWares(rng: Rng = Math.random, backpack = false, extra: Rng = Math.random): Ware[] {
   const wares: Ware[] = [
     ...(backpack ? [{ key: "backpack", backpack: true as const, price: BACKPACK_PRICE }] : []), // (first, on the bindle)
     { key: "potion", potion: "potion", price: POTIONS.potion.price },
@@ -808,13 +814,26 @@ export function rollWares(rng: Rng = Math.random, backpack = false): Ware[] {
     if (rng() < STORAGE_PLAN_CHANCE) wares.push({ key: LADDERS[l][0], schematic: LADDERS[l][0], price: PLAN_PRICES[LADDERS[l][0]] ?? 0 });
   if (rng() < REVIVAL_CHANCE) wares.push({ key: "revival", tool: "revival", price: TOOLS.revival.price });
   if (rng() < KLUTZ_PACK_CHANCE) wares.push({ key: "klutz_pack", tool: "klutz_pack", price: KLUTZ_PACK_PRICES[0] });
-  if (rng() < MERCHANT_SCROLL_CHANCE) wares.push({ key: "scroll", scroll: true, price: SCROLL_PRICE });
+  // (The Experience Scroll keeps the one roll the XP scroll always had, so a run's world rolls exactly as before.)
+  if (rng() < MERCHANT_SCROLL_CHANCES.xp) wares.push({ key: "scroll_xp", scroll: "xp", price: SCROLLS.xp.price });
   if (rng() < MERCHANT_CLAIRVOYANCE) wares.push({ key: "clairvoyance", tool: "clairvoyance", price: TOOLS.clairvoyance.price });
   const mats = MERCHANT_MATERIALS.filter((m) => m.chance === undefined || rng() < m.chance);
   // (The schematics don't count: one you don't want isn't offered, so takes no space. waresFor cuts the cart to
   // MERCHANT_SLOTS once they're gone, a wanted one pushing the last material off.)
-  while (wares.filter((w) => !("schematic" in w)).length < MERCHANT_SLOTS && mats.length > 0) {
+  const offered: (typeof MERCHANT_MATERIALS)[number][] = [];
+  const goods = () => wares.filter((w) => !("schematic" in w)).length;
+  while (goods() < MERCHANT_FIRST_ROWS && mats.length > 0) {
     const m = mats.splice(Math.floor(rng() * mats.length), 1)[0];
+    wares.push({ key: m.material, material: m.material, qty: m.qty, price: m.price });
+    offered.push(m);
+  }
+  // The third row (the user, 2026-12-16): the other scrolls, a codex, a second lot of one of his materials, then the materials
+  // left. Rolled with extra (not the run's own dice): a cart is rolled as its run's world is made, and that has to roll as before.
+  for (const k of ["tattered", "greater"] as const) if (extra() < MERCHANT_SCROLL_CHANCES[k]) wares.push({ key: `scroll_${k}`, scroll: k, price: SCROLLS[k].price });
+  if (extra() < MERCHANT_CODEX_CHANCE) { const mv = randomCodexOfRarity(extra() < 0.5 ? "common" : "uncommon", extra); wares.push({ key: `codex_${mv}`, codex: mv, price: codexPrice(mv) }); }
+  if (offered.length && extra() < MERCHANT_SECOND_MATERIAL) { const m = offered[Math.floor(extra() * offered.length)]; wares.push({ key: `${m.material}_2`, material: m.material, qty: m.qty, price: m.price }); }
+  while (goods() < MERCHANT_SLOTS && mats.length > 0) {
+    const m = mats.splice(Math.floor(extra() * mats.length), 1)[0];
     wares.push({ key: m.material, material: m.material, qty: m.qty, price: m.price });
   }
   return wares;
@@ -847,7 +866,7 @@ export function waresFor(wares: Ware[], meta: { bagSize?: number }, wanted: read
 // a potion goes in the bag as itself; the backpack and an upgrade make your
 // bag bigger).
 export function wareDrop(w: Ware): Drop | undefined {
-  return "scroll" in w ? scrollDrop() : "tool" in w ? toolDrop(w.tool) : "material" in w ? materialDrop(w.material, w.qty)
+  return "scroll" in w ? scrollDrop("", w.scroll === true ? "xp" : w.scroll) : "codex" in w ? codexDrop(w.codex) : "tool" in w ? toolDrop(w.tool) : "material" in w ? materialDrop(w.material, w.qty)
     : "schematic" in w ? schematicDrop(w.schematic) : undefined;
 }
 // The things picked off the cart, priced up: their total, the bag slots they
@@ -861,7 +880,7 @@ export function priceUp(wares: Ware[], picked: string[], gold: number, bagFree: 
   return { chosen, total, slots, short };
 }
 export const wareName = (w: Ware) => ("backpack" in w ? "Rugged backpack" : "bagUp" in w ? "Backpack upgrade" : "potion" in w ? POTIONS[w.potion].name
-  : "scroll" in w ? "Tattered XP Scroll" : "tool" in w ? TOOLS[w.tool].name : "schematic" in w ? SCHEMATICS[w.schematic].name
+  : "scroll" in w ? SCROLLS[w.scroll === true ? "xp" : w.scroll].name : "codex" in w ? `Codex: ${w.codex}` : "tool" in w ? TOOLS[w.tool].name : "schematic" in w ? SCHEMATICS[w.schematic].name
   : MATERIALS[w.material].name + " ×" + w.qty);
 
 // Selling to the merchant, to make room in your bag. Weapons and armour go
@@ -885,7 +904,7 @@ export function merchantOffer(entry: BagEntry, item: Drop | undefined, gearValue
     const m = MERCHANT_MATERIALS.find((x) => x.material === item.material);
     return m ? half((m.price / m.qty) * (item.qty ?? 1)) : 0;
   }
-  if (item.scroll) return half(item.scroll === "greater" ? GREATER_SCROLL_PRICE : SCROLL_PRICE);
+  if (item.scroll) return half(SCROLLS[scrollKind(item)].price);
   if (item.tool) return half(TOOLS[item.tool].price);
   if (item.codexMove) return codexSellPrice(item.codexMove);
   return 0;

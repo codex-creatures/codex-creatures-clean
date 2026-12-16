@@ -12,7 +12,7 @@ import UpArrow from "./UpArrow";
 import { ICON, lookOf } from "./ContainerLoot";
 import { POTIONS, BACKPACK, BINDLE, MERCHANT_SLOTS, priceUp, wareName, wareDrop, type SackItem, type Ware } from "@/lib/dungeon/run";
 import { TOOLS, MATERIALS, SCHEMATICS } from "@/lib/items/materials";
-import { SCROLL_XP } from "@/lib/creatures/levels";
+import { SCROLLS } from "@/lib/creatures/levels";
 
 const MUTED = "rgba(255,255,255,0.55)";
 const GOLD = "#f1d9a0";
@@ -25,7 +25,8 @@ const detailOf = (w: Ware) => ("backpack" in w ? `Room for ${BACKPACK} things in
   : "bagUp" in w ? "One more slot in your backpack, from now on."
   : "schematic" in w ? `${SCHEMATICS[w.schematic].desc} Build it at home, at the place it's for.`
   : "potion" in w ? `Restores ${POTIONS[w.potion].heal} HP to one creature. In a fight it uses your turn.`
-  : "scroll" in w ? `${SCROLL_XP} XP for one creature, or Klutz.`
+  : "scroll" in w ? `${SCROLLS[w.scroll === true ? "xp" : w.scroll].xp} XP for one creature, or Klutz.`
+  : "codex" in w ? `Teaches ${w.codex} to a creature that can learn it.`
   : "tool" in w ? TOOLS[w.tool].desc : `${MATERIALS[w.material].desc} Takes a slot (it stacks); it's yours once you're home.`);
 
 export default function MerchantCart({ wares, bought = [], gold, bagUsed, bagSlots, stacks, onBuy }: {

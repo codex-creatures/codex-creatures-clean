@@ -265,17 +265,26 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   when a win ends the run at the top (classic): the haul screen shows it, as before.
 - ✅ **Explorer level** (you, `save.player`) gets every fight's full XP and gates scan rarity
   (section 2).
-- ✅ **Tattered XP Scroll:** a flat 400 XP (`SCROLL_XP`, about Lv 1 → 5). Read from the creature
-  window; works on Klutz. Or from the Inventory (the user, 2026-11-20): tap the scroll, 📜 Read, and pick
-  who reads it, Klutz first (once he's helping), then your creatures (components/ScrollTargetPicker.tsx).
-  - 🧪 Drop rates: mini-boss chests 25%, boss chests 50%, 20% of merchants at 200 gold. The 25% and
-    50% are Claude's numbers.
-- ✅ **Greater XP Scroll** (Epic; the user, 2026-12-16): 2,000 XP (`GREATER_SCROLL_XP`, about two levels for a creature in its
-  twenties). No shop sells it; a merchant buys one back for 500. Five later campaign quests pay it in place of Tattered ones:
-  10 spars and 15,000 gold (Brood Mother chapter, 3 Tattered → 1 Greater), Klutz Lv 15 (3 → 1), 50,000 gold and Klutz Lv 20
-  (Legend chapter, 5 → 2).
+- ✅ **XP scrolls**, three kinds (the user, 2026-12-16; `SCROLLS` in lib/creatures/levels.ts, the item's `scroll` field, missing =
+  the Experience Scroll):
+  | Kind | Rarity | XP | Merchant sells at | Picture |
+  |---|---|---|---|---|
+  | Tattered XP Scroll | Uncommon | 150 | 80 | items/xp_scroll_tattered.png (today's scroll, torn) |
+  | Experience Scroll | Rare | 400 (`SCROLL_XP`, about Lv 1 → 5) | 200 | items/xp_scroll.png |
+  | Greater XP Scroll | Epic | 1,000 | 600 | items/xp_scroll.png (for now) |
+  The 400 XP scroll was called the Tattered XP Scroll until 2026-12-16; old saves' scrolls are renamed by kind on load. Read
+  from the creature window: one 📜 XP Scroll button opens a chooser of the kinds you hold (components/ScrollChooser.tsx); works
+  on Klutz. Or from the Inventory (the user, 2026-11-20): tap the scroll, 📜 Read, and pick who reads it, Klutz first (once
+  he's helping), then your creatures (components/ScrollTargetPicker.tsx). Several small scrolls are worth more than one big
+  one of the same XP (more reads, finer aim), so the Greater ones are paid on top, never in place of the others.
+  - 🧪 Where they come from: Experience Scrolls in mini-boss chests 25%, boss chests 50% (Claude's numbers); a scan's Uncommon
+    consumable is a Tattered scroll 35% of the time (`SCAN_TATTERED_SHARE`, else an Uncommon codex); corner crates hold a
+    Tattered scroll at weight 15 (`CORNER_CONSUMABLES`); every merchant may stock each kind ([labyrinth.md](labyrinth.md)).
+  - Five later campaign quests pay Greater scrolls on top of Experience Scrolls: 10 spars and 15,000 gold (3 + 1 Greater),
+    Klutz Lv 15 (3 + 1), 50,000 gold and Klutz Lv 20 (5 + 2).
 - ✅ **Codex level lock** (the user, 2026-12-16, `lib/creatures/codexLevel.ts`): a creature learns a Rare codex from Lv 10,
   an Epic from Lv 20, a Legendary from Lv 30 (Common and Uncommon at any level; Klutz by his level). Moves it already
-  knows stay. The codex window shows a locked codex dimmed with its level; the bookcase says "Needs Lv 20".
+  knows stay. The codex window shows a locked codex dimmed with its level, and tapping Read on it says "It needs to be Lv 20
+  first to learn …"; the bookcase says "Needs Lv 20", and tapping that creature says the same.
 - ✅ Enemy levels come in bands by depth (`DUNGEONS[d].levels`). Cyclops Lv 6, Hydra Lv 16, Warden Lv 25 (the Abyss).
 - ❓ Cards still show level-15 %s; Pit fights give no XP.

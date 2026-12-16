@@ -88,7 +88,8 @@ export default function CodexShelf({ inventory, size, teach, onSell }: { invento
   const picked = codexes.find((c) => c.id === pickedId);
   const move = picked?.codexMove;
 
-  const pick = (id: string | null) => { setPickedId(id); setTeaching(false); setForgetting(null); setTaught(null); setDiscarding(false); };
+  const [tooYoung, setTooYoung] = useState<string | null>(null);
+  const pick = (id: string | null) => { setPickedId(id); setTeaching(false); setForgetting(null); setTaught(null); setDiscarding(false); setTooYoung(null); };
   const slotsOf = (x: CreatureOrItemDrop) => codexSlots(x, teach?.movesOf(x.id));
   const why = (x: CreatureOrItemDrop) => codexBlock(x, move, slotsOf(x));
   const learn = (x: CreatureOrItemDrop, moves: string[]) => {
@@ -161,14 +162,18 @@ export default function CodexShelf({ inventory, size, teach, onSell }: { invento
                 <ForgetMove key={forgetter.id} creature={forgetter} move={move!} slots={slotsOf(forgetter)} onLearn={(next) => learn(forgetter, next)} onBack={() => setForgetting(null)} />
               ) : (
                 <>
-                  <div className="pixel-font" style={{ fontSize: 14, color: GOLD, marginBottom: 8 }}>Teach it to:</div>
+                  <div className="pixel-font" style={{ fontSize: 14, color: GOLD, marginBottom: 4 }}>Teach it to:</div>
+                  {/* Tapping one that's too young says so (its line always kept, so nothing moves). */}
+                  <div style={{ fontSize: 12, color: "#ff8a80", minHeight: 18, marginBottom: 4, visibility: tooYoung ? "visible" : "hidden" }}>{tooYoung ?? "-"}</div>
                   {creatures.length === 0 && <p style={{ fontSize: 13, color: MUTED }}>You haven&apos;t got any creatures yet.</p>}
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(76px, 1fr))", gap: 6 }}>
                     {creatures.map((x) => {
                       const no = why(x);
                       const rc = RARITY_COLORS[x.rarity];
+                      // (Too young for it: tapping says what level it needs, the user 2026-12-16.)
+                      const young = !!no && codexTooLow(x.level, move ?? "") && no.startsWith("Needs Lv");
                       return (
-                        <button key={x.id} disabled={!!no} onClick={() => choose(x)} title={no ? `${x.name}: ${no}` : `Teach ${x.name}`}
+                        <button key={x.id} disabled={!!no && !young} onClick={() => (young ? setTooYoung(`${x.name} needs to be Lv ${codexLevelOf(move!)} first to learn ${move}.`) : choose(x))} title={no ? `${x.name}: ${no}` : `Teach ${x.name}`}
                           style={{ minHeight: 92, padding: 4, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end", cursor: no ? "default" : "pointer",
                             background: `radial-gradient(circle, ${rarityGlow(x.rarity)}, #101117 75%)`, border: `2px solid ${rc.border}`, color: "white",
                             opacity: no ? 0.4 : 1, filter: no ? "grayscale(1)" : undefined }}>

@@ -102,7 +102,8 @@ describe("the merchant and loot", () => {
       expect(new Set(w.map((x) => x.key)).size).toBe(w.length);
       const others = w.filter((x) => !("material" in x)).length;
       const essence = w.some((x) => "material" in x && x.material === "essence") ? 1 : 0; // (on 1 cart in 3)
-      expect(w.length - others).toBe(Math.min(4 + essence, MERCHANT_SLOTS - others)); // materials fill what's left
+      const second = w.some((x) => "material" in x && x.key.endsWith("_2")) ? 1 : 0; // (a second lot of one, sometimes)
+      expect(w.length - others).toBe(Math.min(4 + essence + second, MERCHANT_SLOTS - others)); // materials fill what's left
       expect(w.map((x) => x.key)).toEqual(expect.arrayContaining(["potion", "lesser", "flare"]));
       if (w.some((x) => x.key === "clairvoyance")) clair++;
     }

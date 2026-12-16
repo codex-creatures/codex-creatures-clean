@@ -29,7 +29,7 @@ describe("reading a scroll from the Inventory", () => {
     root = createRoot(host);
     await act(async () => { root.render(<Page />); });
     await tap(button("Consumables"));
-    await tap(host.querySelector("button[title='Tattered XP Scroll']") ?? undefined);
+    await tap(host.querySelector("button[title='Experience Scroll']") ?? undefined);
     await tap(button("📜 Read"));
     const names = [...host.querySelectorAll("[data-readers] button")].map((b) => b.getAttribute("title"));
     expect(names).toEqual(["Klutz", "Moss Wolf"]);

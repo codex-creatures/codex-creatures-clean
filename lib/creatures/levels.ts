@@ -175,9 +175,18 @@ export function xpToReach(level: number): number {
 // about what takes a creature from level 1 to 5, so it's big early on and
 // fades as a creature climbs. Found in mini boss and boss chests; sometimes sold by
 // a wandering merchant (lib/dungeon/run.ts).
-export const SCROLL_XP = 400; // about xpToReach(5)
-// A Greater XP Scroll (Epic: the user, 2026-12-16, "a more powerful experience scroll in the epic materials tier"): about two
-// levels for a creature in its twenties. Some of the campaign's later quests pay it (lib/campaign.ts).
-export const GREATER_SCROLL_XP = 2000;
-// What a scroll gives when it's read.
-export const scrollXp = (d: { scroll?: string }) => (d.scroll === "greater" ? GREATER_SCROLL_XP : SCROLL_XP);
+// The scrolls by kind (the user, 2026-12-16): a Tattered XP Scroll (Uncommon, the small one), an Experience Scroll (Rare: the
+// 400 XP one, called Tattered till then) and a Greater XP Scroll (Epic). A save's scroll is named by its kind when it loads.
+export type ScrollKind = "tattered" | "xp" | "greater";
+export const SCROLLS: Record<ScrollKind, { name: string; xp: number; rarity: Rarity; price: number }> = {
+  tattered: { name: "Tattered XP Scroll", xp: 150, rarity: "uncommon", price: 80 },
+  xp: { name: "Experience Scroll", xp: 400, rarity: "rare", price: 200 }, // (about xpToReach(5))
+  greater: { name: "Greater XP Scroll", xp: 1000, rarity: "epic", price: 600 },
+};
+export const SCROLL_KINDS: ScrollKind[] = ["tattered", "xp", "greater"];
+export const SCROLL_XP = SCROLLS.xp.xp;
+export const GREATER_SCROLL_XP = SCROLLS.greater.xp;
+export const TATTERED_SCROLL_XP = SCROLLS.tattered.xp;
+// A scroll's kind (an old one, or a missing kind: the 400 XP one), and what it gives when it's read.
+export const scrollKind = (d: { scroll?: string }): ScrollKind => (d.scroll === "tattered" || d.scroll === "greater" ? d.scroll : "xp");
+export const scrollXp = (d: { scroll?: string }) => SCROLLS[scrollKind(d)].xp;

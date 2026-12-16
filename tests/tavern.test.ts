@@ -287,7 +287,7 @@ describe("the tavern questline: visitors on the clock (decision 47)", () => {
     for (const m of MERCHANT_MATERIALS) expect(TAVERN_MATERIAL_PRICES[m.material]).toBeGreaterThan(m.price);
     const labyrinth = makeRoom("merchant", () => 0.99, Infinity, 1, false).wares!; // no rare wares: materials fill the cart
     const tavern = tavernWares(labyrinth)!;
-    expect(tavern.filter((w) => "material" in w).length).toBe(MERCHANT_MATERIALS.filter((m) => !m.chance).length); // (0.99: no essence stones)
+    expect(tavern.filter((w) => "material" in w && !w.key.endsWith("_2")).length).toBe(MERCHANT_MATERIALS.filter((m) => !m.chance).length); // (0.99: no essence stones; a second lot on the extra row aside)
     for (const w of tavern) {
       const before = labyrinth.find((x) => x.key === w.key)!;
       expect(w.price).toBe("material" in w ? TAVERN_MATERIAL_PRICES[w.material] : before.price);

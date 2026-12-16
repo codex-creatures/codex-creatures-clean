@@ -41,7 +41,7 @@ describe("world version 17", () => {
 });
 
 describe("a corner crate's find", () => {
-  it("is empty about CORNER_FIND of the time; otherwise one material bundle or one consumable", () => {
+  it("is empty about CORNER_FIND of the time; otherwise one material bundle or one consumable (a Tattered XP Scroll among them since 2026-12-16)", () => {
     let seed = 1;
     const rng = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     const finds = Array.from({ length: 2000 }, () => cornerCrateFind(rng));
@@ -50,7 +50,7 @@ describe("a corner crate's find", () => {
     const bad: SackItem[][] = [];
     for (const f of finds.filter((x) => x.length)) {
       const it = f[0];
-      const ok = f.length === 1 && ("potion" in it || ("gear" in it && it.gear.dropType === "item" && (!!it.gear.material || !!it.gear.tool)));
+      const ok = f.length === 1 && ("potion" in it || ("gear" in it && it.gear.dropType === "item" && (!!it.gear.material || !!it.gear.tool || it.gear.scroll === "tattered")));
       if (!ok) bad.push(f);
     }
     expect(bad).toEqual([]);

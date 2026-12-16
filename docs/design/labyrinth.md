@@ -186,10 +186,14 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     scrolls and tools at half his price (`MERCHANT_BUYBACK`); codexes at half the librarian's. Klutz's club can't be sold.
     Claude's defaults, added 2026-10-19.
 - **The bigger merchant** (the user, 2026-10-23; the Labyrinth's and the tavern's alike; the user
-  wants him to keep growing). ✅ Built: the 10-slot cart (`MERCHANT_SLOTS`, always 10 spaces shown):
+  wants him to keep growing). ✅ Built: the cart (`MERCHANT_SLOTS` = 15, always 15 spaces shown; 10 until 2026-12-16):
   always a Healing Potion, Lesser Potion and Torch; rare wares rolled one by one (backpack or, once
-  owned, a backpack upgrade 20%; a schematic for each of the Den's ladders 20%, as the next one you need ([items.md](items.md): the Den's ladders); Revival Elixir 25%; XP
-  scroll 20%; clairvoyance scroll 40%); materials fill the rest.
+  owned, a backpack upgrade 20%; a schematic for each of the Den's ladders 20%, as the next one you need ([items.md](items.md): the Den's ladders); Revival Elixir 25%;
+  Experience Scroll 30%; clairvoyance scroll 40%); materials fill the first 10 spaces (`MERCHANT_FIRST_ROWS`).
+  🧪 **The extra row** (the user, 2026-12-16: "making his visit more exciting"): then a Tattered XP Scroll 50%, a Greater XP
+  Scroll 10%, a Common or Uncommon codex 30% (`MERCHANT_SCROLL_CHANCES`, `MERCHANT_CODEX_CHANCE`), and 35% of the time a second lot
+  of one of his materials (`MERCHANT_SECOND_MATERIAL`). The extra row rolls on its own dice, so the walked world's layouts
+  are unchanged.
   🧪 **Tavern material prices** (the user, 2026-11-02: at the Labyrinth's prices you'd buy the lot
   every time; 500 for an essence stone is the benchmark): planks ×5 150, nails ×5 100, metal bars
   ×2 300, stone 300, essence stone 1,000 (`TAVERN_MATERIAL_PRICES`, lib/tavern.ts; Labyrinth 40 / 30 / 90 / 150 / 500;

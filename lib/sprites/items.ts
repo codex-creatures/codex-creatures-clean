@@ -48,6 +48,8 @@ export const STONE_SPRITES: Partial<Record<SoulStoneKey, Sprite>> = {
   inner_fire: icon("stones/inner_fire"), absorbent_skin: icon("stones/absorbent_skin"), reckless: icon("stones/reckless"), energized: icon("stones/energized"), spiked_plating: icon("stones/spiked_plating"),
 };
 export const SCROLL_SPRITE = icon("xp_scroll");
+// The Tattered XP Scroll: today's scroll, torn (the user, 2026-12-16).
+export const TATTERED_SCROLL_SPRITE = icon("xp_scroll_tattered");
 export const SCHEMATIC_SPRITE = icon("schematic");
 // …and the rarity their glow shows in an inventory: gold and the backpack are
 // treasure (legendary); a full potion rare, a lesser one common.

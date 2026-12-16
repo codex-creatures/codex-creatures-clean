@@ -4,7 +4,7 @@ import { buildFighter } from "../lib/combat/loadout";
 import { CREATURE_BY_ID as LIVE_BY_ID, CREATURE_TEMPLATES, isRetiredMove, PRE_V2_SPECIES, RACE_MOVES, LEARNABLE_MOVES, MOVE_BY_NAME, movesAvailableTo, resolveMoves, canLearnFromCodex } from "../lib/creatures/creatureData";
 // Battle mechanics tests use the older species, with the moves they were written with.
 const CREATURE_BY_ID = { ...LIVE_BY_ID, ...PRE_V2_SPECIES };
-import { codexDrop, dropFromOutcome, RACE_CODEX_MOVES } from "../lib/drops";
+import { codexDrop, dropFromOutcome, RACE_CODEX_MOVES, SCAN_TATTERED_SHARE } from "../lib/drops";
 import { retireLearned, retireMoves, upgradeMoveSet } from "../lib/creatures/instance";
 import { makeCreatureDrop } from "../lib/creatures/summon";
 import { KLUTZ, renamedMove } from "../lib/creatures/creatureData";
@@ -71,7 +71,7 @@ describe("what a creature can use and learn", () => {
     expect([...lengths].sort()).toEqual([3, 4, 5]);
   });
 
-  it("consumables: Common a Lesser Potion or a Common codex, Uncommon an Uncommon codex, Rare a Healing Potion or a Rare codex", () => {
+  it("consumables: Common a Lesser Potion or a Common codex, Uncommon a Tattered XP Scroll or an Uncommon codex, Rare a Healing Potion or a Rare codex", () => {
     const random = vi.spyOn(Math, "random");
     random.mockReturnValue(0.99); // past the codex share: the potion
     const potion = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "common" });
@@ -79,6 +79,8 @@ describe("what a creature can use and learn", () => {
     random.mockReturnValue(0);    // under it: a codex
     const basic = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "common" });
     const strong = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "rare" });
+    const tattered = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "uncommon" });
+    random.mockReturnValueOnce(SCAN_TATTERED_SHARE); // past the Tattered scroll's share: an Uncommon codex (the pick itself at 0)
     // (Pinned too: an Uncommon codex can also be a special one, past the learnable moves.)
     const codex = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "uncommon" });
     random.mockRestore();
@@ -90,6 +92,7 @@ describe("what a creature can use and learn", () => {
     expect(basic && "codexMove" in basic && !!basic.codexMove).toBe(true);
     expect(basic && "rarity" in basic && basic.rarity).toBe("common");
     expect(codex && "codexMove" in codex && LEARNABLE_MOVES.some((m) => m.name === codex.codexMove)).toBe(true);
+    expect(tattered && "scroll" in tattered && tattered.scroll).toBe("tattered");
   });
 
   it("scans never give a codex of a retired move", () => {

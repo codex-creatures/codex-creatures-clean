@@ -460,7 +460,7 @@ function QuestProgress({ id, goal, prog }: { id: string; goal: number; prog: num
 // ready: its quest is done and it's yours to claim: the picture jiggles (the user, 2026-11-17).
 const SHORT_RARITY: Record<string, string> = { common: "Com", uncommon: "Unc", rare: "Rare", epic: "Epic", legendary: "Leg" };
 function rewardLook(r: CampaignReward) {
-  const art = "gold" in r ? "/sprites/items/gold.png" : "scrolls" in r || "greaterScrolls" in r ? "/sprites/items/xp_scroll.png" : "goldKey" in r ? "/sprites/items/tools/gold_key.png"
+  const art = "gold" in r ? "/sprites/items/gold.png" : "scrolls" in r ? "/sprites/items/xp_scroll.png" : "goldKey" in r ? "/sprites/items/tools/gold_key.png"
     : "enchanted" in r ? (r.enchanted === "weapon" ? "/sprites/items/void_scythe.png" : "/sprites/items/armor/chest_dragonscale_tunic.png")
     : "weapon" in r ? "/sprites/items/void_scythe.png"
     : "essence" in r ? "/sprites/items/materials/essence.png"
@@ -471,8 +471,8 @@ function rewardLook(r: CampaignReward) {
   const inside = "crate" in r && r.crate === "materials" ? "/sprites/items/materials/planks.png" : "crate" in r && r.crate === "supplies" ? "/sprites/items/potion.png" : null;
   // The Gear Barrel: its weapons (the 3D barrel's own) stick up out of it (the user, 2026-11-20: a barrel of gear).
   const back = "crate" in r && r.crate === "gear" ? "/sprites/props/barrel3d/items.png" : null;
-  const tint = "gold" in r || "goldKey" in r ? "#FFCC4D" : "scrolls" in r ? "#4EA1FF" : "greaterScrolls" in r ? RARITY_COLORS.epic.text : "enchanted" in r ? RARITY_COLORS[r.rarity].text : "weapon" in r ? RARITY_COLORS[r.weapon].text : "essence" in r ? RARITY_COLORS.epic.text : "material" in r ? RARITY_COLORS[MATERIALS[r.material].rarity].text : "crate" in r ? RARITY_COLORS[r.hi].text : "#c9a46a";
-  const label = "gold" in r ? r.gold.toLocaleString() : "scrolls" in r ? `×${r.scrolls}` : "greaterScrolls" in r ? `×${r.greaterScrolls}` : "crate" in r && r.crate !== "supplies" ? (r.lo === r.hi ? SHORT_RARITY[r.lo] : `${SHORT_RARITY[r.lo]}–${SHORT_RARITY[r.hi]}`)
+  const tint = "gold" in r || "goldKey" in r ? "#FFCC4D" : "scrolls" in r ? (r.greaterScrolls ? RARITY_COLORS.epic.text : "#4EA1FF") : "enchanted" in r ? RARITY_COLORS[r.rarity].text : "weapon" in r ? RARITY_COLORS[r.weapon].text : "essence" in r ? RARITY_COLORS.epic.text : "material" in r ? RARITY_COLORS[MATERIALS[r.material].rarity].text : "crate" in r ? RARITY_COLORS[r.hi].text : "#c9a46a";
+  const label = "gold" in r ? r.gold.toLocaleString() : "scrolls" in r ? (r.greaterScrolls ? `×${r.scrolls}+${r.greaterScrolls}` : `×${r.scrolls}`) : "crate" in r && r.crate !== "supplies" ? (r.lo === r.hi ? SHORT_RARITY[r.lo] : `${SHORT_RARITY[r.lo]}–${SHORT_RARITY[r.hi]}`)
     : "enchanted" in r ? SHORT_RARITY[r.rarity] : "weapon" in r ? SHORT_RARITY[r.weapon] : "essence" in r ? `×${r.essence}` : "material" in r ? `×${r.n}` : "";
   return { art, inside, back, tint, label, gold: "gold" in r };
 }

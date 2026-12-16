@@ -49,7 +49,7 @@ describe("the Pit's Items, beside the Inventory's", () => {
     it(`${page === "pit" ? "the Pit" : "the Inventory"}: an XP scroll can be read to Klutz, as it says on it`, async () => {
       await items(page);
       await tap(tabOf("Consumables"));
-      await tap(host.querySelector('button[title="Tattered XP Scroll"]'));
+      await tap(host.querySelector('button[title="Experience Scroll"]'));
       await tap(button("Read"));
       expect([...host.querySelectorAll("[data-readers] button")].map((b) => b.getAttribute("title"))).toContain("Klutz");
     });
