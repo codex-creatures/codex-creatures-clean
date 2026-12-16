@@ -12,7 +12,7 @@ import { makeEnemy, enemyFighter } from "@/lib/dungeon/run";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -148,6 +148,8 @@ describe("foes and bosses under New stats", () => {
     expect(foe.maxHp).not.toBe(today.maxHp);
     expect(foe.skills.map((s) => s.name)).toEqual(today.skills.map((s) => s.name));
     expect(boss2.maxHp).not.toBe(boss.maxHp);
+    expect(boss2.level).toBe(20 + STAT_TUNING.bossLevels.cyclops); // a few levels up under the model, shown on it
+    expect(boss.level).toBe(20);
     expect(boss2.name).toBe(boss.name);
     setCombatRules(LIVE_RULES);
     expect(enemyFighter(e).maxHp).toBe(today.maxHp);

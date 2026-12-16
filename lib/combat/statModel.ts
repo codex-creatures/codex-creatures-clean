@@ -78,12 +78,13 @@ export const TODAY_LV50 = { atk: 119.3, def: 140.07, agil: 120.11, hp: 1078.8 };
 // Gear per roll point: the weapon flat, the armour a %; mean fitted Legendary gear is 30% of a Lv 50's stat.
 export const WEAPON_FLAT = { atk: 0.585, agil: 0.465, hp: 2.313 };
 export const ARMOUR_PCT = { def: 0.44, agil: 0.553, hp: 0.306 };
-// bossHp, bossAtk: a boss's HP and attack under the model (on top of its own toughness): its own damage bonus adds rather
-// than multiplies there, and its low level shrinks it, so the model's bosses came out far softer than today's. HP ×3 and attack
-// ×1.5 gave a test party about today's odds (the night sims, 2026-12-16: Cyclops 7%, Hydra 7%, Minotaur 22%, Brood Mother 53%
-// against today's 20 / 13 / 3 / 52%).
+// bossLevels: levels a boss gains under the model (shown on it): its own damage bonus adds rather than multiplies there, and its
+// low level shrinks it, so the model's bosses came out far softer than today's at their own level (the night sims, 2026-12-16).
+// A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
+// about today's odds: Cyclops (Lv 16) 13%, Hydra (Lv 34) 13%, Minotaur (Lv 48) 3%, Brood Mother (Lv 50, the cap) 77%, against
+// today's 20 / 13 / 3 / 52%.
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossHp: 3, bossAtk: 1.5, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, bossLevels: { cyclops: 10, hydra: 18, minotaur: 28, broodmother: 24 } as Record<string, number>, levelPow: 0.8 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
 export const DIVIDE_K = 3.764;
