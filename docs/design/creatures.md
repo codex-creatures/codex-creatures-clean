@@ -270,5 +270,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   who reads it, Klutz first (once he's helping), then your creatures (components/ScrollTargetPicker.tsx).
   - 🧪 Drop rates: mini-boss chests 25%, boss chests 50%, 20% of merchants at 200 gold. The 25% and
     50% are Claude's numbers.
+- ✅ **Greater XP Scroll** (Epic; the user, 2026-12-16): 2,000 XP (`GREATER_SCROLL_XP`, about two levels for a creature in its
+  twenties). No shop sells it; a merchant buys one back for 500. Five later campaign quests pay it in place of Tattered ones:
+  10 spars and 15,000 gold (Brood Mother chapter, 3 Tattered → 1 Greater), Klutz Lv 15 (3 → 1), 50,000 gold and Klutz Lv 20
+  (Legend chapter, 5 → 2).
+- ✅ **Codex level lock** (the user, 2026-12-16, `lib/creatures/codexLevel.ts`): a creature learns a Rare codex from Lv 10,
+  an Epic from Lv 20, a Legendary from Lv 30 (Common and Uncommon at any level; Klutz by his level). Moves it already
+  knows stay. The codex window shows a locked codex dimmed with its level; the bookcase says "Needs Lv 20".
 - ✅ Enemy levels come in bands by depth (`DUNGEONS[d].levels`). Cyclops Lv 6, Hydra Lv 16, Warden Lv 25 (the Abyss).
 - ❓ Cards still show level-15 %s; Pit fights give no XP.

@@ -9,6 +9,7 @@
 // Sell gets rid of one you don't want (after a Yes), for what a merchant pays, to free the shelf.
 
 import { useState } from "react";
+import { codexLevelOf, codexTooLow } from "@/lib/creatures/codexLevel";
 import CodexMove from "./CodexMove";
 import { MoveTile } from "./MoveTile";
 import PixelSprite, { creatureSprite } from "./PixelSprite";
@@ -42,6 +43,7 @@ export function codexBlock(x: CreatureOrItemDrop, move: string | undefined, slot
   const raceLocked = !!MOVE_BY_NAME[move] && learnRacesOf(MOVE_BY_NAME[move]).length > 0;
   if (!canLearnFromCodex(t, move)) return isSpecialMove(move) ? "Not on its list" : raceLocked ? "Wrong race" : "Can't learn it";
   if (x.learned?.includes(move) || slots.includes(move)) return "Knows it";
+  if (codexTooLow(x.level, move)) return `Needs Lv ${codexLevelOf(move)}`;
   return undefined;
 }
 // Its slots are full: pick a move for it to forget, then Confirm (reading the codex uses it up, so the swap waits).

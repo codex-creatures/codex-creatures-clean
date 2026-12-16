@@ -38,7 +38,7 @@ export type CreatureOrItemDrop = {
   variant?: import("./creatures/variants").Variant; // creatures/cards: cursed or blessed, a 1-in-1,000 look from scans (lib/creatures/variants.ts); missing: neither
   codexMove?: string;   // a codex (consumable item): the move it teaches
   stone?: import("./creatures/soulStones").SoulStoneKey; // a loose soul stone (consumable item), to set in a creature
-  scroll?: "xp";        // an XP scroll (consumable item; SCROLL_XP in lib/creatures/levels.ts)
+  scroll?: "xp" | "greater"; // an XP scroll (consumable item; SCROLL_XP, or a Greater one's GREATER_SCROLL_XP: lib/creatures/levels.ts)
   potion?: "potion" | "lesser"; // a potion (consumable item; see POTIONS in lib/dungeon/run.ts)
   // lib/items/materials.ts:
   material?: import("./items/materials").MaterialKey; // a material: a stack of qty

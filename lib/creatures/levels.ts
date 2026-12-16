@@ -176,3 +176,8 @@ export function xpToReach(level: number): number {
 // fades as a creature climbs. Found in mini boss and boss chests; sometimes sold by
 // a wandering merchant (lib/dungeon/run.ts).
 export const SCROLL_XP = 400; // about xpToReach(5)
+// A Greater XP Scroll (Epic: the user, 2026-12-16, "a more powerful experience scroll in the epic materials tier"): about two
+// levels for a creature in its twenties. Some of the campaign's later quests pay it (lib/campaign.ts).
+export const GREATER_SCROLL_XP = 2000;
+// What a scroll gives when it's read.
+export const scrollXp = (d: { scroll?: string }) => (d.scroll === "greater" ? GREATER_SCROLL_XP : SCROLL_XP);

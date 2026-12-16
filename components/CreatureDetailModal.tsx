@@ -14,11 +14,12 @@ import type { Rarity } from "@/lib/items/budgets";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
 import { combatRules, damageTypesOn } from "@/lib/combat/engine";
+import { codexLevelOf, codexTooLow } from "@/lib/creatures/codexLevel";
 import { itemModelStat } from "@/lib/combat/statModel";
 import { canLearnFromCodex, CLASS_INFO, DAMAGE_TYPE_INFO, defaultMoveNames, findCreatureTemplate, MOVE_BY_NAME, MOVE_SLOTS, resolveMoves, type CombatClass, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { combatSummary } from "@/lib/combat/loadout";
 import { fighterFor, proficiencyOf } from "@/lib/creatures/instance";
-import { clampLevel, hpAt, proficiencyAt, xpToNext, MAX_LEVEL, SCROLL_XP } from "@/lib/creatures/levels";
+import { clampLevel, hpAt, proficiencyAt, xpToNext, MAX_LEVEL, scrollXp } from "@/lib/creatures/levels";
 import { preferredStyles, ROLE_HINT } from "@/lib/creatures/creatureType";
 import { armorPieces, type EquipSlot, type Loadout } from "@/hooks/useGameState";
 import { ARMOR_META, ARMOR_SLOTS, ARMOR_SLOT_INFO, SET_BONUS, wornArmor, type ArmorKey } from "@/lib/items/armor";
@@ -327,7 +328,7 @@ export default function CreatureDetailModal({
                     onCancel: () => setTeaching(null),
                   } : undefined} />
                 {!teaching && (
-                  <CodexShelf template={template} known={[...(creature.moves ?? defaultMoveNames(template)), ...(creature.learned ?? [])]} codexes={codexes}
+                  <CodexShelf level={creature.level} template={template} known={[...(creature.moves ?? defaultMoveNames(template)), ...(creature.learned ?? [])]} codexes={codexes}
                     onLearn={onLearnCodex && ((codexId) => {
                       // The new move goes straight into a slot: a free one, or one you choose to forget.
                       const codex = codexes.find((c) => c.id === codexId);
@@ -366,7 +367,8 @@ export default function CreatureDetailModal({
 
             {creature.dropType === "creature" && (
               <LevelBar level={level} xp={creature.xp ?? 0}
-                scroll={onReadScroll && scrolls.length > 0 ? { count: scrolls.length, read: () => onReadScroll(scrolls[0].id) } : undefined} />
+                scrolls={onReadScroll ? (["xp", "greater"] as const).flatMap((k) => { const of = scrolls.filter((s) => (s.scroll ?? "xp") === k);
+                  return of.length ? [{ xp: scrollXp(of[0]), count: of.length, read: () => onReadScroll(of[0].id) }] : []; }) : []} />
             )}
 
             <SetLine worn={nextPieces} now={setNow} next={previewing && picking !== "weapon" ? setNext : setNow}
@@ -769,7 +771,8 @@ function Slot({ label, labelColor, slot, item, active, hot, onClick, small, glow
 // The creature's level: this level on the left, the next on the right, the
 // XP between as a bar (the numbers on hover). An XP scroll, if you have one.
 // top: the level it stops at (Klutz's is his own: lib/klutz.ts KLUTZ_MAX_LEVEL).
-export function LevelBar({ level, xp, scroll, top = MAX_LEVEL }: { level: number; xp: number; scroll?: { count: number; read: () => void }; top?: number }) {
+// scrolls: one button per kind you own (a Tattered XP Scroll, a Greater one), each reading one of that kind.
+export function LevelBar({ level, xp, scrolls = [], top = MAX_LEVEL }: { level: number; xp: number; scrolls?: { xp: number; count: number; read: () => void }[]; top?: number }) {
   const max = level >= top;
   const need = xpToNext(level);
   return (
@@ -780,11 +783,11 @@ export function LevelBar({ level, xp, scroll, top = MAX_LEVEL }: { level: number
         <div style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(90deg, transparent 0 9px, rgba(0,0,0,0.35) 9px 10px)" }} />
       </div>
       <span className="pixel-font" style={{ fontSize: 13, color: max ? MUTED : GOLD, whiteSpace: "nowrap" }}>{max ? "Max" : `Lv ${level + 1}`}</span>
-      {scroll && !max && (
-        <button className="pixel-btn" title={`Read an XP scroll: +${SCROLL_XP} XP`} onClick={scroll.read} style={{ fontSize: 11, padding: "1px 6px", minHeight: 28 }}>
-          📜 +{SCROLL_XP} <span style={{ color: MUTED }}>×{scroll.count}</span>
+      {!max && scrolls.map((s) => (
+        <button key={s.xp} className="pixel-btn" title={`Read an XP scroll: +${s.xp} XP`} onClick={s.read} style={{ fontSize: 11, padding: "1px 6px", minHeight: 28 }}>
+          📜 +{s.xp} <span style={{ color: MUTED }}>×{s.count}</span>
         </button>
-      )}
+      ))}
     </div>
   );
 }
@@ -935,8 +938,9 @@ export function TypeTags({ roles }: { roles: string[] }) {
 // They're shown as the move tablets they teach; tapping one shows the move in
 // full (CodexMove: style, race, power, cooldown, what it does) in a window
 // floating over this one (CodexWindow), with Read. Reading uses the codex up.
-function CodexShelf({ template, known, codexes, onLearn }: {
+function CodexShelf({ template, known, codexes, onLearn, level }: {
   template: CreatureTemplate; known: string[]; codexes: CreatureOrItemDrop[]; onLearn?: (codexId: string) => void;
+  level?: number; // its level: a Rare, Epic or Legendary codex waits for Lv 10, 20 or 30 (lib/creatures/codexLevel.ts)
 }) {
   const [pickedId, setPickedId] = useState<string | null>(null);
   const seen = new Set<string>();
@@ -947,6 +951,7 @@ function CodexShelf({ template, known, codexes, onLearn }: {
     return true;
   });
   const picked = readable.find((c) => c.id === pickedId);
+  const tooLow = (c: CreatureOrItemDrop) => codexTooLow(level, c.codexMove!);
   const at = readable.findIndex((c) => c.id === pickedId);
   const step = (by: number) => setPickedId(readable[(at + by + readable.length) % readable.length].id);
   const btn: React.CSSProperties = { fontSize: 14, padding: "6px 14px", minHeight: 44 };
@@ -964,14 +969,14 @@ function CodexShelf({ template, known, codexes, onLearn }: {
             <span className="pixel-font" title={picked.name} style={{ display: "block", fontSize: 17, color: RARITY_COLORS[picked.rarity].text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 10 }}>{picked.name}</span>
             <CodexMove move={picked.codexMove!} />
             <div style={{ display: "flex", gap: 6, marginTop: 12 }}>
-              <button className="pixel-btn" style={btn} disabled={!onLearn} onClick={() => { setPickedId(null); onLearn?.(picked.id); }}>📖 Read</button>
+              <button className="pixel-btn" style={btn} disabled={!onLearn || tooLow(picked)} onClick={() => { setPickedId(null); onLearn?.(picked.id); }}>{tooLow(picked) ? `Lv ${codexLevelOf(picked.codexMove!)}` : "📖 Read"}</button>
               <button className="pixel-btn" style={btn} onClick={() => setPickedId(null)}>Back</button>
             </div>
           </CodexWindow>}
           <div className="move-grid">
             {readable.map((c) => {
               const mv = MOVE_BY_NAME[c.codexMove!];
-              return mv && <MoveTile key={c.id} m={mv} tag={CODEX_TAG} selected={c.id === pickedId} onClick={() => setPickedId(c.id)} />;
+              return mv && <MoveTile key={c.id} m={mv} tag={CODEX_TAG} selected={c.id === pickedId} dim={tooLow(c)} note={tooLow(c) ? { text: `at Lv ${codexLevelOf(c.codexMove!)}`, color: "#ff8a80" } : undefined} onClick={() => setPickedId(c.id)} />;
             })}
           </div>
         </>

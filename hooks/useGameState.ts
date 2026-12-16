@@ -1,5 +1,6 @@
 // hooks/useGameState.ts
 import { useEffect, useMemo, useRef, useState } from "react";
+import { codexTooLow } from "@/lib/creatures/codexLevel";
 import type { Drop } from "@/lib/types";
 import { ARMOR_SLOTS, type ArmorSlot } from "@/lib/items/armor";
 import { isRewardDrop, isItemDrop, isCreatureDrop, isCardDrop, isSellableItem } from "@/lib/types";
@@ -23,7 +24,7 @@ import { clearChallenge } from "@/lib/challenge";
 import { clearCampaign, countCampaign, loadCampaign } from "@/lib/campaign";
 import { fighterFor, pruneMoves, retireLearned, retireMoves, upgradeMoveSet, upgradePcts, upgradeStyle, wipeReusedNames } from "@/lib/creatures/instance";
 import { cleanNick } from "@/lib/creatures/nickname";
-import { addXp, addPlayerXp, clampLevel, SCROLL_XP, type Progress } from "@/lib/creatures/levels";
+import { addXp, addPlayerXp, clampLevel, scrollXp, type Progress } from "@/lib/creatures/levels";
 import { rarityAfter, stepsOf } from "@/lib/creatures/ascendStats";
 import { ascend, ritualProblem } from "@/lib/creatures/ascend";
 import { collectorCreatures, creaturePrice, tradeUpCard } from "@/lib/collector";
@@ -389,17 +390,17 @@ export function useGameState(initialTab: TabKey = "all") {
     return p.gained > 0 ? p.level : null;
   }
 
-  // Read an XP scroll on a creature or on Klutz (SCROLL_XP); the scroll is used up.
+  // Read an XP scroll on a creature or on Klutz (its scrollXp); the scroll is used up.
   function readScroll(targetId: string, scrollId: string): LevelUp | null {
     const scroll = inventory.find((d) => d.id === scrollId);
     if (!scroll || scroll.dropType !== "item" || !scroll.scroll) return null;
     setInventory((prev) => prev.filter((d) => d.id !== scrollId));
     if (targetId === KLUTZ_DROP_ID) {
-      const r = klutzGainXp(klutz, SCROLL_XP);
-      setKlutz((k) => klutzGainXp(k, SCROLL_XP).state);
+      const r = klutzGainXp(klutz, scrollXp(scroll));
+      setKlutz((k) => klutzGainXp(k, scrollXp(scroll)).state);
       return r.to > r.from ? { id: KLUTZ_DROP_ID, name: "Klutz", from: r.from, to: r.to } : null;
     }
-    return gainXp({ [targetId]: SCROLL_XP + bankTraining(targetId) })[0] ?? null;
+    return gainXp({ [targetId]: scrollXp(scroll) + bankTraining(targetId) })[0] ?? null;
   }
 
   // ── The Sparring / Training Pit (lib/trainingPit.ts) ─────────────
@@ -1242,6 +1243,9 @@ export function useGameState(initialTab: TabKey = "all") {
     const codex = found ?? inventory.find((d) => d.id === codexId) as CreatureOrItemDrop | undefined;
     const move = codex?.codexMove;
     if (!move) return;
+    // (Too young for it: a Rare, Epic or Legendary codex waits for Lv 10, 20 or 30: lib/creatures/codexLevel.ts.)
+    const lvl = creatureId === KLUTZ_DROP_ID ? klutz.level : (inventory.find((d) => d.id === creatureId) as CreatureOrItemDrop | undefined)?.level;
+    if (codexTooLow(lvl, move)) return;
     if (creatureId === KLUTZ_DROP_ID) setKlutz((k) => ({ ...k, learned: [...new Set([...(k.learned ?? []), move])] }));
     setInventory((prev) => prev.filter((d) => d.id !== codexId).map((d) =>
       d.id === creatureId ? { ...d, learned: [...new Set([...((d as CreatureOrItemDrop).learned ?? []), move])] } : d));

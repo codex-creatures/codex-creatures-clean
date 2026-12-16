@@ -14,6 +14,7 @@ import { creatureTypeLabel } from "@/lib/creatures/creatureType";
 import ItemDetailModal from "./ItemDetailModal";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import ScrollTargetPicker, { type ScrollReader } from "./ScrollTargetPicker";
+import { scrollXp } from "@/lib/creatures/levels";
 import CreatureDetailModal from "./CreatureDetailModal";
 import PixelSprite, { creatureSprite, itemSprite } from "./PixelSprite";
 import CardModal from "./CardModal";
@@ -420,7 +421,7 @@ export default function InventoryList({
         />
       )}
       {readingScroll && onReadScroll && (
-        <ScrollTargetPicker readers={scrollReaders} onClose={() => setReadingScroll(null)}
+        <ScrollTargetPicker readers={scrollReaders} onClose={() => setReadingScroll(null)} xp={scrollXp((inventory.find((d) => d.id === readingScroll) ?? {}) as { scroll?: string })}
           onPick={(id) => {
             onReadScroll(id, readingScroll);
             setReadingScroll(null);

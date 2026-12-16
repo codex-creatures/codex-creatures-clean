@@ -83,9 +83,9 @@ export const CODEX_MOVES_2026: Skill[] = [
   move("Septic Shock", "ranged", "toxic", 50, 50, "rare", { kind: "septic", mult: 2 },
     ["amber_wasp", "bellow_toad", "hollow_matriarch", "the_watcher", "void_serpent", "shambler", "mr_shadows", "storm_phoenix", "swamp_witch", "plague_rat", "rotgut_fly", "glob", "dreadpox", "hexed_puppet", "tribal_marksman"],
     "Double damage if the target is bleeding or blood lies under it."),
-  move("Smite", "magic", "divine", 80, 55, "epic", { kind: "execute", below: 0.3, bonus: 0.5 },
+  move("Smite", "magic", "divine", 55, 55, "epic", { kind: "execute", below: 0.3, bonus: 1 }, // (power 80, +50% till 2026-12-16: the user, "lower smites base power but make it do double damage when the target is below 30% hp")
     ["crystalback", "crystal_golem", "flicker_wisp", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "pale_rider", "gravewarden", "labyrinth_sprite"],
-    "+50% damage if the target is below 30% HP."),
+    "Double damage if the target is below 30% HP."),
   utility("Haunting Scream", "undead", 50, "legendary", { kind: "weaken", loss: 0.5, rounds: 5, forceSwap: 0.7 },
     ["dustwraith", "mr_shadows", "tunnel_wyrm", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
     "70%: the target flees for a random teammate. If not, all its attacks drop to 60% for 5 rounds (40%, then 20%, again).", { cooldown: 5 }),

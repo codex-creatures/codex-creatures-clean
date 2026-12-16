@@ -40,7 +40,7 @@ import { dealtDamage } from "@/lib/combat/battle";
 import { clubRoom, klutzClub, isClub, thiefRoom, rollBox, wantsClub, wantsThief } from "@/lib/quest";
 import { startTutorialRun, TUTORIAL_HELLO, TUTORIAL_POTIONS } from "@/lib/dungeon/tutorialRun";
 import { guess as witchGuess, walkAway, sitDown, type Guess, type WitchGame } from "@/lib/dungeon/witch";
-import { xpForEnemy, MAX_LEVEL, shareXp, impactsFromLog, xpShown, SCROLL_XP } from "@/lib/creatures/levels";
+import { xpForEnemy, MAX_LEVEL, shareXp, impactsFromLog, xpShown, scrollXp } from "@/lib/creatures/levels";
 import { KLUTZ_DROP_ID } from "@/hooks/useGameState";
 import { SECOND_WIND_HEAL, SET_BONUS } from "@/lib/items/armor";
 import type { ItemKey } from "@/lib/items/ceilings";
@@ -835,8 +835,8 @@ export default function DungeonPage() {
       if (gearIdOf(e)) game.removeDrop(it.id); // (one of yours, packed at home)
       spendTool(e);
     } else takeOutOfSack(i);
-    const ups = game.gainXp({ [id]: SCROLL_XP });
-    setNotes((n) => [...n, `📜 ${byId(id)?.name ?? "Your creature"} +${SCROLL_XP} XP`, ...ups.map((u) => `⬆️ ${u.name} reached level ${u.to}!`)]);
+    const ups = game.gainXp({ [id]: scrollXp(it) });
+    setNotes((n) => [...n, `📜 ${byId(id)?.name ?? "Your creature"} +${scrollXp(it)} XP`, ...ups.map((u) => `⬆️ ${u.name} reached level ${u.to}!`)]);
     setLevelUps(ups.flatMap((u) => {
       const c = byId(u.id);
       const drop = game.inventory.find((d) => d.id === u.id) as CreatureOrItemDrop | undefined;

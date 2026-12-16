@@ -606,6 +606,7 @@ export const CHEST_CODEX_CHANCE = 0.1; // a chest holds a codex (instead of one 
 export const LIBRARIAN_OFFERS = 3;
 export const MERCHANT_SCROLL_CHANCE = 0.2; // a wandering merchant also has an XP scroll
 export const SCROLL_PRICE = 200;
+export const GREATER_SCROLL_PRICE = 1000; // (none for sale: a merchant buys one at half; only quests pay them)
 export const MINIBOSS_SCROLL_CHANCE = 0.25; // a beaten mini boss's chest holds an XP scroll
 export const BOSS_SCROLL_CHANCE = 0.5;      // …and a boss's
 // A mini boss's chest: potions instead of the heal it used to give, now and
@@ -884,7 +885,7 @@ export function merchantOffer(entry: BagEntry, item: Drop | undefined, gearValue
     const m = MERCHANT_MATERIALS.find((x) => x.material === item.material);
     return m ? half((m.price / m.qty) * (item.qty ?? 1)) : 0;
   }
-  if (item.scroll) return half(SCROLL_PRICE);
+  if (item.scroll) return half(item.scroll === "greater" ? GREATER_SCROLL_PRICE : SCROLL_PRICE);
   if (item.tool) return half(TOOLS[item.tool].price);
   if (item.codexMove) return codexSellPrice(item.codexMove);
   return 0;

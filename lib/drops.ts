@@ -14,7 +14,7 @@ import { CLASS_INFO, CREATURE_BY_ID, isRetiredMove, LEARNABLE_MOVES, MOVE_BY_NAM
 import { creatureOrCard } from "./creatures/summon";
 import { CORE_MOVE_NAMES, CORE_SLOTS, coreFor } from "./creatures/raceKitsV2";
 import type { BarcodeOutcome } from "./barcodeRegistry";
-import { SCROLL_XP } from "./creatures/levels";
+import { SCROLL_XP, GREATER_SCROLL_XP } from "./creatures/levels";
 import { materialBundle } from "./items/materials";
 import { seeded, SOUL_STONES, SOUL_STONE_REPLACE_COST, type SoulStoneKey } from "./creatures/soulStones";
 
@@ -139,11 +139,13 @@ export function potionDrop(barcode = "", kind: keyof typeof STORED_POTIONS = "le
   };
 }
 
-// An XP scroll: read it on a creature (or Klutz) for SCROLL_XP, then it's gone.
-export function scrollDrop(barcode = ""): Drop {
+// An XP scroll: read it on a creature (or Klutz) for SCROLL_XP (a Greater one: GREATER_SCROLL_XP), then it's gone.
+export function scrollDrop(barcode = "", kind: "xp" | "greater" = "xp"): Drop {
+  const greater = kind === "greater";
   return {
-    id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: "rare", roll: 0,
-    name: "Tattered XP Scroll", scroll: "xp", desc: `Read it to give one creature, or Klutz, ${SCROLL_XP} XP.`, createdAt: now(),
+    id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: greater ? "epic" : "rare", roll: 0,
+    name: greater ? "Greater XP Scroll" : "Tattered XP Scroll", scroll: kind,
+    desc: `Read it to give one creature, or Klutz, ${greater ? GREATER_SCROLL_XP : SCROLL_XP} XP.`, createdAt: now(),
   };
 }
 
