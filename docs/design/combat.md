@@ -518,9 +518,12 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
 - the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 19, Hydra Lv 38, Minotaur Lv 50, Brood Mother Lv 54, re-pinned
-  2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her);
+  2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her), and the Minotaur's ×1.5 (the last
+  challenge before the hardcore runs: Craig's team beat him 10% of the time from full HP today, 8% at ×1.5, 38% at ×1);
 - room foes wear no gear in the fight (it stays their loot): their own stats ×1.2, HP ×1.1, a level within ±2 of the room's, and
   one codex move their level allows, power 60 at most (`FOE_V2`);
+- in the Minotaur's run, 70% of room foes open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
+  if they must (`OPENER_V2`, `withOpener`; the user, 2026-12-17: harder on the way to the last challenge before the hardcore runs);
 - pace and rarity pinned on the overnight sims of 2026-12-17: `DIVIDE_K` × 1.15, the level scale's power 1.0, and gear's effect
   scaled by rarity again (`gearRarity` 1: an Epic piece counts 0.775 of its rolls), so Epic beats Rare as today;
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.

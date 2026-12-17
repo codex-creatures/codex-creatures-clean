@@ -32,7 +32,7 @@ import { rollCreature } from "../creatures/creatureRoll";
 import { randomSoulStone, seeded, type SoulStoneKey } from "../creatures/soulStones";
 import { buildFighter } from "../combat/loadout";
 import { combatRules, type Fighter } from "../combat/engine";
-import { foeToStatModel, FOE_V2 } from "../combat/statModel";
+import { foeToStatModel, FOE_V2, OPENER_V2 } from "../combat/statModel";
 import { codexTooLow } from "../creatures/codexLevel";
 import type { AiLevel } from "../combat/thinkingAi";
 import { rollGear, RARITIES } from "../items/gear";
@@ -1067,6 +1067,18 @@ function foeUnderModel(e: Enemy, t: CreatureTemplate): Fighter {
   return { ...f, level, hp, maxHp: hp,
     weapon: { ...f.weapon, atk: f.weapon.atk * s, rng: f.weapon.rng * s, mag: f.weapon.mag * s, agil: f.weapon.agil * s },
     armor: { ...f.armor, mdef: f.armor.mdef * s, rdef: f.armor.rdef * s, magdef: f.armor.magdef * s, agil: f.armor.agil * s } };
+}
+
+// 🧪 V2, the Minotaur's run (OPENER_V2): most of its foes open with their style's priority move, learning it if they must (in
+// place of a move past their first). The same foe decides the same way every time (seeded on the foe).
+export function withOpener(f: Fighter, e: Enemy, dungeon: DungeonId): Fighter {
+  if (!combatRules().divideK || dungeon !== OPENER_V2.dungeon) return f;
+  const r = seeded(`opener|${e.creatureId}|${JSON.stringify(e.proficiency ?? {})}|${e.level ?? REF_LEVEL}`);
+  if (r() >= OPENER_V2.chance) return f;
+  const quick = coreMove(f.cls, "first");
+  const skills = f.skills.some((s) => s.name === quick.name) ? f.skills
+    : f.skills.length < MOVE_SLOTS ? [...f.skills, quick] : f.skills.map((s, i) => (i === f.skills.length - 1 ? quick : s));
+  return { ...f, skills, opener: quick.name };
 }
 
 export function enemyFighter(e: Enemy): Fighter {

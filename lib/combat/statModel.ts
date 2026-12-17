@@ -107,13 +107,18 @@ export const HP_FROM_WEAPONS = 1.135;
 // (The overnight sims of 2026-12-17: ×1.2 and HP ×1.1 kept rooms nearest today's pace, every room still won; one codex move,
 // not two, as two spread a foe's hits wider than today's gear did.)
 export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60 };
+// The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
+// runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
+export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
 // bossHp: a boss's own HP × this under the model, on top of its level (the user, 2026-12-17, the Brood Mother ×1.5: "she needs
-// more HP, it takes a few turns for healing brood to come out to help her sustain"; her damage left as it is).
+// more HP, it takes a few turns for healing brood to come out to help her sustain"; her damage left as it is); the Minotaur ×1.5
+// (the user, 2026-12-17: the last challenge before the hardcore runs; playtesters should reach him and struggle to cross the line):
+// from full HP Craig's team (3, Lv 22–45) won 10% today, 38% under V2 at ×1, 8% at ×1.5; Testing's 5 won 100% / 100% / 82%.
 // gearRarity: how much of the rarity table (STAT_TUNING.rarity) gear's effect takes on top of its budget: 0 none, 1 all of it (an
 // Epic piece counts 0.775 of its rolls). 1 since the overnight sims of 2026-12-17: with none, Epic gear barely beat Rare (43%
 // against today's 68%); with all of it, 61%, and Legendary v Epic 75% (today 73%).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5 } as Record<string, number>, gearRarity: 1, levelPow: 1.0 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.5 } as Record<string, number>, gearRarity: 1, levelPow: 1.0 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses, × 1.15 on the overnight
 // sims of 2026-12-17 after the day's changes (true rolls, the creature ×2, armour %): Lv 50 back to today's 9.6 hits a knockout.)

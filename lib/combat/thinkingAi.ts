@@ -73,6 +73,10 @@ export const AI_LEVEL_LABELS: Record<AiLevel, string> = { easy: "Easy", normal: 
 // ── Entry points ──────────────────────────────────────────────────
 export function chooseAiAction(state: BattleState, key: SideKey, level: AiPlayer): BattleAction {
   if (state.sides[key].boss) return { kind: "pass" }; // bosses are played by their script
+  // (A foe with an opener, the Minotaur's run under V2: its first action is that move, if it can afford it.)
+  const side = state.sides[key], me = side.team[side.active];
+  if (me?.opener && !state.log.some((e) => e.type === "attack" && e.side === key && (e.attackerIndex ?? -1) === side.active)
+    && affordableSkills(me).some((s) => s.name === me.opener)) return { kind: "attack", skillName: me.opener };
   const b = brainOf(level);
   return b ? think(state, key, b) : aiChooseAction(state, key, { canSwap: true });
 }

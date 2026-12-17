@@ -9,11 +9,12 @@ import { RACE_BEATS, raceVsAll } from "@/lib/combat/raceChart";
 import { createBattle } from "@/lib/combat/battle";
 import { playBattle } from "@/lib/pvp/rivalMatch";
 import { damageRange } from "@/components/BattleScreen";
-import { makeEnemy, enemyFighter } from "@/lib/dungeon/run";
+import { makeEnemy, enemyFighter, withOpener } from "@/lib/dungeon/run";
+import { chooseAiAction } from "@/lib/combat/thinkingAi";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2 } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2, OPENER_V2 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -211,5 +212,18 @@ describe("foes and bosses under New stats", () => {
     expect(a.maxHp).toBe(Math.round(Math.round(own.hp) * FOE_V2.hp));
     // No codex move over the cap.
     expect(a.skills.every((s) => CREATURE_BY_ID[e.creatureId].skills.some((x) => x.name === s.name) || s.damage <= FOE_V2.codexMaxPower)).toBe(true);
+  });
+
+  it("in the Minotaur's run under the model, about 70% of foes open with their style's priority move (the user, 2026-12-17)", () => {
+    const foes = Array.from({ length: 200 }, (_, i) => makeEnemy("rare", "rare", [], dice(500 + i), 22));
+    expect(foes.every((e) => !withOpener(enemyFighter(e), e, 4).opener)).toBe(true); // (today's rules: never)
+    setCombatRules(STAT_MODEL_RULES);
+    const built = foes.map((e) => withOpener(enemyFighter(e), e, 4)), share = built.filter((f) => f.opener).length / built.length;
+    expect(share).toBeGreaterThan(OPENER_V2.chance - 0.1); expect(share).toBeLessThan(OPENER_V2.chance + 0.1);
+    expect(built.every((f) => !f.opener || f.skills.some((s) => s.name === f.opener))).toBe(true);
+    expect(foes.every((e) => !withOpener(enemyFighter(e), e, 3).opener)).toBe(true); // (only the Minotaur's run)
+    // Its first action is the opener.
+    const f = built.find((x) => x.opener)!, s = createBattle([enemyFighter(foes[0])], [f]);
+    expect(chooseAiAction(s, "B", "hard")).toEqual({ kind: "attack", skillName: f.opener });
   });
 });

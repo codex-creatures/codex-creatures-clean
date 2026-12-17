@@ -94,7 +94,8 @@ export type Fighter = {
   soulStone?: import("../creatures/soulStones").SoulStoneKey; // a passive power it was born with (lib/creatures/soulStones.ts)
   level?: number; // its level (lib/creatures/levels.ts)
   hpMult?: number; // its HP was multiplied (an encampment's potion-drunk foes): arcane's cap grows with it
-  gentle?: boolean; // its hits never knock anyone out (they leave 1 HP): the guided first fight's thief
+  gentle?: boolean;
+  opener?: string; // 🧪 V2, the Minotaur's run: a priority move it opens the fight with (lib/dungeon/run.ts withOpener; thinkingAi) // its hits never knock anyone out (they leave 1 HP): the guided first fight's thief
   races?: RaceV2[]; // Combat V2 races (lib/creatures/racesV2.ts): only count when the rules' races are on
   defenceCut?: number; // share of its defences lost (Corrosive Soak), until it leaves the field
   boost?: Partial<Record<CombatClass, number>>; // share added to its attack in a style (Divine Strength and the like), until it leaves the field
