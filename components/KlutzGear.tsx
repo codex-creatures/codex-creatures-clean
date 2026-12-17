@@ -6,7 +6,7 @@
 
 import CreatureDetailModal from "./CreatureDetailModal";
 import { useGameState, klutzDrop, KLUTZ_DROP_ID } from "@/hooks/useGameState";
-import { klutzStatus, KLUTZ_STONES, pointsFree, pointsSpent, RESPEC_COST } from "@/lib/klutz";
+import { klutzStatus, KLUTZ_STONES, pointsFree, pointsSpent, respecCost } from "@/lib/klutz";
 import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
 
 export default function KlutzGear({ game, onClose }: { game: ReturnType<typeof useGameState>; onClose: () => void }) {
@@ -18,7 +18,7 @@ export default function KlutzGear({ game, onClose }: { game: ReturnType<typeof u
       creature={klutzDrop(game.klutz.level, game.klutz.xp, game.klutz.points, game.klutz.learned, game.klutz.soulStone)}
       points={{
         free: pointsFree(game.klutz), onSpend: game.spendKlutzPoints,
-        respec: { cost: RESPEC_COST, can: pointsSpent(game.klutz.points) > 0 && game.gold >= RESPEC_COST, run: game.respecKlutzPoints },
+        respec: { cost: respecCost(), can: pointsSpent(game.klutz.points) > 0 && game.gold >= respecCost(), run: game.respecKlutzPoints },
       }}
       stones={{ owned: items.filter((d) => d.stone && KLUTZ_STONES.includes(d.stone)), gold: game.gold, onSet: game.giveKlutzSoulStone }}
       loadout={game.equipment[KLUTZ_DROP_ID]}

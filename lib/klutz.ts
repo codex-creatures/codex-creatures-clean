@@ -36,6 +36,7 @@
 // The whole trip is decided when he sets off (so it plays out even with the
 // game closed); the screens reveal it as the time passes.
 
+import { statModelOn } from "./statModelSwitch";
 import { createBattle, resolveRound, sendInReplacement } from "./combat/battle";
 import { chooseAiAction, chooseAiReplacement } from "./combat/thinkingAi";
 import type { Fighter } from "./combat/engine";
@@ -129,6 +130,8 @@ export const FIND_XP = 20;             // for each thing he brings home (× XP_S
 // A re-spec hands them all back (his skill points too) for RESPEC_COST gold.
 export const POINTS_PER_LEVEL = 6;
 export const RESPEC_COST = 1000;
+// (Free while the New stats test is on, the user 2026-12-18: under it his points mean something else, so they're re-picked.)
+export const respecCost = () => (statModelOn() ? 0 : RESPEC_COST);
 
 const RARITIES: Rarity[] = ["common", "uncommon", "rare", "epic", "legendary"];
 const ri = (r: Rarity) => RARITIES.indexOf(r);

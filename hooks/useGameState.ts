@@ -14,7 +14,7 @@ import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, potionHeal, type Ware } from "@/lib/dungeon/run";
 import { codexDrop, potionDrop, retiredCodexMove, scrollDesc } from "@/lib/drops";
 import type { Rarity } from "@/lib/items/budgets";
-import { collectKlutz, klutzGainXp, klutzProficiency, recallKlutz, respecKlutz, giveKlutzStone, spendPoints, RESPEC_COST, sendKlutz as sendKlutzOut, sendBlock, klutzStatus, drinkPotion, destCost, spendSkill, canPickTrait, pickTrait, selectiveOpen, cageFilterOpen, chestUpgradePrice, repairShack, NEW_KLUTZ, SHACK_REPAIR, packSize, PACK_TRAIT, PACK_MAX, type KlutzState, type KlutzDest, type SkillKey, type TraitKey, type BossClears, type SendBlock } from "@/lib/klutz";
+import { collectKlutz, klutzGainXp, klutzProficiency, recallKlutz, respecKlutz, giveKlutzStone, spendPoints, respecCost, sendKlutz as sendKlutzOut, sendBlock, klutzStatus, drinkPotion, destCost, spendSkill, canPickTrait, pickTrait, selectiveOpen, cageFilterOpen, chestUpgradePrice, repairShack, NEW_KLUTZ, SHACK_REPAIR, packSize, PACK_TRAIT, PACK_MAX, type KlutzState, type KlutzDest, type SkillKey, type TraitKey, type BossClears, type SendBlock } from "@/lib/klutz";
 import { NEW_QUEST, klutzHelping, skipTutorial, type QuestState } from "@/lib/quest";
 import { endTour } from "@/lib/tour";
 import { canReroll, reroll, rerollCost, REROLL_ESSENCE } from "@/lib/enchantress";
@@ -680,10 +680,10 @@ export function useGameState(initialTab: TabKey = "all") {
   function spendKlutzPoints(add: Partial<CreatureProficiency>) {
     setKlutz((k) => spendPoints(k, add));
   }
-  // A re-spec: all his points back, for RESPEC_COST gold. Returns whether it happened.
+  // A re-spec: all his points back, for respecCost() gold (RESPEC_COST; free under the New stats test). Returns whether it happened.
   function respecKlutzPoints(): boolean {
     const spent = Object.values(klutz.points ?? {}).some((v) => v) || Object.values(klutz.skills ?? {}).some((v) => v);
-    if (!spent || !spendGold(RESPEC_COST)) return false;
+    if (!spent || (respecCost() > 0 && !spendGold(respecCost()))) return false;
     setKlutz((k) => respecKlutz(k));
     return true;
   }

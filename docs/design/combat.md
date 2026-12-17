@@ -538,6 +538,9 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
 - pace pinned on the overnight sims of 2026-12-17: `DIVIDE_K` × 1.15, the level scale's power 1.0; rarity's only bands are the
   roll budgets (Common 60 … Legendary 150), every roll point counting the same (`gearRarity` 0: the user, V2 doesn't copy
   today's gear gaps);
+- Klutz (`KLUTZ_V2`): his own stats are 80% of an average Rare creature's at his level, and each point he's spent adds 0.5% of
+  that Rare's stat, so a point is worth as much at any level; re-picking his points is free while the switch is on. Simmed hunts
+  in Epic gear win about as often as today's (all-in builds and Legendary gear not simmed yet);
 - a test option beside it, level caps: your creatures fight the Hydra's run at no more than Lv 15 and the Minotaur's at Lv 30
   (`TEST_LEVEL_CAPS`; this device only, their levels untouched), to feel those runs at the levels players reach them;
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.

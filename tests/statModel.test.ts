@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The locked-identity stat model (lib/combat/statModel.ts) and the divide-damage flag (CombatRules.divideK): lab only.
 import { describe, it, expect, afterEach } from "vitest";
-import { CREATURE_BY_ID, CREATURE_TEMPLATES } from "@/lib/creatures/creatureData";
+import { CREATURE_BY_ID, CREATURE_TEMPLATES, KLUTZ } from "@/lib/creatures/creatureData";
 import { SPECIES_RACES } from "@/lib/creatures/racesV2";
 import { buildFighter } from "@/lib/combat/loadout";
 import { calcDamage, setCombatRules, LIVE_RULES, combatRules, HIT_WHY, raceEffectUnder } from "@/lib/combat/engine";
@@ -14,7 +14,7 @@ import { chooseAiAction } from "@/lib/combat/thinkingAi";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2, OPENER_V2 } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2, OPENER_V2, KLUTZ_V2 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -236,5 +236,16 @@ describe("foes and bosses under New stats", () => {
     expect(FOE_V2.levelUp[0]).toBe(5); // (the Encampment's, 2026-12-18)
     expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 27 }).level);
     expect(roomFoe(e, 3).level).toBe(enemyFighter(e).level); // (other runs: no change)
+  });
+
+  it("Klutz: 80% of an average Rare at his level, each point he's spent +0.5% of that Rare's stat (the user, 2026-12-18)", () => {
+    const rares = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id] && t.rarity === "rare");
+    for (const L of [10, 30]) {
+      const hp = rares.reduce((n, t) => n + modelStats({ level: L }, t).hp, 0) / rares.length;
+      const bare = modelStats({ level: L }, KLUTZ), built = modelStats({ level: L, proficiency: { ...KLUTZ.proficiency, hp: 20 } }, KLUTZ);
+      expect(bare.hp / hp).toBeCloseTo(KLUTZ_V2.base, 6);
+      expect(built.hp / hp).toBeCloseTo(KLUTZ_V2.base + 20 * KLUTZ_V2.perPoint, 6);
+    }
+    expect(KLUTZ_V2).toEqual({ base: 0.8, perPoint: 0.005 });
   });
 });

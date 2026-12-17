@@ -184,12 +184,40 @@ export function modelStats(drop: Pick<CreatureOrItemDrop, "proficiency" | "level
   const group = (k: keyof S8) => (k === "agil" ? "agil" : k === "hp" ? "hp" : k === "mdef" || k === "rdef" || k === "magdef" ? "def" : "atk");
   const o = zero8();
   const rolled = (k: keyof S8) => 1 + (rolls[PROF_KEY[k]] ?? 0) / 100;
+  const kz = t.companion ? klutzOwn(drop.level ?? 1, drop.proficiency) : undefined; // (Klutz: his own, KLUTZ_V2)
   for (const k of Object.keys(o) as (keyof S8)[]) {
-    const own = r[k] * u[group(k)] * g * rolled(k) * BASE_SCALE[group(k)] * (k === "hp" ? STAT_TUNING.hpPace : 1);
+    const own = kz ? kz[k] : r[k] * u[group(k)] * g * rolled(k) * BASE_SCALE[group(k)] * (k === "hp" ? STAT_TUNING.hpPace : 1);
     o[k] = (own + w[k]) * (1 + (ARMOUR_PCT[group(k) as keyof typeof ARMOUR_PCT] ?? 0) / 100 * a[k]);
   }
   return o;
 }
+// Klutz under the model (the user, 2026-12-18: "flat base stats that go up, plus each level additional... which you get to
+// pick", scaled so a point is worth as much at any level): his own stats are base × an average Rare creature's at his level
+// (its main attack for his, the others' for his other styles), and each point he's spent adds perPoint × that Rare's stat.
+// Pinned on sims of his trips (Epic gear, points half attack half melee defence, 50 trips a level): base 0.8 with points at 0.5%
+// won 93 / 80 / 69 / 74 / 74% of his fights at Lv 5 / 10 / 20 / 30 / 40, against today's 92 / 78 / 78 / 71 / 69%; 0.7 and 0.3%
+// fell to about 60% past Lv 20. 🧪 All-in builds and Legendary gear not simmed yet.
+export const KLUTZ_V2 = { base: 0.8, perPoint: 0.005 };
+const rareAt = new Map<number, S8>();
+function rareAverage(level: number): S8 {
+  const hit = rareAt.get(level);
+  if (hit) return hit;
+  const pool = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id] && t.rarity === "rare"), o = zero8();
+  for (const t of pool) {
+    const m = modelStats({ level }, t), main = ATK_P[identityOf(t.id).atk[0]], others = (["atk", "rng", "mag"] as const).filter((x) => x !== main);
+    o.atk += m[main]; o.rng += (m[others[0]] + m[others[1]]) / 2; o.mag += (m[others[0]] + m[others[1]]) / 2;
+    o.agil += m.agil; o.mdef += m.mdef; o.rdef += m.rdef; o.magdef += m.magdef; o.hp += m.hp;
+  }
+  for (const k of Object.keys(o) as (keyof S8)[]) o[k] /= pool.length;
+  rareAt.set(level, o);
+  return o;
+}
+function klutzOwn(level: number, points: Partial<CreatureProficiency> = {}): S8 {
+  const rare = rareAverage(level), o = zero8();
+  for (const k of Object.keys(o) as (keyof S8)[]) o[k] = rare[k] * (KLUTZ_V2.base + KLUTZ_V2.perPoint * (points[PROF_KEY[k]] ?? 0));
+  return o;
+}
+
 // Today's fighter, rebuilt under the model: moves, races, set, enchantments and soul stone stay; the stats and HP change.
 export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficiency" | "level" | "ascended">, t: CreatureTemplate, weapon?: CreatureOrItemDrop, armour: (CreatureOrItemDrop | undefined)[] = []): Fighter {
   const s = modelStats(drop, t, weapon, armour), hp = Math.max(1, Math.round(s.hp));
