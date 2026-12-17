@@ -79,8 +79,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     for 40 energy until the 2026-11-25 retune: it won 88% of mirror fights as an Uncommon.)
     Thunderhead, Crystal Golem, Veilstalker, Flicker Wisp, Sylvaran.
   - **Corrosive Soak** (Toxic, utility, Rare): 40 energy, no damage. The target's three defences
-    drop by 30% of their full value until it leaves the field; no stacking (the user's pick of
-    energy, duration and stacking). Bellow Toad, Rotgut Fly, Plague Rat, Glob, Deep Angler,
+    drop by 30% of their full value until it leaves the field; up to three stages since 2026-12-18 (each takes 30% of
+    what's left; no stacking till then, the user's pick of energy, duration and stacking, now replaced by the three-stage rule). Bellow Toad, Rotgut Fly, Plague Rat, Glob, Deep Angler,
     Dreadpox, Void Serpent, Hollow Matriarch.
   - **Impale** (Underkin, ranged, Epic): 25 damage, 60 energy (80 until 2026-11-25); 60% chance the target can't swap
     out for 2 rounds. Deep Angler, Aurelius, Crystal Golem, Skull Raven, Sylvaran, The Pale Rider.
@@ -469,6 +469,12 @@ lib/combat/battle.ts. Not simmed.
 - **Smell Weakness** (utility, Beast, Common; 20 energy): the target's lowest defence (melee, ranged or magic, as it
   stands) is marked on its card (👃 and that style's weapon) for the rest of the fight, bench included. Information
   only; the AI never needs it.
+- ✅ **Stat stages** (the user, 2026-12-18; `STAT_STAGES` = 3, `stageUp` / `stageDown` in engine.ts): every stat change, up or
+  down, stacks to three stages, each use taking a stage at its own size, so a weaker one still fills a slot; a fourth does
+  nothing. Ups add (Whiplash +50% three times: +150%); downs take their share of what's left (three 50% slows leave 12.5%).
+  Covers the attack boosts and weakens (their ladders: 175 / 250 / 300%, 60 / 40 / 20%), Whiplash's agility, Voltage
+  Surge (four stages till then), Corrosive Soak, Frost Armour's guard, a cripple, Leg Sweep's slow and Cull. A cripple and
+  a slow keep their own three each. Swapping out (or a Slap) clears them, as before.
 - **Substitute** (utility, Humanoid, Common; 40 energy): a swap made with a move, with the swaps (before attacks; the
   one coming in takes the foe's hit), to the teammate you pick (the Swap list, as Bounce). The newcomer takes on
   `SUBSTITUTE_SHARE` (half) of each stat change the one leaving had: attack boosts (175% → 137.5%), Whiplash's
@@ -479,7 +485,7 @@ lib/combat/battle.ts. Not simmed.
   becomes its own till it swaps out (attack boosts at their ladder step, Whiplash's agility, Voltage Surge, a haste,
   Cull's). Not the one-round guards (Frost Armour, Brace). Nothing to copy: energy spent.
 - **Cull** (melee, Underkin, Rare; 55 power, 50 energy, 3-round cooldown, the user): each knockout with it adds
-  `CULL_GAIN` (+50%) to its melee attack and agility, stacking with no cap (`cullOf`, engine.ts; Horn Rush gets it
+  `CULL_GAIN` (+50%) to its melee attack and agility, up to three stages since 2026-12-18 (no cap till then; `cullOf`, engine.ts; Horn Rush gets it
   once, through its agility), wiped on a swap or a Slap. Melee defence is untouched.
 - **Crystal Focus** (utility, Geo, Uncommon; 30 energy): till it swaps out, Barrage's 4th to 7th hits roll on
   `FOCUS_ODDS` (75 / 55 / 30 / 15%, from 50 / 30 / 10 / 5: about 4.3 hits from 3.7) and Hail of Blades rolls 3–5 (from

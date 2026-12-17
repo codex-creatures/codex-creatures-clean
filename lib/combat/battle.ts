@@ -27,7 +27,7 @@
 
 import {
   combatRules,
-  calcDamage, cullOf, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS, DEFENCE_STAT,
+  calcDamage, cullOf, stageUp, stageDown, effectiveStats, poisonImmune, rollDamage, slowedAgil, CRIPPLE_AGILITY_LOSS, DEFENCE_STAT,
   MAX_ENERGY, ENERGY_REGEN, PRECISE_CHANCE, PRECISE_IGNORE,
   HIT_WHY,
   type Fighter,
@@ -779,7 +779,9 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       }
       // Frost Armour: guarded this round and the next; as it runs out, the armour shatters on the foe (frostBurst).
       if (fx?.kind === "frostarmour") {
-        actor.statuses = [...actor.statuses.filter((s) => s.id !== "frost"), { id: "frost", rounds: fx.rounds, gain: fx.guard, dmg: fx.burst, move: skill.name }];
+        // (The ladder rules: another Frost Armour on a guarded one adds its guard, up to STAT_STAGES.)
+        const old = actor.statuses.find((s) => s.id === "frost"), st = combatRules().ladders && old ? stageUp(old.gain, old.stacks, fx.guard) : undefined;
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "frost"), { id: "frost", rounds: fx.rounds, gain: st ? st.size : fx.guard, dmg: fx.burst, move: skill.name, ...(st ? { stacks: st.stacks } : {}) }];
         text += ` — defences +${Math.round(fx.guard * 100)}% for ${fx.rounds} rounds, then the armour shatters on the foe`;
       }
       // Crystal Focus: its multi-hits land more hits till it leaves the field (casting it again doesn't stack).
@@ -929,7 +931,9 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const crippleLoss = fx?.kind === "cripple" ? fx.agilityLoss : undefined;
       const crippledFor = crippled && fx?.kind === "cripple" ? crippleRounds(fx) : undefined;
       if (crippledFor) {
-        target.statuses = [...target.statuses.filter((s) => s.id !== "cripple"), { id: "cripple", rounds: crippledFor + 1, loss: crippleLoss }];
+        // (The ladder rules: a cripple on a crippled one takes another stage, up to STAT_STAGES; else a new one replaces it.)
+        const old = target.statuses.find((s) => s.id === "cripple"), st = combatRules().ladders && old ? stageDown(old.loss ?? CRIPPLE_AGILITY_LOSS, old.stacks, crippleLoss ?? CRIPPLE_AGILITY_LOSS) : undefined;
+        target.statuses = [...target.statuses.filter((s) => s.id !== "cripple"), st ? { id: "cripple", rounds: Math.max(crippledFor + 1, old!.rounds), loss: st.size, stacks: st.stacks } : { id: "cripple", rounds: crippledFor + 1, loss: crippleLoss }];
       }
       // Venom ticks at the end of this round and the next few (3–5 ticks in all).
       let venom: StatusEffect | undefined;
@@ -947,8 +951,10 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       // Soak: defences down until it leaves the field (a new one replaces the old).
       const soaked = fx?.kind === "soak" && !missed && target.hp > 0 ? fx.cut : undefined;
       if (soaked) {
-        target.defenceCut = soaked;
-        target.statuses = [...target.statuses.filter((s) => s.id !== "soak"), { id: "soak", rounds: SOAK_ROUNDS, loss: soaked }];
+        // (The ladder rules: another soak takes another stage of what's left, up to STAT_STAGES.)
+        const old = target.statuses.find((s) => s.id === "soak"), st = combatRules().ladders && old ? stageDown(target.defenceCut, old.stacks, soaked) : undefined;
+        target.defenceCut = st ? st.size : soaked;
+        target.statuses = [...target.statuses.filter((s) => s.id !== "soak"), { id: "soak", rounds: SOAK_ROUNDS, loss: target.defenceCut, ...(st ? { stacks: st.stacks } : {}) }];
       }
       // The hit itself is logged now, so it plays before what it sets off
       // (a drain, a status, a burst, recoil…). Later parts are filled in below.
@@ -989,9 +995,16 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           const healed = Math.min(actor.maxHp - actor.hp, Math.round(healOn(actor, damage * leech)));
           if (healed > 0) { actor.hp += healed; state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `drinks ${healed} HP from the hit`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "heal", damage: healed }); }
         }
-        if (fx?.kind === "agility") actor.agilityUp = Math.max(actor.agilityUp ?? 0, fx.gain);
-        // (On the ladder rules, the user's 2026-12-12: each Voltage Surge adds its gain, up to four: +25% to +100%.)
-        if (fx?.kind === "surge") actor.surge = combatRules().ladders ? Math.min(4 * fx.gain, (actor.surge ?? 0) + fx.gain) : Math.max(actor.surge ?? 0, fx.gain);
+        // (The ladder rules: each Whiplash or Voltage Surge adds its gain, up to STAT_STAGES of them, the user 2026-12-18; Voltage
+        // Surge took four till then. Else the strongest counts.)
+        if (fx?.kind === "agility") {
+          if (combatRules().ladders) { const st = stageUp(actor.agilityUp, actor.upStacks?.agil, fx.gain); actor.agilityUp = st.size; actor.upStacks = { ...actor.upStacks, agil: st.stacks }; }
+          else actor.agilityUp = Math.max(actor.agilityUp ?? 0, fx.gain);
+        }
+        if (fx?.kind === "surge") {
+          if (combatRules().ladders) { const st = stageUp(actor.surge, actor.upStacks?.surge, fx.gain); actor.surge = st.size; actor.upStacks = { ...actor.upStacks, surge: st.stacks }; }
+          else actor.surge = Math.max(actor.surge ?? 0, fx.gain);
+        }
         if (target.hp > 0) {
           // Sweeping Horns: knocked aside (a seal doesn't hold against it), and a random teammate comes in.
           const swept = fx?.kind === "sweep" && !foe.boss ? foe.team.map((_, i) => i).filter((i) => i !== foe.active && i !== foe.partner && foe.team[i].hp > 0) : [];
@@ -1071,11 +1084,13 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
           if (fx?.kind === "curse") { curseWith(state, foeKey, targetIdx, actorIdx, skill); changed.push("CURSED"); }
           // Leg Sweep: slower for a few rounds (+1: it ticks at the end of this one); a new sweep restarts it.
           if (fx?.kind === "slow" && target.hp > 0 && Math.random() < fx.chance) {
-            target.statuses = [...target.statuses.filter((s) => s.id !== "slow"), { id: "slow", rounds: fx.rounds + 1, loss: fx.loss }];
+            // (The ladder rules: a slow on a slowed one takes another stage, up to STAT_STAGES.)
+            const old = target.statuses.find((s) => s.id === "slow"), st = combatRules().ladders && old ? stageDown(old.loss, old.stacks, fx.loss) : undefined;
+            target.statuses = [...target.statuses.filter((s) => s.id !== "slow"), st ? { id: "slow", rounds: Math.max(fx.rounds + 1, old!.rounds), loss: st.size, stacks: st.stacks } : { id: "slow", rounds: fx.rounds + 1, loss: fx.loss }];
             changed.push("SLOWED");
           }
           if (fx?.kind === "slap" && Math.random() < fx.chance) {
-            target.boost = undefined; target.defenceCut = undefined; target.agilityUp = undefined; target.surge = undefined;
+            target.boost = undefined; target.defenceCut = undefined; target.agilityUp = undefined; target.surge = undefined; target.upStacks = undefined;
             target.statuses = target.statuses.filter((s) => !["soak", "boost", "weaken", "haste", "slow", "cull"].includes(s.id));
             changed.push("SLAPPED CLEAN");
           }
@@ -1194,8 +1209,10 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       }
       // Cull: a knockout adds to its melee attack and agility, kill on kill, till it swaps out.
       if (fx?.kind === "cull" && !missed && target.hp <= 0 && actor.hp > 0) {
-        const gain = cullOf(actor) + fx.gain;
-        actor.statuses = [...actor.statuses.filter((s) => s.id !== "cull"), { id: "cull", rounds: SOAK_ROUNDS, gain }];
+        // (The ladder rules: up to STAT_STAGES knockouts' worth; else kill on kill.)
+        const old = actor.statuses.find((s) => s.id === "cull"), st = combatRules().ladders ? stageUp(old?.gain, old?.stacks, fx.gain) : undefined;
+        const gain = st ? st.size : cullOf(actor) + fx.gain;
+        actor.statuses = [...actor.statuses.filter((s) => s.id !== "cull"), { id: "cull", rounds: SOAK_ROUNDS, gain, ...(st ? { stacks: st.stacks } : {}) }];
         state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `is spurred on by the kill: +${Math.round(gain * 100)}% melee attack and agility`, hp: actor.hp, statuses: actor.statuses.map((s) => ({ ...s })), kind: "ability" });
       }
       // Bloodthirst: a knockout of the one in front leaves the swing waiting for whoever replaces it (sendInReplacement).
@@ -1596,6 +1613,7 @@ export function changeActive(state: BattleState, key: SideKey, index: number) {
   if (combatRules().ladders) {
     leaving.agilityUp = undefined;
     leaving.surge = undefined;
+    leaving.upStacks = undefined;
     leaving.statuses = leaving.statuses.filter((st) => !["haste", "slow", "cripple", "brace"].includes(st.id));
   }
   spreadCurse(state, key, s.active, index);

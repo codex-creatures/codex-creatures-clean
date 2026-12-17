@@ -143,7 +143,7 @@ describe("Meditate and Healing Blessing", () => {
 });
 
 describe("Corrosive Soak", () => {
-  it("cuts defences by 30% until the target swaps out; no damage; doesn't stack", () => {
+  it("cuts defences by 30% until the target swaps out; no damage; three stages at most (2026-12-18)", () => {
     const soaker = big(fighter("glob", ["Corrosive Soak", "Strike"]));
     const s = createBattle([soaker], [big(buildFighter(CREATURE_BY_ID.rust_beetle, undefined, { mDef: 80, rDef: 80 }, ["Strike"])), fighter("rattlebones", ["Strike"])]);
     const target = s.sides.B.team[0];
@@ -156,8 +156,11 @@ describe("Corrosive Soak", () => {
     const { armor } = target;
     expect(soaked).toBe(calcDamage(MOVE_BY_NAME.Strike, soaker, { ...target, defenceCut: undefined, armor: { ...armor, mdef: armor.mdef * 0.7 }, proficiency: target.proficiency }, false).damage);
     resolveRound(s, { A: attack("Corrosive Soak"), B: attack("Strike") });
-    expect(target.defenceCut).toBe(0.3); // not 0.6
+    expect(target.defenceCut).toBeCloseTo(0.51, 6); // (a second stage: 30% of what's left)
     expect(target.statuses.filter((x) => x.id === "soak")).toHaveLength(1);
+    resolveRound(s, { A: attack("Corrosive Soak"), B: attack("Strike") });
+    resolveRound(s, { A: attack("Corrosive Soak"), B: attack("Strike") });
+    expect(target.defenceCut).toBeCloseTo(1 - 0.7 ** 3, 6); // (three stages; a fourth does nothing)
     resolveRound(s, { A: attack("Strike"), B: swap(1) });
     expect(target.defenceCut).toBeUndefined();
     expect(target.statuses.some((x) => x.id === "soak")).toBe(false);

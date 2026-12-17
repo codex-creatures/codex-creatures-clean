@@ -3,7 +3,7 @@
 // and every stat change goes when the creature swaps out.
 import { describe, it, expect, afterEach } from "vitest";
 import { createBattle, resolveRound, type BattleState } from "@/lib/combat/battle";
-import { setCombatRules, LIVE_RULES, weakenOf } from "@/lib/combat/engine";
+import { setCombatRules, LIVE_RULES, weakenOf, stageUp, stageDown, STAT_STAGES, slowedAgil } from "@/lib/combat/engine";
 import { buildFighter } from "@/lib/combat/loadout";
 import { CREATURE_BY_ID, MOVE_BY_NAME } from "@/lib/creatures/creatureData";
 import { STAT_LADDERS as BIG_LADDERS } from "@/lib/combat/engine";
@@ -48,13 +48,42 @@ describe("stat ladders", () => {
 
 describe("the user's own balancing (2026-12-12)", () => {
   afterEach(() => setCombatRules(LIVE_RULES));
-  it("Voltage Surge stacks +25% a use to +100% on the ladders, and goes on swapping out", () => {
+  it("Voltage Surge stacks +25% a use, three stages (+75%; four till 2026-12-18), and goes on swapping out", () => {
     setCombatRules({ ...LIVE_RULES, ladders: BIG_LADDERS });
     const s = createBattle([f(["Voltage Surge", "Strike"]), f(["Strike"])], [f(["Strike"]), f(["Strike"])]);
     const surges: number[] = [];
     for (let i = 0; i < 5; i++) { act(s, "Voltage Surge"); surges.push(Math.round((s.sides.A.team[0].surge ?? 0) * 100)); }
-    expect(surges).toEqual([25, 50, 75, 100, 100]);
+    expect(surges).toEqual([25, 50, 75, 75, 75]);
     resolveRound(s, { A: { kind: "swap", to: 1 }, B: { kind: "attack", skillName: "Strike" } });
     expect(s.sides.A.team[0].surge).toBeUndefined();
+  });
+
+  it("every stat change takes up to three stages, a weaker one still filling a stage (the user, 2026-12-18)", () => {
+    expect(STAT_STAGES).toBe(3);
+    // Ups add, each its own size; a fourth does nothing.
+    let up = { size: 0, stacks: 0 };
+    for (const g of [0.5, 0.1, 0.5, 0.5]) up = stageUp(up.size, up.stacks, g);
+    expect(up).toEqual({ size: 1.1, stacks: 3 });
+    // Downs take their share of what's left: three 50% slows leave 12.5%.
+    let down = { size: 0, stacks: 0 };
+    for (let i = 0; i < 4; i++) down = stageDown(down.size, down.stacks, 0.5);
+    expect(down.stacks).toBe(3); expect(1 - down.size).toBeCloseTo(0.125, 6);
+  });
+
+  it("Whiplash speeds it up a stage a use, three at most, and swapping out clears them", () => {
+    const s = createBattle([f(["Whiplash", "Strike"]), f(["Strike"])], [f(["Strike"]), f(["Strike"])]), me = () => s.sides.A.team[0];
+    const ups: number[] = [];
+    for (let i = 0; i < 4; i++) { act(s, "Whiplash"); ups.push(Math.round((me().agilityUp ?? 0) * 100)); }
+    expect(ups).toEqual([50, 100, 150, 150]);
+    resolveRound(s, { A: { kind: "swap", to: 1 }, B: { kind: "attack", skillName: "Strike" } });
+    expect(s.sides.A.team[0].agilityUp).toBeUndefined();
+    expect(s.sides.A.team[0].upStacks).toBeUndefined();
+  });
+
+  it("slows stack on the creature's speed: a slowed one slowed again is slower still", () => {
+    const g = { ...f(["Strike"]), statuses: [] as never[] };
+    const one = slowedAgil({ ...g, statuses: [{ id: "slow", rounds: 3, loss: 0.5 }] } as never);
+    const two = slowedAgil({ ...g, statuses: [{ id: "slow", rounds: 3, loss: stageDown(0.5, 1, 0.5).size, stacks: 2 }] } as never);
+    expect(two).toBeCloseTo(one / 2, 6);
   });
 });

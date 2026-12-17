@@ -33,6 +33,19 @@ export const raceEffectUnder = (rules: CombatRules, own?: RaceEffect): RaceEffec
 // Stat changes stack on ladders (the user, 2026-12-12): a pure buff (the blessings) 175% → 250% → 300%, a pure debuff (a weaken)
 // 60% → 40% → 20%; every stat change goes when the creature swaps out.
 export const STAT_LADDERS: StatLadders = { buff: [1, 1.75, 2.5, 3], debuff: [1, 0.6, 0.4, 0.2] };
+// Every stat change, up or down, takes up to this many stages (the user, 2026-12-18: "every boost from everything or every
+// negative from everything should be able to go up 3 stages... if you use a weaker boost, that still takes up one"): each use
+// fills a stage with its own size. Ups add up; downs multiply (three 50% slows leave 12.5%), so nothing goes below nothing.
+export const STAT_STAGES = 3;
+// One more stage, if there's room: an up adds its gain, a down takes its share of what's left. Returns the new size and count.
+export function stageUp(size: number | undefined, stacks: number | undefined, gain: number): { size: number; stacks: number } {
+  const n = stacks ?? (size ? 1 : 0);
+  return n >= STAT_STAGES ? { size: size ?? 0, stacks: n } : { size: (size ?? 0) + gain, stacks: n + 1 };
+}
+export function stageDown(loss: number | undefined, stacks: number | undefined, more: number): { size: number; stacks: number } {
+  const n = stacks ?? (loss ? 1 : 0);
+  return n >= STAT_STAGES ? { size: loss ?? 0, stacks: n } : { size: 1 - (1 - (loss ?? 0)) * (1 - more), stacks: n + 1 };
+}
 export const LIVE_RULES: CombatRules = { triangle: false, races: "drafted", damageTypes: false, ladders: STAT_LADDERS };
 // Under "multiply", power 10 is one swing: the creature's attack as it stands (so a 58-attack wolf's Strike is 58).
 export const SWING_UNIT = 10;
@@ -102,6 +115,7 @@ export type Fighter = {
   weakTo?: CombatClass; // a boss part's weak spot: moves of this style hit it WEAK_SPOT harder (the Hydra's heads)
   agilityUp?: number; // share added to its agility for the rest of the fight (Whiplash)
   surge?: number;     // share added to its magic damage for the rest of the fight (Voltage Surge)
+  upStacks?: { agil?: number; surge?: number }; // how many of STAT_STAGES its agilityUp and surge have taken (the ladder rules)
   enchant?: import("../items/enchantments").FighterEnchants; // its gear's enchantments (createBattle keeps the ones that work in the fight)
   offRace?: string;   // a foe's codex move of another race, which the AI doesn't always think to use (lib/dungeon/run.ts foeCodexes)
   // The Labyrinth's vending machine (lib/dungeon/vend.ts vendMods), for the rest of a run:
