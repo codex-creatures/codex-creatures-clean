@@ -2,6 +2,8 @@
 // Single source of truth for all shared game types.
 // Import Rarity from here everywhere — never redefine it locally.
 
+// The potions (POTIONS in lib/dungeon/run.ts): Lesser, Healing, and the Greater (2026-12-18).
+export type PotionKind = "potion" | "lesser" | "greater";
 export type { Rarity } from "./items/budgets";
 
 export type ItemCategory = "weapon" | "armor" | "material" | "consumable";
@@ -39,7 +41,7 @@ export type CreatureOrItemDrop = {
   codexMove?: string;   // a codex (consumable item): the move it teaches
   stone?: import("./creatures/soulStones").SoulStoneKey; // a loose soul stone (consumable item), to set in a creature
   scroll?: "tattered" | "xp" | "greater"; // an XP scroll (consumable item), by kind: SCROLLS in lib/creatures/levels.ts
-  potion?: "potion" | "lesser"; // a potion (consumable item; see POTIONS in lib/dungeon/run.ts)
+  potion?: PotionKind; // a potion (consumable item; see POTIONS in lib/dungeon/run.ts)
   // lib/items/materials.ts:
   material?: import("./items/materials").MaterialKey; // a material: a stack of qty
   qty?: number;

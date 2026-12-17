@@ -8,7 +8,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { paintDissolve, DISSOLVE_IN } from "./pixelDissolve";
 import { loadSave, armorPieces } from "@/hooks/useGameState";
 import { ARMOR_META, wornArmor } from "@/lib/items/armor";
-import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop } from "@/lib/types";
+import { isCreatureDrop, isItemDrop, type CreatureOrItemDrop, type PotionKind } from "@/lib/types";
 import type { Rarity } from "@/lib/items/budgets";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { findCreatureTemplate, RACE_INFO, type CombatClass, type CreatureTemplate, type Skill } from "@/lib/creatures/creatureData";
@@ -34,7 +34,7 @@ import {
 import { cloudLeft, type BossKind } from "@/lib/combat/bossAi";
 import GroundEffects from "./GroundEffects";
 import StatusPanel from "./StatusPanel";
-import { ILLNESS_DAMAGE } from "@/lib/dungeon/run";
+import { ILLNESS_DAMAGE, potionHeal } from "@/lib/dungeon/run";
 import { REF_LEVEL } from "@/lib/creatures/levels";
 import { chooseAiAction, chooseAiReplacement, AI_LEVEL_LABELS, aiName, type AiPlayer } from "@/lib/combat/thinkingAi";
 import { RARITIES } from "@/lib/items/gear";
@@ -416,7 +416,7 @@ export function usePlayableBattle(onUpdate?: (m: Match) => void, { history = tru
 // A potion has heal; a weapon has weapon (its combat stats) and detail; a
 // Revival Elixir has revive (the share of HP it brings a knocked-out teammate
 // back with: onUseItem gets that teammate's index).
-export type BagItem = { key: string; name: string; icon: string; potion?: "potion" | "lesser"; count: number; heal?: number; weapon?: CombatItem; detail?: string; revive?: number };
+export type BagItem = { key: string; name: string; icon: string; potion?: PotionKind; count: number; heal?: number; weapon?: CombatItem; detail?: string; revive?: number };
 
 // showEstimates: the "hits for ~X, takes ~Y" swap hints (until your first
 // Cyclops; after that you're on your own).
@@ -597,8 +597,8 @@ export function BattleView({ battle, finishedActions, bag = [], onUseItem, showE
                 </button>
               ) : (
                 <button key={it.key} className="card-btn" disabled={playing || me.hp >= me.maxHp}
-                  onClick={() => takeFromBag(it.key, you.active, { kind: "item", item: it.name, heal: it.heal ?? 0 })}>
-                  {it.potion ? <PotionIcon kind={it.potion} /> : it.icon} {it.name} ×{it.count} <span style={{ fontSize: 12, color: MUTED }}>{me.hp >= me.maxHp ? "full HP" : `+${Math.min(it.heal ?? 0, me.maxHp - me.hp)} HP`}</span>
+                  onClick={() => takeFromBag(it.key, you.active, { kind: "item", item: it.name, heal: it.potion ? potionHeal(it.potion, me.maxHp) : it.heal ?? 0 })}>
+                  {it.potion ? <PotionIcon kind={it.potion} /> : it.icon} {it.name} ×{it.count} <span style={{ fontSize: 12, color: MUTED }}>{me.hp >= me.maxHp ? "full HP" : `+${Math.min(it.potion ? potionHeal(it.potion, me.maxHp) : it.heal ?? 0, me.maxHp - me.hp)} HP`}</span>
                 </button>
               ))}
             </div>

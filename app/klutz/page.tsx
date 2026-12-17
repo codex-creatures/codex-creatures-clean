@@ -28,7 +28,7 @@ import DenFrame from "@/components/DenFrame";
 import DungeonHead from "@/components/DungeonHead";
 import KlutzHead from "@/components/klutz/KlutzHead";
 import PixelSprite, { creatureSprite, PotionIcon } from "@/components/PixelSprite";
-import { POTIONS } from "@/lib/dungeon/run";
+import { POTIONS, potionHealText } from "@/lib/dungeon/run";
 import { LevelBar } from "@/components/CreatureDetailModal";
 import CodeCache from "@/components/CodeCache";
 import KlutzGear from "@/components/KlutzGear";
@@ -258,7 +258,7 @@ function SendTab({ game, nudge, now, status, recallArmed, setRecallArmed }: { ga
               <div style={{ display: "flex", gap: 6, marginTop: 6 }}>
                 {potions.map((p) => (
                   <button key={p.kind} className="chip" style={{ minHeight: 44, flex: 1 }} onClick={() => game.healKlutz(p.held[0].id)} title={`Give him a ${POTIONS[p.kind].name}`}>
-                    <PotionIcon kind={p.kind} /> +{POTIONS[p.kind].heal} HP · {p.held.length}
+                    <PotionIcon kind={p.kind} /> +{potionHealText(p.kind)} · {p.held.length}
                   </button>
                 ))}
               </div>

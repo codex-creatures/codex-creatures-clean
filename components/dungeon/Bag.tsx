@@ -11,7 +11,7 @@ import { type EquipSlot } from "@/hooks/useGameState";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { PotionIcon } from "@/components/PixelSprite";
 import type { CreatureOrItemDrop } from "@/lib/types";
-import { POTIONS, type PotionKey, isPotionEntry, lootIdOf, type BagEntry, type DungeonRun } from "@/lib/dungeon/run";
+import { POTIONS, potionHealText, type PotionKey, isPotionEntry, lootIdOf, type BagEntry, type DungeonRun } from "@/lib/dungeon/run";
 import { SectionTitle, MUTED, type OwnedCreature } from "@/components/BattleScreen";
 import { TOOLS, isLocator } from "@/lib/items/materials";
 import { TRINKETS, canLeave } from "@/lib/dungeon/vend";
@@ -117,7 +117,7 @@ export default function Bag({ run, bag, slots, name, itemOf, slotOf, byId, wornI
         <div className="stone-panel" style={{ marginTop: 8, padding: "10px 12px" }}>
           {isPotionEntry(e) ? (
             <>
-              <b><PotionIcon kind={e} />{POTIONS[e].name}</b> <span style={{ fontSize: 12, color: MUTED }}>restores {POTIONS[e].heal} HP to one creature</span>
+              <b><PotionIcon kind={e} />{POTIONS[e].name}</b> <span style={{ fontSize: 12, color: MUTED }}>restores {potionHealText(e)} to one creature</span>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
                 {hurt.length === 0 && <span style={{ fontSize: 12, color: MUTED }}>Nobody needs it right now.</span>}
                 {hurt.map((id) => chip(id, `Give ${byId(id)!.name}`, done(() => onDrink(e, id))))}

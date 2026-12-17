@@ -18,7 +18,7 @@
 // - Losing a fight ends the run: you wake up at home and keep all your loot.
 //   Creatures come home hurt and are healed at the pool (instant for now).
 
-import type { Drop, Rarity } from "../types";
+import type { Drop, PotionKind, Rarity } from "../types";
 import type { ItemKey } from "../items/ceilings";
 import type { ArmorKey, ArmorSlot } from "../items/armor";
 import { ITEM_META } from "../items/metadata";
@@ -379,7 +379,7 @@ export type BagEntry = PotionKey | `gear:${string}` | `loot:${string}`;
 export const bagSize = (meta: { bagSize?: number }) => meta.bagSize ?? BINDLE;
 export const onBindle = (meta: { bagSize?: number }) => bagSize(meta) < BACKPACK; // the backpack's still to find
 export const bagName = (meta: { bagSize?: number }) => (bagSize(meta) > BINDLE ? "Rugged backpack" : "Bindle");
-export const isPotionEntry = (e: BagEntry): e is PotionKey => e === "potion" || e === "lesser";
+export const isPotionEntry = (e: BagEntry): e is PotionKey => e === "potion" || e === "lesser" || e === "greater";
 // At the Encampment's entrance with no potion packed but some in storage, the bag's tab glows (the user, 2026-11-20: the
 // new Den empties the bag after every run, so it's easy to walk in with none). Only a nudge: you can go in without.
 export const bagWantsPotions = (dungeon: DungeonId, bag: BagEntry[], stored: number) => dungeon === 0 && stored > 0 && !bag.some(isPotionEntry);
@@ -399,11 +399,19 @@ export function usedUp(got: GotItem[] = [], what: { potion: PotionKey } | { drop
   return i < 0 ? got : [...got.slice(0, i), ...got.slice(i + 1)];
 }
 
-export type PotionKey = "potion" | "lesser";
-export const POTIONS: Record<PotionKey, { name: string; heal: number; price: number; icon: string }> = {
-  potion: { name: "Healing Potion", heal: 100, price: 100, icon: "⚗️" }, // (a round flask: the art is a red bottle)
-  lesser: { name: "Lesser Potion",  heal: 50,  price: 50,  icon: "🧪" }, // (a little vial)
+// heal: HP restored; share: a share of the creature's max HP instead (the Greater). Doubled 2026-12-18 (the user: "we've
+// increased HP a ton and now they feel pretty redundant"; Big moves raised HP ×1.5): Healing 100 → 200, Lesser 50 → 100.
+export type PotionKey = PotionKind;
+export const POTIONS: Record<PotionKey, { name: string; heal: number; share?: number; price: number; icon: string }> = {
+  potion: { name: "Healing Potion", heal: 200, price: 100, icon: "⚗️" }, // (a round flask: the art is a red bottle)
+  lesser: { name: "Lesser Potion",  heal: 100, price: 50,  icon: "🧪" }, // (a little vial)
+  // The Epic one (the user, 2026-12-18): half the creature's max HP, however big it is.
+  greater: { name: "Greater Healing Potion", heal: 0, share: 0.5, price: 600, icon: "⚗️" },
 };
+// What a potion restores to a creature of this max HP.
+export const potionHeal = (key: PotionKey, maxHp: number) => { const p = POTIONS[key]; return p.share ? Math.round(maxHp * p.share) : p.heal; };
+// The same in words: "200 HP", or "half its HP".
+export const potionHealText = (key: PotionKey) => { const p = POTIONS[key]; return p.share ? (p.share === 0.5 ? "half its HP" : `${Math.round(p.share * 100)}% of its HP`) : `${p.heal} HP`; };
 
 // The potions in the bag, one entry per kind (for the battle screen).
 export function bagItems(bag: PotionKey[]) {
@@ -422,6 +430,9 @@ export function bagItems(bag: PotionKey[]) {
 export const STASH_ITEMS = 3; // (at most: 2 when the last roll comes up nothing)
 export const STASH_POTIONS = 2;
 export const STASH_POTION_CHANCE = 0.3;
+// The Greater Healing Potion's finds (the user, 2026-12-18: merchants, boss and mini-boss chests, scans, corner crates). 🧪
+// Claude's numbers. Each rolled on its own dice, after everything else, so no run already made changes.
+export const GREATER_POTION = { merchant: 0.1, boss: 0.25, miniboss: 0.1, corner: 5 };
 export const STASH_LAST_ROLL = { potion: 0.25, none: 0.5, gear: 0.25 };
 // (What the roll that's now nothing used to hold. Still rolled, and set aside, so the rolls after it,
 // and so every run made from a seed, come out as they did.)
@@ -491,12 +502,13 @@ export const BOSS_LOOT: Record<Exclude<DungeonId, 0>, BossLoot> = {
   3: { gear: [5, 5], rarity: [["epic", 60], ["legendary", 40]], sure: "legendary", enchant: 1, gold: [1200, 1600], essence: 2, partXp: BOSS_XP },
 };
 export const bossLoot = (dungeon: DungeonId): BossLoot => BOSS_LOOT[dungeon === 0 ? 1 : dungeon];
-export function bossChest(dungeon: DungeonId, rng: Rng = Math.random): SackItem[] {
+export function bossChest(dungeon: DungeonId, rng: Rng = Math.random, extra: Rng = Math.random): SackItem[] {
   const loot = bossLoot(dungeon);
   const times = (range: [number, number], roll: () => SackItem) => Array.from({ length: randInt(...range, rng) }, roll);
   const chest = [
     ...times(CYCLOPS_ITEMS, () => ({ gear: codexDrop(rng() < CYCLOPS_RACE_CODEX ? randomCodexMove() : randomLearnableMove()) })),
     ...times(CYCLOPS_POTIONS, (): SackItem => ({ potion: rng() < STASH_POTION_CHANCE ? "potion" : "lesser" })),
+    ...(extra() < GREATER_POTION.boss ? [{ potion: "greater" as const }] : []), // (in the chest's count: gear is cut first)
   ];
   const gear = Math.min(randInt(...loot.gear, rng), CYCLOPS_CHEST_MAX - chest.length);
   const piece = (i: number): Drop => {
@@ -514,14 +526,14 @@ export function bossChest(dungeon: DungeonId, rng: Rng = Math.random): SackItem[
 export const CORNER_FIND = 0.5;
 export const CORNER_MATERIAL = 0.5;          // …of the finds, a material bundle (else a consumable)
 export const CORNER_UNCOMMON = 0.25;         // …a bundle Uncommon this often
-export const CORNER_CONSUMABLES: [string, number][] = [["lesser", 40], ["potion", 15], ["flare", 30], ["clairvoyance", 15], ["tattered", 15]]; // (the Tattered XP Scroll since 2026-12-16)
+export const CORNER_CONSUMABLES: [string, number][] = [["lesser", 40], ["potion", 15], ["flare", 30], ["clairvoyance", 15], ["tattered", 15], ["greater", GREATER_POTION.corner]]; // (the Tattered XP Scroll since 2026-12-16, the Greater Healing Potion since 2026-12-18)
 export function cornerCrateFind(rng: Rng = Math.random): SackItem[] {
   if (rng() >= CORNER_FIND) return [];
   if (rng() < CORNER_MATERIAL) return [{ gear: materialBundle(rng() < CORNER_UNCOMMON ? "uncommon" : "common", rng) }];
   const total = CORNER_CONSUMABLES.reduce((n, [, w]) => n + w, 0);
   let x = rng() * total, k = CORNER_CONSUMABLES[0][0];
   for (const [key, w] of CORNER_CONSUMABLES) { if (x < w) { k = key; break; } x -= w; }
-  return [k === "lesser" || k === "potion" ? { potion: k as PotionKey } : k === "tattered" ? { gear: scrollDrop("", "tattered") } : { gear: toolDrop(k as ToolKey) }];
+  return [k === "lesser" || k === "potion" || k === "greater" ? { potion: k as PotionKey } : k === "tattered" ? { gear: scrollDrop("", "tattered") } : { gear: toolDrop(k as ToolKey) }];
 }
 
 // backpack: the rugged backpack (in the Cyclops' chest, the first time you beat it).
@@ -641,12 +653,13 @@ export const GOLDEN_LEGENDARY_FROM: DungeonId = 2;
 export const GOLDEN_GOLD: [number, number] = [500, 1000];
 export const MINIBOSS_CLAIRVOYANCE = 0.1;
 // (The Den's schematics, the cage's among them, are rolled on top: lib/items/plans.ts planFinds.)
-export function minibossExtras(rng: Rng = Math.random): SackItem[] {
+export function minibossExtras(rng: Rng = Math.random, extra: Rng = Math.random): SackItem[] {
   const potion = (): SackItem => ({ potion: rng() < STASH_POTION_CHANCE ? "potion" : "lesser" });
   return [
     ...Array.from({ length: randInt(...MINIBOSS_POTIONS, rng) }, potion),
     ...(rng() < MINIBOSS_CLAIRVOYANCE ? [{ gear: toolDrop("clairvoyance") }] : []),
     ...(rng() < MINIBOSS_REVIVAL ? [{ gear: toolDrop("revival") }] : []),
+    ...(extra() < GREATER_POTION.miniboss ? [{ potion: "greater" as const }] : []),
   ];
 }
 
@@ -831,6 +844,7 @@ export function rollWares(rng: Rng = Math.random, backpack = false, extra: Rng =
   // The third row (the user, 2026-12-16): the other scrolls, a codex, a second lot of one of his materials, then the materials
   // left. Rolled with extra (not the run's own dice): a cart is rolled as its run's world is made, and that has to roll as before.
   for (const k of ["tattered", "greater"] as const) if (extra() < MERCHANT_SCROLL_CHANCES[k]) wares.push({ key: `scroll_${k}`, scroll: k, price: SCROLLS[k].price });
+  if (extra() < GREATER_POTION.merchant) wares.push({ key: "greater", potion: "greater", price: POTIONS.greater.price });
   if (extra() < MERCHANT_CODEX_CHANCE) { const mv = randomCodexOfRarity(extra() < 0.5 ? "common" : "uncommon", extra); wares.push({ key: `codex_${mv}`, codex: mv, price: codexPrice(mv) }); }
   if (offered.length && extra() < MERCHANT_SECOND_MATERIAL) { const m = offered[Math.floor(extra() * offered.length)]; wares.push({ key: `${m.material}_2`, material: m.material, qty: m.qty, price: m.price }); }
   while (goods() < MERCHANT_SLOTS && mats.length > 0) {
@@ -1831,7 +1845,7 @@ export const freeHealing = (meta: DungeonMeta, dungeon: DungeonId = 1) => (HEAL_
 export function drinkInPool(meta: DungeonMeta, id: string, key: PotionKey, maxHp: number): DungeonMeta {
   const hp = meta.injuries[id], bag = meta.bag ?? [], at = bag.indexOf(key);
   if (hp === undefined || at < 0 || maxHp <= 0) return meta;
-  const mended = Math.min(1, hp + POTIONS[key].heal / maxHp), injuries = { ...meta.injuries };
+  const mended = Math.min(1, hp + potionHeal(key, maxHp) / maxHp), injuries = { ...meta.injuries };
   if (mended >= 1) delete injuries[id];
   else injuries[id] = mended;
   return { ...meta, injuries, bag: bag.filter((_, i) => i !== at) };

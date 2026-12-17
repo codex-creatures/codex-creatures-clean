@@ -11,7 +11,7 @@ import { enchantOf } from "@/lib/items/enchantments";
 import { WEAPON_SPRITES, ARMOR_SPRITES, HELMET_SPRITES, LEGS_SPRITES, POTION_SPRITES, MATERIAL_SPRITES, TOOL_SPRITES, STONE_SPRITES, TRINKET_SPRITES, CODEX_SPRITE, SCROLL_SPRITE, TATTERED_SCROLL_SPRITE, SCHEMATIC_SPRITE } from "@/lib/sprites/items";
 import { MATERIALS, type MaterialKey } from "@/lib/items/materials";
 import { CREATURE_SPRITES, EGG } from "@/lib/sprites/creatures";
-import type { CreatureOrItemDrop } from "@/lib/types";
+import type { CreatureOrItemDrop, PotionKind } from "@/lib/types";
 import { SOUL_STONES, type SoulStoneKey } from "@/lib/creatures/soulStones";
 
 export default function PixelSprite({ sprite, scale = 4, title, style }: {
@@ -102,7 +102,7 @@ export const creatureSprite = (creatureId?: string): Sprite => (creatureId && CR
 
 // A potion's picture, small enough to sit in a line of text (the red bottle
 // is a Healing Potion, the little vial a Lesser one).
-export function PotionIcon({ kind }: { kind: "potion" | "lesser" }) {
+export function PotionIcon({ kind }: { kind: PotionKind }) {
   return <PixelSprite sprite={POTION_SPRITES[kind]} scale={1.25} style={{ verticalAlign: "middle", marginRight: 4 }} />;
 }
 

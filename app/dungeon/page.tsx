@@ -50,7 +50,7 @@ import { vaultDrops, vaultSide } from "@/lib/dungeon/vault";
 import { pocketLoot } from "@/lib/dungeon/pocket";
 import { VEND_ON, TRINKETS, VEND_POTIONS, vendLit, vendSell, ritual, drinkVend, trinketDrop, trinketOf, canLeave, hasTrinket, sackGold, torchDim, partyHats, nuggetDistance, nuggetLine, vendMods, ritualFallen, ritualDonors } from "@/lib/dungeon/vend";
 import VendingWindow from "@/components/dungeon/VendingWindow";
-import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, roomFoe, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack, broodGrowth } from "@/lib/dungeon/run";
+import { cornerCrateFind, squadsOf, entryFee, CHEST_DROPS, CHEST_CODEX_CHANCE, CHEST_TOOLS, toolFinds, capSack, bossChest, bossLoot, MINIBOSS_SCROLL_CHANCE, BOSS_SCROLL_CHANCE, rollDeck, ROOM_INFO, POTIONS, addToBag, bagItems, type PotionKey, hasFight, fightEnemies, minibossExtras, bossSoulStone, codexPrice, wareName, wareDrop, BOSS_REVIVAL, GOLDEN_GOLD, REVIVE_HP, BAG_MAX, type Ware, BACKPACK, BINDLE, onBindle, bagSize, bagName, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, type BagEntry, type FloorItem, startRun, stepInside, canMoveOn, moveOn, runPosition, leaveRoom, atTheTop, wonAtTop, setTeam, healInPool, fightingTeam, gearName, endRun, loadDungeon, saveDungeon, fightContainer, usedUp, type SackItem, type GotItem, type DungeonRun, type Room, curse, illnessTick, illnessesOf, withIllnesses, dungeonOf, gearOf, DUNGEONS, witchPrize, ILLNESS_DAMAGE, bossLevel, roomFoe, potionHeal, type DungeonId, campCages, needsSlot, nextToTake, floorRank, sackRank, stowDrop, rareLeftBehind, merchantOffer, buysHere, droppedPieceStats, dynamiteHere, takeDynamite, shelfCodex, SCROLL_LOOKS, scrollLooksLeft, leaveSack as leaveRunSack, broodGrowth } from "@/lib/dungeon/run";
 import { countDaily } from "@/lib/daily";
 import { noteItemUsed, noteWin, updateChallenge, usedItemOn } from "@/lib/challenge";
 import { isCreatureDrop } from "@/lib/types";
@@ -771,7 +771,7 @@ export default function DungeonPage() {
     if (!c || hp <= 0 || hp >= 1 || !(lab?.meta.bag ?? []).includes(key)) return;
     takeOne(key);
     drankHere();
-    updateRun((r) => ({ ...r, hp: { ...r.hp, [id]: Math.min(1, hp + POTIONS[key].heal / c.fighter.maxHp) } }));
+    updateRun((r) => ({ ...r, hp: { ...r.hp, [id]: Math.min(1, hp + potionHeal(key, c.fighter.maxHp) / c.fighter.maxHp) } }));
   }
   // …or one straight out of the open chest or sack, without it going in your bag.
   // Gear dragged from the sack straight onto a creature: the usual "equip
@@ -875,7 +875,7 @@ export default function DungeonPage() {
     const hp = r0?.hp[id] ?? 1;
     if (!c || !key || hp <= 0 || hp >= 1) return;
     drankHere();
-    updateRun((r) => (r.current ? { ...r, hp: { ...r.hp, [id]: Math.min(1, hp + POTIONS[key].heal / c.fighter.maxHp) },
+    updateRun((r) => (r.current ? { ...r, hp: { ...r.hp, [id]: Math.min(1, hp + potionHeal(key, c.fighter.maxHp) / c.fighter.maxHp) },
       current: { ...r.current, sack: (r.current.sack ?? []).filter((_, i) => i !== index) } } : r));
   }
 

@@ -8,6 +8,7 @@ import { withArt } from "./art";
 import type { MaterialKey, ToolKey } from "../items/materials";
 import type { SoulStoneKey } from "../creatures/soulStones";
 import type { TrinketKey, VendPotion } from "../dungeon/vend";
+import type { PotionKind } from "../types";
 import { ITEM_CEILINGS, type ItemKey } from "../items/ceilings";
 import { ARMOR_KEYS, type ArmorKey } from "../items/armor";
 
@@ -26,7 +27,8 @@ export const LEGS_SPRITES = each<ArmorKey>(ARMOR_KEYS, (k) => `armor/legs_${k}`)
 // Icons for the things that aren't gear (64px PixelLab art in a 32px space,
 // like the gear): gold, the two potions, and the rugged backpack.
 export const GOLD_SPRITE = icon("gold");
-export const POTION_SPRITES: Record<"potion" | "lesser", Sprite> = { potion: icon("potion"), lesser: icon("lesser_potion") };
+// (The Greater Healing Potion shows the Healing Potion's picture until its own is approved, 2026-12-18.)
+export const POTION_SPRITES: Record<PotionKind, Sprite> = { potion: icon("potion"), lesser: icon("lesser_potion"), greater: icon("potion") };
 export const BACKPACK_SPRITE = icon("backpack");
 // Building materials.
 export const MATERIAL_SPRITES: Partial<Record<MaterialKey, Sprite>> = { planks: icon("materials/planks"), nails: icon("materials/nails"), metal_bars: icon("materials/metal_bars"), essence: icon("materials/essence"), essence_stones: icon("materials/stone") }; // (the essence crystal and Stone, 2026-11-16)
@@ -55,7 +57,7 @@ export const SCHEMATIC_SPRITE = icon("schematic");
 // treasure (legendary); a full potion rare, a lesser one common.
 export const GOLD_RARITY = "legendary" as const;
 export const BACKPACK_RARITY = "legendary" as const;
-export const POTION_RARITY = { potion: "rare", lesser: "common" } as const;
+export const POTION_RARITY = { potion: "rare", lesser: "common", greater: "epic" } as const;
 
 // The vending machine's wares (lib/dungeon/vend.ts; approved by the user 2026-12-06: PIXELLAB.md): the Mystery
 // Box's seven trinkets (public/sprites/items/trinkets/<key>.png) and its three potions (items/vend/<key>.png).

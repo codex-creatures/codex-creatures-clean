@@ -11,7 +11,7 @@ import { clearBattles } from "@/lib/battleHistory";
 import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency } from "@/lib/creatures/creatureData";
 import { summonFromCards } from "@/lib/creatures/summon";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
-import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, type Ware } from "@/lib/dungeon/run";
+import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, potionHeal, type Ware } from "@/lib/dungeon/run";
 import { codexDrop, potionDrop, retiredCodexMove, scrollDesc } from "@/lib/drops";
 import type { Rarity } from "@/lib/items/budgets";
 import { collectKlutz, klutzGainXp, klutzProficiency, recallKlutz, respecKlutz, giveKlutzStone, spendPoints, RESPEC_COST, sendKlutz as sendKlutzOut, sendBlock, klutzStatus, drinkPotion, destCost, spendSkill, canPickTrait, pickTrait, selectiveOpen, cageFilterOpen, chestUpgradePrice, repairShack, NEW_KLUTZ, SHACK_REPAIR, packSize, PACK_TRAIT, PACK_MAX, type KlutzState, type KlutzDest, type SkillKey, type TraitKey, type BossClears, type SendBlock } from "@/lib/klutz";
@@ -603,7 +603,7 @@ export function useGameState(initialTab: TabKey = "all") {
   function healKlutz(potionId: string): boolean {
     const d = inventory.find((x) => x.id === potionId);
     if (!d || d.dropType !== "item" || !d.potion || klutzStatus(klutz, klutzFighter.maxHp).kind !== "healing") return false;
-    const heal = POTIONS[d.potion].heal;
+    const heal = potionHeal(d.potion, klutzFighter.maxHp);
     setInventory((prev) => prev.filter((x) => x.id !== potionId));
     setKlutz((k) => drinkPotion(k, klutzFighter.maxHp, heal));
     return true;

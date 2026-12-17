@@ -14,7 +14,7 @@ import ItemPicker from "@/components/ItemPicker";
 import { GearStatLine } from "@/components/GearCompare";
 import type { useGameState } from "@/hooks/useGameState";
 import {
-  bagSize, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, POTIONS,
+  bagSize, isPotionEntry, gearEntry, gearIdOf, lootEntry, lootIdOf, POTIONS, potionHealText,
   type BagEntry, type DungeonSave,
 } from "@/lib/dungeon/run";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
@@ -113,7 +113,7 @@ export default function BagPacker({ game, lab, onSave }: {
         const found = lootIdOf(e) ? (lab.meta.loot?.[lootIdOf(e)!] as CreatureOrItemDrop | undefined) : undefined;
         return (
           <div className="card-btn" style={{ cursor: "default", justifyContent: "space-between", gap: 8, marginTop: 8 }}>
-            {isPotionEntry(e) ? <span><PotionIcon kind={e} /><b>{POTIONS[e].name}</b> <span style={{ fontSize: 12, color: MUTED }}>+{POTIONS[e].heal} HP</span></span>
+            {isPotionEntry(e) ? <span><PotionIcon kind={e} /><b>{POTIONS[e].name}</b> <span style={{ fontSize: 12, color: MUTED }}>+{potionHealText(e)}</span></span>
               : own ? gearLine(own)
               : found?.tool ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><PixelSprite sprite={itemSprite(found)!} scale={1.25} /><b>{found.name}</b></span>
               : found ? <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><PixelSprite sprite={CODEX_SPRITE} scale={1.25} /><b>{found.name}</b> <span style={{ fontSize: 12, color: MUTED }}>— the bookcase was full</span></span>

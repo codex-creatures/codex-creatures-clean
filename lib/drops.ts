@@ -123,19 +123,21 @@ export function randomCodexOfRarity(r: Rarity, rng: () => number = Math.random):
 export const BASIC_CODEX_SHARE = 0.5;
 export const STRONG_CODEX_SHARE = 0.5;
 
-// A potion in your storage: a Lesser Potion (heals 50) is a Common
-// consumable from scans; a Healing Potion (heals 100) a Rare one, and it
-// also comes out of the Labyrinth (stored from your bag). Pack one in your
-// bag to take it back in.
+// A potion in your storage: a Lesser Potion (heals 100) is a Common
+// consumable from scans; a Healing Potion (heals 200) a Rare one, a Greater
+// Healing Potion (half a creature's HP) an Epic one, and they also come out of
+// the Labyrinth (stored from your bag). Pack one in your bag to take it back in.
+// (Their heal is POTIONS' in lib/dungeon/run.ts: doubled 2026-12-18.)
 const STORED_POTIONS = {
-  lesser: { name: "Lesser Potion", heal: 50, rarity: "common" },
-  potion: { name: "Healing Potion", heal: 100, rarity: "rare" },
+  lesser: { name: "Lesser Potion", heal: "100 HP", rarity: "common" },
+  potion: { name: "Healing Potion", heal: "200 HP", rarity: "rare" },
+  greater: { name: "Greater Healing Potion", heal: "half its HP", rarity: "epic" },
 } as const;
 export function potionDrop(barcode = "", kind: keyof typeof STORED_POTIONS = "lesser"): Drop {
   const p = STORED_POTIONS[kind];
   return {
     id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: p.rarity, roll: 0,
-    name: p.name, potion: kind, desc: `Restores ${p.heal} HP to one creature. Pack it in your bag to use it in the Labyrinth.`, createdAt: now(),
+    name: p.name, potion: kind, desc: `Restores ${p.heal} to one creature. Pack it in your bag to use it in the Labyrinth.`, createdAt: now(),
   };
 }
 
@@ -143,6 +145,8 @@ export function potionDrop(barcode = "", kind: keyof typeof STORED_POTIONS = "le
 export const scrollDesc = (kind: ScrollKind) => `Read it to give one creature, or Klutz, ${SCROLLS[kind].xp} XP.`;
 // Of a scan's Uncommon consumables, this share is a Tattered XP Scroll (the rest an Uncommon codex: the user, 2026-12-16).
 export const SCAN_TATTERED_SHARE = 0.35;
+// Of a scan's Epic consumables, this share is a Greater Healing Potion (the user, 2026-12-18). 🧪 Claude's number.
+export const SCAN_GREATER_SHARE = 0.3;
 export function scrollDrop(barcode = "", kind: ScrollKind = "xp"): Drop {
   return {
     id: crypto.randomUUID(), barcode, dropType: "item", itemCategory: "consumable", rarity: SCROLLS[kind].rarity, roll: 0,
@@ -179,6 +183,8 @@ export function dropFromOutcome(result: BarcodeOutcome, barcode = ""): Drop | nu
   if (itemCategory === "consumable") {
     if (rarity === "common") return Math.random() < BASIC_CODEX_SHARE ? codexDrop(randomBasicMove(), barcode) : potionDrop(barcode);
     if (rarity === "rare") return Math.random() < STRONG_CODEX_SHARE ? codexDrop(randomStrongMove(), barcode) : potionDrop(barcode, "potion");
+    // (An Epic one is sometimes a Greater Healing Potion, 2026-12-18; else as an Uncommon one, as it always was.)
+    if (rarity === "epic" && Math.random() < SCAN_GREATER_SHARE) return potionDrop(barcode, "greater");
     return Math.random() < SCAN_TATTERED_SHARE ? scrollDrop(barcode, "tattered") : codexDrop(randomUncommonMove(), barcode);
   }
   if (itemCategory === "weapon") return itemKey ? weaponDrop(itemKey, rarity, barcode) : null;

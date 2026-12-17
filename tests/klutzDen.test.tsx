@@ -40,13 +40,13 @@ describe("Klutz's Den", () => {
   it("resting, he can drink a potion from your Inventory: it's used up and he's healed", async () => {
     const potion = { id: "p1", barcode: "", dropType: "item", itemCategory: "consumable", rarity: "common", roll: 0, name: "Lesser Potion", potion: "lesser", createdAt: "" };
     await open("?tab=hunt", { inventory: [potion], klutz: { level: 6, trips: [trip], hp: 10, hpAt: Date.now() } });
-    const btn = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("+50 HP"));
+    const btn = [...host.querySelectorAll("button")].find((b) => b.textContent?.includes("+100 HP"));
     await tap(btn);
-    expect([...host.querySelectorAll("button")].some((b) => b.textContent?.includes("+50 HP"))).toBe(false);
-    expect(host.textContent).toContain("❤️ 60/");
+    expect([...host.querySelectorAll("button")].some((b) => b.textContent?.includes("+100 HP"))).toBe(false);
+    expect(host.textContent).toContain("❤️ 110/");
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY)!);
     expect(saved.inventory).toEqual([]);
-    expect(saved.klutz.hp).toBe(60);
+    expect(saved.klutz.hp).toBe(110);
   });
 
   it("is his home, with Hunt, Kit, Skills, Crate and Trips", async () => {

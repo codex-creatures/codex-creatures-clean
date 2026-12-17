@@ -11,7 +11,7 @@ import { ARMOR_KEYS } from "./armor";
 import { MATERIAL_KEYS, type Materials } from "./materials";
 import { LEARNABLE_MOVES, RACE_MOVES } from "../creatures/creatureData";
 
-const POTION_KINDS = ["lesser", "potion"] as const;
+const POTION_KINDS = ["lesser", "potion", "greater"] as const; // (the Greater since 2026-12-18)
 
 // Every key there is to discover.
 export const DISCOVERABLE_ITEMS: ReadonlySet<string> = new Set([

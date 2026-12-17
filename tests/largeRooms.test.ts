@@ -113,7 +113,7 @@ describe("the merchant and loot", () => {
 
   it("a mini boss's chest has 1–2 potions", () => {
     for (let i = 0; i < 100; i++) {
-      const n = minibossExtras().filter((x) => "potion" in x).length;
+      const n = minibossExtras().filter((x) => "potion" in x && x.potion !== "greater").length; // (a Greater, sometimes, besides)
       expect(n).toBeGreaterThanOrEqual(1);
       expect(n).toBeLessThanOrEqual(2);
     }

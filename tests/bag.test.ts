@@ -1,5 +1,7 @@
-import { describe, it, expect } from "vitest";
-import { makeRoom, addToBag, bagSize, bagName, BINDLE, BACKPACK, POTIONS, gearEntry, gearIdOf, lootEntry, lootIdOf, isPotionEntry, bagWantsPotions, bossChest, BOSS_LOOT, withMoney, MONEY_STASH, MONEY_GOLD, type SackItem, CYCLOPS_CHEST_MAX, type PotionKey } from "../lib/dungeon/run";
+import { describe, it, expect, vi } from "vitest";
+import { minibossExtras, rollWares, CORNER_CONSUMABLES, GREATER_POTION } from "../lib/dungeon/run";
+import { dropFromOutcome, SCAN_GREATER_SHARE } from "../lib/drops";
+import { makeRoom, addToBag, bagSize, bagName, BINDLE, BACKPACK, POTIONS, potionHeal, potionHealText, gearEntry, gearIdOf, lootEntry, lootIdOf, isPotionEntry, bagWantsPotions, bossChest, BOSS_LOOT, withMoney, MONEY_STASH, MONEY_GOLD, type SackItem, CYCLOPS_CHEST_MAX, type PotionKey } from "../lib/dungeon/run";
 import { createBattle, resolveRound, isValidAction, revivable, swapTargets } from "../lib/combat/battle";
 import { buildFighter } from "../lib/combat/loadout";
 import { CREATURE_BY_ID as LIVE_BY_ID, PRE_V2_SPECIES } from "../lib/creatures/creatureData";
@@ -28,9 +30,12 @@ describe("the battle bag", () => {
     expect(gearIdOf("lesser")).toBeUndefined();
   });
 
-  it("potions: 100 HP for 100 gold, or a lesser 50 for 50", () => {
-    expect(POTIONS.potion).toMatchObject({ heal: 100, price: 100 });
-    expect(POTIONS.lesser).toMatchObject({ heal: 50, price: 50 });
+  it("potions: 200 HP for 100 gold, a lesser 100 for 50 (doubled 2026-12-18), a Greater half a creature's HP for 600", () => {
+    expect(POTIONS.potion).toMatchObject({ heal: 200, price: 100 });
+    expect(POTIONS.lesser).toMatchObject({ heal: 100, price: 50 });
+    expect(POTIONS.greater).toMatchObject({ share: 0.5, price: 600 });
+    expect([potionHeal("potion", 1000), potionHeal("lesser", 1000), potionHeal("greater", 1000), potionHeal("greater", 301)]).toEqual([200, 100, 500, 151]);
+    expect(potionHealText("greater")).toBe("half its HP");
   });
 
   it("stashes: 2 potions, then a potion (25%), nothing (50%) or gear (25%) — besides any flare or clairvoyance scroll; never gold (it's in money stashes)", () => {
@@ -184,7 +189,7 @@ describe("the Cyclops' chest", () => {
       const chest = bossChest(1);
       const gear = chest.filter((x) => "gear" in x && (x.gear.dropType !== "item" || !x.gear.codexMove)).length;
       const codexes = chest.filter((x) => "gear" in x && x.gear.dropType === "item" && !!x.gear.codexMove).length;
-      const potions = chest.filter((x) => "potion" in x).length;
+      const potions = chest.filter((x) => "potion" in x && x.potion !== "greater").length; // (a Greater, sometimes, besides: GREATER_POTION)
       expect(gear).toBeGreaterThanOrEqual(3); expect(gear).toBeLessThanOrEqual(5);
       expect(codexes).toBeGreaterThanOrEqual(1); expect(codexes).toBeLessThanOrEqual(2);
       expect(potions).toBeGreaterThanOrEqual(1); expect(potions).toBeLessThanOrEqual(2);
@@ -200,5 +205,23 @@ describe("packing for the Encampment", () => {
     expect(bagWantsPotions(0, ["lesser"], 2)).toBe(false);      // one's packed
     expect(bagWantsPotions(0, [], 0)).toBe(false);              // none to pack
     expect(bagWantsPotions(1, [], 2)).toBe(false);              // only the Encampment
+  });
+});
+
+describe("the Greater Healing Potion (the user, 2026-12-18)", () => {
+  it("turns up in boss and mini-boss chests, at merchants, from Epic scans and in corner crates, each on its own dice", () => {
+    const N = 3000;
+    const share = (f: () => boolean) => Array.from({ length: N }, f).filter(Boolean).length / N;
+    expect(share(() => bossChest(2).some((x) => "potion" in x && x.potion === "greater"))).toBeCloseTo(GREATER_POTION.boss, 1);
+    expect(share(() => minibossExtras().some((x) => "potion" in x && x.potion === "greater"))).toBeCloseTo(GREATER_POTION.miniboss, 1);
+    expect(share(() => rollWares().some((w) => w.key === "greater"))).toBeCloseTo(GREATER_POTION.merchant, 1);
+    expect(CORNER_CONSUMABLES.some(([k]) => k === "greater")).toBe(true);
+    // An Epic consumable from a scan, SCAN_GREATER_SHARE of the time.
+    const random = vi.spyOn(Math, "random");
+    random.mockReturnValue(0);
+    const scanned = dropFromOutcome({ outcome: "item", itemCategory: "consumable", rarity: "epic" });
+    random.mockRestore();
+    expect(scanned && "potion" in scanned && scanned.potion).toBe("greater");
+    expect(SCAN_GREATER_SHARE).toBeGreaterThan(0);
   });
 });
