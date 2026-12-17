@@ -931,9 +931,9 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       const crippleLoss = fx?.kind === "cripple" ? fx.agilityLoss : undefined;
       const crippledFor = crippled && fx?.kind === "cripple" ? crippleRounds(fx) : undefined;
       if (crippledFor) {
-        // (The ladder rules: a cripple on a crippled one takes another stage, up to STAT_STAGES; else a new one replaces it.)
-        const old = target.statuses.find((s) => s.id === "cripple"), st = combatRules().ladders && old ? stageDown(old.loss ?? CRIPPLE_AGILITY_LOSS, old.stacks, crippleLoss ?? CRIPPLE_AGILITY_LOSS) : undefined;
-        target.statuses = [...target.statuses.filter((s) => s.id !== "cripple"), st ? { id: "cripple", rounds: Math.max(crippledFor + 1, old!.rounds), loss: st.size, stacks: st.stacks } : { id: "cripple", rounds: crippledFor + 1, loss: crippleLoss }];
+        // (A cripple has no stages, the user 2026-12-18: it halves whatever speed it has after its boosts and slows, slowedAgil;
+        // a new one replaces it. Slows stack their stages on top.)
+        target.statuses = [...target.statuses.filter((s) => s.id !== "cripple"), { id: "cripple", rounds: crippledFor + 1, loss: crippleLoss }];
       }
       // Venom ticks at the end of this round and the next few (3–5 ticks in all).
       let venom: StatusEffect | undefined;

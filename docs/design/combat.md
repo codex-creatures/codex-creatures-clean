@@ -473,8 +473,9 @@ lib/combat/battle.ts. Not simmed.
   down, stacks to three stages, each use taking a stage at its own size, so a weaker one still fills a slot; a fourth does
   nothing. Ups add (Whiplash +50% three times: +150%); downs take their share of what's left (three 50% slows leave 12.5%).
   Covers the attack boosts and weakens (their ladders: 175 / 250 / 300%, 60 / 40 / 20%), Whiplash's agility, Voltage
-  Surge (four stages till then), Corrosive Soak, Frost Armour's guard, a cripple, Leg Sweep's slow and Cull. A cripple and
-  a slow keep their own three each. Swapping out (or a Slap) clears them, as before.
+  Surge (four stages till then), Corrosive Soak, Frost Armour's guard, Leg Sweep's slow and Cull. A cripple has no stages: it
+  halves whatever speed the creature has after its boosts and slows (a new one replaces it), and slows stack on top of it.
+  Swapping out (or a Slap) clears them, as before.
 - **Substitute** (utility, Humanoid, Common; 40 energy): a swap made with a move, with the swaps (before attacks; the
   one coming in takes the foe's hit), to the teammate you pick (the Swap list, as Bounce). The newcomer takes on
   `SUBSTITUTE_SHARE` (half) of each stat change the one leaving had: attack boosts (175% → 137.5%), Whiplash's
