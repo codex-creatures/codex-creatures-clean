@@ -1081,6 +1081,12 @@ export function withOpener(f: Fighter, e: Enemy, dungeon: DungeonId): Fighter {
   return { ...f, skills, opener: quick.name };
 }
 
+// A room's foe as a fight builds it: under the model, its run's level-up (FOE_V2.levelUp) and opener (withOpener) too.
+export function roomFoe(e: Enemy, dungeon: DungeonId): Fighter {
+  const up = combatRules().divideK ? FOE_V2.levelUp[dungeon] ?? 0 : 0;
+  return withOpener(enemyFighter(up ? { ...e, level: (e.level ?? REF_LEVEL) + up } : e), e, dungeon);
+}
+
 export function enemyFighter(e: Enemy): Fighter {
   const t = CREATURE_BY_ID[e.creatureId];
   const w = e.gear.find((p) => p.slot === "weapon");

@@ -522,7 +522,8 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   challenge before the hardcore runs: Craig's team beat him 10% of the time from full HP today, 8% at ×1.5, 38% at ×1);
 - room foes wear no gear in the fight (it stays their loot): their own stats ×1.2, HP ×1.1, a level within ±2 of the room's, and
   one codex move their level allows, power 60 at most (`FOE_V2`);
-- in the Minotaur's run, 70% of room foes open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
+- in the Minotaur's run, room foes are 5 levels higher (`FOE_V2.levelUp`; Lv 18–33 with the ±2, today 15–26: whole runs then
+  reached him about as often as today's), and 70% of them open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
   if they must (`OPENER_V2`, `withOpener`; the user, 2026-12-17: harder on the way to the last challenge before the hardcore runs);
 - pace and rarity pinned on the overnight sims of 2026-12-17: `DIVIDE_K` × 1.15, the level scale's power 1.0, and gear's effect
   scaled by rarity again (`gearRarity` 1: an Epic piece counts 0.775 of its rolls), so Epic beats Rare as today;

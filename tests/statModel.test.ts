@@ -9,7 +9,7 @@ import { RACE_BEATS, raceVsAll } from "@/lib/combat/raceChart";
 import { createBattle } from "@/lib/combat/battle";
 import { playBattle } from "@/lib/pvp/rivalMatch";
 import { damageRange } from "@/components/BattleScreen";
-import { makeEnemy, enemyFighter, withOpener } from "@/lib/dungeon/run";
+import { makeEnemy, enemyFighter, withOpener, roomFoe } from "@/lib/dungeon/run";
 import { chooseAiAction } from "@/lib/combat/thinkingAi";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
@@ -225,5 +225,14 @@ describe("foes and bosses under New stats", () => {
     // Its first action is the opener.
     const f = built.find((x) => x.opener)!, s = createBattle([enemyFighter(foes[0])], [f]);
     expect(chooseAiAction(s, "B", "hard")).toEqual({ kind: "attack", skillName: f.opener });
+  });
+
+  it("in the Minotaur's run under the model, room foes are FOE_V2.levelUp levels higher (+5, the user 2026-12-17)", () => {
+    const e = makeEnemy("rare", "rare", [], dice(42), 20);
+    expect(roomFoe(e, 4).level).toBe(enemyFighter(e).level); // (today's rules: as ever)
+    setCombatRules(STAT_MODEL_RULES);
+    expect(FOE_V2.levelUp[4]).toBe(5);
+    expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 25 }).level);
+    expect(roomFoe(e, 3).level).toBe(enemyFighter(e).level); // (other runs: no change)
   });
 });

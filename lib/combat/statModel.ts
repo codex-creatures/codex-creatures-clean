@@ -106,7 +106,10 @@ export const HP_FROM_WEAPONS = 1.135;
 // power over codexMaxPower ("I dont want them crazy high damage"). 🧪 Numbers to pin in sims.
 // (The overnight sims of 2026-12-17: ×1.2 and HP ×1.1 kept rooms nearest today's pace, every room still won; one codex move,
 // not two, as two spread a foe's hits wider than today's gear did.)
-export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60 };
+// levelUp: levels a run's room foes gain, by dungeon. The Minotaur's +5 (the user, 2026-12-17: his run came out easier on the way
+// to him than today's): whole runs with Testing's team reached him 90% of the time at +0, 85% at +4, 75% at +6, against today's
+// 80%; his run's foes then range Lv 18–33 (today 15–26).
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 4: 5 } as Record<number, number> };
 // The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
 // runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
 export const OPENER_V2 = { dungeon: 4, chance: 0.7 };

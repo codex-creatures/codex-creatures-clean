@@ -71,7 +71,7 @@ import { RANKED_FORMATS } from "./ranked";
 import type { PvpFormat } from "./formats";
 import {
   BACKPACK, BINDLE, BOSS_SCROLL_CHANCE, CHEST_CODEX_CHANCE, CHEST_DROPS, DUNGEONS, MINIBOSS_SCROLL_CHANCE, PARTY_SIZE, POTIONS,
-  atTheTop, bossChest, bossLevel, bossLoot, campCages, codexPrice, droppedPieceStats, dungeonOf, enemyFighter, enterRoom, entryFee, fightEnemies,
+  atTheTop, bossChest, bossLevel, bossLoot, campCages, codexPrice, droppedPieceStats, dungeonOf, roomFoe, enterRoom, entryFee, fightEnemies,
   hasFight, healInPool, leaveRoom, minibossExtras, nextRooms, startRun, teamSize,
   type DungeonId, type DungeonMeta, type DungeonRun, type Room, type SackItem,
 } from "../dungeon/run";
@@ -354,7 +354,8 @@ function fightRoom(s: Sim, run: DungeonRun, room: Room): { run: DungeonRun; won:
   }
   const A = drops.map((d) => fighterOf(s, d));
   const dungeon = dungeonOf(run);
-  const B = room.boss ? bossTeam(room.boss, bossLevel(dungeon)) : fightEnemies(room).map(enemyFighter);
+  // (As the game builds them: roomFoe, the New stats test's run rules included.)
+  const B = room.boss ? bossTeam(room.boss, bossLevel(dungeon)) : fightEnemies(room).map((e) => roomFoe(e, dungeon));
   const start = createBattle(A, B, { A: A.map((f, i) => Math.round(f.maxHp * (run.hp[ids[i]] ?? 1))) }, room.boss);
   const end = playBattle(start, s.band.ai, room.level ?? "hard");
   s.stats.fights++;
