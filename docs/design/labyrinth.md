@@ -185,6 +185,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - ✅ Prices (decided 2026-10-19; `merchantOffer`, lib/dungeon/run.ts): weapons and armour at the crate's sell price; potions, materials,
     scrolls and tools at half his price (`MERCHANT_BUYBACK`); codexes at half the librarian's. Klutz's club can't be sold.
     Claude's defaults, added 2026-10-19.
+- ✅ **Potions** (`POTIONS`, lib/dungeon/run.ts): a Lesser Potion restores 100 HP (50 gold), a Healing Potion 200 (100 gold);
+  doubled 2026-12-18 (the user: creatures have far more HP since Big moves, so they'd become redundant). The **Greater Healing
+  Potion** (Epic, the user 2026-12-18) restores half the creature's max HP, 600 gold. 🧪 Where it's found (`GREATER_POTION`, Claude's
+  numbers, each on its own dice): a merchant's extra row 10%, boss chests 25%, mini-boss chests 10%, 30% of a scan's Epic
+  consumables (`SCAN_GREATER_SHARE`), and corner crates now and then. Its picture is the Healing Potion's until its own is approved.
 - **The bigger merchant** (the user, 2026-10-23; the Labyrinth's and the tavern's alike; the user
   wants him to keep growing). ✅ Built: the cart (`MERCHANT_SLOTS` = 15, always 15 spaces shown; 10 until 2026-12-16):
   always a Healing Potion, Lesser Potion and Torch; rare wares rolled one by one (backpack or, once
