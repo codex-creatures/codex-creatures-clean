@@ -13,7 +13,7 @@ import { makeEnemy, enemyFighter } from "@/lib/dungeon/run";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2 } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -49,10 +49,13 @@ describe("stat model", () => {
   });
   it("adds a weapon's true rolls, a point a point, and armour as a % of the creature's own stat (the user, 2026-12-17)", () => {
     const t = CREATURE_BY_ID.dire_wolf, bare = modelStats({ level: 50 }, t);
-    const weapon = { id: "w", rarity: "epic", itemCategory: "weapon", stats: { melee: 100, agility: 20 } } as never;
+    const weapon = { id: "w", rarity: "legendary", itemCategory: "weapon", stats: { melee: 100, agility: 20 } } as never;
     const armed = modelStats({ level: 50 }, t, weapon);
     expect(armed.atk - bare.atk).toBeCloseTo(100, 6);
     expect(armed.agil - bare.agil).toBeCloseTo(20, 6);
+    // (A lower rarity counts its share of the rarity table too, since the overnight sims of 2026-12-17: an Epic 0.775.)
+    const epic = modelStats({ level: 50 }, t, { id: "e", rarity: "epic", itemCategory: "weapon", stats: { melee: 100 } } as never);
+    expect(epic.atk - bare.atk).toBeCloseTo(100 * STAT_TUNING.rarity.epic, 6);
     const chest = { id: "c", rarity: "legendary", itemCategory: "armor", stats: { mDef: 100, hp: 30 } } as never;
     const armoured = modelStats({ level: 50 }, t, undefined, [undefined, chest]);
     expect(armoured.mdef / bare.mdef).toBeCloseTo(1 + 0.44, 6);
@@ -145,8 +148,10 @@ describe("foes and bosses under New stats", () => {
     const today = enemyFighter(e), boss = bossTeam("cyclops", 20)[0];
     setCombatRules(STAT_MODEL_RULES);
     const foe = enemyFighter(e), boss2 = bossTeam("cyclops", 20)[0];
-    expect(foe.maxHp).not.toBe(today.maxHp);
-    expect(foe.skills.map((s) => s.name)).toEqual(today.skills.map((s) => s.name));
+    // (Built by the model: its stats all on the fighter's own, none in proficiency. Its HP can match today's by chance: today's gear rolls on Math.random.)
+    expect(Object.values(foe.proficiency).every((v) => v === 0)).toBe(true);
+    expect(Object.values(today.proficiency).some((v) => v !== 0)).toBe(true);
+    expect(foe.skills[0].name).toBe(today.skills[0].name); // (its main attack kept; a codex move or two may join: FOE_V2)
     expect(boss2.maxHp).not.toBe(boss.maxHp);
     expect(boss2.level).toBe(20 + STAT_TUNING.bossLevels.cyclops); // a few levels up under the model, shown on it
     expect(boss.level).toBe(20);
@@ -173,7 +178,7 @@ describe("foes and bosses under New stats", () => {
     const weapon = { id: "w", itemCategory: "weapon", rarity: "epic", stats: { melee: 40 } } as never;
     expect(gearStatShown(armour, "mDef")).toEqual({ value: 40, unit: "" });
     setCombatRules(STAT_MODEL_RULES);
-    expect(gearStatShown(armour, "mDef")).toEqual({ value: Math.round(40 * 0.44), unit: "%" });
+    expect(gearStatShown(armour, "mDef")).toEqual({ value: Math.round(40 * 0.44 * STAT_TUNING.rarity.epic), unit: "%" }); // (an Epic piece: 0.775 of its rolls)
     expect(gearStatShown(weapon, "melee")).toEqual({ value: itemModelStat(weapon, "melee").value, unit: "" });
   });
 
@@ -190,5 +195,21 @@ describe("foes and bosses under New stats", () => {
     expect(raceVsAll(move, both, raceEffectUnder(LIVE_RULES))).toBe(4);
     expect(raceVsAll(move, both, raceEffectUnder(STAT_MODEL_RULES))).toBe(3);
     expect(raceVsAll(move, one, raceEffectUnder(STAT_MODEL_RULES))).toBe(2);
+  });
+
+  it("a room foe under the model (FOE_V2): no gear in the fight, its own stats scaled, the same foe every time it's built", () => {
+    setCombatRules(STAT_MODEL_RULES);
+    const e = makeEnemy("rare", "legendary", [], dice(11), 30), t = CREATURE_BY_ID[e.creatureId];
+    const a = enemyFighter(e), b = enemyFighter(e);
+    expect(a.maxHp).toBe(b.maxHp); expect(a.level).toBe(b.level); expect(a.skills.map((s) => s.name)).toEqual(b.skills.map((s) => s.name));
+    expect(Math.abs((a.level ?? 30) - 30)).toBeLessThanOrEqual(FOE_V2.levelSpread);
+    // Its gear plays no part: the same foe in other gear is the same fighter.
+    const bare = { ...e, gear: e.gear.map((g) => ({ ...g, stats: {} })) };
+    expect(enemyFighter(bare).maxHp).toBe(a.maxHp);
+    // Its stats: its own, × FOE_V2.stat (HP × FOE_V2.hp).
+    const own = modelStats({ level: a.level, proficiency: e.proficiency }, t);
+    expect(a.maxHp).toBe(Math.round(Math.round(own.hp) * FOE_V2.hp));
+    // No codex move over the cap.
+    expect(a.skills.every((s) => CREATURE_BY_ID[e.creatureId].skills.some((x) => x.name === s.name) || s.damage <= FOE_V2.codexMaxPower)).toBe(true);
   });
 });

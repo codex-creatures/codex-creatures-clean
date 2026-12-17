@@ -97,18 +97,33 @@ export const HP_FROM_WEAPONS = 1.135;
 // A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
 // about today's odds (20 / 13 / 3 / 52%). Re-pinned 2026-12-17 after the day's changes (true rolls, no rarity factor, the creature
 // ×2) left them soft (60 / 45 / 10 / 60% at the old levels): a sweep of 20 fights a step gave Cyclops +13 (Lv 19), Hydra +22
-// (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%.
+// (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%. The Cyclops +10 (Lv 16) since the
+// overnight sims of 2026-12-17: the rarity factor back cut her Uncommon-geared party (0% at +13, 10% at +10, 20 fights).
+// Room foes under the model (lib/dungeon/run.ts enemyFighter; the user, 2026-12-17: "no more creature that 1 shots you and
+// then that same creature deals almost no damage next time"): no gear in the fight (it stays their loot), their own stats ×
+// stat (attack, defence, agility) and HP × hp in its place, about what semi-optimised gear gives; variety from a level within
+// ±levelSpread of the room's and up to codexMoves codex moves their level allows (lib/creatures/codexLevel.ts), none of
+// power over codexMaxPower ("I dont want them crazy high damage"). 🧪 Numbers to pin in sims.
+// (The overnight sims of 2026-12-17: ×1.2 and HP ×1.1 kept rooms nearest today's pace, every room still won; one codex move,
+// not two, as two spread a foe's hits wider than today's gear did.)
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60 };
 // bossHp: a boss's own HP × this under the model, on top of its level (the user, 2026-12-17, the Brood Mother ×1.5: "she needs
 // more HP, it takes a few turns for healing brood to come out to help her sustain"; her damage left as it is).
+// gearRarity: how much of the rarity table (STAT_TUNING.rarity) gear's effect takes on top of its budget: 0 none, 1 all of it (an
+// Epic piece counts 0.775 of its rolls). 1 since the overnight sims of 2026-12-17: with none, Epic gear barely beat Rare (43%
+// against today's 68%); with all of it, 61%, and Legendary v Epic 75% (today 73%).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 13, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5 } as Record<string, number>, levelPow: 0.8 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5 } as Record<string, number>, gearRarity: 1, levelPow: 1.0 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
-// (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses.)
-export const DIVIDE_K = 3.764;
+// (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses, × 1.15 on the overnight
+// sims of 2026-12-17 after the day's changes (true rolls, the creature ×2, armour %): Lv 50 back to today's 9.6 hits a knockout.)
+export const DIVIDE_K = 3.764 * 1.15;
 // A hit × its target's level curve to this power: HP follows the curve in full, so fights at Lv 15 would end in two or three
 // hits; at 0.8 a Lv 15 fight takes about today's hits (4.2 against 4.4), a Lv 50 one is unchanged. (Pinned on the night
 // sims, 2026-12-16: 0.35 left Lv 15 at 3.4, 0.55 at 3.7.)
-export const LEVEL_SCALE_POW = 0.8; // (the default of STAT_TUNING.levelPow; 0.55 left Lv 15 at 3.7 hits a knockout, 0.8 gives 4.2)
+// (1.0 since the overnight sims of 2026-12-17, with DIVIDE_K × 1.15: Lv 15 4.4 hits a knockout against today's 4.6, Lv 30 7.1
+// against 7.0, Lv 50 9.6 against 9.6.)
+export const LEVEL_SCALE_POW = 1.0; // (the default of STAT_TUNING.levelPow)
 // A double race weakness ×3 here, not ×4 (the user, 2026-12-17: "2X for effective, 3X for double effective"; with a move of the
 // attacker's own race, ×1.15, ×3.45).
 export const RACE_DOUBLE = 3;
@@ -134,10 +149,12 @@ function unitsOf() {
 const KEY8: Record<string, keyof S8> = { melee: "atk", ranged: "rng", magic: "mag", agility: "agil", mDef: "mdef", rDef: "rdef", magDef: "magdef", hp: "hp" };
 // (The model's stats are named as a creature's %s are, so a roll finds its stat by name.)
 const PROF_KEY: Record<keyof S8, keyof CreatureProficiency> = { atk: "atk", rng: "rng", mag: "mag", agil: "agil", mdef: "mdef", rdef: "rdef", magdef: "magdef", hp: "hp" };
+// What a piece's roll points count for, by its rarity (STAT_TUNING.gearRarity: 1 at 0).
+const rarityShare = (r: Rarity | undefined) => 1 - STAT_TUNING.gearRarity * (1 - (STAT_TUNING.rarity[r ?? "common"] ?? 1));
 // Gear's true rolls, stat by stat (a weapon's HP left out).
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
-  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k] && !(k === "hp" && it.itemCategory === "weapon")) o[KEY8[k]] += v ?? 0;
+  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k] && !(k === "hp" && it.itemCategory === "weapon")) o[KEY8[k]] += (v ?? 0) * rarityShare(it.rarity as Rarity);
   return o;
 }
 
@@ -172,8 +189,8 @@ export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficie
 // What one item adds under the model, stat by stat, as the gear picker shows it: a weapon's true roll (its HP: nothing), an
 // armour piece's %. rawKey: the item's stat name (melee, ranged, magic, agility, hp, mDef, rDef, magDef).
 export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value: number; pct: boolean } {
-  const roll = (item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0;
-  if (item.itemCategory === "weapon") return { value: rawKey === "hp" ? 0 : roll, pct: false };
+  const roll = ((item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0) * rarityShare(item.rarity as Rarity);
+  if (item.itemCategory === "weapon") return { value: rawKey === "hp" ? 0 : Math.round(roll), pct: false };
   const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
   return { value: Math.round(roll * k), pct: true };
 }

@@ -32,7 +32,8 @@ import { rollCreature } from "../creatures/creatureRoll";
 import { randomSoulStone, seeded, type SoulStoneKey } from "../creatures/soulStones";
 import { buildFighter } from "../combat/loadout";
 import { combatRules, type Fighter } from "../combat/engine";
-import { foeToStatModel } from "../combat/statModel";
+import { foeToStatModel, FOE_V2 } from "../combat/statModel";
+import { codexTooLow } from "../creatures/codexLevel";
 import type { AiLevel } from "../combat/thinkingAi";
 import { rollGear, RARITIES } from "../items/gear";
 import type { BossKind } from "../combat/bossAi";
@@ -1042,13 +1043,39 @@ export function wardenPack(rng: Rng = Math.random, dungeon: DungeonId = 2): Enem
 // (your Epics and Legendaries at Lv 20–26: about 128, the quickest 200+). Added in the fight only: their gear and loot
 // are as rolled. (The boss fight's spiderlings have their own build: lib/creatures/bosses.ts.)
 export const BROOD_PATROL_AGILITY = 65;
+// A room foe under the model (FOE_V2): no gear in the fight, its own stats scaled up in its place, its level and a codex
+// move or two varied, the same every time it's built (seeded on the foe itself, so a saved run's foe stays the same foe).
+function foeMoves(t: CreatureTemplate, known: string[], level: number, r: () => number): string[] {
+  const moves = [...known];
+  const ok = (m: Skill) => !isRetiredMove(m.name) && !moves.includes(m.name) && canLearnFromCodex(t, m.name) && !codexTooLow(level, m.name) && m.damage <= FOE_V2.codexMaxPower;
+  const pool = [...RACE_CODEX_MOVES, ...LEARNABLE_MOVES].filter((m, i, all) => all.findIndex((x) => x.name === m.name) === i);
+  for (let n = 0; n < FOE_V2.codexMoves; n++) {
+    const can = pool.filter(ok);
+    if (!can.length) break;
+    const m = can[Math.floor(r() * can.length)].name;
+    // (A free slot, else in place of one past its first: its main attack stays.)
+    if (moves.length < MOVE_SLOTS) moves.push(m); else moves[1 + Math.floor(r() * (moves.length - 1))] = m;
+  }
+  return moves;
+}
+function foeUnderModel(e: Enemy, t: CreatureTemplate): Fighter {
+  const r = seeded(`${e.creatureId}|${JSON.stringify(e.proficiency ?? {})}|${e.level ?? REF_LEVEL}`), spread = FOE_V2.levelSpread;
+  const level = Math.max(1, (e.level ?? REF_LEVEL) + Math.round(r() * 2 * spread) - spread);
+  const moves = foeMoves(t, e.moves, level, r);
+  const f = foeToStatModel(buildFighter(t, undefined, undefined, moves, e.proficiency, undefined, undefined, level), t, level, e.proficiency);
+  const s = FOE_V2.stat, hp = Math.max(1, Math.round(f.maxHp * FOE_V2.hp));
+  return { ...f, level, hp, maxHp: hp,
+    weapon: { ...f.weapon, atk: f.weapon.atk * s, rng: f.weapon.rng * s, mag: f.weapon.mag * s, agil: f.weapon.agil * s },
+    armor: { ...f.armor, mdef: f.armor.mdef * s, rdef: f.armor.rdef * s, magdef: f.armor.magdef * s, agil: f.armor.agil * s } };
+}
+
 export function enemyFighter(e: Enemy): Fighter {
   const t = CREATURE_BY_ID[e.creatureId];
   const w = e.gear.find((p) => p.slot === "weapon");
   const a = e.gear.find((p) => p.slot === "armor");
   const built0 = buildFighter(t, w?.stats, a?.stats, e.moves, e.proficiency, undefined, w?.key as ItemKey | undefined, e.level ?? REF_LEVEL);
-  // (🧪 New stats, lib/statModelSwitch.ts: the foe under the locked-identity model too.)
-  const built = combatRules().divideK ? foeToStatModel(built0, t, e.level ?? REF_LEVEL, e.proficiency, w, a) : built0;
+  // (🧪 New stats, lib/statModelSwitch.ts: the foe under the locked-identity model too, with no gear: FOE_V2.)
+  const built = combatRules().divideK ? foeUnderModel(e, t) : built0;
   const quick = e.creatureId === "brood_spiderling" ? { armor: { ...built.armor, agil: built.armor.agil + BROOD_PATROL_AGILITY } } : {};
   const f = { ...built, ...quick, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}) };
   if (!e.hpMult) return f;
