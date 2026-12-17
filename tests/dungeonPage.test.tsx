@@ -419,7 +419,9 @@ describe("a crate's find left in a barred pocket's room", () => {
   it("is still there once the pocket's chest is opened", async () => {
     seedSave();
     const ids = JSON.parse(localStorage.getItem(SAVE_KEY)!).inventory.map((d: { id: string }) => d.id);
-    const run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1)), inside: true };
+    // (A run with a barred pocket: the first of a few the dice give that has one, so it doesn't hang on one roll of them.)
+    let run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1)), inside: true };
+    for (let i = 0; i < 20 && !Object.values(run.walk!.rooms).some((r) => r.pocket); i++) run = { ...newWalkRun(startWalkRun(ids, ids, {}, 2, [], false, Math.random, 1)), inside: true };
     const walk = run.walk!;
     const host = Object.keys(walk.rooms).find((k) => walk.rooms[k].pocket)!;
     expect(host).toBeTruthy();

@@ -2,15 +2,10 @@
 // Every creature (and creature card) is an individual: its proficiency %s
 // are rolled around its species' values, and it starts with its own moves.
 //
-// % roll: points move between stats one at a time, so the total never
-// changes. How far a roll can stray grows with the species' total %s, so
-// rarer creatures (with more to play with) vary more:
-// - no stat ends up more than rollSpread() away from the species value
-//   (ROLL_SPREAD_SHARE of the total, at least ROLL_SPREAD_MIN);
-// - 1 to rollTransfers() points move (ROLL_TRANSFER_SHARE of the total, at
-//   least ROLL_TRANSFERS_MIN).
-// E.g. a Common (~40 total): ±2, up to 4 points moved. A Legendary (~200):
-// ±8, up to 16.
+// % roll (the user, 2026-12-18: "larger chunks that are more meaningful"): 1, 2 or 3 rolls (a third each); each lands on a
+// random stat, 3% or 5% (half each), up or down (half each), no stat more than ROLL_CAP from its species value (nor below 0).
+// (Till then points moved between stats one at a time, rollProficiencyOld: the Labyrinth's foes still roll that way, as their
+// rolls are made while a run's map is built and a new roll would reshuffle every map after it.)
 //
 // Starting moves: the species' own (3 in Combat V2), and a small chance
 // (RARE_MOVE_CHANCE) of a rare learnable move in the empty fourth slot.
@@ -18,6 +13,10 @@
 import { LEARNABLE_MOVES, MOVE_SLOTS, defaultMoveNames, type CreatureProficiency, type CreatureTemplate } from "./creatureData";
 import { rollSoulStone, type SoulStoneKey } from "./soulStones";
 
+export const ROLL_COUNTS = [1, 2, 3];      // how many rolls, each as likely
+export const ROLL_CHUNKS = [3, 5];         // each roll's size in %, each as likely
+export const ROLL_CAP = 10;                // no stat more than this from its species value
+// The old roll's (foes only, rollProficiencyOld):
 export const ROLL_SPREAD_SHARE = 0.04;    // max ± per stat, as a share of the species' total %s
 export const ROLL_SPREAD_MIN = 2;
 export const ROLL_TRANSFER_SHARE = 0.08;  // most 1-point moves, as a share of the total
@@ -39,6 +38,19 @@ export const rollSpread = (base: CreatureProficiency) => Math.max(ROLL_SPREAD_MI
 export const rollTransfers = (base: CreatureProficiency) => Math.max(ROLL_TRANSFERS_MIN, Math.round(total(base) * ROLL_TRANSFER_SHARE));
 
 export function rollProficiency(base: CreatureProficiency, rng: Rng = Math.random): CreatureProficiency {
+  const p = { ...base };
+  // Its HP % can take part too (a species with one).
+  const keys: ProfKey[] = base.hp === undefined ? KEYS : [...KEYS, "hp"];
+  const rolls = pick(ROLL_COUNTS, rng);
+  for (let i = 0; i < rolls; i++) {
+    const k = pick(keys, rng), size = pick(ROLL_CHUNKS, rng), sign = rng() < 0.5 ? 1 : -1, b = base[k] ?? 0;
+    p[k] = Math.max(0, b - ROLL_CAP, Math.min(b + ROLL_CAP, (p[k] ?? 0) + sign * size));
+  }
+  return p;
+}
+
+// The roll before 2026-12-18, kept for the Labyrinth's foes (see the top of this file).
+export function rollProficiencyOld(base: CreatureProficiency, rng: Rng = Math.random): CreatureProficiency {
   const p = { ...base };
   const spread = rollSpread(base);
   const transfers = randInt(1, rollTransfers(base), rng);
@@ -76,8 +88,9 @@ export function rollMoves(c: CreatureTemplate, rng: Rng = Math.random): string[]
 // soulStone: the passive power some Rare+ creatures are born with (lib/creatures/soulStones.ts); null: none.
 export type CreatureRoll = { proficiency: CreatureProficiency; moves: string[]; soulStone?: SoulStoneKey | null };
 
-export function rollCreature(c: CreatureTemplate, rng: Rng = Math.random): CreatureRoll {
-  const proficiency = rollProficiency(c.proficiency, rng);
+// oldRoll: the Labyrinth's foes (lib/dungeon/run.ts makeEnemy), whose rolls are made while a run's map is built.
+export function rollCreature(c: CreatureTemplate, rng: Rng = Math.random, oldRoll = false): CreatureRoll {
+  const proficiency = (oldRoll ? rollProficiencyOld : rollProficiency)(c.proficiency, rng);
   const moves = rollMoves(c, rng);
   return { proficiency, moves, soulStone: rollSoulStone(c, rng) ?? null };
 }

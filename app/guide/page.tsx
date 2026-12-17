@@ -28,7 +28,7 @@ import { CRIPPLE, CRIPPLE_AGILITY_LOSS, CRIPPLE_ROUNDS, CRIPPLE_ROUNDS_MAX, SWAP
 import { SOUL_STONES, SOUL_STONE_CHANCE, SOUL_STONE_REPLACE_COST, stonesFor, type SoulStoneKey } from "@/lib/creatures/soulStones";
 import { SCAN_ODDS } from "@/lib/barcodeRegistry";
 import { CYCLOPS_SOUL_STONE, WARDEN_SOUL_STONE } from "@/lib/dungeon/run";
-import { RARE_MOVE_CHANCE, ROLL_SPREAD_SHARE, ROLL_SPREAD_MIN } from "@/lib/creatures/creatureRoll";
+import { RARE_MOVE_CHANCE, ROLL_CHUNKS, ROLL_CAP } from "@/lib/creatures/creatureRoll";
 import { ITEM_CEILINGS, ITEM_KEYS, STAT_KEYS, WEAPON_AFFINITY, type ItemKey } from "@/lib/items/ceilings";
 import { ITEM_META } from "@/lib/items/metadata";
 import { CORE_MOVES } from "@/lib/creatures/raceKitsV2";
@@ -117,7 +117,7 @@ function Combat() {
       </ul>
 
       <H>Creature rolls</H>
-      <P>Every creature is an individual: its %s are rolled around its species&apos; — each within ±{pct(ROLL_SPREAD_SHARE)} of the species&apos; total %s (at least ±{ROLL_SPREAD_MIN}), so rarer creatures, with more to work with, vary more — and a {pct(RARE_MOVE_CHANCE)} chance its empty fourth move slot
+      <P>Every creature is an individual: its %s are rolled around its species&apos; — one to three rolls, each {ROLL_CHUNKS.join("% or ")}% up or down on a random stat, no stat more than {ROLL_CAP}% from the species&apos; — and a {pct(RARE_MOVE_CHANCE)} chance its empty fourth move slot
         holds a rare learnable move of its style.</P>
 
       <H>Soul stones</H>

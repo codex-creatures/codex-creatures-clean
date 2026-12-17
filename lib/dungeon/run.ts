@@ -1001,7 +1001,7 @@ export function enemyMoves(t: CreatureTemplate, moves: string[], level: number):
 export function makeEnemy(rarity: Rarity, gearRarity: Rarity, exclude: string[], rng: Rng = Math.random, level?: number, species?: string): Enemy {
   const pool = CREATURES_BY_RARITY[rarity].filter((c) => !exclude.includes(c.id));
   const t = (species && CREATURE_BY_ID[species]) || pick(pool.length > 0 ? pool : CREATURES_BY_RARITY[rarity], rng);
-  const roll = rollCreature(t, rng);
+  const roll = rollCreature(t, rng, true); // (the old roll: a new one would reshuffle every map built after it)
   const g = rollGear(gearRarity, t);
   return {
     creatureId: t.id, proficiency: roll.proficiency, moves: enemyMoves(t, roll.moves, level ?? REF_LEVEL), ...(level ? { level } : {}), ...(roll.soulStone ? { soulStone: roll.soulStone } : {}),

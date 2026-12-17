@@ -13,8 +13,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   an **archetype** (which style kits it draws from, §6) and **one or two races** (Undead, Divine,
   Beast, Underkin, Geo, Humanoid, Toxic). Plus Klutz (no race) and the boss parts. (The 7 species retired before V2 were removed
   on 2026-11-04: no save from after the fresh start can hold one.)
-- ✅ **Individual rolls:** each creature's %s are the species' values with a small zero-sum spread
-  (`ROLL_SPREAD_*` in creatureRoll.ts). Rarer creatures get bigger spreads. 4 move slots: it's
+- ✅ **Individual rolls** (the user, 2026-12-18: "larger chunks that are more meaningful"): each creature's %s are the
+  species' values with 1, 2 or 3 rolls (a third each), each 3% or 5% (half each), up or down (half each) on a random stat, HP %
+  included, no stat more than 10% from the species' value nor below 0 (`ROLL_COUNTS`, `ROLL_CHUNKS`, `ROLL_CAP` in
+  creatureRoll.ts). Till then a small zero-sum spread, one point at a time (`ROLL_SPREAD_*`), bigger for rarer creatures; the
+  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. 4 move slots: it's
   born with its 3 starting moves (§6), and a 10% chance (`RARE_MOVE_CHANCE`) of a rare learnable
   move of its style in the empty fourth (the user, 2026-10-26: never in place of a starting move).
 - ✅ **Cards:** a card shows one specific rolled creature. Summon with 3 cards of a species

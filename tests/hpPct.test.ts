@@ -35,13 +35,11 @@ describe("the HP %", () => {
     expect(fighterFor(drop, t).proficiency.hp).toBe(t.proficiency.hp);
   });
 
-  it("a birth roll can move points onto or off it, the total kept", () => {
+  it("a birth roll can land on it (since 2026-12-18 a roll moves one stat up or down; the total isn't kept)", () => {
     const t = CREATURE_BY_ID.crystalback;
-    const total = (p: CreatureProficiency) => KEYS.reduce((s, k) => s + p[k], 0);
     let moved = false;
     for (let i = 0; i < 400; i++) {
       const p = rollProficiency(t.proficiency);
-      expect(total(p)).toBe(total(t.proficiency));
       if (p.hp !== t.proficiency.hp) moved = true;
     }
     expect(moved).toBe(true);

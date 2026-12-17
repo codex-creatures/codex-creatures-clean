@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { slowIt } from "./slow";
 import { CREATURE_TEMPLATES, CREATURE_BY_ID, CREATURES_BY_RARITY, KLUTZ, LEARNABLE_MOVES, MOVE_SLOTS, RACES, defaultMoveNames } from "../lib/creatures/creatureData";
-import { rollProficiency, rollMoves, rollSpread, RARE_MOVE_CHANCE, BORN_MOVES } from "../lib/creatures/creatureRoll";
+import { rollProficiency, rollProficiencyOld, rollMoves, rollSpread, RARE_MOVE_CHANCE, BORN_MOVES, ROLL_CAP } from "../lib/creatures/creatureRoll";
 import { creatureOrCard, makeCreatureDrop, summonFromCards, REAL_CREATURE_CHANCE } from "../lib/creatures/summon";
 import { pickCreatureId } from "../lib/items/gameHelpers";
 import { CREATURE_SPRITES, BACK_SPRITES, fightSprite, creatureArtSrc, CREATURE_WALKS, WALK_FRAME } from "../lib/sprites/creatures";
@@ -11,18 +11,35 @@ import { artFor, flipToFace } from "../lib/sprites/art";
 
 const sum = (p: Record<string, number>) => Object.values(p).reduce((a, b) => a + b, 0);
 
-describe("creature % rolls", () => {
-  it("vary more for rarer creatures (more stats to work with)", () => {
+describe("creature % rolls (the user, 2026-12-18)", () => {
+  it("1–3 rolls (a third each), each 3% or 5% (half each), up or down, no stat more than ROLL_CAP from its species, none below 0", () => {
+    const counts = [0, 0, 0, 0], sizes = new Map<number, number>();
+    for (const c of CREATURE_TEMPLATES.slice(0, 20)) for (let i = 0; i < 300; i++) {
+      const p = rollProficiency(c.proficiency), keys = Object.keys(c.proficiency) as (keyof typeof p)[];
+      const moved = keys.filter((k) => p[k] !== c.proficiency[k]);
+      counts[Math.min(3, moved.length)]++;
+      for (const k of keys) {
+        const d = Math.abs(p[k] - c.proficiency[k]);
+        expect(d).toBeLessThanOrEqual(ROLL_CAP); expect(p[k]).toBeGreaterThanOrEqual(0);
+        if (d) sizes.set(d, (sizes.get(d) ?? 0) + 1);
+      }
+    }
+    // (Mostly single moves of 3 or 5; two rolls on one stat give 6, 8, 10 or cancel out.)
+    expect(sizes.get(3)! + sizes.get(5)!).toBeGreaterThan(0.6 * [...sizes.values()].reduce((a, b) => a + b, 0));
+    expect(counts[3]).toBeGreaterThan(0); expect(counts[1]).toBeGreaterThan(counts[3]);
+  });
+
+  it("the old roll (the Labyrinth's foes) still varies more for rarer creatures", () => {
     const spread = (id: string) => rollSpread(CREATURE_BY_ID[id].proficiency);
     expect(spread("moss_wolf")).toBe(2);
     expect(spread("ironhide")).toBeGreaterThan(spread("dustwraith"));
     expect(spread("dustwraith")).toBeGreaterThan(spread("moss_wolf"));
   });
 
-  slowIt("keep the same total, stay within the spread for the species, and never go negative", () => {
+  slowIt("the old roll keeps the same total, stays within the spread for the species, and never goes negative", () => {
     for (const c of CREATURE_TEMPLATES) {
       for (let i = 0; i < 300; i++) {
-        const p = rollProficiency(c.proficiency);
+        const p = rollProficiencyOld(c.proficiency);
         expect(sum(p)).toBe(sum(c.proficiency));
         for (const k of Object.keys(p) as (keyof typeof p)[]) {
           expect(Math.abs(p[k] - c.proficiency[k])).toBeLessThanOrEqual(rollSpread(c.proficiency));
@@ -75,7 +92,9 @@ describe("cards and summoning", () => {
   it("'random' summons a fresh roll of the same creature", () => {
     const made = summonFromCards(cards(), null);
     expect(made.creatureId).toBe("dire_wolf");
-    expect(sum(made.proficiency!)).toBe(sum(t.proficiency));
+    // (A fresh roll: within ROLL_CAP of the species on every stat; since 2026-12-18 the total can move too.)
+    const p = made.proficiency!;
+    expect((Object.keys(t.proficiency) as (keyof typeof p)[]).every((k) => Math.abs(p[k] - t.proficiency[k]) <= ROLL_CAP)).toBe(true);
   });
 
   it("needs exactly 3 cards of the same creature", () => {

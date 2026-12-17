@@ -16,8 +16,8 @@ describe("creature levels", () => {
       const rolls = rollsOf(t, roll);
       expect(proficiencyAt(t, roll, 1, 0)).toEqual(rolls);
       expect(proficiencyAt(t, roll, REF_LEVEL, 0)).toEqual(roll);
-      // Rolls are zero-sum.
-      expect(Object.values(rolls).reduce((a, b) => a + b, 0)).toBe(0);
+      // (Rolls were zero-sum till 2026-12-18; now each is within ROLL_CAP of nothing.)
+      expect(Object.values(rolls).every((v) => Math.abs(v) <= 10)).toBe(true);
     }
   });
 
@@ -28,7 +28,10 @@ describe("creature levels", () => {
     const b = buildFighter(t, { melee: 20 }, { mDef: 20 }, undefined, rb, undefined, undefined, 1);
     // At level 1 the species' HP % is none yet: what's left is each one's roll on it.
     expect(a.proficiency.hp).toBe(ra.hp - t.proficiency.hp);
-    expect(Math.round(a.maxHp / (1 + a.proficiency.hp / 100))).toBeCloseTo(Math.round(b.maxHp / (1 + b.proficiency.hp / 100)), -1);
+    // (Their HP with each one's HP % taken back off: the same within a few %, the taking off being rounded; birth rolls' HP %
+    // moves are 3–10 since 2026-12-18.)
+    const bareA = a.maxHp / (1 + a.proficiency.hp / 100), bareB = b.maxHp / (1 + b.proficiency.hp / 100);
+    expect(Math.abs(bareA - bareB) / bareB).toBeLessThan(0.06);
     for (const k of Object.keys(a.proficiency) as (keyof typeof a.proficiency)[]) expect(Math.abs(a.proficiency[k] - b.proficiency[k])).toBeLessThanOrEqual(20);
   });
 
