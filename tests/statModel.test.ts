@@ -54,9 +54,10 @@ describe("stat model", () => {
     const armed = modelStats({ level: 50 }, t, weapon);
     expect(armed.atk - bare.atk).toBeCloseTo(100, 6);
     expect(armed.agil - bare.agil).toBeCloseTo(20, 6);
-    // (A lower rarity counts its share of the rarity table too, since the overnight sims of 2026-12-17: an Epic 0.775.)
+    // (Every rarity's roll points count the same: its budget is its only band, the user 2026-12-17.)
     const epic = modelStats({ level: 50 }, t, { id: "e", rarity: "epic", itemCategory: "weapon", stats: { melee: 100 } } as never);
-    expect(epic.atk - bare.atk).toBeCloseTo(100 * STAT_TUNING.rarity.epic, 6);
+    expect(STAT_TUNING.gearRarity).toBe(0);
+    expect(epic.atk - bare.atk).toBeCloseTo(100, 6);
     const chest = { id: "c", rarity: "legendary", itemCategory: "armor", stats: { mDef: 100, hp: 30 } } as never;
     const armoured = modelStats({ level: 50 }, t, undefined, [undefined, chest]);
     expect(armoured.mdef / bare.mdef).toBeCloseTo(1 + 0.44, 6);
@@ -179,7 +180,7 @@ describe("foes and bosses under New stats", () => {
     const weapon = { id: "w", itemCategory: "weapon", rarity: "epic", stats: { melee: 40 } } as never;
     expect(gearStatShown(armour, "mDef")).toEqual({ value: 40, unit: "" });
     setCombatRules(STAT_MODEL_RULES);
-    expect(gearStatShown(armour, "mDef")).toEqual({ value: Math.round(40 * 0.44 * STAT_TUNING.rarity.epic), unit: "%" }); // (an Epic piece: 0.775 of its rolls)
+    expect(gearStatShown(armour, "mDef")).toEqual({ value: Math.round(40 * 0.44), unit: "%" }); // (every rarity at the same rate)
     expect(gearStatShown(weapon, "melee")).toEqual({ value: itemModelStat(weapon, "melee").value, unit: "" });
   });
 
@@ -227,12 +228,12 @@ describe("foes and bosses under New stats", () => {
     expect(chooseAiAction(s, "B", "hard")).toEqual({ kind: "attack", skillName: f.opener });
   });
 
-  it("in the Minotaur's run under the model, room foes are FOE_V2.levelUp levels higher (+5, the user 2026-12-17)", () => {
+  it("in the Minotaur's run under the model, room foes are FOE_V2.levelUp levels higher (+7, the user 2026-12-17)", () => {
     const e = makeEnemy("rare", "rare", [], dice(42), 20);
     expect(roomFoe(e, 4).level).toBe(enemyFighter(e).level); // (today's rules: as ever)
     setCombatRules(STAT_MODEL_RULES);
-    expect(FOE_V2.levelUp[4]).toBe(5);
-    expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 25 }).level);
+    expect(FOE_V2.levelUp[4]).toBe(7);
+    expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 27 }).level);
     expect(roomFoe(e, 3).level).toBe(enemyFighter(e).level); // (other runs: no change)
   });
 });

@@ -60,6 +60,7 @@ import { teamSize } from "@/lib/dungeon/run";
 import { countCampaign, drankOn, noteDrank, onlyEffective } from "@/lib/campaign";
 import { comeHome, loadTavern, updateTavern, wantsStorehouse } from "@/lib/tavern";
 import DenFrame from "@/components/DenFrame";
+import { testLevelCap } from "@/lib/statModelSwitch";
 import { BattleView, loadOwnedCreatures, usePlayableBattle, MUTED, type Match, type MemberInfo, type OwnedCreature, type BagItem } from "@/components/BattleScreen";
 import { BOSS_PARTS_OF, bossTeam, broodGrown } from "@/lib/creatures/bosses";
 import { broodBitesIn } from "@/lib/dungeon/brood";
@@ -1283,7 +1284,9 @@ export default function DungeonPage() {
     // (The vending machine's run-long effects, lib/dungeon/vend.ts vendMods: a reanimated creature hits softer, Frenzy, the
     // Magnified Glasses; Reverse Predijuice flips the race chart for the foes too.)
     const vendMeta = loadDungeon().meta;
-    const fighters = mine.map((c, i) => ({ ...c.fighter, ...vendMods(r, vendMeta, own[i]) }));
+    // (🧪 The test level caps, lib/statModelSwitch.ts: built at no more than the run's cap, if they're on.)
+    const cap = testLevelCap(dungeonOf(r)), capped = cap ? loadOwnedCreatures(cap, false) : undefined;
+    const fighters = mine.map((c, i) => ({ ...(capped?.find((x) => x.id === c.id) ?? c).fighter, ...vendMods(r, vendMeta, own[i]) }));
     const foeMods = vendMods(r, vendMeta, undefined);
     const ids = own;
     const info: MemberInfo[] = room.boss

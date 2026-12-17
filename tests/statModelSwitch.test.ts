@@ -1,6 +1,6 @@
 // The New stats test switch (lib/statModelSwitch.ts): per device, Testing only, its pages only.
 import { describe, it, expect } from "vitest";
-import { readStatModel, writeStatModel, isStatModelTester, statModelRoute, stampRun, STAT_MODEL_KEY } from "@/lib/statModelSwitch";
+import { readStatModel, writeStatModel, isStatModelTester, statModelRoute, stampRun, STAT_MODEL_KEY, readLevelCaps, writeLevelCaps, LEVEL_CAP_KEY, TEST_LEVEL_CAPS } from "@/lib/statModelSwitch";
 
 const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), m }; };
 
@@ -32,5 +32,14 @@ describe("New stats test switch", () => {
     expect(stampRun({ id: "a" }, undefined, false)).toEqual({ id: "a" });
     expect(stampRun({ id: "a" }, "a", true)).toEqual({ id: "a" }); // a run under way started without it: stays without
     expect(stampRun({ id: "a", statModel: true }, "a", false)).toEqual({ id: "a", statModel: true }); // and with it: keeps it
+  });
+
+  it("its test level caps: off until turned on; the Hydra's run Lv 15, the Minotaur's 30, no others (the user, 2026-12-17)", () => {
+    const s = store();
+    expect(readLevelCaps(s)).toBe(false);
+    writeLevelCaps(s, true);
+    expect(s.m.get(LEVEL_CAP_KEY)).toBe("on");
+    expect(readLevelCaps(s)).toBe(true);
+    expect(TEST_LEVEL_CAPS).toEqual({ 2: 15, 4: 30 });
   });
 });

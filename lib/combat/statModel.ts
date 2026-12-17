@@ -97,8 +97,9 @@ export const HP_FROM_WEAPONS = 1.135;
 // A higher level rather than HP and attack multipliers (the user, 2026-12-16: "isnt that a better fix"). These gave a test party
 // about today's odds (20 / 13 / 3 / 52%). Re-pinned 2026-12-17 after the day's changes (true rolls, no rarity factor, the creature
 // ×2) left them soft (60 / 45 / 10 / 60% at the old levels): a sweep of 20 fights a step gave Cyclops +13 (Lv 19), Hydra +22
-// (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%. The Cyclops +10 (Lv 16) since the
-// overnight sims of 2026-12-17: the rarity factor back cut her Uncommon-geared party (0% at +13, 10% at +10, 20 fights).
+// (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%. Re-pinned again after the
+// pace change (the level scale's power 1.0 let hits on high-level bosses count for more) and gear's rarity factor coming off:
+// the Cyclops +16 (Lv 22, 20%), the Hydra +27 (Lv 43, between 20% at +25 and 15% at +28), 20 fights a step.
 // Room foes under the model (lib/dungeon/run.ts enemyFighter; the user, 2026-12-17: "no more creature that 1 shots you and
 // then that same creature deals almost no damage next time"): no gear in the fight (it stays their loot), their own stats ×
 // stat (attack, defence, agility) and HP × hp in its place, about what semi-optimised gear gives; variety from a level within
@@ -106,22 +107,25 @@ export const HP_FROM_WEAPONS = 1.135;
 // power over codexMaxPower ("I dont want them crazy high damage"). 🧪 Numbers to pin in sims.
 // (The overnight sims of 2026-12-17: ×1.2 and HP ×1.1 kept rooms nearest today's pace, every room still won; one codex move,
 // not two, as two spread a foe's hits wider than today's gear did.)
-// levelUp: levels a run's room foes gain, by dungeon. The Minotaur's +5 (the user, 2026-12-17: his run came out easier on the way
-// to him than today's): whole runs with Testing's team reached him 90% of the time at +0, 85% at +4, 75% at +6, against today's
-// 80%; his run's foes then range Lv 18–33 (today 15–26).
-export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 4: 5 } as Record<number, number> };
+// levelUp: levels a run's room foes gain, by dungeon. The Minotaur's +7 (the user, 2026-12-17: his run came out easier on the way
+// to him than today's): with gear's rarity factor off, whole runs with Testing's team reached him 95% of the time at +6 (5% died
+// on the way), 60% at +8 (40%), against today's 65% (30%); his run's foes then range Lv 20–35 (today 15–26).
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 4: 7 } as Record<number, number> };
 // The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
 // runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
 export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
 // bossHp: a boss's own HP × this under the model, on top of its level (the user, 2026-12-17, the Brood Mother ×1.5: "she needs
 // more HP, it takes a few turns for healing brood to come out to help her sustain"; her damage left as it is); the Minotaur ×1.5
 // (the user, 2026-12-17: the last challenge before the hardcore runs; playtesters should reach him and struggle to cross the line):
-// from full HP Craig's team (3, Lv 22–45) won 10% today, 38% under V2 at ×1, 8% at ×1.5; Testing's 5 won 100% / 100% / 82%.
+// from full HP Craig's team (3, Lv 22–45) won 10% today, 38% under V2 at ×1, 28% at ×1.25, 8% at ×1.5; Testing's 5 won 100% /
+// 100% / 96% / 82%. Whole runs (his rooms +5 levels) at ×1.5: Testing's team beat him 26% of the times it reached him, today 67%;
+// so ×1.25 (the user, 2026-12-17).
 // gearRarity: how much of the rarity table (STAT_TUNING.rarity) gear's effect takes on top of its budget: 0 none, 1 all of it (an
-// Epic piece counts 0.775 of its rolls). 1 since the overnight sims of 2026-12-17: with none, Epic gear barely beat Rare (43%
-// against today's 68%); with all of it, 61%, and Legendary v Epic 75% (today 73%).
+// Epic piece counts 0.775 of its rolls). 0: the roll budgets are rarity's only bands (the user, 2026-12-17: "We had a budget,
+// which each weapon / armour got... I want those bands to still persist"; V2 isn't meant to copy today's gear gaps, where gear
+// decides fights). The overnight sims had set 1 for a day (Legendary v Epic 75%, today 73%).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 10, hydra: 22, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.5 } as Record<string, number>, gearRarity: 1, levelPow: 1.0 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 16, hydra: 27, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.25 } as Record<string, number>, gearRarity: 0, levelPow: 1.0 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses, × 1.15 on the overnight
 // sims of 2026-12-17 after the day's changes (true rolls, the creature ×2, armour %): Lv 50 back to today's 9.6 hits a knockout.)

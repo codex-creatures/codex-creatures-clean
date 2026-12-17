@@ -34,3 +34,19 @@ export function stampRun<R extends { id: string; statModel?: boolean }>(next: R,
 }
 // Whether the switch is on in this browser (false on the server, or where storage is blocked).
 export const statModelOn = () => typeof window !== "undefined" && readStatModel(window.localStorage);
+
+// 🧪 Test level caps (the user, 2026-12-17: "if I do hydra my level caps at 15 and minotaur at 30 - so I can get a feel for
+// things"): while on, on this device, your creatures fight a run's battles at no more than its cap (levels kept, just not used
+// above it). Offered beside the New stats switch, to the same account; the save never changes.
+export const LEVEL_CAP_KEY = "codex_creatures_levelcap_v1";
+export const TEST_LEVEL_CAPS: Partial<Record<number, number>> = { 2: 15, 4: 30 }; // the Hydra's run, the Minotaur's
+export function readLevelCaps(store: Store): boolean {
+  try { return store.getItem(LEVEL_CAP_KEY) === "on"; } catch { return false; }
+}
+export function writeLevelCaps(store: Store, on: boolean): boolean {
+  try { store.setItem(LEVEL_CAP_KEY, on ? "on" : "off"); } catch { /* blocked: it still applies until reload */ }
+  return on;
+}
+// The cap for a run's fights on this device, if the test caps are on and the run has one.
+export const testLevelCap = (dungeon: number): number | undefined =>
+  typeof window !== "undefined" && readLevelCaps(window.localStorage) ? TEST_LEVEL_CAPS[dungeon] : undefined;

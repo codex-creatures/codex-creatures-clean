@@ -517,15 +517,19 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
-- the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 19, Hydra Lv 38, Minotaur Lv 50, Brood Mother Lv 54, re-pinned
-  2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her), and the Minotaur's ×1.5 (the last
-  challenge before the hardcore runs: Craig's team beat him 10% of the time from full HP today, 8% at ×1.5, 38% at ×1);
+- the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 22, Hydra Lv 43, Minotaur Lv 50, Brood Mother Lv 54, re-pinned
+  2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her), and the Minotaur's ×1.25 (the last
+  challenge before the hardcore runs: from full HP Craig's team beat him 10% of the time today, 28% at ×1.25; in whole runs at
+  ×1.5 Testing's team won 26% of the times it reached him against today's 67%, so ×1.25);
 - room foes wear no gear in the fight (it stays their loot): their own stats ×1.2, HP ×1.1, a level within ±2 of the room's, and
   one codex move their level allows, power 60 at most (`FOE_V2`);
-- in the Minotaur's run, room foes are 5 levels higher (`FOE_V2.levelUp`; Lv 18–33 with the ±2, today 15–26: whole runs then
+- in the Minotaur's run, room foes are 7 levels higher (`FOE_V2.levelUp`; Lv 20–35 with the ±2, today 15–26: whole runs then
   reached him about as often as today's), and 70% of them open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
   if they must (`OPENER_V2`, `withOpener`; the user, 2026-12-17: harder on the way to the last challenge before the hardcore runs);
-- pace and rarity pinned on the overnight sims of 2026-12-17: `DIVIDE_K` × 1.15, the level scale's power 1.0, and gear's effect
-  scaled by rarity again (`gearRarity` 1: an Epic piece counts 0.775 of its rolls), so Epic beats Rare as today;
+- pace pinned on the overnight sims of 2026-12-17: `DIVIDE_K` × 1.15, the level scale's power 1.0; rarity's only bands are the
+  roll budgets (Common 60 … Legendary 150), every roll point counting the same (`gearRarity` 0: the user, V2 doesn't copy
+  today's gear gaps);
+- a test option beside it, level caps: your creatures fight the Hydra's run at no more than Lv 15 and the Minotaur's at Lv 30
+  (`TEST_LEVEL_CAPS`; this device only, their levels untouched), to feel those runs at the levels players reach them;
 - every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
 Everyone else plays today's rules, untouched.

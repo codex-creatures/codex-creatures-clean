@@ -26,7 +26,7 @@ import { writeUiScale, UI_SCALES, UI_SCALE_EVENT } from "@/lib/uiScale";
 import { useUiScale } from "@/hooks/useUiScale";
 import { useUiLook, setUiLook } from "@/hooks/useUiLook";
 import { useStatModel, setStatModel } from "@/hooks/useStatModel";
-import { isStatModelTester } from "@/lib/statModelSwitch";
+import { isStatModelTester, readLevelCaps, writeLevelCaps } from "@/lib/statModelSwitch";
 import { readAccount } from "@/lib/online/account";
 import { canVibrate, readHaptics, writeHaptics, buzz } from "@/lib/haptics";
 import { useLeftHanded, writeLeftHanded } from "@/lib/handedness";
@@ -95,6 +95,8 @@ export default function SettingsPage() {
   const look = useUiLook(); // Classic, or the Ember overhaul (lib/uiLook.ts)
   // The New stats test (lib/statModelSwitch.ts): only the Testing account sees it (or anyone with it already on, to turn it off).
   const statModel = useStatModel();
+  // (Its test level caps: the Hydra's run at Lv 15, the Minotaur's at 30; this device only.)
+  const [levelCaps, setLevelCaps] = useState(() => { try { return readLevelCaps(localStorage); } catch { return false; } });
   const [tester, setTester] = useState(false);
   useEffect(() => {
     const client = onlineClient();
@@ -275,6 +277,7 @@ export default function SettingsPage() {
                 <li>Everywhere: your creatures, the Labyrinth&apos;s foes and bosses, Klutz, PvP. A Labyrinth run keeps the stats it started with, so switch before you set off.</li>
                 <li>A hit&apos;s bonuses add (a weakness and an empower: ×2.75, not ×3.5); a resisted hit still counts in full.</li>
                 <li>While it&apos;s on: nothing goes on the ranked ladder, ranked meets a rival straight away, and duels with players are off.</li>
+                <li>Level caps: your creatures fight the Hydra&apos;s run at no more than Lv 15 and the Minotaur&apos;s at no more than Lv 30, to feel those runs at the levels players reach them. Their levels aren&apos;t changed.</li>
                 <li>Nothing in your save changes. It&apos;s for <b>this device only</b>.</li>
               </ul>
             </Help>
@@ -282,6 +285,11 @@ export default function SettingsPage() {
           <div className="dock-tabs" style={{ marginTop: 8 }}>
             <button className="dock-tab" style={{ minHeight: 44 }} data-active={!statModel} onClick={() => setStatModel(false)}>Today</button>
             <button className="dock-tab" style={{ minHeight: 44 }} data-active={statModel} onClick={() => setStatModel(true)}>🧪 New stats</button>
+          </div>
+          <div style={{ fontSize: 13, color: "#c9b48a", marginTop: 8 }}>Level caps: Hydra Lv 15, Minotaur Lv 30</div>
+          <div className="dock-tabs" style={{ marginTop: 4 }}>
+            <button className="dock-tab" style={{ minHeight: 44 }} data-active={!levelCaps} onClick={() => setLevelCaps(writeLevelCaps(localStorage, false))}>Off</button>
+            <button className="dock-tab" style={{ minHeight: 44 }} data-active={levelCaps} onClick={() => setLevelCaps(writeLevelCaps(localStorage, true))}>On</button>
           </div>
         </div>
       )}
