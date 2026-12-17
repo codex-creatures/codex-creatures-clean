@@ -142,6 +142,7 @@ the PNG here.
 | items/tools/revival.png | gallery:adf990a7-3261-543f-a6fb-8e44c6def47c (raw generation) |
 | items/codex.png | gallery:8902cc6d-8084-5b37-b0a8-36ce0765d35a (raw generation) |
 | items/xp_scroll.png | gallery:9ea8c346-c1f8-5d2e-b56f-8029b2d6db61 (raw generation) |
+| items/greater_potion.png | edit_image_pro_flash of items/potion.png, seed 5, job a22ce3fc-41ff-49a8-afd3-6d70695cd6f2 (the Greater Healing Potion; approved 2026-12-18) |
 | items/xp_scroll_tattered.png | edit_image_pro_flash of xp_scroll.png, torn after a tattered draft, seed 7, job c1a95c8b-513f-475b-875b-8d178e9ac2c2 (approved 2026-12-16) |
 | items/schematic.png | gallery:2f688333-4c9c-563d-be82-bd8986cad691 (raw generation) |
 | items/weeping_greatbow.png | gallery:b5ff76e0-5df4-4ac2-a924-a694a85e5592 |

@@ -27,8 +27,8 @@ export const LEGS_SPRITES = each<ArmorKey>(ARMOR_KEYS, (k) => `armor/legs_${k}`)
 // Icons for the things that aren't gear (64px PixelLab art in a 32px space,
 // like the gear): gold, the two potions, and the rugged backpack.
 export const GOLD_SPRITE = icon("gold");
-// (The Greater Healing Potion shows the Healing Potion's picture until its own is approved, 2026-12-18.)
-export const POTION_SPRITES: Record<PotionKind, Sprite> = { potion: icon("potion"), lesser: icon("lesser_potion"), greater: icon("potion") };
+// (The Greater Healing Potion's: a gold-rimmed flask, approved by the user 2026-12-18.)
+export const POTION_SPRITES: Record<PotionKind, Sprite> = { potion: icon("potion"), lesser: icon("lesser_potion"), greater: icon("greater_potion") };
 export const BACKPACK_SPRITE = icon("backpack");
 // Building materials.
 export const MATERIAL_SPRITES: Partial<Record<MaterialKey, Sprite>> = { planks: icon("materials/planks"), nails: icon("materials/nails"), metal_bars: icon("materials/metal_bars"), essence: icon("materials/essence"), essence_stones: icon("materials/stone") }; // (the essence crystal and Stone, 2026-11-16)
