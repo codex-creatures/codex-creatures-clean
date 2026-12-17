@@ -657,7 +657,7 @@ export function goHome(s: Sim) {
 // Where it plays next: the first dungeon it hasn't got the target's clears
 // in (within its runs); back a dungeon for a run after a death, as a player
 // would, and when it can't pay the fee.
-function nextDungeon(s: Sim, lastDied: boolean): DungeonId | null {
+export function nextDungeon(s: Sim, lastDied: boolean): DungeonId | null {
   // (The champions go on to the Minotaur once the Hydra's beaten.)
   const dungeons: DungeonId[] = s.band.id === "champion" ? [0, 1, 2, 4] : [0, 1, 2];
   // The Cyclops: room for more while he's unbeaten (CYCLOPS_TRIES), as the user wants every rival past him.

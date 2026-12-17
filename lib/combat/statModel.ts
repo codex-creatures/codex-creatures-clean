@@ -109,8 +109,11 @@ export const HP_FROM_WEAPONS = 1.135;
 // not two, as two spread a foe's hits wider than today's gear did.)
 // levelUp: levels a run's room foes gain, by dungeon. The Minotaur's +7 (the user, 2026-12-17: his run came out easier on the way
 // to him than today's): with gear's rarity factor off, whole runs with Testing's team reached him 95% of the time at +6 (5% died
-// on the way), 60% at +8 (40%), against today's 65% (30%); his run's foes then range Lv 20–35 (today 15–26).
-export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 4: 7 } as Record<number, number> };
+// on the way), 60% at +8 (40%), against today's 65% (30%); his run's foes then range Lv 20–35 (today 15–26). The Encampment's
+// +5 (the user, 2026-12-18: "increase the levels until its in line"): with no gear, Lv 1–5 foes fell far behind a new
+// player's flat weapon rolls; 60 simulated first hours cleared 95% of Encampment runs at +0, 69% at +4, 61% at +5, against
+// today's 59% (38% died, today 40%).
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 0: 5, 4: 7 } as Record<number, number> };
 // The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
 // runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
 export const OPENER_V2 = { dungeon: 4, chance: 0.7 };

@@ -530,6 +530,8 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   ×1.5 Testing's team won 26% of the times it reached him against today's 67%, so ×1.25);
 - room foes wear no gear in the fight (it stays their loot): their own stats ×1.2, HP ×1.1, a level within ±2 of the room's, and
   one codex move their level allows, power 60 at most (`FOE_V2`);
+- in the Encampment, room foes are 5 levels higher (`FOE_V2.levelUp`; without gear, Lv 1–5 foes fell far behind a new
+  player's weapon: simulated first hours cleared 95% of Encampment runs, 61% at +5, today 59%);
 - in the Minotaur's run, room foes are 7 levels higher (`FOE_V2.levelUp`; Lv 20–35 with the ±2, today 15–26: whole runs then
   reached him about as often as today's), and 70% of them open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
   if they must (`OPENER_V2`, `withOpener`; the user, 2026-12-17: harder on the way to the last challenge before the hardcore runs);

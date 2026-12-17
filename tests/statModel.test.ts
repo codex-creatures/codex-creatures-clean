@@ -233,6 +233,7 @@ describe("foes and bosses under New stats", () => {
     expect(roomFoe(e, 4).level).toBe(enemyFighter(e).level); // (today's rules: as ever)
     setCombatRules(STAT_MODEL_RULES);
     expect(FOE_V2.levelUp[4]).toBe(7);
+    expect(FOE_V2.levelUp[0]).toBe(5); // (the Encampment's, 2026-12-18)
     expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 27 }).level);
     expect(roomFoe(e, 3).level).toBe(enemyFighter(e).level); // (other runs: no change)
   });
