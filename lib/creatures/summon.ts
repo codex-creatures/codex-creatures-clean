@@ -22,6 +22,8 @@ export const CARDS_TO_SUMMON = 3;
 type Rng = () => number;
 
 // A creature or card drop for a species, with its own roll.
+// A card's birth roll's version: 2 since the new roll (2026-12-18); a card without it is re-rolled once on load.
+export const CARD_ROLL_V = 2;
 export function makeCreatureDrop(
   t: CreatureTemplate, kind: "creature" | "card", barcode: string, roll: CreatureRoll = rollCreature(t),
 ): CreatureOrItemDrop {
@@ -35,6 +37,7 @@ export function makeCreatureDrop(
     name: t.name,
     desc: t.flavour,
     proficiency: roll.proficiency,
+    ...(kind === "card" ? { rollV: CARD_ROLL_V } : {}),
     moves: roll.moves,
     moveSet: MOVE_SET,
     styleSet: STYLE_SET,

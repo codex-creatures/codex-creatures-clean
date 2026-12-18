@@ -9,7 +9,8 @@ import { canSellWorn, computeSellGold } from "@/lib/items/economy/sell";
 import { ownedSpecies, ownedCreatureSpecies, getStatCapForDrop } from "@/lib/items/gameHelpers";
 import { clearBattles } from "@/lib/battleHistory";
 import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency } from "@/lib/creatures/creatureData";
-import { summonFromCards } from "@/lib/creatures/summon";
+import { summonFromCards, CARD_ROLL_V } from "@/lib/creatures/summon";
+import { rollProficiency } from "@/lib/creatures/creatureRoll";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, potionHeal, type Ware } from "@/lib/dungeon/run";
 import { codexDrop, potionDrop, retiredCodexMove, scrollDesc } from "@/lib/drops";
@@ -53,7 +54,7 @@ import { readSave, writeMainSave } from "@/lib/save";
 import { clearPlayTime } from "@/lib/playTime";
 import { discoveredItemKeys, itemDiscoveryKey } from "@/lib/items/discovery";
 import { fitInBoxes, forFullBox, boxTier, buildBox, roomFor, storageFromOld, STORAGE_V, type CappedBox } from "@/lib/items/storage";
-import { setStoneIn, soulStoneOf } from "@/lib/creatures/soulStones";
+import { setStoneIn, soulStoneOf, seeded } from "@/lib/creatures/soulStones";
 import { readTeams, toggleInTeam, keepOwned, type Teams } from "@/lib/teams";
 import { readPvpTeams, togglePvpTeam, type PvpTeams } from "@/lib/pvp/teams";
 import { scanCharges, spendScan, type ScanCharges } from "@/lib/scanCharges";
@@ -154,6 +155,12 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
   for (const d of inventory) if (d.dropType === "item" && (d as CreatureOrItemDrop).scroll) {
     const sc = d as CreatureOrItemDrop, k = scrollKind(sc);
     Object.assign(sc, { scroll: k, name: SCROLLS[k].name, rarity: SCROLLS[k].rarity, desc: scrollDesc(k) });
+  }
+  // A card from before the 2026-12-18 birth roll is re-rolled with it, once (the user: "no one tracks them"); creatures keep
+  // theirs. Seeded on the card, so every device makes the same roll.
+  for (const d of inventory) if (isCardDrop(d) && (d as CreatureOrItemDrop).rollV !== CARD_ROLL_V) {
+    const c = d as CreatureOrItemDrop, t = findCreatureTemplate(c.creatureId, c.name);
+    if (t) Object.assign(c, { proficiency: rollProficiency(t.proficiency, seeded(`card-roll|${c.id}`)), rollV: CARD_ROLL_V });
   }
   for (const d of [...inventory, ...caged, ...caches]) {
     if (!isCreatureDrop(d) && !isCardDrop(d)) continue;

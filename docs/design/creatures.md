@@ -17,7 +17,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   species' values with 1, 2 or 3 rolls (a third each), each 3% or 5% (half each), up or down (half each) on a random stat, HP %
   included, no stat more than 10% from the species' value nor below 0 (`ROLL_COUNTS`, `ROLL_CHUNKS`, `ROLL_CAP` in
   creatureRoll.ts). Till then a small zero-sum spread, one point at a time (`ROLL_SPREAD_*`), bigger for rarer creatures; the
-  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. 4 move slots: it's
+  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. Creatures keep the rolls they were born with;
+  cards from before were re-rolled with the new rule, once, on load (`CARD_ROLL_V`; the user: "no one tracks them"). 4 move slots: it's
   born with its 3 starting moves (§6), and a 10% chance (`RARE_MOVE_CHANCE`) of a rare learnable
   move of its style in the empty fourth (the user, 2026-10-26: never in place of a starting move).
 - ✅ **Cards:** a card shows one specific rolled creature. Summon with 3 cards of a species
