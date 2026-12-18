@@ -234,8 +234,9 @@ describe("foes and bosses under New stats", () => {
     setCombatRules(STAT_MODEL_RULES);
     expect(FOE_V2.levelUp[4]).toBe(7);
     expect(FOE_V2.levelUp[0]).toBe(5); // (the Encampment's, 2026-12-18)
+    expect([FOE_V2.levelUp[2], FOE_V2.levelUp[3]]).toEqual([4, 7]); // (the Hydra's and the Brood Mother's)
     expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 27 }).level);
-    expect(roomFoe(e, 3).level).toBe(enemyFighter(e).level); // (other runs: no change)
+    expect(roomFoe(e, 1).level).toBe(enemyFighter(e).level); // (a run without one, the Cyclops's: no change)
   });
 
   it("Klutz: 80% of an average Rare at his level, each point he's spent +0.5% of that Rare's stat (the user, 2026-12-18)", () => {

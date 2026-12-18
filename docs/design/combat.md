@@ -524,7 +524,7 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
-- the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 22, Hydra Lv 43, Minotaur Lv 50, Brood Mother Lv 54, re-pinned
+- the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 22, Hydra Lv 30 (pinned with a Lv 15 team, where players reach her), Minotaur Lv 50, Brood Mother Lv 54, re-pinned
   2026-12-17 to today's odds), the Brood Mother's own HP ×1.5 on top (`bossHp`; the user: her brood needs time to heal her), and the Minotaur's ×1.25 (the last
   challenge before the hardcore runs: from full HP Craig's team beat him 10% of the time today, 28% at ×1.25; in whole runs at
   ×1.5 Testing's team won 26% of the times it reached him against today's 67%, so ×1.25);
@@ -532,6 +532,8 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   one codex move their level allows, power 60 at most (`FOE_V2`);
 - in the Encampment, room foes are 5 levels higher (`FOE_V2.levelUp`; without gear, Lv 1–5 foes fell far behind a new
   player's weapon: simulated first hours cleared 95% of Encampment runs, 61% at +5, today 59%);
+- in the Hydra's run, room foes are 4 levels higher (whole runs with a Lv 15 team: 83% reach her, 17% die on the way, today 80% / 20%);
+- in the Brood Mother's run, room foes are 7 levels higher (whole runs: 67% reach her, 33% die on the way, today 68% / 33%);
 - in the Minotaur's run, room foes are 7 levels higher (`FOE_V2.levelUp`; Lv 20–35 with the ±2, today 15–26: whole runs then
   reached him about as often as today's), and 70% of them open the fight with their style's priority move (Rush, Quickshot, Blink), learning it
   if they must (`OPENER_V2`, `withOpener`; the user, 2026-12-17: harder on the way to the last challenge before the hardcore runs);

@@ -99,7 +99,10 @@ export const HP_FROM_WEAPONS = 1.135;
 // ×2) left them soft (60 / 45 / 10 / 60% at the old levels): a sweep of 20 fights a step gave Cyclops +13 (Lv 19), Hydra +22
 // (Lv 38), Minotaur +30 (Lv 50), Brood Mother +28 (Lv 54); between steps, so about ±20%. Re-pinned again after the
 // pace change (the level scale's power 1.0 let hits on high-level bosses count for more) and gear's rarity factor coming off:
-// the Cyclops +16 (Lv 22, 20%), the Hydra +27 (Lv 43, between 20% at +25 and 15% at +28), 20 fights a step.
+// the Cyclops +16 (Lv 22, 20%), the Hydra +27 (Lv 43), 20 fights a step. The Hydra +14 (Lv 30) since 2026-12-18: whole runs with
+// Testing's team capped at Lv 15 (where players reach her) beat her 5% of the times they reached her at Lv 43, 60% at Lv 30, against
+// today's 63%, her rooms +4 (FOE_V2.levelUp). The Brood Mother's rooms +7: whole runs with Testing's team reached her 98% of the
+// time at +0 (3% died on the way), 67% at +7 (33%), against today's 68% (33%); +3 also matched, +5 came out easier (30 runs a step).
 // Room foes under the model (lib/dungeon/run.ts enemyFighter; the user, 2026-12-17: "no more creature that 1 shots you and
 // then that same creature deals almost no damage next time"): no gear in the fight (it stays their loot), their own stats ×
 // stat (attack, defence, agility) and HP × hp in its place, about what semi-optimised gear gives; variety from a level within
@@ -113,7 +116,7 @@ export const HP_FROM_WEAPONS = 1.135;
 // +5 (the user, 2026-12-18: "increase the levels until its in line"): with no gear, Lv 1–5 foes fell far behind a new
 // player's flat weapon rolls; 60 simulated first hours cleared 95% of Encampment runs at +0, 69% at +4, 61% at +5, against
 // today's 59% (38% died, today 40%).
-export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 0: 5, 4: 7 } as Record<number, number> };
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 0: 5, 2: 4, 3: 7, 4: 7 } as Record<number, number> };
 // The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
 // runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
 export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
@@ -128,7 +131,7 @@ export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
 // which each weapon / armour got... I want those bands to still persist"; V2 isn't meant to copy today's gear gaps, where gear
 // decides fights). The overnight sims had set 1 for a day (Legendary v Epic 75%, today 73%).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 16, hydra: 27, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.25 } as Record<string, number>, gearRarity: 0, levelPow: 1.0 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 16, hydra: 14, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.25 } as Record<string, number>, gearRarity: 0, levelPow: 1.0 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses, × 1.15 on the overnight
 // sims of 2026-12-17 after the day's changes (true rolls, the creature ×2, armour %): Lv 50 back to today's 9.6 hits a knockout.)
