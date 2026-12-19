@@ -147,4 +147,22 @@ describe("repairing Klutz's shack", () => {
     expect(saved.materials).toMatchObject({ planks: 5, nails: 0 });
     expect(host.textContent).toContain("0/30");
   });
+
+  it("under the New stats test, his points can still be spent from his window, and show as points (the user, 2026-12-18)", async () => {
+    localStorage.setItem("codex_creatures_statmodel_v1", "on");
+    vi.resetModules();
+    const [{ setCombatRules }, { STAT_MODEL_RULES }] = await Promise.all([import("@/lib/combat/engine"), import("@/lib/combat/statModel")]);
+    setCombatRules(STAT_MODEL_RULES);
+    await open("?tab=kit", { klutz: { level: 6, trips: [trip] } });
+    const { setCombatRules: set2 } = await import("@/lib/combat/engine");
+    set2(STAT_MODEL_RULES); // (the page's own copy of the rules, after open's fresh modules)
+    await tap([...host.querySelectorAll("button")].find((b) => b.className.includes("pixel-btn") && !b.disabled));
+    const points = [...document.querySelectorAll("button")].filter((b) => (b.title ?? "").includes("points. Tap to add one"));
+    expect(points.length).toBeGreaterThan(0);
+    await tap(points[0]);
+    await tap([...document.querySelectorAll("button")].find((b) => b.textContent === "Confirm"));
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY)!);
+    expect(Object.values(saved.klutz.points ?? {}).reduce((a: number, b) => a + (b as number), 0)).toBe(1);
+    localStorage.removeItem("codex_creatures_statmodel_v1");
+  });
 });

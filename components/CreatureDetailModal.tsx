@@ -509,7 +509,7 @@ export default function CreatureDetailModal({
                     <div style={{ fontSize: 13 }}><Glyph icon={st.icon} art={st.art} /></div>
                     <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.label}</div>
                     <div style={{ ...NUM, fontSize: 18, color: st.color, whiteSpace: "nowrap" }}>{b}</div>
-                    <div style={{ fontSize: 11, color: r > 0 ? "#7CFC9A" : r < 0 ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r > 0 ? `+${r}% roll` : r < 0 ? `${r}% roll` : "standard"}</div>
+                    <div style={{ fontSize: 11, color: r > 0 ? "#7CFC9A" : r < 0 ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{points ? `${r} point${r === 1 ? "" : "s"}` : r > 0 ? `+${r}% roll` : r < 0 ? `${r}% roll` : "standard"}</div>
                   </div>
                 );
               })}
@@ -517,6 +517,18 @@ export default function CreatureDetailModal({
             <p style={{ fontSize: 11, color: MUTED, margin: "8px 0 0", lineHeight: 1.4 }}>
               Its stats above are these base stats, plus its rolls, plus its gear: a weapon adds flat points, armour a % of the creature&apos;s own.
             </p>
+            {/* Klutz under the New stats test: his points still to spend here (the user, 2026-12-18: they couldn't be), each +0.5% of
+                an average Rare creature's stat at his level (KLUTZ_V2). */}
+            {points && (<>
+              <div className="pixel-font" style={{ fontSize: 14, color: GOLD, margin: "16px 0 8px" }}>
+                Points <span style={{ fontSize: 12, color: MUTED }}>· tap a stat to spend a point</span>
+              </div>
+              <PointsGrid prof={(creature.proficiency ?? {}) as Record<ProfKey, number>} free={points.free} pending={pending} locked={!!locked} model
+                onAdd={(k) => setPending((p) => (pendingTotal < points.free ? { ...p, [k]: (p[k] ?? 0) + 1 } : p))}
+                onConfirm={() => { points.onSpend(pending); setPending({}); }}
+                onCancel={() => setPending({})}
+                respec={points.respec} />
+            </>)}
             </>) : <>
             {/* The creature's own %s: what each point of gear is multiplied by. */}
             <div className="pixel-font" style={{ fontSize: 14, color: GOLD, margin: "16px 0 8px" }}>
@@ -569,8 +581,9 @@ export default function CreatureDetailModal({
 // defences below with the points left where health would be (his HP % isn't bought). Tap a stat to put a point on it, then
 // confirm or cancel; the stats above preview it. The boxes never move.
 const POINT_ROWS: (ProfKey | "free")[] = ["atk", "rng", "mag", "agil", "mdef", "rdef", "magdef", "free"];
-function PointsGrid({ prof, free, pending, locked, onAdd, onConfirm, onCancel, respec }: {
-  prof: Record<ProfKey, number>; free: number; pending: Partial<Record<ProfKey, number>>; locked: boolean;
+// model: the New stats test's Klutz, whose points count as themselves (each +0.5% of a Rare's stat), not a % on his gear.
+function PointsGrid({ prof, free, pending, locked, onAdd, onConfirm, onCancel, respec, model }: {
+  prof: Record<ProfKey, number>; free: number; pending: Partial<Record<ProfKey, number>>; locked: boolean; model?: boolean;
   onAdd: (k: ProfKey) => void; onConfirm: () => void; onCancel: () => void;
   respec: { cost: number; can: boolean; run: () => boolean };
 }) {
@@ -608,12 +621,12 @@ function PointsGrid({ prof, free, pending, locked, onAdd, onConfirm, onCancel, r
           const add = pending[k] ?? 0;
           return (
             <button key={k} disabled={left <= 0} onClick={() => tap(k)}
-              title={`${st.label}: gear ${st.label.toLowerCase()} is boosted by ${prof[k]}%. Tap to add 1%.`}
+              title={model ? `${st.label}: ${prof[k] ?? 0} points. Tap to add one.` : `${st.label}: gear ${st.label.toLowerCase()} is boosted by ${prof[k]}%. Tap to add 1%.`}
               style={{ textAlign: "center", padding: "6px 2px", minHeight: 44, background: add ? "#1a2416" : "#12131a", border: "2px solid #2a2d38", borderTop: `3px solid ${st.color}`,
                 color: "inherit", cursor: locked || left <= 0 ? "default" : "pointer", font: "inherit" }}>
               <div style={{ fontSize: 13 }}><Glyph icon={st.icon} art={st.art} /></div>
               <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{st.label}</div>
-              <div style={{ ...NUM, fontSize: 18, color: st.color }}>+{prof[k] + add}%</div>
+              <div style={{ ...NUM, fontSize: 18, color: st.color }}>{model ? (prof[k] ?? 0) + add : `+${prof[k] + add}%`}</div>
               <div style={{ fontSize: 11, color: "#7CFC9A", visibility: add ? "visible" : "hidden" }}>+{add}</div>
             </button>
           );
