@@ -10,7 +10,11 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 
-const PARTS = "lib/pvp/.rival-parts";
+// RIVAL_REBUILD=1: each played afresh without the boosts and regeared, written to lib/pvp/rivals-rebuilt.json only
+// (the live files untouched; tests/rivalSim.test.ts).
+const REBUILD = !!process.env.RIVAL_REBUILD;
+const PARTS = REBUILD ? "lib/pvp/.rival-parts-rebuilt" : "lib/pvp/.rival-parts";
+const OUT = REBUILD ? "lib/pvp/rivals-rebuilt.json" : "lib/pvp/rivals-gold.json";
 // (lib/pvp/rivalSim.ts RIVAL_NAMES and GOLD_NAMES)
 const ALL = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow", "Ash", "Bramble", "Crag", "Drift", "Flint", "Grim", "Haze", "Onyx"];
 // RIVALS_TO_PLAY=Crag,Drift plays only those; the rest stay as the repo has them. RIVAL_BOOST=1: instead of
@@ -20,6 +24,7 @@ const ALL = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow", "Ash
 const NAMES = process.env.RIVALS_TO_PLAY ? process.env.RIVALS_TO_PLAY.split(",") : ALL;
 const vitest = (filter) => ["vitest", "run", "tests/rivalSim.test.ts", "-t", `"${filter}"`];
 
+if (REBUILD) rmSync(OUT, { force: true });
 rmSync(PARTS, { recursive: true, force: true });
 const play = (name) => new Promise((done) => {
   const p = spawn("npx", vitest("plays one rival"), { stdio: "inherit", shell: true, env: { ...process.env, WRITE_RIVALS: "part", RIVAL_ONLY: name } });
@@ -30,4 +35,4 @@ await Promise.all(NAMES.map(play));
 const missing = NAMES.filter((n) => !existsSync(`${PARTS}/${n.toLowerCase()}.json`));
 if (missing.length) { console.error(`not played: ${missing.join(", ")}`); process.exit(1); }
 const r = spawnSync("npx", vitest("writes the rivals"), { stdio: "inherit", shell: true, env: { ...process.env, WRITE_RIVALS: "all" } });
-process.exit(existsSync("lib/pvp/rivals-gold.json") ? 0 : r.status ?? 1);
+process.exit(existsSync(OUT) ? 0 : r.status ?? 1);

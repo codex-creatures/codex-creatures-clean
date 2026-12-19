@@ -93,7 +93,10 @@ describe("the rivals in the repo", () => {
 // played stays as the repo has it (its skill and AI set from SKILLS). Everyone starts at ELO_START (the
 // user, 2026-12-02: "when we start everyone is on the same rank"; the placement, placeRivals, is no
 // longer run).
-const PARTS = "lib/pvp/.rival-parts";
+// (RIVAL_REBUILD=1: played afresh WITHOUT the boosts, BOOST and CODEX_BOOST, then regeared from their own bags, into
+// their own parts and then lib/pvp/rivals-rebuilt.json, kept off the live ladder till the user approves (2026-12-19).)
+const REBUILD = !!process.env.RIVAL_REBUILD;
+const PARTS = REBUILD ? "lib/pvp/.rival-parts-rebuilt" : "lib/pvp/.rival-parts";
 const silverFile = () => JSON.parse(readFileSync("lib/pvp/rivals.json", "utf8")) as Rival[];
 const goldFile = () => JSON.parse(readFileSync("lib/pvp/rivals-gold.json", "utf8")) as Rival[];
 const mode = process.env.WRITE_RIVALS;
@@ -104,7 +107,7 @@ it.skipIf(mode !== "part")("plays one rival", () => {
     // (RIVAL_CODEX: the same, given codexes and kitted for PvP: rivalSim.ts codexBoostRival.)
     // (RIVAL_REPICK: the same, its ranked teams picked again for the queues as they are now.)
     const now = () => [...silverFile(), ...goldFile()].find((x) => x.name === name)!;
-    const r = process.env.RIVAL_REGEAR ? regearRival(now()) : process.env.RIVAL_REKIT ? rekitRival(now()) : process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
+    const r = REBUILD ? regearRival(simulateNamed(name, (line) => console.log(line))) : process.env.RIVAL_REGEAR ? regearRival(now()) : process.env.RIVAL_REKIT ? rekitRival(now()) : process.env.RIVAL_CODEX ? codexBoostRival(now()) : process.env.RIVAL_BOOST ? boostRival(now()) : process.env.RIVAL_REPICK ? repickTeams(now()) : simulateNamed(name, (line) => console.log(line));
     writeFileSync(`${PARTS}/${r.id}.json`, JSON.stringify(r));
   }
 }, 4 * 60 * 60 * 1000);
@@ -121,6 +124,7 @@ it.skipIf(mode !== "all")("writes the rivals", () => {
     return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as Rival) : kept(n);
   };
   const rated = (rs: Rival[]) => rs.map((r) => ({ ...r, rating: ELO_START }));
+  if (REBUILD && [...RIVAL_NAMES, ...GOLD_NAMES].some((n) => !existsSync(`${PARTS}/${n.toLowerCase()}.json`))) throw new Error("a rebuilt rival is missing");
   const silver = rated(RIVAL_NAMES.map(part)), gold = rated(GOLD_NAMES.map(part));
   const rivals = [...silver, ...gold].map(loadRival);
   for (const r of rivals) {
@@ -130,6 +134,7 @@ it.skipIf(mode !== "all")("writes the rivals", () => {
   }
   console.log(`placed: ${[...rivals].sort((a, b) => b.rating - a.rating).map((r) => `${r.name} (${r.band ?? "silver"}, ${r.skill}) ${r.rating}`).join(", ")}`);
   expect(rivals.flatMap(checkRival)).toEqual([]);
+  if (REBUILD) { writeFileSync("lib/pvp/rivals-rebuilt.json", JSON.stringify([...silver, ...gold], null, 1) + "\n"); return; }
   writeFileSync("lib/pvp/rivals.json", JSON.stringify(silver, null, 1) + "\n");
   writeFileSync("lib/pvp/rivals-gold.json", JSON.stringify(gold, null, 1) + "\n");
 }, 60 * 60 * 1000);

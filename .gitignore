@@ -48,3 +48,4 @@ next-env.d.ts
 
 # The rivals' parts while scripts/pvp-rivals.mjs plays them
 lib/pvp/.rival-parts/
+lib/pvp/.rival-parts-rebuilt/

@@ -359,6 +359,14 @@ account, kept entirely apart from Vouchee.
       the best piece in each slot against the best full set (lib/pvp/rivalSim.ts `regearRival`, the AI sims' kitter
       lib/sim/teamSim.ts `bestGear`; `RIVAL_REGEAR=1`). Re-geared rivals beat their old selves 69% (90 games, Hard+). Done
       for thirteen; Cinder and Crag kept theirs (each lost to its old self, 2 of 6).
+    - ✅ **Rebuilt without the boosts** (the user, 2026-12-19: rivals should win "by better AI and move selection, not
+      better creatures"): all fifteen played through the game again as above, with no boost, no codexes given and no
+      gifts or ascensions, then re-geared (`RIVAL_REBUILD=1 npm run pvp:rivals`: played afresh and `regearRival`, into
+      lib/pvp/rivals-rebuilt.json for review, then copied into the two band files); AI, skills and the two variants
+      unchanged, everyone at 1000. Each has nine creatures and mostly Epic gear; the champions keep what their own
+      Minotaur clears gave (Crag 14 Legendary pieces, Drift 8). Against Testing's, Clarkey's and Craig's teams (both
+      rated queues, 8 games a pairing) players won 42% → 65% under today's rules, 26% → 67% under V2; Frost, Bramble
+      and Onyx came out harder, Haze about as hard (0–25%).
     - ✅ **The reveal**: once both line-ups are settled, the duel screen holds the room for `REVEAL_SECONDS` (3) with
       both sides' fighters glowing gold and the rest faded, then the battle (app/duel/page.tsx; the user, 2026-12-02:
       "it should show the other opponent which 5 cards you chose").

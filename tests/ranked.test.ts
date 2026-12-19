@@ -40,14 +40,10 @@ describe("rated and practice (the tournament, 2026-12-02)", () => {
   });
 });
 
-describe("the rivals' rosters (2026-12-02)", () => {
-  it("the champions field a Legendary in 5v5, and an Uncommon of theirs has climbed to Epic", () => {
-    for (const r of RIVALS.filter((x) => x.skill === "champion")) {
-      const five = rivalCandidates(r, RANKED_FORMATS["5v5"]).slice(0, 5).map((c) => c.drop);
-      expect(five.some((d) => d.rarity === "legendary" && !d.ascended)).toBe(true);
-      expect(r.inventory.some((d) => d.dropType === "creature" && d.ascended === 2 && d.rarity === "epic")).toBe(true);
-    }
-    expect(RIVALS.filter((r) => r.inventory.some((d) => (d.ascended ?? 0) > 0)).length).toBe(13);
+describe("the rivals' rosters", () => {
+  // (The 2026-12-02 gifts and ascensions went with the rebuild, 2026-12-19: no rival is given anything it didn't earn.)
+  it("no rival carries a gift or an ascension any more (rebuilt 2026-12-19)", () => {
+    expect(RIVALS.filter((r) => r.id !== "underdog" && r.inventory.some((d) => (d.ascended ?? 0) > 0)).map((r) => r.name)).toEqual([]);
   });
   it("Underdog (2026-12-15) fields five Rare-or-below creatures in a player's gear (6 Legendary pieces, the rest Epic), in both rated queues, with the Master AI", () => {
     const u = RIVALS.find((r) => r.id === "underdog")!;

@@ -93,7 +93,9 @@ export const loadRival = (r: Rival): Rival => ({
 // new AI"; lib/pvp/rivalMatch.ts rivalBrain gives it to the Hard and Master ones). The poor ones stay plain Normal.
 export const STEADY_BRAIN: AiPlayer = { ...THINKING.normal, name: "normal+", discipline: true, mix: TACTICS.mix };
 const withRivalBrain = (r: Rival): Rival => (r.skill === "steady" ? { ...r, ai: STEADY_BRAIN } : r);
-export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[]), ...(underdogData as unknown as Rival[])].map(loadRival).map(withRivalVariant).map(withRivalBrain);
+// (Exported for rosters not yet live, e.g. lib/pvp/rivals-rebuilt.json, to be readied as the live ones are.)
+export const readyRival = (r: Rival): Rival => withRivalBrain(withRivalVariant(loadRival(r)));
+export const RIVALS: Rival[] = [...(data as unknown as Rival[]), ...(goldData as unknown as Rival[]), ...(underdogData as unknown as Rival[])].map(readyRival);
 export const rivalById = (id: string) => RIVALS.find((r) => r.id === id);
 
 const SLOT_FIELD: Record<ArmorSlot, "helmetId" | "chestId" | "legsId"> = { helmet: "helmetId", chest: "chestId", legs: "legsId" };
