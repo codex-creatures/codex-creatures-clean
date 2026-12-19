@@ -26,7 +26,6 @@ import { readAccount } from "@/lib/online/account";
 import { fetchLadder, type Ladder } from "@/lib/online/ranked";
 import { PVP_TEAM_MAX, PVP_TEAM_SLOTS, teamRarity } from "@/lib/pvp/teams";
 import { BRING_EXTRA, eligibleCount, type PvpFormat } from "@/lib/pvp/formats";
-import { statModelOn } from "@/lib/statModelSwitch";
 import { QUEUE_LABEL, QUEUE_SECONDS, QUEUE_WAIT_SECONDS, RANKED_FORMATS, RANKED_QUEUES, RATED_QUEUES, isRatedQueue, pickPracticeRival, type RankedQueue, type RatedQueue } from "@/lib/pvp/ranked";
 import { paired, queueJoin, queuePoll } from "@/lib/online/ranked";
 import { ELO_START, RANKS, pickRival, rankOf, ratingChange } from "@/lib/pvp/elo";
@@ -244,8 +243,7 @@ function Ranked() {
     };
     setQueued(q);
     const client = onlineClient();
-    // (The New stats test, lib/statModelSwitch.ts: no other players, a rival straight away.)
-    if (!isRatedQueue(q) || !client || statModelOn()) { timer.current = window.setTimeout(meetRival, QUEUE_SECONDS * 1000); return; }
+    if (!isRatedQueue(q) || !client) { timer.current = window.setTimeout(meetRival, QUEUE_SECONDS * 1000); return; }
     // Rated: first, another player queueing the same now (QUEUE_WAIT_SECONDS); nobody, and a rival.
     (async () => {
       const until = Date.now() + QUEUE_WAIT_SECONDS * 1000;

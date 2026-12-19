@@ -513,11 +513,16 @@ lib/combat/battle.ts. Not simmed.
   drops or daily quests.
 - ❓ Making agility do more (e.g. a dodge chance): mentioned, needs the user's decision.
 
-### 🧪 The New stats test (Testing account only)
+### ✅ The New stats (V2): the game's rules for everyone since 2026-12-19
 
-A switch in Settings, shown to the account named Testing (lib/statModelSwitch.ts), plays the whole game under the
-locked-identity stat model (lib/combat/statModel.ts: defence divides damage, a hit's bonuses add, bosses a few levels higher).
-A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-17):
+⚠️ This passage wins over the older damage maths above (subtracted or ratio defence, gear × a creature's %s): those are
+today's rules only in the labs that compare the two (/lab/statmodel, /lab/brood). The game plays the locked-identity stat
+model everywhere (lib/combat/statModel.ts `STAT_MODEL_RULES`, set by components/GameScreen.tsx, the Labyrinth's page and the
+ranked rounds' worker lib/pvp/roundWorker.ts): defence divides damage (power × attack ÷ defence × `DIVIDE_K` × the level
+scale), a hit's bonuses add, bosses a few levels higher. It was the Testing account's switch from 2026-12-15; the user, 2026-12-19,
+"push v2 live": every fight, a Labyrinth run started before then included (its saved `statModel` flag is no longer read);
+the switch went, leaving the Testing account's extras (lib/statModelSwitch.ts); a new ranked season began, everyone at 1000
+(supabase/migrations/20261219150000_ranked_new_season.sql). The rules (the user, 2026-12-17 on):
 - a creature's birth rolls are a % of its own stat (a +12 roll is +12%), as on its card;
 - a weapon adds its true rolls, a roll point a stat point; armour a % of the creature's own stat (`ARMOUR_PCT`: 0.44% defence,
   0.553% agility, 0.306% HP a roll point); item views show both (`gearStatShown`); a weapon's
@@ -541,9 +546,10 @@ A Labyrinth run keeps the mode it started in. While it's on (the user, 2026-12-1
   roll budgets (Common 60 … Legendary 150), every roll point counting the same (`gearRarity` 0: the user, V2 doesn't copy
   today's gear gaps);
 - Klutz (`KLUTZ_V2`): his own stats are 80% of an average Rare creature's at his level, and each point he's spent adds 0.5% of
-  that Rare's stat, so a point is worth as much at any level; re-picking his points is free while the switch is on. Simmed hunts
+  that Rare's stat, so a point is worth as much at any level; re-picking his points is free for now (`RESPEC_FREE`, lib/klutz.ts;
+  back to the cost when the user says). Simmed hunts
   in Epic gear win about as often as today's (all-in builds and Legendary gear not simmed yet);
-- a test option beside it, level caps: your creatures fight the Hydra's run at no more than Lv 15 and the Minotaur's at Lv 30
-  (`TEST_LEVEL_CAPS`; this device only, their levels untouched), to feel those runs at the levels players reach them;
-- every fight's 📜 Log is the 🛠 Admin window (components/HitWhyLog.tsx): why each hit was its size.
-Everyone else plays today's rules, untouched.
+- the Testing account's extras in Settings (this device only): level caps, your creatures fighting the Hydra's run at no more
+  than Lv 15 and the Minotaur's at Lv 30 (`TEST_LEVEL_CAPS`, their levels untouched), to feel those runs at the levels players
+  reach them; and the 🛠 Admin log (`codex_creatures_adminlog_v1`), every fight's 📜 Log the Admin window
+  (components/HitWhyLog.tsx): why each hit was its size.

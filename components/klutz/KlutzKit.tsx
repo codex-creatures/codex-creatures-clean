@@ -36,16 +36,16 @@ export default function KlutzKit({ game, onEquip, nudge }: { game: ReturnType<ty
         ⚔️ {away ? "Look at his gear" : "Equip"}{free > 0 && <> · <b>{free}</b> points to spend</>}
       </button>
       <div style={{ fontSize: 12, color: MUTED, textAlign: "center", minHeight: 16 }}>
-        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Storehouse. Each level gives him % points to spend.</>}
+        {away ? "His gear's with him: swap it when he's home." : <>Gear from your Storehouse. Each level gives him points to spend on his stats.</>}
       </div>
       {/* His stats, gear on: each its value, and his own % under it. */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 5 }}>
         {STATS.map((st) => (
-          <div key={st.key} title={st.key === "hp" ? `${st.label}: with gear` : `${st.label}: gear × his +${f.proficiency[st.key]}%`}
+          <div key={st.key} title={`${st.label}: his own, with gear`}
             style={{ textAlign: "center", padding: "6px 2px", background: "#12131a", borderTop: `3px solid ${st.color}` }}>
             <div style={{ fontSize: 11, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}><Glyph icon={st.icon} art={st.art} size={11} /> {st.label}</div>
             <div className="pixel-font" style={{ fontSize: 17, color: st.color }}>{Math.round(s[st.key])}</div>
-            <div style={{ fontSize: 11, color: MUTED, visibility: st.key === "hp" ? "hidden" : "visible" }}>+{st.key === "hp" ? 0 : f.proficiency[st.key]}%</div>
+            <div style={{ fontSize: 11, color: MUTED }}>{game.klutz.points?.[st.key] ?? 0} pts</div>
           </div>
         ))}
       </div>

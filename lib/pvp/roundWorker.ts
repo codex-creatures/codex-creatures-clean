@@ -7,11 +7,16 @@
 // Out: { done: n } after each battle, then { results }.
 
 import { playRoundBattle, roundPairs } from "./dailyRound";
+import { setCombatRules } from "../combat/engine";
+import { STAT_MODEL_RULES } from "../combat/statModel";
 import type { SidePair } from "./sideMatch";
 import type { RoundResult } from "../online/ranked";
 
 export type RoundIn = { day: string; ids: string[] } | { pair: SidePair };
 export type RoundOut = { done: number } | { results: RoundResult[] };
+
+// (A worker has its own copy of the engine: the game's rules, the New stats, set here too.)
+setCombatRules(STAT_MODEL_RULES);
 
 self.onmessage = (e: MessageEvent<RoundIn>) => {
   const pairs = "pair" in e.data ? [e.data.pair] : roundPairs(e.data.day, e.data.ids);

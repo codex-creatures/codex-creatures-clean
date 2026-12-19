@@ -23,7 +23,7 @@ import {
   calcDamage, damageTypesOn, type CombatItem, type Fighter,
 } from "@/lib/combat/engine";
 import { MATCH_BONUS, RACE_EFFECT } from "@/lib/combat/raceChart";
-import { ARMOR_DEFENCE_WEIGHT } from "@/lib/combat/engine";
+import { RACE_DOUBLE, ARMOUR_PCT } from "@/lib/combat/statModel";
 import { CRIPPLE, CRIPPLE_AGILITY_LOSS, CRIPPLE_ROUNDS, CRIPPLE_ROUNDS_MAX, SWAP_ENERGY_RESTORE } from "@/lib/combat/battle";
 import { SOUL_STONES, SOUL_STONE_CHANCE, SOUL_STONE_REPLACE_COST, stonesFor, type SoulStoneKey } from "@/lib/creatures/soulStones";
 import { SCAN_ODDS } from "@/lib/barcodeRegistry";
@@ -89,18 +89,18 @@ function Combat() {
       <H>Races</H>
       <P>Every creature has one or two <b>races</b>. The core moves (Strike, Smash, Rush…) are neutral: they land the same on everyone. Codex moves carry a race (a few have none). A move&apos;s race against the target&apos;s races:
         effective does <b>{signed(RACE_EFFECT.strong - 1)}</b> damage, resisted <b>{signed(RACE_EFFECT.resisted - 1)}</b>, anything else normal.
-        Against two races both count (a double weakness is ×{(RACE_EFFECT.strong ** 2).toFixed(2)}). A move of one of the attacker&apos;s own races does
+        Against two races both count (a double weakness is ×{RACE_DOUBLE}). A move of one of the attacker&apos;s own races does
         another <b>{signed(MATCH_BONUS - 1)}</b>.</P>
       <div data-tour="race-chart"><RaceChart /></div>
       <P>Mix your team: a team weak to the same race loses badly. Swap out of a bad matchup — swapping uses your turn, the
         opponent gets a free hit on the creature coming in, and the one going out recovers {pct(SWAP_ENERGY_RESTORE)} of its missing energy.</P>
 
       <H>Damage</H>
-      <P>A move&apos;s <b>style</b> (melee, ranged or magic) decides which attack and defence it uses. A hit is <b>move power + your attack</b> for
-        that style (your weapon&apos;s stat boosted by the creature&apos;s %). Armour then cuts it as a ratio:</P>
-      <div className="pixel-font" style={{ ...PANEL, textAlign: "center", fontSize: 15, color: GOLD }}>damage = hit × hit ÷ (hit + defence)</div>
-      <P>Armour&apos;s defence counts at {Math.round(ARMOR_DEFENCE_WEIGHT * 100)}% (a full set rolls about three times what one piece did), so
-        defence always matters but never stops a hit dead: a hit as big as the counted defence does half. Then the races multiply it.
+      <P>A move&apos;s <b>style</b> (melee, ranged or magic) decides which attack and defence it uses. A creature&apos;s stats are its
+        own, from its species, level and birth rolls; a weapon adds its points on top, and armour adds a % of the creature&apos;s own. Defence divides the hit:</P>
+      <div className="pixel-font" style={{ ...PANEL, textAlign: "center", fontSize: 15, color: GOLD }}>damage = power × attack ÷ defence</div>
+      <P>So defence always matters but never stops a hit dead. A hit&apos;s bonuses add rather than multiply (an effective move of your own race
+        is ×{(RACE_EFFECT.strong + MATCH_BONUS - 1).toFixed(2)}, not ×{(RACE_EFFECT.strong * MATCH_BONUS).toFixed(2)}); a resisted hit is cut.
         Every hit rolls ±{pct(DAMAGE_VARIANCE)}.</P>
 
       <H>Try it</H>
@@ -138,7 +138,7 @@ const dummy = (cls: CombatClass, maxHp: number, weapon: Partial<CombatItem>, arm
 });
 
 function Calculator() {
-  const [power, setPower] = useState(25);
+  const [power, setPower] = useState(40);
   const [attack, setAttack] = useState(40);
   const [defence, setDefence] = useState(30);
   const [hp, setHp] = useState(150);
@@ -150,7 +150,7 @@ function Calculator() {
   const a = { ...dummy("melee", 100, { atk: attack }, {}), races: [own ? "beast" : "divine"] as Race[] };
   const d = { ...dummy("melee", hp, {}, { mdef: defence }), races: target };
   const dmg = calcDamage(skill, a, d, false).damage;
-  const label = { double: `▲▲ Double weakness (×${(RACE_EFFECT.strong ** 2).toFixed(2)})`, strong: `▲ Effective (${signed(RACE_EFFECT.strong - 1)})`, even: "Neutral", weak: `▼ Resisted (${signed(RACE_EFFECT.resisted - 1)})` };
+  const label = { double: `▲▲ Double weakness (×${RACE_DOUBLE})`, strong: `▲ Effective (${signed(RACE_EFFECT.strong - 1)})`, even: "Neutral", weak: `▼ Resisted (${signed(RACE_EFFECT.resisted - 1)})` };
   const slider = (label: string, v: number, set: (n: number) => void, max: number) => (
     <label style={{ display: "block", fontSize: 13, marginTop: 6 }}>
       {label}: <b>{v}</b>
@@ -159,8 +159,8 @@ function Calculator() {
   );
   return (
     <div style={PANEL}>
-      {slider("Move power", power, setPower, 45)}
-      {slider("Your attack (gear × %)", attack, setAttack, 200)}
+      {slider("Move power", power, setPower, 150)}
+      {slider("Your attack for that style", attack, setAttack, 200)}
       {slider("Their defence for that style", defence, setDefence, 200)}
       {slider("Their max HP", hp, setHp, 400)}
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
@@ -414,7 +414,7 @@ function Gear() {
         </section>
       ))}
       <H>Armour</H>
-      <P>Armour comes as helmet, chest and legs, and every piece rolls the same way. Defence counts at a third: 30 blocks like 10. Wear all three of one kind for its set bonus.</P>
+      <P>Armour comes as helmet, chest and legs, and every piece rolls the same way. Each point adds a % to the creature&apos;s own stat (a defence point {ARMOUR_PCT.def}%), so armour does most on a creature already strong there. Wear all three of one kind for its set bonus.</P>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8 }}>
         {ARMOR_KEYS.map((k) => (
           <div key={k} style={{ ...PANEL, marginTop: 0 }}>

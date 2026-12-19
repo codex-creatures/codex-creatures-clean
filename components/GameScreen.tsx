@@ -21,9 +21,9 @@ import DuelInbox from "@/components/DuelInbox";
 import FriendOnline from "@/components/FriendOnline";
 import TourOverlay from "@/components/TourOverlay";
 import { needsTitle, STARTED_KEY } from "@/lib/saveSlots";
-import { useStatModel } from "@/hooks/useStatModel";
+import { useAdminLog } from "@/hooks/useAdminLog";
 import { statModelRoute } from "@/lib/statModelSwitch";
-import { setCombatRules, LIVE_RULES, HIT_WHY } from "@/lib/combat/engine";
+import { setCombatRules, HIT_WHY } from "@/lib/combat/engine";
 import { STAT_MODEL_RULES } from "@/lib/combat/statModel";
 
 export default function GameScreen({ children }: { children: React.ReactNode }) {
@@ -42,12 +42,12 @@ export default function GameScreen({ children }: { children: React.ReactNode }) 
     if (picked) setStarted(true);
     else if (needsTitle(path, false)) router.replace("/start");
   }, [path, router, started]);
-  // The New stats test (lib/statModelSwitch.ts): set as the page draws, so every creature on it is built under the same
-  // rules. The Labyrinth's page sets its run's own, and the labs theirs.
-  const statModel = useStatModel();
-  if (statModelRoute(path)) setCombatRules(statModel ? STAT_MODEL_RULES : LIVE_RULES);
-  // …and while it's on, every fight's 📜 Log is the 🛠 Admin window, why each hit was its size (the user, 2026-12-17).
-  if (!path.startsWith("/lab")) HIT_WHY.on = statModel;
+  // The game's rules, the New stats (V2, since 2026-12-19: lib/statModelSwitch.ts): set as the page draws, so every creature
+  // on it is built under them. The labs set their own.
+  if (statModelRoute(path)) setCombatRules(STAT_MODEL_RULES);
+  // With the tester's 🛠 Admin log on, every fight's 📜 Log is the Admin window, why each hit was its size (the user, 2026-12-17).
+  const adminLog = useAdminLog();
+  if (!path.startsWith("/lab")) HIT_WHY.on = adminLog;
   if (path.startsWith("/lab")) return <>{children}</>;
   const show = started || !needsTitle(path, false);
   return (

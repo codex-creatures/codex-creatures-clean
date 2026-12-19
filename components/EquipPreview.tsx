@@ -13,18 +13,16 @@ import Glyph from "./Glyph";
 import CreaturePortrait from "./CreaturePortrait";
 import { GearStatLine } from "./GearCompare";
 import EnchantLine from "./EnchantLine";
-import { STATS, StatRow, gearValue, type StatKey } from "./CreatureDetailModal";
+import { STATS, StatRow, type StatKey } from "./CreatureDetailModal";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { findCreatureTemplate } from "@/lib/creatures/creatureData";
 import { fighterFor } from "@/lib/creatures/instance";
-import { clampLevel, hpAt } from "@/lib/creatures/levels";
 import { combatSummary } from "@/lib/combat/loadout";
 import { ARMOR_SLOTS } from "@/lib/items/armor";
 import { armorPieces, type EquipSlot, type Loadout } from "@/hooks/useGameState";
 import type { CreatureOrItemDrop } from "@/lib/types";
 
 const MUTED = "rgba(255,255,255,0.55)";
-const pct = (p: number) => `${p >= 0 ? "+" : ""}${p}%`;
 
 export type EquipCandidate = { creature: CreatureOrItemDrop; loadout?: Loadout };
 
@@ -76,12 +74,11 @@ export default function EquipPreview({ team, start, find, item, slot, teach, onC
   const r = results[at];
   if (!me) return null;
   const { creature } = me;
-  const level = clampLevel(creature.level);
   const now = r.now, next = r.next;
   const changed = now && next ? STATS.filter((st) => Math.round(next.s[st.key]) !== Math.round(now.s[st.key])) : [];
-  // The lesson's example: of the stats that change, the one this creature boosts most.
-  const prof = (k: StatKey) => (next && k !== "hp" ? next.f.proficiency[k] : 0);
-  const best = changed.filter((st) => st.key !== "hp").sort((a, b) => prof(b.key) - prof(a.key))[0];
+  // The lesson's example: of the stats that change, the one that changes most.
+  const gain = (k: StatKey) => (now && next ? Math.abs(next.s[k] - now.s[k]) : 0);
+  const best = changed.filter((st) => st.key !== "hp").sort((a, b) => gain(b.key) - gain(a.key))[0];
 
   return (
     <div onClick={onCancel} style={{ position: "fixed", inset: 0, zIndex: 260, background: "rgba(4,5,9,0.8)", display: "flex", alignItems: "center", justifyContent: "center", padding: 10 }}>
@@ -117,9 +114,9 @@ export default function EquipPreview({ team, start, find, item, slot, teach, onC
 
         {teach && best && now && next && (
           <div className="tutorial-tip" style={{ fontSize: 12 }}>
-            <b>Where stats come from.</b> A creature&apos;s stats come from its gear. Each point is boosted by the creature&apos;s own % for that stat,
-            which grows as it levels up. {item.name} gives <b>{gearValue(next.f, best.key)} {best.label}</b>; {creature.name}&apos;s {best.label} is{" "}
-            <b>{pct(prof(best.key))}</b>, so it gets <b>{Math.round(next.s[best.key])}</b>.
+            <b>Where stats come from.</b> A creature&apos;s stats are its own, from its species and level; a weapon adds its points on top, and
+            armour a % of the creature&apos;s own. With {item.name}, {creature.name}&apos;s {best.label} goes from <b>{Math.round(now.s[best.key])}</b> to{" "}
+            <b>{Math.round(next.s[best.key])}</b>.
           </div>
         )}
 
@@ -127,8 +124,7 @@ export default function EquipPreview({ team, start, find, item, slot, teach, onC
           <div style={{ display: "flex", flexDirection: "column", gap: 6, minHeight: 36 }}>
             {changed.length === 0 && <div style={{ fontSize: 13, color: MUTED }}>No change to its stats.</div>}
             {changed.map((st) => {
-              const detail = st.key === "hp" ? `${hpAt(r.template!, level, creature.ascended ?? 0)} at Lv ${level} + ${next.f.weapon.hp + next.f.armor.hp} gear`
-                : `${gearValue(next.f, st.key)} gear × ${pct(next.f.proficiency[st.key])}`;
+              const d = Math.round(next.s[st.key]) - Math.round(now.s[st.key]), detail = `${d > 0 ? "+" : ""}${d} with this piece`;
               return <StatRow key={st.key} icon={<Glyph icon={st.icon} art={st.art} />} label={st.label} color={st.color} max={st.max} compact
                 total={Math.round(now.s[st.key])} after={Math.round(next.s[st.key])} detail={detail} diff={0} />;
             })}

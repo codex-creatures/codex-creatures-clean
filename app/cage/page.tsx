@@ -169,15 +169,15 @@ function KlutzWhere({ game, now }: { game: ReturnType<typeof useGameState>; now:
 }
 
 // A caged creature's stats, to help you decide: its health, its rolled %s
-// (what it adds to its gear, and how its roll compares with its species),
+// (how its roll compares with its species),
 // and the moves it was born with.
 function CagedStats({ d, t }: { d: CreatureOrItemDrop; t: CreatureTemplate }) {
   const prof = d.proficiency ?? t.proficiency;
   const moves = resolveMoves(t, d.moves);
   return (
     <div style={{ textAlign: "left", background: "#15161d", border: "2px solid #0e0f14", padding: 10, margin: "0 0 10px" }}>
-      <div style={{ fontSize: 14, marginBottom: 8 }}><Glyph icon="❤️" art="stat_hp" /> <b>{t.baseHp}</b> <span style={{ color: MUTED }}>health, before armour</span></div>
-      <div className="pixel-font" style={{ fontSize: 13, color: "#f1d9a0", marginBottom: 6 }}>Gear multipliers</div>
+      <div style={{ fontSize: 14, marginBottom: 8 }}><Glyph icon="❤️" art="stat_hp" /> <b>{t.baseHp}</b> <span style={{ color: MUTED }}>base health</span></div>
+      <div className="pixel-font" style={{ fontSize: 13, color: "#f1d9a0", marginBottom: 6 }}>Its %s, against its species&apos;</div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(70px, 1fr))", gap: 5 }}>
         {STATS.filter((st) => st.key !== "hp").map((st) => {
           const k = st.key as Exclude<StatKey, "hp">;
