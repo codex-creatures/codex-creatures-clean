@@ -101,7 +101,7 @@ export const EGG: Sprite = [
 export const ART_REV: Record<string, number> = { dire_wolf: 2 };
 export const creatureArtSrc = (id: string) => `/sprites/creatures/${id}.png${ART_REV[id] ? `?v=${ART_REV[id]}` : ""}`;
 
-// The two-legged creatures' walks (the user, 2026-11-29; art/walks-2026-11): 8 frames side by side, each
+// The creatures' walks (the two-legged ones 2026-11-29, art/walks-2026-11; the rest 2026-12-20): 8 frames side by side, each
 // WALK_FRAME px square, the creature's still sitting at [x, y] in each (where the frame was padded from it).
 // PixMiniMax, from the still. Played while one walks in the Labyrinth (components/WalkView3D.tsx Upright).
 export const WALK_FRAME = 128;
@@ -113,6 +113,14 @@ export const CREATURE_WALKS: Record<string, [x: number, y: number]> = {
   thunderhead: [10, 20], troglodyte_brute: [4, 14], veilstalker: [21, 43],
   // The user's two of 2026-12-05 (art/new-creatures-2026-12-05/walk; the stills padded by pad.mjs).
   mazziki: [10, 6], tribal_marksman: [16, 3],
+  // The rest (2026-12-20; art/walks-2026-12, each checked by a second reviewer): four- and many-legged gaits, the
+  // legless ones' slither or ooze, and the fliers' and floaters' flap or drift with no up-and-down of their own.
+  amber_wasp: [33, 69], aurelius: [2, 6], bellow_toad: [19, 56], crystalback: [21, 52], cyclops: [4, 6],
+  deep_angler: [26, 53], dire_wolf: [4, 0], dust_sprite: [37, 74], dustwraith: [22, 38], flicker_wisp: [36, 86],
+  gleamling: [38, 66], glob: [25, 61], gutsnout: [5, 31], hexed_puppet: [30, 7], hollow_matriarch: [2, 18],
+  ironhide: [3, 37], labyrinth_sprite: [17, 4], moss_wolf: [23, 59], mr_shadows: [19, 29], pale_rider: [11, 1],
+  rotgut_fly: [33, 62], rust_beetle: [23, 56], skinwing: [2, 7], storm_phoenix: [11, 11], the_watcher: [30, 43], tunnel_wyrm: [10, 16],
+  void_serpent: [9, 28],
 };
 const walkOf = (id: string): Anim | undefined => {
   const at = CREATURE_WALKS[id];

@@ -55,15 +55,31 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   - Redrawn art gets a new address for its back too (`ART_REV`), so phones fetch it at once.
   - Amber Wasp's back (2026-11-03) is still side-on, the only old one off the standard; left for
     the user to decide.
-- ✅ **Walks** (the user, 2026-11-29): the 19 two-legged creatures walk in the Labyrinth while they
+- ✅ **Walks** (the user, 2026-11-29): every creature walks in the Labyrinth (and the Den's pit) while they
   move about their rooms (still when they stop), an 8-frame loop at 9 frames a second
   (`CREATURE_WALKS` in lib/sprites/creatures.ts, sheets in `public/sprites/creatures/walk/`, 128px frames,
   the still at [x, y] in each; components/WalkView3D.tsx `Upright`). Made with
   `animate_image_pixminimax` from the still padded to 128×128 (1 generation each): "a walk cycle in place,
   facing left … stays the same size". Faults to watch: shrinking partway (redo with `initial_pose` and
   "the same size in every frame"), and a jumpy loop (redo with the still as `last_frame` too, which closes
-  it). Four-legged, many-legged and flying creatures are still to do (harder). art/walks-2026-11/ keeps
-  every try and job id.
+  it). art/walks-2026-11/ keeps every try and job id.
+  - **The rest (2026-12-20, art/walks-2026-12/):** the same recipe, a gait to suit each body: four-legged
+    ones trot, plod or hop (the Mythiclaw prances on its hind legs, as its still rears), many-legged ones
+    scuttle or creep, legless ones slither, ooze or (Mr Shadows) writhe, and fliers and floaters flap,
+    buzz, flicker or ripple with the body held still: they get no up-and-down of their own (the bob is
+    the fights' alone; the 3D views play a walk the same for every creature). Asking for it: the motion
+    and "stays in the same spot and the same size in every frame", with `subject_description`, `view`
+    side and `direction` given (west; east for Mr Shadows); redos add `initial_pose`, the still as
+    `last_frame`, and a body "locked exactly where it is in the first frame". A second reviewer (a fresh
+    agent given only the frames, the still and a five-point list: same creature, size holds, loop
+    closes, motion suits the body, clean background) passed or failed each try; jobs.tsv,
+    verdicts.tsv and chosen.json keep every try, its verdict and the one used. Faults it caught: a
+    loop that rises and drops back (fixed by the still as `last_frame`), parts that blink out (an
+    arrow, a trunk), wings sweeping over the face, frames repeated, and a loop too slight to read.
+    PixMiniMax makes a big flier's body heave with its wings whatever it's told: `steady.mjs` there
+    measures how far each frame's head moved from the still and shifts the frame back (whole pixels,
+    nothing redrawn; the Watcher, Storm Phoenix, Skinwing). Where the downstroke would then run off
+    the frame's bottom, it lifts every frame too and the walk's y says so (the Skinwing's [2, 7]).
 - ✅ **Fighters on a diagonal** (the user, 2026-11-04): yours near and low on the left, the foe
   further back, higher and smaller (`MY_SPOT`, `FOE_SPOT`, `FOE_DEPTH` 0.75 in
   components/BattleScreen.tsx; bosses `BOSS_BACK`, `BOSS_DEPTH` 0.8 in components/BossStage.tsx).

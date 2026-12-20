@@ -165,7 +165,7 @@ describe("creature art", () => {
     expect(artFor(BACK_SPRITES.dire_wolf)!.src).toBe("/sprites/creatures/back/dire_wolf.png?v=2");
   });
 
-  it("each two-legged creature's walk: 8 frames side by side, its still inside each frame, on its art", () => {
+  it("each creature's walk: 8 frames side by side, its still inside each frame, on its art", () => {
     expect(Object.keys(CREATURE_WALKS).length).toBeGreaterThan(0);
     for (const [id, [x, y]] of Object.entries(CREATURE_WALKS)) {
       const png = readFileSync(`public/sprites/creatures/walk/${id}.png`), art = artFor(CREATURE_SPRITES[id])!;
@@ -173,5 +173,7 @@ describe("creature art", () => {
       expect(art.walk, id).toMatchObject({ src: `/sprites/creatures/walk/${id}.png`, frames: 8, x, y });
       expect(x + art.w <= WALK_FRAME && y + art.h <= WALK_FRAME, id).toBe(true);
     }
+    // Every creature a player can own walks (the rest done 2026-12-20, art/walks-2026-12).
+    expect(Object.keys(SPECIES_RACES).filter((id) => !CREATURE_WALKS[id])).toEqual([]);
   });
 });

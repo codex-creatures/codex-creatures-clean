@@ -1,0 +1,45 @@
+id	try	verdict	reason
+moss_wolf	1	PASS	frame 7 alone: ears turn black and the red eye is lost (one flicker a loop, small at game size)
+dire_wolf	1	PASS	rearing pose kept: hind legs step, forelegs raised; feet lift up to 6 px in frames 2-3
+gutsnout	1	PASS	far foreleg reddish in 1-3, near-black 4-8; feet 1-5 px above the still's ground line; body bobs up to 3 px
+rust_beetle	1	PASS	clean scuttle, shell within 1 px, frame 8 matches the still
+hollow_matriarch	1	PASS	legs tuck in frames 3-5 (outline 123 to 102 px wide) but the body holds within 2 px
+void_serpent	1	PASS	head sways and tail flicks, the coil barely moves: more a sway than a slither
+glob	1	PASS	frame 1 slightly darker, near eye drawn smaller: a faint flicker
+amber_wasp	1	FAIL	frames 1/4/7 a grey wing piece in front of the face, wings fold over the abdomen (30% fewer pixels); uneven beat (3,3,2); body drifts 1-2 px up and down
+ironhide	1	FAIL	loop: trunk raised and curled in 1-2, hangs down 4-8, snaps back up at 8 to 1
+crystalback	1	PASS	gait subtle (a small leg shuffle) but size and position tight, loop closes
+bellow_toad	1	PASS	a big hop (top rises 25 px in frames 4-5), back on the still's footprint by 7-8; a few slime drips in 1-3
+pale_rider	1	PASS	a proper skeletal-horse gait, even round the loop; a hoof dips 3 px below the ground line in 4-5
+aurelius	1	FAIL	the white-fletched arrow behind his shoulder breaks up in 2-3 and is missing in 4-7 (blinks every loop); a stray pixel in frame 7
+deep_angler	1	PASS	believable scuttle; stance a little narrower than the still's throughout
+tunnel_wyrm	1	FAIL	loop: rises steadily 1 to 8 (head y 16 to 7) then drops ~9 px at 8 to 1; barely any slither along the coils
+cyclops	1	PASS	lumbering two-legged walk, box within 2 px, loop closes
+dust_sprite	1	PASS	body sinks up to 2 px (a slight added bob); one stray black pixel in frame 1, invisible at game size
+flicker_wisp	1	PASS	orb steady within 1 px, flame tongues ripple; eyes wander 1-2 px on some frames
+the_watcher	1	FAIL	eyeball climbs 4 px over the loop then snaps back at 8 to 1; tentacles re-pose between 8 and 1
+gleamling	1	FAIL	the wings don't flap or buzz (match the still within 1-2 px): only tail and sparks move
+labyrinth_sprite	1	PASS	body steady; wings flutter ~3 px at the tips on 1/4/7 (subtle, uneven); mouth opens on 2 and 8
+rotgut_fly	1	FAIL	the body bobs 3 px up and down by itself on top of the game's bob (wing buzz good)
+dustwraith	1	PASS	body rises up to 2 px mid-loop (mild); tail whip changes the box width, as expected
+storm_phoenix	1	FAIL	head mangled on frame 7; far wing covers neck and chest on 3/4/8; uneven flap (6 to 7 has no in-between); head bobs 4 px
+skinwing	1	FAIL	frames 6-8 copy 1-3 and frame 5 is the still: a 5-beat flap then a cut-off 3-beat, skipping the upstroke at 8 to 1; head and body bob ~4 px
+hexed_puppet	1	PASS	same doll, strings and bar; legs walk; the whole puppet shifts 0-2 px with the step (slight)
+mr_shadows	1	FAIL	too slight to read as moving: teddy and body identical to the still, only tendril tips change (2-5% of pixels)
+amber_wasp	2	FAIL	frames 2/6 (partly 3/7) redraw the body: bulbous tilted abdomen, sting lost, legs hidden, grey blob at the face; pixel count pulses 1611 to ~1230; 0-3 px drift
+ironhide	2	PASS	same elephant, axe and tusks; legs alternate; frame 8 is the still; ~2 px walk bob
+aurelius	2	PASS	bow, string and arrows hold; torso locked; clean trot; tail swish widens the outline up to 7 px
+tunnel_wyrm	2	PASS	no legs; coils shift, head rises ~9 px and settles; base holds; frame 8 is the still
+the_watcher	2	FAIL	the eyeball rises 3 px over 3-5 and back (body drift on a floater); tentacles read well, loop closes
+gleamling	2	FAIL	the crystal and ring above the head shrink in 3, vanish in 4-5, a fragment in 6 (the crown flickers); body steady, wings flap
+rotgut_fly	2	PASS	body within 1-2 px; wings flap evenly twice a loop; lone pixels are bristle tips, as in the still
+storm_phoenix	2	FAIL	the head, ribcage and legs heave 3 px with the flap (0,-1,-2,-3,-3,-2,-1,0); one even wingbeat, loop closes
+skinwing	2	FAIL	head and body heave up to 6 px through the downstroke and back; the flap itself is strong and even, loop closes
+mr_shadows	2	PASS	teddy holds still; the shadow's head sways up to 4 px and returns, tendrils curl; loop closes
+amber_wasp	3	PASS	a two-pose buzz, body still; wing tips move ~2 px, so a shimmer more than a flap
+the_watcher	3	PASS	eyeball matches the still at 0,0 in every frame; tentacles sway clearly; loop closes
+storm_phoenix	3	PASS	head and torso at 0,0 in every frame; even full flap; one feather tip in frame 4 touches the bottom edge (5 px)
+skinwing	3	FAIL	frame 4: both wings run off the bottom of the frame and are cut flat (33 px of the bottom row); frame 5 touches it (2 px); otherwise good
+gleamling	3	PASS	crown kept; body within 0 to -2 px; wing flutter subtle (a small tilt), flame tail flickers
+skinwing	4	FAIL	head and body rise 5 px (0,-1,-3,-4,-5,-3,-2,0); wings cut off at the frame's edges in frames 3-6
+skinwing	6	PASS	head and body hold the uniform 4 px lift in all 8 frames; nothing touches an edge; even, readable flap; far wing swings in front of the head on the downstroke
