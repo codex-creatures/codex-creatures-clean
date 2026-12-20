@@ -221,8 +221,11 @@ so far, with an in-memory test team; nothing touches a save.)
   and fight spoils. Tap one and you walk up beside it (chests are solid), then the game's
   loot window opens (`LootWindow`, with a 6-slot test bag; gold and cards take no room). The window opens centred
   and the chest then stays put: a closer look grows it downwards, moving it up only as far as the screen needs (the
-  user, 2026-11-24: a double-tap's second tap missed when it slid; 2026-11-26: no empty space kept for the closer look); double-tap a thing to take it, drag it onto a full bag slot to swap, and drag
-  one bag slot onto another to swap their places (`onMove`).
+  user, 2026-11-24: a double-tap's second tap missed when it slid; 2026-11-26: no empty space kept for the closer look). The chest shows icons only, each in a slot trimmed in its rarity colour; a tap
+  opens the closer look with its name and stats (the user, 2026-12-20). Taking and leaving is by hand: double-tap a thing
+  to take it (double-tap a bag slot to leave it), drag it onto a full bag slot to swap, and drag one bag slot onto
+  another to swap their places (`onMove`). The closer look has no Take or Put back buttons, only ways to use a thing
+  (Equip on, Give, Read on, Light it…), plus Take all under the chest.
   A chest rolls the live chest roll (the Labyrinth screen's `openChest`), a stash its sack; what you leave stays
   in it. Later, with the art, the chest should fit the room.
   **The test team** 🧪: three Uncommons in Uncommon gear at level 5, rolled with the layout.

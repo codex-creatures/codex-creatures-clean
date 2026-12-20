@@ -2,9 +2,12 @@
 // components/LootWindow.tsx
 // An opened chest or sack, in a window over the room, with your bag right
 // under it: the swap is all on one screen.
-// - Tap something in the chest for a closer look (its stats), with a Take
-//   button. Gold and creature cards have nothing to see: a tap takes them.
-// - Tap something in your bag to see it too (to compare), or put it back.
+// - The chest shows each thing as its icon in a slot trimmed in its rarity, no
+//   names (the user, 2026-12-20: cleaner). Tap one for a closer look: its name
+//   and stats. Gold and creature cards have nothing to see: a tap takes them.
+// - Tap something in your bag to see it too (to compare).
+// - Taking and leaving is by hand only: double-tap a thing, or drag it. (No
+//   Take or Put back buttons: they crowded the closer look and cut names off.)
 // - Drag it onto a bag slot to take it there; a slot that's full swaps:
 //   what was in it goes into the chest. Two bag slots dragged one onto the other swap places.
 // - Drag something from your bag into the chest to leave it there.
@@ -32,7 +35,7 @@ import { useDragDrop } from "@/hooks/useDragDrop";
 import { doubleTapper } from "@/lib/doubleTap";
 import PixelSprite from "./PixelSprite";
 import TeamDropRow, { type TeamMember } from "./TeamDropRow";
-import { ICON, NAME, lookOf } from "./ContainerLoot";
+import { ICON, lookOf } from "./ContainerLoot";
 import { BAG_COLS, LockedSlot, StackCount, type SlotLook } from "./BagSlots";
 import { BAG_MAX, POTIONS, type SackItem } from "@/lib/dungeon/run";
 import { GEAR_STATS, GearStatIcon } from "./GearCompare";
@@ -74,7 +77,7 @@ const hurt = (c: TeamMember) => standing(c) && (c.hp ?? 0) < 1;
 const takes = (u: Use | undefined, c: TeamMember) =>
   u === "gear" ? standing(c) : u === "potion" ? hurt(c) : u === "scroll" ? true : u === "revival" ? !standing(c) : false;
 
-export default function LootWindow({ name, sprite, items, bag, slots, bagName, onTake, onTakeAll, onSwap, onPutBack, onMove, onClose, party = [], onEquip, onDrink, onDrinkLoot, onEquipLoot, onGive, onUseTool, teach, putLabel = "Put in the chest" }: {
+export default function LootWindow({ name, sprite, items, bag, slots, bagName, onTake, onTakeAll, onSwap, onPutBack, onMove, onClose, party = [], onEquip, onDrink, onDrinkLoot, onEquipLoot, onGive, onUseTool, teach }: {
   name: string; sprite: Sprite;
   items: SackItem[];
   bag: SlotLook[];          // what's in each filled slot, in order
@@ -93,7 +96,6 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
   onGive?: (from: "loot" | "bag", i: number, creatureId: string) => void; // an XP scroll or a Revival Elixir, on a creature
   onUseTool?: (from: "loot" | "bag", i: number) => void;  // a flare or a clairvoyance scroll
   teach?: LootTeach;
-  putLabel?: string;                                     // "Put in the chest", "Drop it"…
 }) {
   const full = bag.length >= slots;
   const [picked, setPicked] = useState<number | null>(null); // a bag slot tapped (to see it, or put it back)
@@ -110,7 +112,7 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
   useEscape(() => (seen !== null ? setSeen(null) : picked !== null ? setPicked(null) : onClose()));
   if (was !== items && (was.length || items.length)) { setWas(items); setSeen(null); setPicked(null); } // (a fresh [] each render is no change)
 
-  const [doubleTap] = useState(doubleTapper); // a quick second tap on loot takes it
+  const [doubleTap] = useState(doubleTapper); // a quick second tap takes it from the chest, or puts it back from the bag
   const { box: dragBox, ...dnd } = useDragDrop<From>({
     onTap: (d) => {
       setTriedAll(false);
@@ -118,7 +120,8 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
         if (lookOf(items[d.i]).free) onTake(d.i);
         else if (doubleTap(`loot:${d.i}`) && !full) { onTake(d.i); setSeen(null); }
         else { setSeen((s) => (s === d.i ? null : d.i)); setPicked(null); }
-      } else { setPicked((p) => (p === d.i ? null : d.i)); setSeen(null); }
+      } else if (doubleTap(`bag:${d.i}`) && !(teach?.step === "equip" && teach.i === d.i)) { onPutBack(d.i); setPicked(null); }
+      else { setPicked((p) => (p === d.i ? null : d.i)); setSeen(null); }
     },
     onDrop: (d, t) => {
       setTriedAll(false);
@@ -176,8 +179,6 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
     ));
   };
 
-  const glowBg = (glow?: string) => `radial-gradient(circle, ${glow ?? "rgba(255,255,255,0.05)"} 0%, transparent 62%)`;
-
   return (
     // (Centred by `top` above: the user, 2026-11-24, a double-tap's second tap missed when it slid; 2026-11-26, too high up at the top.)
     <div className="pop" ref={dragBox} onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 190, background: "rgba(4,5,9,0.72)", display: "flex", alignItems: "flex-start", justifyContent: "center", padding: 6, paddingTop: top }}>
@@ -201,23 +202,21 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
           {items.length === 0 && <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13, color: MUTED }}>Empty</div>}
           {Array.from({ length: cells - items.length }, (_, k) => (
             // Empty places keep the grid's shape (shown after the things in it).
-            <div key={`empty${k}`} aria-hidden style={{ order: 1, visibility: "hidden" }}>
-              <span style={{ display: "block", aspectRatio: "1" }} /><span style={{ ...NAME, fontSize: 13 }}>-</span>
-            </div>
+            <div key={`empty${k}`} aria-hidden style={{ order: 1, visibility: "hidden", aspectRatio: "1" }} />
           ))}
           {items.map((x, i) => {
             const l = lookOf(x);
             const blocked = full && !l.free;
             const up = lifted("loot", i);
             return (
-              <div key={i} onPointerDown={press({ kind: "loot", i }, l)} {...handlers} title={l.name}
-                className={teach?.step === "take" && teach.i === i && !up ? "tutorial-pulse" : undefined}
-                style={{ minWidth: 0, cursor: "grab", touchAction: "none", opacity: up ? 0.3 : blocked ? 0.75 : 1 }}>
-                <span style={{ aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 8, background: glowBg(l.glow),
-                  ...(seen === i ? { outline: "2px solid #ffd66e", boxShadow: "0 0 12px rgba(255,214,110,0.55)" } : {}) }}>
-                  {l.sprite ? <PixelSprite sprite={l.sprite} scale={4} style={ICON} /> : <span style={{ fontSize: 28 }}>{l.icon}</span>}
-                </span>
-                <span style={{ ...NAME, fontSize: 13, color: l.color }}>{l.name}</span>
+              // (Just the icon, in a slot trimmed in its rarity: the name is in the closer look.)
+              <div key={i} onPointerDown={press({ kind: "loot", i }, l)} {...handlers} title={l.name} aria-label={l.name}
+                className={`inv-slot${teach?.step === "take" && teach.i === i && !up ? " tutorial-pulse" : ""}`}
+                style={{ minWidth: 0, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", cursor: "grab", touchAction: "none",
+                  background: `radial-gradient(circle, ${l.glow} 0%, rgba(0,0,0,0.35) 65%)`, borderColor: l.color,
+                  ...(seen === i ? { borderColor: "#ffd66e", boxShadow: "0 0 12px rgba(255,214,110,0.55)" } : {}),
+                  opacity: up ? 0.3 : blocked ? 0.75 : 1 }}>
+                {l.sprite ? <PixelSprite sprite={l.sprite} scale={4} style={ICON} /> : <span style={{ fontSize: 28 }}>{l.icon}</span>}
               </div>
             );
           })}
@@ -226,25 +225,19 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
         {/* Under the chest: the hint, with Take all at the right (it stays put while you look at things). */}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: noRoom ? "#ff8a80" : MUTED }}>
-            {noRoom ? `Your ${bagName.toLowerCase()} is full` : `Tap to look · double-tap or drag to take${full ? " (your bag is full)" : ""}`}
+            {noRoom ? `Your ${bagName.toLowerCase()} is full` : full ? "Bag full: drag onto a slot to swap" : "Tap to look · double-tap or drag to take"}
           </div>
           <button className="dock-tab" style={{ flex: "none", minHeight: 44, padding: "4px 12px" }} onClick={() => { onTakeAll(); setTriedAll(true); }} disabled={items.length === 0}>Take all</button>
         </div>
         {/* A closer look: one fixed box for whatever you tapped in the chest or
             in your bag. Nothing tapped: nothing here. */}
         {seen !== null && items[seen] ? (
-          <ItemPeek item={items[seen]} action={<>
-            {actionChips("loot", seen)}
-            <button className={`chip${teach?.step === "take" && teach.i === seen && !full ? " tutorial-pulse" : ""}`} disabled={full} onClick={() => { onTake(seen); setSeen(null); }}>{full ? "Bag full: drag to swap" : "Take"}</button>
-          </>} />
+          <ItemPeek item={items[seen]} action={actionChips("loot", seen)} />
         ) : picked !== null && bag[picked] ? (() => {
           const l = bag[picked];
           const teaching = teach?.step === "equip" && teach.i === picked;
           return (
-            <ItemPeek item={l.peek} look={l} action={<>
-              {actionChips("bag", picked, teaching)}
-              {!teaching && <button className="chip" onClick={() => { onPutBack(picked); setPicked(null); }}>{putLabel}</button>}
-            </>} />
+            <ItemPeek item={l.peek} look={l} action={actionChips("bag", picked, teaching)} />
           );
         })() : null}
 

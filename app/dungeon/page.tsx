@@ -1594,7 +1594,7 @@ export default function DungeonPage() {
         {haulOpen === "floor" && (
           <LootWindow name="Left on the floors" sprite={TREASURE_PILE}
             items={(run.floor ?? []).map((f): SackItem => (f.drop ? { gear: f.drop } : { potion: f.potion! }))}
-            bag={bagLooks} slots={bagSize(lab.meta)} bagName={bagName(lab.meta)} putLabel="Leave it here"
+            bag={bagLooks} slots={bagSize(lab.meta)} bagName={bagName(lab.meta)}
             onTake={floorTake} onTakeAll={floorTakeAll} onSwap={floorSwap} onPutBack={floorPut} onMove={moveInBag} onClose={() => setHaulOpen(null)} />
         )}
       </>,
@@ -1765,7 +1765,7 @@ export default function DungeonPage() {
                 onDrink={(i, id) => { const e = loadDungeon().meta.bag[i]; if (e && isPotionEntry(e)) drink(e, id); }}
                 onDrinkLoot={(i, id) => drinkFromSack(at(i), id)} onEquipLoot={(i, id) => equipFromSack(at(i), id)}
                 onGive={(from, i, id) => giveFrom(from, from === "loot" ? at(i) : i, id)} onUseTool={(from, i) => toolFrom(from, from === "loot" ? at(i) : i)}
-                teach={teach} putLabel={c.quest === "club" ? "Drop it" : undefined}
+                teach={teach}
                 onClose={closeLoot} />
             );
           })()}
