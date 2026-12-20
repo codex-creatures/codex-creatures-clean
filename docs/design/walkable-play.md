@@ -229,7 +229,7 @@ so far, with an in-memory test team; nothing touches a save.)
   and fight spoils. Tap one and you walk up beside it (chests are solid), then the game's
   loot window opens (`LootWindow`, with a 6-slot test bag; gold and cards take no room). The window opens centred
   and the chest then stays put: a closer look grows it downwards, moving it up only as far as the screen needs (the
-  user, 2026-11-24: a double-tap's second tap missed when it slid; 2026-11-26: no empty space kept for the closer look). The chest shows icons only, each in a slot trimmed in its rarity colour; a tap
+  user, 2026-11-24: a double-tap's second tap missed when it slid; 2026-11-26: no empty space kept for the closer look). The chest shows icons only, each on its rarity's glow in a plain slot (no coloured trim), with the count on gold and material stacks; a tap
   opens the closer look with its name and stats (the user, 2026-12-20). Taking and leaving is by hand: double-tap a thing
   to take it (double-tap a bag slot to leave it), drag it onto a full bag slot to swap, and drag one bag slot onto
   another to swap their places (`onMove`). The closer look has no Take, Put back or Equip on buttons: gear, potions,

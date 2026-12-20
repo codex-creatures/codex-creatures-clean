@@ -2,7 +2,8 @@
 // components/LootWindow.tsx
 // An opened chest or sack, in a window over the room, with your bag right
 // under it: the swap is all on one screen.
-// - The chest shows each thing as its icon in a slot trimmed in its rarity, no
+// - The chest shows each thing as its icon on its rarity's glow (no coloured
+//   trim: the user, 2026-12-21), with a count on gold and material stacks, no
 //   names (the user, 2026-12-20: cleaner). Tap one for a closer look: its name
 //   and stats. Gold and creature cards have nothing to see: a tap takes them.
 // - Tap something in your bag to see it too (to compare).
@@ -202,14 +203,15 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
             const blocked = full && !l.free;
             const up = lifted("loot", i);
             return (
-              // (Just the icon, in a slot trimmed in its rarity: the name is in the closer look.)
+              // (Just the icon on its rarity's glow, and a stack's count: the name is in the closer look.)
               <div key={i} onPointerDown={press({ kind: "loot", i }, l)} {...handlers} title={l.name} aria-label={l.name}
                 className={`inv-slot${teach?.step === "take" && teach.i === i && !up ? " tutorial-pulse" : ""}`}
                 style={{ minWidth: 0, aspectRatio: "1", display: "flex", alignItems: "center", justifyContent: "center", cursor: "grab", touchAction: "none",
-                  background: `radial-gradient(circle, ${l.glow} 0%, rgba(0,0,0,0.35) 65%)`, borderColor: l.color,
+                  background: `radial-gradient(circle, ${l.glow} 0%, rgba(0,0,0,0.35) 65%)`, position: "relative",
                   ...(seen === i ? { borderColor: "#ffd66e", boxShadow: "0 0 12px rgba(255,214,110,0.55)" } : {}),
                   opacity: up ? 0.3 : blocked ? 0.75 : 1 }}>
                 {l.sprite ? <PixelSprite sprite={l.sprite} scale={4} style={ICON} /> : <span style={{ fontSize: 28 }}>{l.icon}</span>}
+                {l.count ? <StackCount n={l.count} /> : null}
               </div>
             );
           })}
