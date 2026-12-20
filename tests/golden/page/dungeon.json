@@ -186,7 +186,7 @@
   },
   {
    "step": "room 1: loot open",
-   "screen": "← Den🌀 The Encampment500way r14floor objectThe sack✕Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment500way r14floor objectThe sack✕×12Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 500,
     "creatures": [
@@ -344,7 +344,7 @@
   },
   {
    "step": "room 2: loot open",
-   "screen": "← Den🌀 The Encampment512way r4way r12floor objectThe sack✕Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment512way r4way r12floor objectThe sack✕×19Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 512,
     "creatures": [
@@ -541,7 +541,7 @@
   },
   {
    "step": "room 3: loot open",
-   "screen": "← Den🌀 The Encampment531way r12way r13floor objectThe sack✕Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment531way r12way r13floor objectThe sack✕×15Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 531,
     "creatures": [
@@ -710,7 +710,7 @@
   },
   {
    "step": "room 4: loot open",
-   "screen": "← Den🌀 The Encampment546way r3way r13way r1floor objectThe sack✕Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🌟 You reached explorer level 2!🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment546way r3way r13way r1floor objectThe sack✕×15Tap to look · double-tap or drag to takeTake all🎒 Bindle 0/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🌟 You reached explorer level 2!🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 0/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 546,
     "creatures": [
@@ -1353,7 +1353,7 @@
   },
   {
    "step": "room 7: loot open",
-   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕×10Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1653,7 +1653,7 @@
   },
   {
    "step": "room 8: loot open",
-   "screen": "← Den🌀 The Encampment571way r2way r8floor objectThe sack✕Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r2way r8floor objectThe sack✕×11Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1960,7 +1960,7 @@
   },
   {
    "step": "room 9: loot open",
-   "screen": "← Den🌀 The Encampment582way bossfloor objectThe sack✕Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment582way bossfloor objectThe sack✕×14Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 582,
     "creatures": [
