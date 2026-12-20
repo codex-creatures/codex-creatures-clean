@@ -32,8 +32,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   on each. Tap any card to look at it in full (soul stone, birth rolls, moves) without committing to anything; drag it up, or
   Place it. Once a card's in, only its kind can join (another kind's card offers Swap, starting again with it). The spirit
   takes the creature's shape as its cards go in, faint with a "?" for a fresh roll; ★ Keep on a card in the circle summons
-  exactly that card's creature, and the spirit shows it whole. A card window anywhere else has a Summon button that goes
-  there (`/altar?summon=<id>`) with that creature's first 3 cards in the circle; nothing is kept till you choose. The summoning plays out (the user, 2026-11-02; components/SummonShow.tsx): the 3 cards are
+  exactly that card's creature, and the spirit shows it whole. A card you could summon, tapped in the Pit or the Storehouse, goes
+  straight there (the user, 2026-12-21: the card window first was "a dead page"; `/altar?summon=<id>&card=<id>`), with that
+  creature's first 3 cards in the circle, the tapped one among them and in view; nothing is kept till you choose. Fewer than 3
+  (or the altar still broken) open the card window. The summoning plays out (the user, 2026-11-02; components/SummonShow.tsx): the 3 cards are
   set on the Soul Altar, whirl up into a whirlwind that climbs the rarity colours like a Code Cache
   (`summonStages`, lib/scanReveal.ts) to the creature's, then burst into it. Tap to skip.
 - ✅ **Cage:** holds 1 creature, then 3 and 5 as it's built up ([items.md](items.md): the cage in stages). A new game's first creature waits in

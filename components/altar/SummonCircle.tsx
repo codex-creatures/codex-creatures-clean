@@ -9,7 +9,8 @@
 // - the inspect panel: whichever card you tapped, in full (its soul stone, birth rolls and moves), with the buttons to place
 //   it, keep it or take it out;
 // - the tray: every card you hold, its kind's count on it, in a row you swipe sideways; drag one up into the circle.
-// Nothing's picked for you (a card's Summon button elsewhere, /altar?summon=<id>, sets its kind's first 3 in the circle).
+// Nothing's picked for you (a card you could summon, tapped in the Pit or the Storehouse, comes here with its kind's first 3
+// in the circle, that card among them and in view: /altar?summon=<id>&card=<id>).
 // Fixed structure: the circle, the strip, the panel and the tray stay put; only what's in them changes.
 
 import { useMemo, useState } from "react";
@@ -39,9 +40,10 @@ const kindOf = (c: CreatureOrItemDrop) => c.creatureId ?? c.name;
 const templateOf = (c: CreatureOrItemDrop) => findCreatureTemplate(c.creatureId, c.name);
 const at = (a: number) => ({ x: 50 + RING_R * Math.cos((a * Math.PI) / 180), y: 50 + RING_R * Math.sin((a * Math.PI) / 180) });
 
-export default function SummonCircle({ cards, start, onSummon, top }: {
+export default function SummonCircle({ cards, start, startCard, onSummon, top }: {
   cards: CreatureOrItemDrop[]; // every card you hold
   start?: string | null;       // a kind to set in the circle as it opens (?summon=<id>)
+  startCard?: string | null;   // the card tapped to come here (&card=<id>): one of those set in, and in view
   onSummon: (cardIds: string[], keepId: string | null) => CreatureOrItemDrop;
   top?: React.ReactNode;       // the header row's back button, title and "?"
 }) {
@@ -53,11 +55,13 @@ export default function SummonCircle({ cards, start, onSummon, top }: {
   }, [cards]);
 
   const [placedIds, setPlaced] = useState<(string | null)[]>(() => {
-    const first = start ? cards.filter((c) => kindOf(c) === start).slice(0, CARDS_TO_SUMMON).map((c) => c.id) : [];
+    const own = start ? cards.filter((c) => kindOf(c) === start) : [];
+    const tapped = own.find((c) => c.id === startCard);
+    const first = (tapped ? [tapped, ...own.filter((c) => c !== tapped)] : own).slice(0, CARDS_TO_SUMMON).map((c) => c.id);
     return Array.from({ length: CARDS_TO_SUMMON }, (_, i) => first[i] ?? null);
   });
   const [keptPick, setKeepId] = useState<string | null>(null);
-  const [focusId, setFocusId] = useState<string | null>(null);
+  const [focusId, setFocusId] = useState<string | null>(() => (startCard && cards.some((c) => c.id === startCard) ? startCard : null));
   const [show, setShow] = useState<{ used: CreatureOrItemDrop[]; result: CreatureOrItemDrop } | null>(null);
 
   // A card gone (summoned, or sold elsewhere) is out of its place.

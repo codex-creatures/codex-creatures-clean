@@ -7,7 +7,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { SAVE_KEY } from "@/lib/save";
 import { STORAGE_V } from "@/lib/items/storage";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/pit" }));
+const nav = vi.hoisted(() => ({ push: (() => {}) as (href: string) => void }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: (h: string) => nav.push(h), replace: vi.fn(), back: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/pit" }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLDivElement;
@@ -18,11 +19,11 @@ const scroll = { id: "s1", barcode: "", dropType: "item", itemCategory: "consuma
 const SAVE = { gold: 0, inventory: [...Array.from({ length: 55 }, (_, i) => sword(i)), scroll], equipment: {}, caged: [], quest: { stage: "done" }, klutz: { level: 6 },
   storage: ["weapon", "weapon"], storageV: STORAGE_V };
 
-async function open(page: "pit" | "chest") {
+async function open(page: "pit" | "chest", save: object = SAVE, url = `/${page}`) {
   vi.resetModules();
   localStorage.clear();
-  localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE));
-  window.history.replaceState(null, "", `/${page}`);
+  localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+  window.history.replaceState(null, "", url);
   const Page = (await import(page === "pit" ? "@/app/pit/page" : "@/app/chest/page")).default;
   host = document.createElement("div");
   document.body.appendChild(host);
@@ -54,4 +55,29 @@ describe("the Pit's Items, beside the Inventory's", () => {
       expect([...host.querySelectorAll("[data-readers] button")].map((b) => b.getAttribute("title"))).toContain("Klutz");
     });
   }
+});
+
+// The user, 2026-12-21: a card you could summon goes straight to the altar's summoning circle, not to a card window first.
+describe("the Pit's cards", () => {
+  afterEach(() => { act(() => root.unmount()); host.remove(); });
+  const card = (i: number, creatureId: string, name: string) => ({ id: `c${i}`, barcode: "", dropType: "card", creatureId, name, rarity: "common", roll: 0, desc: "", createdAt: "2026-12-20T00:00:00Z" });
+  const save = (mended: boolean) => ({ ...SAVE, inventory: [card(1, "moss_wolf", "Moss Wolf"), card(2, "moss_wolf", "Moss Wolf"), card(3, "moss_wolf", "Moss Wolf"), card(4, "cave_bat", "Cave Goblin")],
+    ...(mended ? { labyrinth: { meta: { campClears: 1, clears: 0 }, run: null } } : {}) });
+
+  it("a stack of 3 goes to the summoning circle with the card tapped; one card, or a broken altar, opens its window", async () => {
+    const went: string[] = [];
+    nav.push = (h) => { went.push(h); };
+    await open("pit", save(true), "/pit?tab=cards");
+    await tap(host.querySelector('button[aria-label="Moss Wolf card, 3 held"]'));
+    expect(went).toEqual(["/altar?summon=moss_wolf&card=c1"]);
+    await tap(host.querySelector('button[aria-label="Cave Goblin card, 1 held"]'));
+    expect(went).toHaveLength(1);
+    expect(host.textContent).toContain("Collect 3 to summon");
+    act(() => root.unmount()); host.remove();
+
+    await open("pit", save(false), "/pit?tab=cards");
+    await tap(host.querySelector('button[aria-label="Moss Wolf card, 3 held"]'));
+    expect(went).toHaveLength(1);
+    expect(host.textContent).toContain("Summon Moss Wolf");
+  });
 });

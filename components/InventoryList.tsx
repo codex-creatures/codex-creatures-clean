@@ -17,7 +17,9 @@ import ScrollTargetPicker, { type ScrollReader } from "./ScrollTargetPicker";
 import { scrollXp } from "@/lib/creatures/levels";
 import CreatureDetailModal from "./CreatureDetailModal";
 import PixelSprite, { creatureSprite, itemSprite } from "./PixelSprite";
-import CardModal from "./CardModal";
+import CardModal, { summonHref } from "./CardModal";
+import { useRouter } from "next/navigation";
+import { altarMended, loadDungeon } from "@/lib/dungeon/run";
 import CardGallery from "./CardGallery";
 import TileGrid, { groupTiles, RARITY_ORDER } from "./TileGrid";
 import { CARDS_TO_SUMMON } from "@/lib/creatures/summon";
@@ -103,7 +105,18 @@ export default function InventoryList({
   const changeTab = (tab: GameTabKey) => { keepBefore(); onTabChange(tab); };
   // Keep the card itself (not just its id): after summoning it's gone from
   // the inventory, but the window stays open to show what was summoned.
-  const [openCard, setOpenCard] = useState<CreatureOrItemDrop | null>(null);
+  const [openCard, setOpenCardRaw] = useState<CreatureOrItemDrop | null>(null);
+  const router = useRouter();
+  // A card you could summon now goes straight to the altar's summoning circle, that card in view (the user, 2026-12-21:
+  // the card window first was "a dead page"); the rest, or any while the altar's broken, open their card window.
+  function setOpenCard(d: CreatureOrItemDrop | null) {
+    const kind = d?.creatureId;
+    if (d && kind && altarMended(loadDungeon().meta) && inventory.filter((x) => isCardDrop(x) && x.creatureId === kind).length >= CARDS_TO_SUMMON) {
+      router.push(`${summonHref(kind)}&card=${encodeURIComponent(d.id)}`);
+      return;
+    }
+    setOpenCardRaw(d);
+  }
 
   const asGrid = GRID_TABS.has(activeTab);
   // Creature tabs can be filtered by race and class, and grouped.

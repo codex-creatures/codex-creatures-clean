@@ -4,8 +4,9 @@
 // (AltarBackdrop) and choose, from two floating panels side by side:
 // - Spirit Summon: a summoning circle over your cards; 3 of a creature summon
 //   it (components/altar/SummonCircle.tsx, the whirlwind: SummonShow).
-//   /altar?summon=<id> (a card's Summon button elsewhere) opens it with that
-//   creature's first 3 cards in the circle.
+//   /altar?summon=<id>&card=<id> (a card you could summon, tapped in the Pit
+//   or the Storehouse) opens it with that creature's first 3 cards in the
+//   circle, the tapped card among them and in view.
 // - Ascend: give up creatures of a kind to raise one of them a rarity
 //   (components/AscendRitual.tsx, lib/creatures/ascend.ts).
 
@@ -36,12 +37,13 @@ export default function AltarPage() {
   const mended = !game.hydrated || altarMended(loadDungeon().meta);
   const cards = useMemo(() => game.inventory.filter(isCardDrop) as CreatureOrItemDrop[], [game.inventory]);
   const [startKind, setStartKind] = useState<string | null>(null); // a creature's cards to set in the circle as it opens
+  const [startCard, setStartCard] = useState<string | null>(null); // the card tapped to come here, in view
 
   // Sent here to summon a creature's cards (?summon=<id>, CardModal elsewhere).
   useEffect(() => {
     if (!game.hydrated || !mended) return;
-    const id = new URLSearchParams(window.location.search).get("summon");
-    if (id && cards.filter((d) => d.creatureId === id).length >= CARDS_TO_SUMMON) { setStartKind(id); setPart("summon"); }
+    const q = new URLSearchParams(window.location.search), id = q.get("summon");
+    if (id && cards.filter((d) => d.creatureId === id).length >= CARDS_TO_SUMMON) { setStartKind(id); setStartCard(q.get("card")); setPart("summon"); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.hydrated]);
   const creatures = useMemo(() => game.inventory.filter((d) => d.dropType === "creature") as CreatureOrItemDrop[], [game.inventory]);
@@ -62,7 +64,7 @@ export default function AltarPage() {
 
   const ascendKinds = new Set(ascendReady.map((c) => c.creatureId)).size;
   const back = part ? (
-    <button className="chip pixel-font" onClick={() => { setPart(null); setStartKind(null); }} style={{ minHeight: 40, fontSize: 13, textTransform: "none", background: "rgba(10,14,18,0.7)" }}>← The altar</button>
+    <button className="chip pixel-font" onClick={() => { setPart(null); setStartKind(null); setStartCard(null); }} style={{ minHeight: 40, fontSize: 13, textTransform: "none", background: "rgba(10,14,18,0.7)" }}>← The altar</button>
   ) : null;
 
   return (
@@ -91,7 +93,7 @@ export default function AltarPage() {
           )}
 
           {part === "summon" && game.hydrated && (
-            <SummonCircle cards={cards} start={startKind} onSummon={game.summon}
+            <SummonCircle key={startKind ?? ""} cards={cards} start={startKind} startCard={startCard} onSummon={game.summon}
               top={<>{back}<span className="pixel-font" style={{ flex: 1, textAlign: "center", color: "#7fd8ff", fontSize: 15 }}>Spirit Summon</span><AltarHelp /></>} />
           )}
 

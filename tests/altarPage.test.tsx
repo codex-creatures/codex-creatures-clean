@@ -178,6 +178,14 @@ describe("the Soul Altar's Summon", () => {
     await tap(button("Summon a fresh Moss Wolf"));
     expect(saved().inventory.filter((d) => d.dropType === "card").map((d) => d.id)).toEqual([cards[1].id]);
   });
+  // A card tapped in the Pit or the Storehouse (&card=): in the circle, and in view.
+  it("opens with the tapped card in the circle and in view", async () => {
+    const cards = [1, 2, 3, 4].map(() => makeCreatureDrop(CREATURE_BY_ID.moss_wolf, "card", "x"));
+    await mount(cards, `/altar?summon=moss_wolf&card=${cards[3].id}`);
+    expect(host.querySelector(`button[data-card="${cards[3].id}"]`)?.getAttribute("aria-label")).toContain("in the circle");
+    expect(action("☆ Keep")).toBeTruthy();                  // the inspect panel's on it
+    expect(host.querySelector(`button[data-card="${cards[2].id}"]`)?.getAttribute("aria-label")).not.toContain("in the circle");
+  });
 });
 
 describe("the Soul Altar, broken (the user, 2026-11-20)", () => {
