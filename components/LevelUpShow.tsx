@@ -3,8 +3,11 @@
 // After a fight, each creature that levelled up gets a little show:
 // 1. "<name> levelled up!" pops in, with the creature;
 // 2. its level bar fills from the old level to the new one (one fill a level);
-// 3. its stats (HP and its %s, before gear) count up from what they were,
-//    each with a green +N beside it.
+// 3. its stats (before gear) count up from what they were, each with a green
+//    +N beside it: under the New stats (V2, the game's rules), the creature's
+//    own stats as fights use them, its birth rolls a % of each, as on its
+//    creature window (the user, 2026-12-21: the old %s could show below 0);
+//    under the old rules (the labs that compare), HP and its %s.
 // Tap to skip ahead; Next / Continue goes on to the next creature.
 
 import { useEffect, useRef, useState } from "react";
@@ -14,6 +17,10 @@ import { buzz } from "@/lib/haptics";
 import { STATS } from "./CreatureDetailModal";
 import Glyph from "./Glyph";
 import { hpAt, proficiencyAt, withHpPct } from "@/lib/creatures/levels";
+import { combatRules } from "@/lib/combat/engine";
+import { combatSummary } from "@/lib/combat/loadout";
+import { fighterFor } from "@/lib/creatures/instance";
+import type { CreatureOrItemDrop } from "@/lib/types";
 import type { CreatureProficiency, CreatureTemplate } from "@/lib/creatures/creatureData";
 
 export type LevelUpInfo = { id: string; name: string; creatureId?: string; template: CreatureTemplate; rolled?: CreatureProficiency; steps: number; from: number; to: number };
@@ -77,8 +84,16 @@ export default function LevelUpShow({ ups, onDone, confetti = false }: { ups: Le
   // The stats, from the old level's to the new one's.
   const k = ease((t - barEnd - STATS_IN) / COUNT);
   const showStats = t >= barEnd;
+  const v2 = !!combatRules().divideK;
+  // (V2: its own stats at a level, no gear, as its creature window shows them.)
+  const own = (level: number) => combatSummary(fighterFor({ id: u.id, name: u.name, creatureId: u.creatureId, proficiency: u.rolled, level, ascended: u.steps } as CreatureOrItemDrop, u.template));
   const before = proficiencyAt(u.template, u.rolled, u.from, u.steps), after = proficiencyAt(u.template, u.rolled, u.to, u.steps);
+  const ownBefore = v2 ? own(u.from) : null, ownAfter = v2 ? own(u.to) : null;
   const rows = STATS.map((s) => {
+    if (ownBefore && ownAfter) {
+      const a = Math.round(ownBefore[s.key]), b = Math.round(ownAfter[s.key]);
+      return { ...s, a, b, now: Math.round(a + (b - a) * k) };
+    }
     // (Its health with its HP % at each level, before gear.)
     const a = s.key === "hp" ? withHpPct(hpAt(u.template, u.from, u.steps), before.hp) : before[s.key as keyof CreatureProficiency];
     const b = s.key === "hp" ? withHpPct(hpAt(u.template, u.to, u.steps), after.hp) : after[s.key as keyof CreatureProficiency];
@@ -116,7 +131,7 @@ export default function LevelUpShow({ ups, onDone, confetti = false }: { ups: Le
         {(
           <div className={showStats ? "levelup-stats" : undefined} style={{ visibility: showStats ? "visible" : "hidden", display: "grid", gap: 4, textAlign: "left", padding: "8px 10px", background: "rgba(0,0,0,0.3)", border: "2px solid #2a2d38" }}>
             {rows.map((r) => {
-              const pct = r.key === "hp" ? "" : "%";
+              const pct = r.key === "hp" || v2 ? "" : "%";
               const gain = r.b - r.a;
               return (
                 <div key={r.key} style={{ display: "grid", gridTemplateColumns: "22px 1fr auto 52px", alignItems: "center", gap: 6, fontSize: 14 }}>
