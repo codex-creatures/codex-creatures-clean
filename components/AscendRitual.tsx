@@ -229,7 +229,7 @@ export default function AscendRitual({ game, top }: { game: Game; top?: React.Re
 
 // The circle's runes: two rings turning opposite ways, a ring of marks, and a
 // glow that brightens once the ritual's ready.
-function Runes({ color, lit }: { color: string; lit: boolean }) {
+export function Runes({ color, lit }: { color: string; lit: boolean }) {
   return (
     <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
       <div style={{ position: "absolute", inset: "4%", borderRadius: "50%", background: `radial-gradient(circle, ${color}${lit ? "33" : "1a"} 0%, transparent 62%)`, transition: "background 0.4s" }} />
@@ -413,12 +413,12 @@ function Gains({ before, after }: { before: CreatureOrItemDrop; after: CreatureO
   );
 }
 
-type DragHandlers = { onPointerDown: (e: React.PointerEvent) => void; onClickCapture: (e: React.MouseEvent) => void; onContextMenu: (e: React.MouseEvent) => void };
+export type DragHandlers = { onPointerDown: (e: React.PointerEvent) => void; onClickCapture: (e: React.MouseEvent) => void; onContextMenu: (e: React.MouseEvent) => void };
 
 // Dragging from the tray: a finger moving up (or the mouse moving) picks the
 // creature up; sideways is the tray scrolling. It follows you until you let
 // go: on a slot, it goes there; anywhere else in the circle, the next free one.
-function useDrag(onDrop: (id: string, slot: "kept" | number | "auto") => void) {
+export function useDrag(onDrop: (id: string, slot: "kept" | number | "auto") => void) {
   const [held, setHeld] = useState<{ c: CreatureOrItemDrop; x: number; y: number } | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const start = useRef<{ c: CreatureOrItemDrop; x: number; y: number; mouse: boolean } | null>(null);

@@ -986,8 +986,16 @@ html:has(.game-shell), body:has(.game-shell) { height: 100%; overflow: hidden; }
 @keyframes rune-spin { to { transform: rotate(360deg); } }
 .ritual-slot-empty { animation: ritual-breathe 2.4s ease-in-out infinite; }
 @keyframes ritual-breathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+/* Spirit Summon's circle (components/altar/SummonCircle.tsx): a card set in drops into place with a flash, the threads
+   of light flow in to the middle, and the spirit pulses once all three are in. */
+.summon-card-in { animation: summon-card-in 0.45s ease-out; }
+@keyframes summon-card-in { 0% { transform: translateY(-14%) scale(1.25); filter: brightness(2.2); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; filter: none; } }
+.summon-thread { animation: summon-flow 1.1s linear infinite; }
+@keyframes summon-flow { to { stroke-dashoffset: -7; } }
+.summon-spirit.ready { animation: summon-pulse 1.6s ease-in-out infinite; }
+@keyframes summon-pulse { 0%, 100% { scale: 1; } 50% { scale: 1.06; } }
 @media (prefers-reduced-motion: reduce) {
-  .altar-fire, .altar-mote, .altar-choice, .rune-ring, .ritual-slot-empty { animation: none; }
+  .altar-fire, .altar-mote, .altar-choice, .rune-ring, .ritual-slot-empty, .summon-card-in, .summon-thread, .summon-spirit.ready { animation: none; }
   .altar-mote { display: none; }
 }
 

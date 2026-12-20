@@ -1,7 +1,7 @@
 "use client";
 // components/CardModal.tsx
 // A creature card: its rolled %s and moves. Summoning (3 of a kind) is at the
-// Soul Altar (components/altar/SummonRite.tsx): with 3 or more, its Summon
+// Soul Altar (components/altar/SummonCircle.tsx): with 3 or more, its Summon
 // button goes straight there (the user, 2026-11-20).
 
 import { useEffect } from "react";

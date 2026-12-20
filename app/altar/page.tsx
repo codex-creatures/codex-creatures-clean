@@ -2,22 +2,20 @@
 // app/altar/page.tsx — the Soul Altar (the user, 2026-11-18; scanning moved
 // to app/scan): where creatures are made. You stand over the altar's soul fire
 // (AltarBackdrop) and choose, from two floating panels side by side:
-// - Spirit Summon: your creature cards, a binder of them; 3 of a creature
-//   summon it (components/altar/SummonRite.tsx, the whirlwind: SummonShow).
-//   A ready stack opens its summoning straight away, as does /altar?summon=<id>
-//   (a card's Summon button elsewhere); the others open the card (CardModal).
+// - Spirit Summon: a summoning circle over your cards; 3 of a creature summon
+//   it (components/altar/SummonCircle.tsx, the whirlwind: SummonShow).
+//   /altar?summon=<id> (a card's Summon button elsewhere) opens it with that
+//   creature's first 3 cards in the circle.
 // - Ascend: give up creatures of a kind to raise one of them a rarity
 //   (components/AscendRitual.tsx, lib/creatures/ascend.ts).
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useGameState } from "@/hooks/useGameState";
 import DenFrame from "@/components/DenFrame";
-import CardGallery, { CardFace } from "@/components/CardGallery";
-import CardModal from "@/components/CardModal";
+import { CardFace } from "@/components/CardGallery";
 import AscendRitual from "@/components/AscendRitual";
 import AltarBackdrop from "@/components/altar/AltarBackdrop";
-import SummonRite from "@/components/altar/SummonRite";
+import SummonCircle from "@/components/altar/SummonCircle";
 import { CreatureArt } from "@/components/CreaturePortrait";
 import Help, { HelpSection } from "@/components/Help";
 import { isCardDrop, type CreatureOrItemDrop } from "@/lib/types";
@@ -36,19 +34,14 @@ export default function AltarPage() {
   const [part, setPart] = useState<Part | null>(null);
   // Broken till the Encampment's chief drops its gem (lib/dungeon/run.ts altarMended).
   const mended = !game.hydrated || altarMended(loadDungeon().meta);
-  const [openCard, setOpenCard] = useState<CreatureOrItemDrop | null>(null);
-  const [rite, setRite] = useState<string | null>(null); // the creature being summoned (SummonRite)
   const cards = useMemo(() => game.inventory.filter(isCardDrop) as CreatureOrItemDrop[], [game.inventory]);
-  const kindOf = (id: string) => cards.filter((d) => d.creatureId === id);
-  // Its cards, fixed as the rite opens (summoning takes them out of the inventory mid-show).
-  const [riteCards, setRiteCards] = useState<CreatureOrItemDrop[]>([]);
-  function summonKind(id: string) { setOpenCard(null); setRiteCards(kindOf(id)); setRite(id); setPart("summon"); }
+  const [startKind, setStartKind] = useState<string | null>(null); // a creature's cards to set in the circle as it opens
 
   // Sent here to summon a creature's cards (?summon=<id>, CardModal elsewhere).
   useEffect(() => {
     if (!game.hydrated || !mended) return;
     const id = new URLSearchParams(window.location.search).get("summon");
-    if (id && kindOf(id).length >= CARDS_TO_SUMMON) summonKind(id);
+    if (id && cards.filter((d) => d.creatureId === id).length >= CARDS_TO_SUMMON) { setStartKind(id); setPart("summon"); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.hydrated]);
   const creatures = useMemo(() => game.inventory.filter((d) => d.dropType === "creature") as CreatureOrItemDrop[], [game.inventory]);
@@ -69,13 +62,13 @@ export default function AltarPage() {
 
   const ascendKinds = new Set(ascendReady.map((c) => c.creatureId)).size;
   const back = part ? (
-    <button className="chip pixel-font" onClick={() => setPart(null)} style={{ minHeight: 40, fontSize: 13, textTransform: "none", background: "rgba(10,14,18,0.7)" }}>← The altar</button>
+    <button className="chip pixel-font" onClick={() => { setPart(null); setStartKind(null); }} style={{ minHeight: 40, fontSize: 13, textTransform: "none", background: "rgba(10,14,18,0.7)" }}>← The altar</button>
   ) : null;
 
   return (
     <DenFrame title="Soul Altar" icon="🔮" gold={game.gold} fill>
       <div style={{ position: "relative", height: "100%", minHeight: 0, containerType: "size" }}>
-        <AltarBackdrop size={part === "ascend" ? "58cqw" : "92cqw"} lift={part === "ascend" ? "31%" : "-8%"} dim={part === "summon" ? 0.55 : part === "ascend" ? 0.15 : 0} />
+        <AltarBackdrop size={part ? "58cqw" : "92cqw"} lift={part ? "31%" : "-8%"} dim={part ? 0.15 : 0} />
 
         <div style={{ position: "relative", zIndex: 1, height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
           {part === null && (
@@ -97,36 +90,15 @@ export default function AltarPage() {
             </>
           )}
 
-          {part === "summon" && rite && (
-            <SummonRite key={rite} cards={riteCards} onSummon={game.summon} onDone={() => setRite(null)}
-              top={<><button className="chip pixel-font" onClick={() => setRite(null)} style={{ minHeight: 40, fontSize: 13, textTransform: "none", background: "rgba(10,14,18,0.7)" }}>← Cards</button>
-                <span className="pixel-font" style={{ flex: 1, textAlign: "center", color: "#7fd8ff", fontSize: 15, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Summon {riteCards[0]?.name}</span><AltarHelp /></>} />
-          )}
-
-          {part === "summon" && !rite && (
-            <>
-              <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 8px 4px" }}>
-                {back}
-                <span className="pixel-font" style={{ flex: 1, textAlign: "center", color: "#7fd8ff", fontSize: 15 }}>Spirit Summon</span>
-                <AltarHelp />
-              </div>
-              <div style={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", padding: "0 8px 8px" }}>
-                {cards.length === 0
-                  ? <p style={{ margin: "8px 2px", fontSize: 14, color: MUTED }}>No creature cards yet. <Link href="/scan" style={{ color: "white", textDecoration: "underline" }}>Scan</Link> barcodes for them.</p>
-                  : <CardGallery cards={cards} onOpen={(c) => (c.creatureId && kindOf(c.creatureId).length >= CARDS_TO_SUMMON ? summonKind(c.creatureId) : setOpenCard(c))} />}
-              </div>
-            </>
+          {part === "summon" && game.hydrated && (
+            <SummonCircle cards={cards} start={startKind} onSummon={game.summon}
+              top={<>{back}<span className="pixel-font" style={{ flex: 1, textAlign: "center", color: "#7fd8ff", fontSize: 15 }}>Spirit Summon</span><AltarHelp /></>} />
           )}
 
           {part === "ascend" && game.hydrated && <AscendRitual game={game} top={<>{back}<span className="pixel-font" style={{ flex: 1, textAlign: "center", color: "#ffd66e", fontSize: 15 }}>Ascend</span><AltarHelp /></>} />}
         </div>
       </div>
 
-      {openCard && (
-        <CardModal key={openCard.id} card={openCard}
-          sameKind={cards.filter((d) => d.creatureId === openCard.creatureId)}
-          onSummon={openCard.creatureId ? () => summonKind(openCard.creatureId!) : undefined} onClose={() => setOpenCard(null)} />
-      )}
     </DenFrame>
   );
 }
@@ -185,7 +157,11 @@ function AltarHelp() {
   return (
     <Help title="The Soul Altar">
       <HelpSection title="Spirit Summon">
-        <p>{CARDS_TO_SUMMON} cards of a creature summon it. Keep one card&apos;s creature exactly as it is, or roll a new one. The cards are used up.</p>
+        <ul>
+          <li>Drag {CARDS_TO_SUMMON} cards of a creature into the circle (or tap a card, then Place). Tap any card to look at it first.</li>
+          <li>★ Keep one of them to summon exactly that creature: its rolls, moves and soul stone. Or keep none for a fresh roll.</li>
+          <li>The {CARDS_TO_SUMMON} cards are used up.</li>
+        </ul>
       </HelpSection>
       <HelpSection title="Ascend">
         <ul>
