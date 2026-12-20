@@ -34,7 +34,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   takes the creature's shape as its cards go in, faint with a "?" for a fresh roll; ★ Keep on a card in the circle summons
   exactly that card's creature, and the spirit shows it whole. A card you could summon, tapped in the Pit or the Storehouse, goes
   straight there (the user, 2026-12-21: the card window first was "a dead page"; `/altar?summon=<id>&card=<id>`), with that
-  creature's first 3 cards in the circle, the tapped one among them and in view; nothing is kept till you choose. Fewer than 3
+  creature's first 3 cards in the circle, the tapped one among them and in view (straight there: the altar's two choices
+  aren't drawn on the way, the user 2026-12-21); nothing is kept till you choose. Fewer than 3
   (or the altar still broken) open the card window. The summoning plays out (the user, 2026-11-02; components/SummonShow.tsx): the 3 cards are
   set on the Soul Altar, whirl up into a whirlwind that climbs the rarity colours like a Code Cache
   (`summonStages`, lib/scanReveal.ts) to the creature's, then burst into it. Tap to skip.
@@ -104,7 +105,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   the cauldron, lit in the next rarity's colour: the creature to raise in the middle, the offerings
   round it, 4 for the first step (`ASCEND_FIRST` = 5 in all), 2 for each after (`ASCEND_AFTER` =
   3), each tied to the middle by a thread of light. Under it, rarity now → next and its stats
-  now → after (at its level and at the top level, Lv 50); then an inspect panel for the creature you tapped (its
+  now → after (at its level and at the top level, Lv 50: its HP and its stats' total, in the stats fights use, the user
+  2026-12-21; till then the old %s); then an inspect panel for the creature you tapped (its
   soul stone, birth rolls, moves with codex ones marked, gear, and a Raise / Offer / Take out
   button); then your creatures in a tray you swipe sideways and drag up into the circle (onto a
   slot, or anywhere in it for the next free one; dropped on the middle when one's there, it's an
@@ -118,7 +120,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   others are gone, with their soul stones and codex moves; their gear comes off and stays yours. A
   warning first if one given up has a soul stone or an Epic or Legendary codex move
   (`WARN_CODEX_FROM`). The summoning's whirlwind plays with the creatures, climbing to the new
-  rarity, and ends on what it gained: each stat now, its rise, and its rise by Lv 50.
+  rarity, and ends on what it gained: each stat now, its rise, and its rise by Lv 50 (the stats fights use).
 - ✅ **Its stats** (lib/creatures/ascendStats.ts): each step adds that rarity's budget to its
   species' level-15 values: `ASCEND_STATS` +16 / 24 / 25 / 59 %s and `ASCEND_HP` +15 / 19 / 23 / 23
   base HP for Uncommon / Rare / Epic / Legendary (the gaps between the rarities' average species on

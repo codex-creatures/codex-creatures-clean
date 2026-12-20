@@ -48,6 +48,8 @@ describe("the Soul Altar's Ascend", () => {
   afterEach(() => { act(() => root.unmount()); host.remove(); });
 
   it("raises one Moss Wolf with four more, and gives back the others' gear", async () => {
+    // (The game's rules, the New stats, as GameScreen sets them round every page.)
+    (await import("@/lib/combat/engine")).setCombatRules((await import("@/lib/combat/statModel")).STAT_MODEL_RULES);
     const sword = { id: "sword1", barcode: "", dropType: "item" as const, itemCategory: "weapon" as const, itemKey: "sword" as never, rarity: "common" as const, roll: 0, name: "Sword", stats: { melee: 5 }, createdAt: "" };
     const kept = wolf(9), rest = [wolf(5), wolf(6), wolf(7), wolf(8)], low = wolf(4);
     await open([kept, ...rest, low, sword as unknown as CreatureOrItemDrop], { [rest[0].id]: { weaponId: "sword1" } });
@@ -56,6 +58,8 @@ describe("the Soul Altar's Ascend", () => {
     expect(tileOf(low)?.textContent).toContain("Needs Lv 5");
     await raise(kept);
     expect(button(/Needs 4 more/)).toBeTruthy();
+    // What it becomes, in the stats fights use (the New stats): its HP and its stats' total, each with its rise.
+    expect(host.textContent).toMatch(/Lv 9: ❤️ \d+ \+\d+ · stats \d+ \+\d+/);
     for (const c of rest) await offer(c);
     const go = button("Ascend to uncommon");
     expect(go?.hasAttribute("disabled")).toBe(false);
@@ -178,6 +182,20 @@ describe("the Soul Altar's Summon", () => {
     await tap(button("Summon a fresh Moss Wolf"));
     expect(saved().inventory.filter((d) => d.dropType === "card").map((d) => d.id)).toEqual([cards[1].id]);
   });
+  // The user, 2026-12-21: the altar's two choices flashed up before the circle.
+  it("goes to the circle without the altar's two choices ever showing", async () => {
+    const cards = [1, 2, 3].map(() => makeCreatureDrop(CREATURE_BY_ID.moss_wolf, "card", "x"));
+    // (Every element put on the page on the way, checked for the choices.)
+    let seen = false;
+    const look = (n: Node) => { if (n instanceof Element && (n.matches("button.altar-choice") || n.querySelector("button.altar-choice"))) seen = true; };
+    const append = Node.prototype.appendChild, insert = Node.prototype.insertBefore;
+    Node.prototype.appendChild = function <T extends Node>(this: Node, n: T) { look(n); return append.call(this, n) as T; };
+    Node.prototype.insertBefore = function <T extends Node>(this: Node, n: T, ref: Node | null) { look(n); return insert.call(this, n, ref) as T; };
+    try { await mount(cards, "/altar?summon=moss_wolf"); } finally { Node.prototype.appendChild = append; Node.prototype.insertBefore = insert; }
+    expect(host.querySelectorAll('button[aria-label="Moss Wolf card in the circle"]')).toHaveLength(3);
+    expect(seen).toBe(false);
+  });
+
   // A card tapped in the Pit or the Storehouse (&card=): in the circle, and in view.
   it("opens with the tapped card in the circle and in view", async () => {
     const cards = [1, 2, 3, 4].map(() => makeCreatureDrop(CREATURE_BY_ID.moss_wolf, "card", "x"));

@@ -18,9 +18,7 @@ import { STATS } from "./CreatureDetailModal";
 import Glyph from "./Glyph";
 import { hpAt, proficiencyAt, withHpPct } from "@/lib/creatures/levels";
 import { combatRules } from "@/lib/combat/engine";
-import { combatSummary } from "@/lib/combat/loadout";
-import { fighterFor } from "@/lib/creatures/instance";
-import type { CreatureOrItemDrop } from "@/lib/types";
+import { ownStatsAt } from "@/lib/creatures/instance";
 import type { CreatureProficiency, CreatureTemplate } from "@/lib/creatures/creatureData";
 
 export type LevelUpInfo = { id: string; name: string; creatureId?: string; template: CreatureTemplate; rolled?: CreatureProficiency; steps: number; from: number; to: number };
@@ -86,7 +84,7 @@ export default function LevelUpShow({ ups, onDone, confetti = false }: { ups: Le
   const showStats = t >= barEnd;
   const v2 = !!combatRules().divideK;
   // (V2: its own stats at a level, no gear, as its creature window shows them.)
-  const own = (level: number) => combatSummary(fighterFor({ id: u.id, name: u.name, creatureId: u.creatureId, proficiency: u.rolled, level, ascended: u.steps } as CreatureOrItemDrop, u.template));
+  const own = (level: number) => ownStatsAt({ id: u.id, name: u.name, creatureId: u.creatureId, proficiency: u.rolled }, u.template, level, u.steps);
   const before = proficiencyAt(u.template, u.rolled, u.from, u.steps), after = proficiencyAt(u.template, u.rolled, u.to, u.steps);
   const ownBefore = v2 ? own(u.from) : null, ownAfter = v2 ? own(u.to) : null;
   const rows = STATS.map((s) => {

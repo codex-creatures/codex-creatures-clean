@@ -19,7 +19,7 @@ import type { CreatureOrItemDrop } from "@/lib/types";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { findCreatureTemplate, moveOf, type CreatureProficiency } from "@/lib/creatures/creatureData";
 import { creatureTypeLabel } from "@/lib/creatures/creatureType";
-import { clampLevel, hpAt, MAX_LEVEL, proficiencyAt, rollsOf } from "@/lib/creatures/levels";
+import { clampLevel, hpAt as hpByLevel, MAX_LEVEL, proficiencyAt, rollsOf } from "@/lib/creatures/levels";
 import { giveProblem, keepProblem, lossesOf, othersNeeded, ritualProblem, rarityOfCreature, stepsOfCreature, ASCEND_FIRST } from "@/lib/creatures/ascend";
 import { rarityAfter } from "@/lib/creatures/ascendStats";
 import { codexRarityOf } from "@/lib/drops";
@@ -28,6 +28,8 @@ import { StoneIcon } from "./PixelSprite";
 import { CreatureArt } from "./CreaturePortrait";
 import { STATS } from "./CreatureDetailModal";
 import SummonShow from "./SummonShow";
+import { combatRules } from "@/lib/combat/engine";
+import { ownStatsAt } from "@/lib/creatures/instance";
 import Glyph from "./Glyph";
 
 const MUTED = "rgba(255,255,255,0.55)";
@@ -280,8 +282,12 @@ function Becomes({ kept, from, to }: { kept?: CreatureOrItemDrop; from?: string;
     );
   }
   const s = stepsOfCreature(kept), lv = clampLevel(kept.level), up = to ? s + 1 : s;
-  // (Its %s' total, without its HP %: that grows outside the climb's budget.)
-  const total = (L: number, k: number) => Object.entries(proficiencyAt(t, kept.proficiency, L, k)).reduce((a, [key, v]) => a + (key === "hp" ? 0 : v), 0);
+  const v2 = !!combatRules().divideK;
+  // The New stats: its own stats' total and HP, as fights use them (the user, 2026-12-21). The old rules: its %s' total,
+  // without its HP % (that grows outside the climb's budget), and its HP by level.
+  const total = (L: number, k: number) => (v2 ? Math.round(Object.entries(ownStatsAt(kept, t, L, k)).reduce((a, [key, v]) => a + (key === "hp" ? 0 : v), 0))
+    : Object.entries(proficiencyAt(t, kept.proficiency, L, k)).reduce((a, [key, v]) => a + (key === "hp" ? 0 : v), 0));
+  const hp = (L: number, k: number) => (v2 ? Math.round(ownStatsAt(kept, t, L, k).hp) : hpByLevel(t, L, k));
   const rc = (r: string) => RARITY_COLORS[r as keyof typeof RARITY_COLORS].text;
   return (
     <div style={{ padding: "4px 10px", margin: "0 8px", flexShrink: 0, position: "relative", zIndex: 1, background: "linear-gradient(to bottom, rgba(4,5,9,0.55), rgba(4,5,9,0.88))" }}>
@@ -291,8 +297,8 @@ function Becomes({ kept, from, to }: { kept?: CreatureOrItemDrop; from?: string;
           : <span style={{ color: MUTED }}> · as high as it goes</span>}
       </div>
       <div style={{ ...line, fontSize: 12, color: MUTED, visibility: to ? "visible" : "hidden" }}>
-        Lv {lv}: ❤️ {hpAt(t, lv, s)}<Up a={hpAt(t, lv, s)} b={hpAt(t, lv, up)} /> · % {total(lv, s)}<Up a={total(lv, s)} b={total(lv, up)} />
-        {"   "}Lv {MAX_LEVEL}: ❤️ {hpAt(t, MAX_LEVEL, s)}<Up a={hpAt(t, MAX_LEVEL, s)} b={hpAt(t, MAX_LEVEL, up)} /> · % {total(MAX_LEVEL, s)}<Up a={total(MAX_LEVEL, s)} b={total(MAX_LEVEL, up)} />
+        Lv {lv}: ❤️ {hp(lv, s)}<Up a={hp(lv, s)} b={hp(lv, up)} /> · {v2 ? "stats" : "%"} {total(lv, s)}<Up a={total(lv, s)} b={total(lv, up)} />
+        {"   "}Lv {MAX_LEVEL}: ❤️ {hp(MAX_LEVEL, s)}<Up a={hp(MAX_LEVEL, s)} b={hp(MAX_LEVEL, up)} /> · {v2 ? "stats" : "%"} {total(MAX_LEVEL, s)}<Up a={total(MAX_LEVEL, s)} b={total(MAX_LEVEL, up)} />
       </div>
     </div>
   );
@@ -396,12 +402,15 @@ function Gains({ before, after }: { before: CreatureOrItemDrop; after: CreatureO
   const t = findCreatureTemplate(after.creatureId, after.name);
   if (!t) return null;
   const lv = clampLevel(after.level), a = stepsOfCreature(before), b = stepsOfCreature(after);
-  const p = (L: number, s: number) => proficiencyAt(t, after.proficiency, L, s);
+  // (The New stats: its own stats as fights use them; the old rules: its %s, and HP by level.)
+  const v2 = !!combatRules().divideK;
+  const p = (L: number, s: number) => (v2 ? ownStatsAt(after, t, L, s) : proficiencyAt(t, after.proficiency, L, s));
+  const hp = (L: number, s: number) => (v2 ? ownStatsAt(after, t, L, s).hp : hpByLevel(t, L, s));
   return (
     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 4, width: "100%", maxWidth: 360 }}>
       {STATS.map((st) => {
-        const x = st.key === "hp" ? hpAt(t, lv, a) : p(lv, a)[st.key], y = st.key === "hp" ? hpAt(t, lv, b) : p(lv, b)[st.key];
-        const z = st.key === "hp" ? hpAt(t, MAX_LEVEL, b) - hpAt(t, MAX_LEVEL, a) : p(MAX_LEVEL, b)[st.key] - p(MAX_LEVEL, a)[st.key];
+        const x = Math.round(st.key === "hp" ? hp(lv, a) : p(lv, a)[st.key]), y = Math.round(st.key === "hp" ? hp(lv, b) : p(lv, b)[st.key]);
+        const z = Math.round(st.key === "hp" ? hp(MAX_LEVEL, b) - hp(MAX_LEVEL, a) : p(MAX_LEVEL, b)[st.key] - p(MAX_LEVEL, a)[st.key]);
         return (
           <div key={st.key} title={`${st.label}: +${y - x} now, +${z} by Lv ${MAX_LEVEL}`} style={{ background: "rgba(18,19,26,0.9)", padding: "4px 2px", fontSize: 12, lineHeight: 1.25 }}>
             <Glyph icon={st.icon} art={st.art} size={12} /> {y}

@@ -3,7 +3,7 @@
 // template plus its own rolled %s, its moves and its equipped gear.
 
 import type { CreatureOrItemDrop } from "../types";
-import { buildFighter } from "../combat/loadout";
+import { buildFighter, combatSummary } from "../combat/loadout";
 import { wornArmor } from "../items/armor";
 import { fighterEnchants } from "../items/enchantments";
 import type { ItemKey } from "../items/ceilings";
@@ -171,4 +171,10 @@ export function fighterFor(drop: CreatureOrItemDrop, t: CreatureTemplate, weapon
   const out = { ...f, ...(drop.nick ? { name: drop.nick } : {}), ...(drop.soulStone ? { soulStone: drop.soulStone } : {}), ...(enchant ? { enchant } : {}) };
   // The stat-model lab's rules (app/lab/statmodel; never on in the game): its stats as the locked-identity model has them.
   return combatRules().divideK ? toStatModel(out, drop, t, weaponItem ?? (weapon ? ({ stats: weapon } as CreatureOrItemDrop) : undefined), armor) : out;
+}
+
+// A creature's own stats (no gear) at a level and a number of rarity steps, as fights use them (the New stats; under the old
+// rules, in the labs that compare, the old fighter's): what the level-up show and the ascension show count.
+export function ownStatsAt(drop: Partial<CreatureOrItemDrop>, t: CreatureTemplate, level: number, steps: number) {
+  return combatSummary(fighterFor({ ...drop, level, ascended: steps } as CreatureOrItemDrop, t));
 }
