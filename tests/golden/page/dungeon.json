@@ -151,7 +151,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "1ea4be199b82c005af474d028ad979ed5e0e3721"
+    "hash": "f75547083d30be84e9f2da390192ff8d736d9b92"
    }
   },
   {
@@ -307,7 +307,7 @@
       "12 gold"
      ]
     },
-    "hash": "9a91500dfe7ee5586947ef1d61b62c0aaf49e50b"
+    "hash": "707b6e6dbd7031b95ae11093178c3d461074357d"
    }
   },
   {
@@ -503,7 +503,7 @@
       "19 gold"
      ]
     },
-    "hash": "7eff66b5a0012c9d305363babc15ad113fdbfc8f"
+    "hash": "4bdf1f3a6396d66bc410a4036f914788d661daae"
    }
   },
   {
@@ -671,7 +671,7 @@
       "15 gold"
      ]
     },
-    "hash": "c49a93be85cd37df3e006d1623fe370477b49ef5"
+    "hash": "63f0a9e755f2a1bdd723c70d3cccf55107467da3"
    }
   },
   {
@@ -890,8 +890,8 @@
    }
   },
   {
-   "step": "room 5: equipped",
-   "screen": "← Den🌀 The Encampment561way r9 ChestEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (2/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 5: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment561way r9 ChestEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -899,13 +899,10 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 1,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
      "loot:00000000-0000-4000-8000-000000000018",
      "lesser"
     ],
@@ -931,12 +928,12 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "8c593e44a8b015c3c2108f75ac2f2cbffbedaf66"
+    "hash": "5f2cec8d0365b999719ad271d1d16015dff04935"
    }
   },
   {
-   "step": "room 6: stash",
-   "screen": "← Den🌀 The Encampment561way r11floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 5: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment561way r9 ChestEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -944,13 +941,52 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 1,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 5,
+     "at": "chest",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 0,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)"
+     ]
+    },
+    "hash": "5f2cec8d0365b999719ad271d1d16015dff04935"
+   }
+  },
+  {
+   "step": "room 6: stash",
+   "screen": "← Den🌀 The Encampment561way r11floor object StashA burlap sack slumps against the wall, tied at the neck. Something inside clinks.Open the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 561,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 104xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
      "loot:00000000-0000-4000-8000-000000000018",
      "lesser"
     ],
@@ -976,12 +1012,12 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "238235b85c076236e5872bcabc411aa889895027"
+    "hash": "f54c5ea87196841079765e0c721965caac5e5bac"
    }
   },
   {
    "step": "room 6: opened what's here",
-   "screen": "← Den🌀 The Encampment561way r11floor objectThe stash✕--Lesser PotionHealing PotionChainbound AegisTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r11floor objectThe stash✕--Lesser PotionHealing PotionChainbound AegisTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -989,13 +1025,10 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 1,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
      "loot:00000000-0000-4000-8000-000000000018",
      "lesser"
     ],
@@ -1021,12 +1054,12 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "c0237b9128b11af96f854876eb844f1f9ced9678"
+    "hash": "39cab5ba33b428d738f1042da5aa92535a5628c8"
    }
   },
   {
    "step": "room 6: took all",
-   "screen": "← Den🌀 The Encampment561way r11floor objectThe stash✕---Lesser PotionHealing PotionYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r11floor objectThe stash✕--Lesser PotionHealing PotionChainbound AegisYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done Stash🔍 Look inside (3)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1034,16 +1067,12 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 1,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
      "loot:00000000-0000-4000-8000-000000000018",
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1051,11 +1080,11 @@
      "at": "stash",
      "done": true,
      "opened": true,
-     "sack": 2,
+     "sack": 3,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
+     "got": 7,
      "floor": 0,
      "loot": [
       "12 gold",
@@ -1064,16 +1093,15 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "fa69feae4ef0bdf494939fd2fc25528bc336f607"
+    "hash": "39cab5ba33b428d738f1042da5aa92535a5628c8"
    }
   },
   {
-   "step": "room 6: equipped",
-   "screen": "← Den🌀 The Encampment561way r11floor object Stash🔍 Look inside (2)↑ Take a tunnel to move on.Your bindle✕Bindle (2/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 6: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment561way r11floor object Stash🔍 Look inside (3)↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1081,16 +1109,12 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1098,11 +1122,11 @@
      "at": "stash",
      "done": true,
      "opened": true,
-     "sack": 2,
+     "sack": 3,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
+     "got": 7,
      "floor": 0,
      "loot": [
       "12 gold",
@@ -1111,16 +1135,15 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "30b3b1673f7431ae159fb3a1484fc277eeea420b"
+    "hash": "39cab5ba33b428d738f1042da5aa92535a5628c8"
    }
   },
   {
-   "step": "room 7: easy",
-   "screen": "🔒 Den🌀 The Encampment561⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 4 · Toxic / Beast · Bruiser · Skirmisher · Basalt Bulwark (common), Juggernaut Platemail (common)Grub Keeper Lv 4 · Underkin · Bruiser · Tank · Void Scythe (common), Arcane Nullifier (common)Win: 10 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 6: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment561way r11floor object Stash🔍 Look inside (3)↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1128,16 +1151,54 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 6,
+     "at": "stash",
+     "done": true,
+     "opened": true,
+     "sack": 3,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 0,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)"
+     ]
+    },
+    "hash": "39cab5ba33b428d738f1042da5aa92535a5628c8"
+   }
+  },
+  {
+   "step": "room 7: left rare things behind",
+   "screen": "🔒 Den🌀 The Encampment561⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 4 · Toxic / Beast · Bruiser · Skirmisher · Basalt Bulwark (common), Juggernaut Platemail (common)Grub Keeper Lv 4 · Underkin · Bruiser · Tank · Void Scythe (common), Arcane Nullifier (common)Win: 10 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 561,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 104xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1149,8 +1210,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
-     "floor": 2,
+     "got": 7,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1158,11 +1219,52 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "6a89c83cfbccdc5c7c3015127ae693824d97c2dd"
+    "hash": "df66bf4f4f99237419bc6d6d544e3d9d8258f78e"
+   }
+  },
+  {
+   "step": "room 7: easy",
+   "screen": "🔒 Den🌀 The Encampment561⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Plague Rat Lv 4 · Toxic / Beast · Bruiser · Skirmisher · Basalt Bulwark (common), Juggernaut Platemail (common)Grub Keeper Lv 4 · Underkin · Bruiser · Tank · Void Scythe (common), Arcane Nullifier (common)Win: 10 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 561,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv4 104xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": false,
+     "opened": false,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 7,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)"
+     ]
+    },
+    "hash": "df66bf4f4f99237419bc6d6d544e3d9d8258f78e"
    }
   },
   {
@@ -1175,16 +1277,12 @@
      "Cave Goblin Lv4 104xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1196,8 +1294,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
-     "floor": 2,
+     "got": 7,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1205,16 +1303,15 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "10ca32faa1efc904074230d897014c40971f3701"
+    "hash": "a2b393944922e01d6e15b15f8448517212d7db5c"
    }
   },
   {
    "step": "room 7: fight over",
-   "screen": "← Den🌀 The Encampment561way r5floor objectVictory!Cave Goblin+48 XPLv 4104 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r5floor objectVictory!Cave Goblin+48 XPLv 4104 / 140 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1222,16 +1319,12 @@
      "Cave Goblin Lv5 12xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1243,8 +1336,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
-     "floor": 2,
+     "got": 7,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1252,16 +1345,15 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "9552de3706f53d8ece5f02987517cd881dc776ee"
+    "hash": "465b81ada6f4fa18d37ca771b27f1a64800287a1"
    }
   },
   {
    "step": "room 7: loot open",
-   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕----10 goldTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕----10 goldTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1269,16 +1361,12 @@
      "Cave Goblin Lv5 12xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1290,8 +1378,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 8,
-     "floor": 2,
+     "got": 7,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1299,16 +1387,15 @@
       "15 gold",
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
-      "Lesser Potion (common)",
-      "Chainbound Aegis (rare)"
+      "Lesser Potion (common)"
      ]
     },
-    "hash": "1acf840f251017f93461e7dc7eb364380dc12eec"
+    "hash": "61caf6546966020d9bbb8527cb3bb882e553c812"
    }
   },
   {
    "step": "room 7: took all",
-   "screen": "← Den🌀 The Encampment571way r5The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r5The sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1316,16 +1403,12 @@
      "Cave Goblin Lv5 12xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1337,8 +1420,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 9,
-     "floor": 2,
+     "got": 8,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1347,16 +1430,15 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold"
      ]
     },
-    "hash": "0a95649981ed7e8abf826c7d243771d4ffe2d127"
+    "hash": "f8dad032f45c0640c670258bf785372aa1fe797a"
    }
   },
   {
-   "step": "room 8: easy",
-   "screen": "🔒 Den🌀 The Encampment571⚔️ Fight!Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Gleamling Lv 3 · Divine · Spellcaster · Skirmisher · Frostspire Staff (common), Arcane Nullifier (common)Plague Rat Lv 3 · Toxic / Beast · Skirmisher · Bruiser · Serrated Fan-Blade (common), Frontier’s Mail (common)Win: 11 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 7: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1364,16 +1446,98 @@
      "Cave Goblin Lv5 12xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold"
+     ]
+    },
+    "hash": "f8dad032f45c0640c670258bf785372aa1fe797a"
+   }
+  },
+  {
+   "step": "room 7: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 571,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 12xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 7,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 8,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold"
+     ]
+    },
+    "hash": "f8dad032f45c0640c670258bf785372aa1fe797a"
+   }
+  },
+  {
+   "step": "room 8: easy",
+   "screen": "🔒 Den🌀 The Encampment571⚔️ Fight!Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Gleamling Lv 3 · Divine · Spellcaster · Skirmisher · Frostspire Staff (common), Arcane Nullifier (common)Plague Rat Lv 3 · Toxic / Beast · Skirmisher · Bruiser · Serrated Fan-Blade (common), Frontier’s Mail (common)Win: 11 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 571,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 12xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1385,8 +1549,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 9,
-     "floor": 2,
+     "got": 8,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1395,11 +1559,10 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold"
      ]
     },
-    "hash": "87d5f9971dd39abb997e59edb39653cb40b1413b"
+    "hash": "a563ae4fb94df69e8dc674cf485260df14180416"
    }
   },
   {
@@ -1412,16 +1575,12 @@
      "Cave Goblin Lv5 12xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1433,8 +1592,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 9,
-     "floor": 2,
+     "got": 8,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1443,16 +1602,15 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold"
      ]
     },
-    "hash": "40bf3b859e6a3b66c9b9c50ad62670392874d932"
+    "hash": "320b464e63dfb32b5c125230dbeeb70a7c2a017f"
    }
   },
   {
    "step": "room 8: fight over",
-   "screen": "← Den🌀 The Encampment571way r2way r8floor objectVictory!Cave Goblin+40 XPLv 512 / 169 XPLeaveLootCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r2way r8floor objectVictory!Cave Goblin+40 XPLv 512 / 169 XPLeaveLootCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged6%+0%Magic1%+0%Agility3%+2%🛡️Melee Def0%+1%🔰Ranged Def6%+1%🧿Magic Def1%+0%Health96+4Continue⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1460,16 +1618,12 @@
      "Cave Goblin Lv5 52xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1481,8 +1635,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 9,
-     "floor": 2,
+     "got": 8,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1491,16 +1645,15 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold"
      ]
     },
-    "hash": "e33a1d945c4647f106c1c31b8fee7469d3aed725"
+    "hash": "fb6ed64a2d62ede25013602245f51cb7e708b516"
    }
   },
   {
    "step": "room 8: loot open",
-   "screen": "← Den🌀 The Encampment571way r2way r8floor objectThe sack✕----11 goldTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r2way r8floor objectThe sack✕----11 goldTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1508,16 +1661,12 @@
      "Cave Goblin Lv5 52xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1529,8 +1678,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 9,
-     "floor": 2,
+     "got": 8,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1539,16 +1688,15 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold"
      ]
     },
-    "hash": "43d35903c7f4efa652a826855ca1ecb8c4ae3b33"
+    "hash": "89463b24ec45432d094658fb547045c7b56426fd"
    }
   },
   {
    "step": "room 8: took all",
-   "screen": "← Den🌀 The Encampment582way r2way r8The sack✕Empty-----Tap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment582way r2way r8The sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 582,
     "creatures": [
@@ -1556,16 +1704,12 @@
      "Cave Goblin Lv5 52xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1577,8 +1721,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 10,
-     "floor": 2,
+     "got": 9,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1587,17 +1731,16 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold"
      ]
     },
-    "hash": "469b80989d764b968df9f0aa904c138b98a5edbf"
+    "hash": "0cec58d2bd5a3382ab343dba5a285e072d267ce4"
    }
   },
   {
-   "step": "room 9: easy",
-   "screen": "🔒 Den🌀 The Encampment582⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Dust Sprite Lv 3 · Geo · Spellcaster · Aether Shield (common), Arrowward Mantle (common)Win: 14 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "step": "room 8: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment582way r2way r8⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 582,
     "creatures": [
@@ -1605,16 +1748,100 @@
      "Cave Goblin Lv5 52xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 8,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 9,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold"
+     ]
+    },
+    "hash": "0cec58d2bd5a3382ab343dba5a285e072d267ce4"
+   }
+  },
+  {
+   "step": "room 8: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment582way r2way r8⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 582,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 52xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 8,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 0,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 9,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold"
+     ]
+    },
+    "hash": "0cec58d2bd5a3382ab343dba5a285e072d267ce4"
+   }
+  },
+  {
+   "step": "room 9: easy",
+   "screen": "🔒 Den🌀 The Encampment582⚔️ Fight!⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Dust Sprite Lv 3 · Geo · Spellcaster · Aether Shield (common), Arrowward Mantle (common)Win: 14 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 582,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 52xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1626,8 +1853,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 10,
-     "floor": 2,
+     "got": 9,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1636,12 +1863,11 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold"
      ]
     },
-    "hash": "572272fbc7ba6d1e4e2f145fa887664d4f037e47"
+    "hash": "c4162eb1912b598bc0c492391cc411b4e7d3decf"
    }
   },
   {
@@ -1654,16 +1880,12 @@
      "Cave Goblin Lv5 52xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1675,8 +1897,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 10,
-     "floor": 2,
+     "got": 9,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1685,17 +1907,16 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold"
      ]
     },
-    "hash": "fdce1ea41af82b1c06e581aba2353f50c7ff13a5"
+    "hash": "b360e3f6368e3c8db58352fb0a67f91ef16f718c"
    }
   },
   {
    "step": "room 9: fight over",
-   "screen": "← Den🌀 The Encampment582way bossfloor objectVictory!Cave Goblin+20 XPLv 552 / 169 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment582way bossfloor objectVictory!Cave Goblin+20 XPLv 552 / 169 XPLeaveLoot⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 582,
     "creatures": [
@@ -1703,16 +1924,12 @@
      "Cave Goblin Lv5 72xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1724,8 +1941,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 10,
-     "floor": 2,
+     "got": 9,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1734,17 +1951,16 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold"
      ]
     },
-    "hash": "0322e773a08a2dea4e8a22a75f7329aeb5bb39d1"
+    "hash": "3300b6ed16b805b2c6d9bc16ef971c144b4ca67b"
    }
   },
   {
    "step": "room 9: loot open",
-   "screen": "← Den🌀 The Encampment582way bossfloor objectThe sack✕---14 goldArrowward Mantle HelmTap to look · double-tap or drag to takeTake all🎒 Bindle 2/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 2/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment582way bossfloor objectThe sack✕---14 goldArrowward Mantle HelmTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (2)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 582,
     "creatures": [
@@ -1752,16 +1968,12 @@
      "Cave Goblin Lv5 72xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1773,8 +1985,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 10,
-     "floor": 2,
+     "got": 9,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1783,17 +1995,16 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold"
      ]
     },
-    "hash": "30dbb7c688ca92b0e009872a442f547b0c265ebe"
+    "hash": "f6d4fdf9ed308547602a9f868592cb04a9070412"
    }
   },
   {
    "step": "room 9: took all",
-   "screen": "← Den🌀 The Encampment596way bossThe sack✕Empty-----Tap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment596way bossfloor objectThe sack✕----Arrowward Mantle HelmYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 596,
     "creatures": [
@@ -1801,17 +2012,12 @@
      "Cave Goblin Lv5 72xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019",
-     "loot:00000000-0000-4000-8000-000000000025"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "exploring",
@@ -1819,12 +2025,12 @@
      "at": "easy",
      "done": true,
      "opened": true,
-     "sack": 0,
+     "sack": 1,
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 12,
-     "floor": 2,
+     "got": 10,
+     "floor": 3,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1833,19 +2039,17 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold",
-      "14 gold",
-      "Arrowward Mantle Helm (common)"
+      "14 gold"
      ]
     },
-    "hash": "56df6a30405a710d4e12006f402f646b0e1e8cc5"
+    "hash": "4e03e9eb1d3cef69beaf8f5942740368b8f3eeba"
    }
   },
   {
-   "step": "retreated",
-   "screen": "← Den🌀 The Encampment596You slip back outYou find your way back out, 9 rooms explored.LootItemsArrowward Mantle ChestpieceSerrated Fan-BladeLesser PotionChainbound AegisArrowward Mantle HelmGold96 goldLeft behind (lost)ItemsLesser PotionHealing PotionContinue",
+   "step": "room 9: opened what's here",
+   "screen": "← Den🌀 The Encampment596way bossfloor objectThe sack✕----Arrowward Mantle HelmTap to look · double-tap or drag to take (your bag is full)Take all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 596,
     "creatures": [
@@ -1853,17 +2057,192 @@
      "Cave Goblin Lv5 72xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 2,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 0,
+    "equipment": {},
     "bag": [
-     "lesser",
-     "loot:00000000-0000-4000-8000-000000000019",
-     "loot:00000000-0000-4000-8000-000000000025"
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold",
+      "14 gold"
+     ]
+    },
+    "hash": "4e03e9eb1d3cef69beaf8f5942740368b8f3eeba"
+   }
+  },
+  {
+   "step": "room 9: took all",
+   "screen": "← Den🌀 The Encampment596way bossfloor objectThe sack✕----Arrowward Mantle HelmYour bindle is fullTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Done⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 596,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 72xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold",
+      "14 gold"
+     ]
+    },
+    "hash": "4e03e9eb1d3cef69beaf8f5942740368b8f3eeba"
+   }
+  },
+  {
+   "step": "room 9: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment596way bossfloor object⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 596,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 72xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold",
+      "14 gold"
+     ]
+    },
+    "hash": "4e03e9eb1d3cef69beaf8f5942740368b8f3eeba"
+   }
+  },
+  {
+   "step": "room 9: a piece too rare to wear yet",
+   "screen": "← Den🌀 The Encampment596way bossfloor object⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "save": {
+    "gold": 596,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 72xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
+    ],
+    "run": {
+     "status": "exploring",
+     "room": 9,
+     "at": "easy",
+     "done": true,
+     "opened": true,
+     "sack": 1,
+     "hp": {
+      "00000000-0000-4000-8000-000000000002": 1
+     },
+     "got": 10,
+     "floor": 3,
+     "loot": [
+      "12 gold",
+      "19 gold",
+      "15 gold",
+      "15 gold",
+      "Arrowward Mantle Chestpiece (legendary)",
+      "Serrated Fan-Blade (epic)",
+      "Lesser Potion (common)",
+      "10 gold",
+      "11 gold",
+      "14 gold"
+     ]
+    },
+    "hash": "4e03e9eb1d3cef69beaf8f5942740368b8f3eeba"
+   }
+  },
+  {
+   "step": "retreated",
+   "screen": "← Den🌀 The Encampment596You slip back outYou find your way back out, 9 rooms explored.LootItemsArrowward Mantle ChestpieceSerrated Fan-BladeLesser PotionGold96 goldLeft behind (lost)ItemsLesser PotionHealing PotionChainbound AegisArrowward Mantle HelmContinue",
+   "save": {
+    "gold": 596,
+    "creatures": [
+     "Moss Wolf Lv4 0xp",
+     "Cave Goblin Lv5 72xp",
+     "Dust Sprite Lv4 0xp"
+    ],
+    "items": 0,
+    "equipment": {},
+    "bag": [
+     "loot:00000000-0000-4000-8000-000000000016",
+     "loot:00000000-0000-4000-8000-000000000018",
+     "lesser"
     ],
     "run": {
      "status": "retreated",
@@ -1875,8 +2254,8 @@
      "hp": {
       "00000000-0000-4000-8000-000000000002": 1
      },
-     "got": 12,
-     "floor": 2,
+     "got": 10,
+     "floor": 4,
      "loot": [
       "12 gold",
       "19 gold",
@@ -1885,14 +2264,12 @@
       "Arrowward Mantle Chestpiece (legendary)",
       "Serrated Fan-Blade (epic)",
       "Lesser Potion (common)",
-      "Chainbound Aegis (rare)",
       "10 gold",
       "11 gold",
-      "14 gold",
-      "Arrowward Mantle Helm (common)"
+      "14 gold"
      ]
     },
-    "hash": "9d84d1e559a798e5fb3aa826f4b360ae948a675e"
+    "hash": "20277dd11a74679ffbc37ec6b67be58562b9fd03"
    }
   },
   {
@@ -1905,16 +2282,11 @@
      "Cave Goblin Lv5 72xp",
      "Dust Sprite Lv4 0xp"
     ],
-    "items": 5,
-    "equipment": {
-     "00000000-0000-4000-8000-000000000002": {
-      "chestId": "00000000-0000-4000-8000-000000000016",
-      "weaponId": "00000000-0000-4000-8000-000000000018"
-     }
-    },
+    "items": 3,
+    "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "9ed7536797c34ea72993bbe7ba3968543b092815"
+    "hash": "5456ac20972813604f131e93d52435921ea3758e"
    }
   }
  ],
@@ -1976,7 +2348,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "d4f2724ab42dfb5929f25679ba328b10c48251c8"
+    "hash": "aa2054948d17ac3e95a43d7155db465bbec323b9"
    }
   },
   {
