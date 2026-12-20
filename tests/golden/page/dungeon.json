@@ -1353,7 +1353,7 @@
   },
   {
    "step": "room 7: loot open",
-   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment561way r5floor objectThe sack✕Bag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature den🔍 Look inside (1)↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 561,
     "creatures": [
@@ -1395,7 +1395,7 @@
   },
   {
    "step": "room 7: took all",
-   "screen": "← Den🌀 The Encampment571way r5The sack✕EmptyBag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r5The sack✕EmptyBag full: drag onto a slot to swapTake all🎒 Bindle 3/3🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%DoneCave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1438,7 +1438,7 @@
   },
   {
    "step": "room 7: a piece too rare to wear yet",
-   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Arrowward Mantle Chestpiece · legendary · found this runAgi 9% · MDef 14% · RDef 20% · MgDef 7% · HP 13%Cave Goblin: needs Lv 30⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1481,7 +1481,7 @@
   },
   {
    "step": "room 7: a piece too rare to wear yet",
-   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r5Cave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature denEmpty now.↑ Take a tunnel to move on.Your bindle✕Bindle (3/3)🔒🔒🔒🔒🔒🔒🔒Cave Goblin❤ 100%Serrated Fan-Blade · epic · found this runAtk 41 · Rng 21 · Mag 12 · Agi 29 · HP 34Cave Goblin: needs Lv 20⚖️ CompareLeave it here🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1524,7 +1524,7 @@
   },
   {
    "step": "room 8: easy",
-   "screen": "🔒 Den🌀 The Encampment571⚔️ Fight!Cave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Gleamling Lv 3 · Divine · Spellcaster · Skirmisher · Frostspire Staff (common), Arcane Nullifier (common)Plague Rat Lv 3 · Toxic / Beast · Skirmisher · Bruiser · Serrated Fan-Blade (common), Frontier’s Mail (common)Win: 11 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "🔒 Den🌀 The Encampment571⚔️ Fight!Cave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature denA few creatures look up from their scraps. They don't look tough. They play like the Easy AI.Gleamling Lv 3 · Divine · Spellcaster · Skirmisher · Frostspire Staff (common), Arcane Nullifier (common)Plague Rat Lv 3 · Toxic / Beast · Skirmisher · Bruiser · Serrated Fan-Blade (common), Frontier’s Mail (common)Win: 11 gold. Your team: Cave Goblin. Press Fight! on the room when you're ready.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
@@ -1610,7 +1610,7 @@
   },
   {
    "step": "room 8: fight over",
-   "screen": "← Den🌀 The Encampment571way r2way r8floor objectVictory!Cave Goblin+40 XPLv 512 / 169 XPLeaveLootCave Goblin levelled up!Lv 4Lv 5Melee4%+1%🏹Ranged1%+0%Magic-2%+0%Agility3%+2%🛡️Melee Def-2%+1%🔰Ranged Def1%+1%🧿Magic Def6%+0%Health96+4Continue⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
+   "screen": "← Den🌀 The Encampment571way r2way r8floor objectVictory!Cave Goblin+40 XPLv 512 / 169 XPLeaveLootCave Goblin levelled up!Lv 4Lv 5Melee16+1🏹Ranged8+1Magic11+1Agility21+2🛡️Melee Def14+1🔰Ranged Def18+2🧿Magic Def18+1Health85+8Continue⚔️ Creature denIt leaves a grubby sack behind.💰 Loot the sack↑ Take a tunnel to move on.🐾 Party 1/1🎒 Bag 3/3📜 Scroll 2/2🏃 Retreat",
    "save": {
     "gold": 571,
     "creatures": [
