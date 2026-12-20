@@ -13,12 +13,14 @@ import { artFor, flipToFace } from "../lib/sprites/art";
 const sum = (p: Record<string, number>) => Object.values(p).reduce((a, b) => a + b, 0);
 
 describe("creature % rolls (the user, 2026-12-18)", () => {
-  it("1–3 rolls (a third each), each 3% or 5% (half each), up or down, no stat more than ROLL_CAP from its species, none below 0", () => {
-    const counts = [0, 0, 0, 0], sizes = new Map<number, number>();
+  it("1–3 rolls (a third each), each 3% or 5% up on one stat and as much down on another, no stat more than ROLL_CAP from its species, none below 0", () => {
+    const counts = [0, 0, 0, 0, 0, 0, 0], sizes = new Map<number, number>(), uneven: string[] = [];
     for (const c of CREATURE_TEMPLATES.slice(0, 20)) for (let i = 0; i < 300; i++) {
       const p = rollProficiency(c.proficiency), keys = Object.keys(c.proficiency) as (keyof typeof p)[];
       const moved = keys.filter((k) => p[k] !== c.proficiency[k]);
-      counts[Math.min(3, moved.length)]++;
+      counts[moved.length]++;
+      // (Every + has its − of the same size: the user, 2026-12-21.)
+      if (sum(p) !== sum(c.proficiency)) uneven.push(c.id);
       for (const k of keys) {
         const d = Math.abs(p[k] - c.proficiency[k]);
         expect(d).toBeLessThanOrEqual(ROLL_CAP); expect(p[k]).toBeGreaterThanOrEqual(0);
@@ -27,7 +29,8 @@ describe("creature % rolls (the user, 2026-12-18)", () => {
     }
     // (Mostly single moves of 3 or 5; two rolls on one stat give 6, 8, 10 or cancel out.)
     expect(sizes.get(3)! + sizes.get(5)!).toBeGreaterThan(0.6 * [...sizes.values()].reduce((a, b) => a + b, 0));
-    expect(counts[3]).toBeGreaterThan(0); expect(counts[1]).toBeGreaterThan(counts[3]);
+    expect(uneven).toEqual([]);
+    expect(counts[1]).toBe(0); expect(counts[2]).toBeGreaterThan(counts[6]); expect(counts[6]).toBeGreaterThan(0);
   });
 
   it("the old roll (the Labyrinth's foes) still varies more for rarer creatures", () => {

@@ -22,8 +22,10 @@ export const CARDS_TO_SUMMON = 3;
 type Rng = () => number;
 
 // A creature or card drop for a species, with its own roll.
-// A card's birth roll's version: 2 since the new roll (2026-12-18); a card without it is re-rolled once on load.
-export const CARD_ROLL_V = 2;
+// A birth roll's version: 3 since the even roll (2026-12-21; 2 was the uneven roll of 2026-12-18). A card without it is
+// re-rolled once on load, and so is a creature born with the uneven roll (ROLL_V2_FROM, hooks/useGameState.ts).
+export const CARD_ROLL_V = 3;
+export const ROLL_V2_FROM = "2026-12-17T21:00:00Z";
 export function makeCreatureDrop(
   t: CreatureTemplate, kind: "creature" | "card", barcode: string, roll: CreatureRoll = rollCreature(t),
 ): CreatureOrItemDrop {
@@ -37,7 +39,7 @@ export function makeCreatureDrop(
     name: t.name,
     desc: t.flavour,
     proficiency: roll.proficiency,
-    ...(kind === "card" ? { rollV: CARD_ROLL_V } : {}),
+    rollV: CARD_ROLL_V,
     moves: roll.moves,
     moveSet: MOVE_SET,
     styleSet: STYLE_SET,

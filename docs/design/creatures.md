@@ -14,11 +14,13 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   Beast, Underkin, Geo, Humanoid, Toxic). Plus Klutz (no race) and the boss parts. (The 7 species retired before V2 were removed
   on 2026-11-04: no save from after the fresh start can hold one.)
 - ✅ **Individual rolls** (the user, 2026-12-18: "larger chunks that are more meaningful"): each creature's %s are the
-  species' values with 1, 2 or 3 rolls (a third each), each 3% or 5% (half each), up or down (half each) on a random stat, HP %
-  included, no stat more than 10% from the species' value nor below 0 (`ROLL_COUNTS`, `ROLL_CHUNKS`, `ROLL_CAP` in
-  creatureRoll.ts). Till then a small zero-sum spread, one point at a time (`ROLL_SPREAD_*`), bigger for rarer creatures; the
-  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. Creatures keep the rolls they were born with;
-  cards from before were re-rolled with the new rule, once, on load (`CARD_ROLL_V`; the user: "no one tracks them"). 4 move slots: it's
+  species' values with 1, 2 or 3 rolls (a third each), each 3% or 5% (half each), up on one random stat and down by as much on
+  another (the user, 2026-12-21: "if you are +5 somewhere, you need to -5% somewhere else"; from 2026-12-18 to 12-21 each roll
+  was only up or only down), HP % included, so the total never changes; no stat more than 10% from the species' value nor below 0
+  (`ROLL_COUNTS`, `ROLL_CHUNKS`, `ROLL_CAP` in creatureRoll.ts). Till then a small zero-sum spread, one point at a time (`ROLL_SPREAD_*`), bigger for rarer creatures; the
+  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. Creatures keep the rolls they were born with,
+  except those born with the uneven roll (from 2026-12-17 21:00 UTC, `ROLL_V2_FROM`), re-rolled evenly once on load; cards from
+  before the even roll were re-rolled with it, once, on load (`CARD_ROLL_V`, now 3; the user: "no one tracks them"). 4 move slots: it's
   born with its 3 starting moves (§6), and a 10% chance (`RARE_MOVE_CHANCE`) of a rare learnable
   move of its style in the empty fourth (the user, 2026-10-26: never in place of a starting move).
 - ✅ **Cards:** a card shows one specific rolled creature. Summon with 3 cards of a species

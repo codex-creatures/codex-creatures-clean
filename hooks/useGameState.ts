@@ -10,7 +10,7 @@ import { canSellWorn, computeSellGold } from "@/lib/items/economy/sell";
 import { ownedSpecies, ownedCreatureSpecies, getStatCapForDrop } from "@/lib/items/gameHelpers";
 import { clearBattles } from "@/lib/battleHistory";
 import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency } from "@/lib/creatures/creatureData";
-import { summonFromCards, CARD_ROLL_V } from "@/lib/creatures/summon";
+import { summonFromCards, CARD_ROLL_V, ROLL_V2_FROM } from "@/lib/creatures/summon";
 import { rollProficiency } from "@/lib/creatures/creatureRoll";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, potionHeal, type Ware } from "@/lib/dungeon/run";
@@ -157,9 +157,15 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
     const sc = d as CreatureOrItemDrop, k = scrollKind(sc);
     Object.assign(sc, { scroll: k, name: SCROLLS[k].name, rarity: SCROLLS[k].rarity, desc: scrollDesc(k) });
   }
-  // A card from before the 2026-12-18 birth roll is re-rolled with it, once (the user: "no one tracks them"); creatures keep
-  // theirs. Seeded on the card, so every device makes the same roll.
-  for (const d of inventory) if (isCardDrop(d) && (d as CreatureOrItemDrop).rollV !== CARD_ROLL_V) {
+  // A card from before the even birth roll (2026-12-21) is re-rolled with it, once (the user: "no one tracks them"), and so is
+  // a creature born with the uneven roll of 2026-12-18 (the user, 2026-12-21: "fix and reroll"); older creatures keep their
+  // zero-sum rolls. Seeded on the card or creature, so every device makes the same roll.
+  const rerollBirth = (d: Drop) => {
+    const c = d as CreatureOrItemDrop;
+    if (c.rollV === CARD_ROLL_V) return false;
+    return isCardDrop(d) || (isCreatureDrop(d) && !!c.createdAt && c.createdAt >= ROLL_V2_FROM);
+  };
+  for (const d of [...inventory, ...caged, ...caches]) if (rerollBirth(d)) {
     const c = d as CreatureOrItemDrop, t = findCreatureTemplate(c.creatureId, c.name);
     if (t) Object.assign(c, { proficiency: rollProficiency(t.proficiency, seeded(`card-roll|${c.id}`)), rollV: CARD_ROLL_V });
   }

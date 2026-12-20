@@ -36,7 +36,7 @@ export type CreatureOrItemDrop = {
   level?: number;       // creatures: level (lib/creatures/levels.ts); missing = 1
   xp?: number;          // …and XP towards the next one
   ascended?: number;    // creatures: rarities climbed at the Soul Altar (lib/creatures/ascend.ts); missing = 0. Its `rarity` is its species' plus these (fixed up on load)
-  rollV?: number; // cards: 2 once re-rolled with the 2026-12-18 birth roll (lib/creatures/creatureRoll.ts); missing: not yet
+  rollV?: number; // cards and creatures: 3 once rolled with the even birth roll of 2026-12-21 (lib/creatures/creatureRoll.ts; summon.ts CARD_ROLL_V)
   soulStone?: import("./creatures/soulStones").SoulStoneKey | null; // creatures/cards: its soul stone (Rare+); null: rolled none; missing: not rolled yet (an old save)
   variant?: import("./creatures/variants").Variant; // creatures/cards: cursed or blessed, a 1-in-1,000 look from scans (lib/creatures/variants.ts); missing: neither
   codexMove?: string;   // a codex (consumable item): the move it teaches

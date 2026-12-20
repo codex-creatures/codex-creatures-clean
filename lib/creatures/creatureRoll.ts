@@ -2,8 +2,9 @@
 // Every creature (and creature card) is an individual: its proficiency %s
 // are rolled around its species' values, and it starts with its own moves.
 //
-// % roll (the user, 2026-12-18: "larger chunks that are more meaningful"): 1, 2 or 3 rolls (a third each); each lands on a
-// random stat, 3% or 5% (half each), up or down (half each), no stat more than ROLL_CAP from its species value (nor below 0).
+// % roll (the user, 2026-12-18: "larger chunks that are more meaningful"): 1, 2 or 3 rolls (a third each); each is 3% or 5%
+// (half each), up on one random stat and down by as much on another (the user, 2026-12-21: "if you are +5 somewhere, you need
+// to -5% somewhere else"), so the total never changes; no stat more than ROLL_CAP from its species value (nor below 0).
 // (Till then points moved between stats one at a time, rollProficiencyOld: the Labyrinth's foes still roll that way, as their
 // rolls are made while a run's map is built and a new roll would reshuffle every map after it.)
 //
@@ -43,8 +44,13 @@ export function rollProficiency(base: CreatureProficiency, rng: Rng = Math.rando
   const keys: ProfKey[] = base.hp === undefined ? KEYS : [...KEYS, "hp"];
   const rolls = pick(ROLL_COUNTS, rng);
   for (let i = 0; i < rolls; i++) {
-    const k = pick(keys, rng), size = pick(ROLL_CHUNKS, rng), sign = rng() < 0.5 ? 1 : -1, b = base[k] ?? 0;
-    p[k] = Math.max(0, b - ROLL_CAP, Math.min(b + ROLL_CAP, (p[k] ?? 0) + sign * size));
+    const size = pick(ROLL_CHUNKS, rng);
+    // Only stats with room for the whole chunk: an even pair or none.
+    const up = pick(keys.filter((k) => (p[k] ?? 0) + size <= (base[k] ?? 0) + ROLL_CAP), rng);
+    const down = pick(keys.filter((k) => k !== up && (p[k] ?? 0) - size >= Math.max(0, (base[k] ?? 0) - ROLL_CAP)), rng);
+    if (!up || !down) continue;
+    p[up] = (p[up] ?? 0) + size;
+    p[down] = (p[down] ?? 0) - size;
   }
   return p;
 }
