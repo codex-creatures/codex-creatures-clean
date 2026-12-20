@@ -4,7 +4,8 @@ import { CREATURE_TEMPLATES, CREATURE_BY_ID, CREATURES_BY_RARITY, KLUTZ, LEARNAB
 import { rollProficiency, rollProficiencyOld, rollMoves, rollSpread, RARE_MOVE_CHANCE, BORN_MOVES, ROLL_CAP } from "../lib/creatures/creatureRoll";
 import { creatureOrCard, makeCreatureDrop, summonFromCards, REAL_CREATURE_CHANCE } from "../lib/creatures/summon";
 import { pickCreatureId } from "../lib/items/gameHelpers";
-import { CREATURE_SPRITES, BACK_SPRITES, fightSprite, creatureArtSrc, CREATURE_WALKS, WALK_FRAME } from "../lib/sprites/creatures";
+import { CREATURE_SPRITES, BACK_SPRITES, fightSprite, creatureArtSrc, CREATURE_WALKS, WALK_FRAME, WALK_STILLS, CREATURE_OPENINGS } from "../lib/sprites/creatures";
+import { openingFrame, OPEN_HOLD, OPEN_FPS } from "../components/BattleScreen";
 import { readFileSync } from "node:fs";
 import { SPECIES_RACES } from "../lib/creatures/racesV2";
 import { artFor, flipToFace } from "../lib/sprites/art";
@@ -175,5 +176,27 @@ describe("creature art", () => {
     }
     // Every creature a player can own walks (the rest done 2026-12-20, art/walks-2026-12).
     expect(Object.keys(SPECIES_RACES).filter((id) => !CREATURE_WALKS[id])).toEqual([]);
+  });
+
+  it("the Mythiclaw walks and stops on all fours, and rears up as a fight opens (the user, 2026-12-20)", () => {
+    const art = artFor(CREATURE_SPRITES.dire_wolf)!, size = (p: string) => { const png = readFileSync(`public${p}`); return [png.readUInt32BE(16), png.readUInt32BE(20)]; };
+    expect(WALK_STILLS.has("dire_wolf")).toBe(true);
+    expect(art.walk!.still).toBe("/sprites/creatures/walk/dire_wolf-still.png");
+    expect(size(art.walk!.still!)).toEqual([WALK_FRAME, WALK_FRAME]);
+    for (const [id, [x, y]] of Object.entries(CREATURE_OPENINGS)) {
+      const a = artFor(CREATURE_SPRITES[id])!;
+      expect(a.opens, id).toMatchObject({ src: `/sprites/creatures/open/${id}.png`, frames: 8, x, y });
+      expect(size(a.opens!.src), id).toEqual([WALK_FRAME * 8, WALK_FRAME]);
+    }
+    // Its fight art (the cards', the fights') stays reared; only the walk and the opening are new.
+    expect(art.src).toBe(creatureArtSrc("dire_wolf"));
+    // Held on all fours past the dissolve, then a frame each 1/12 s, then the art.
+    expect(openingFrame(0, 8)).toBe(0);
+    expect(openingFrame(OPEN_HOLD - 0.01, 8)).toBe(0);
+    expect(openingFrame(OPEN_HOLD + 0.01, 8)).toBe(1);
+    expect(openingFrame(OPEN_HOLD + 6.5 / OPEN_FPS, 8)).toBe(7);
+    expect(openingFrame(OPEN_HOLD + 7.01 / OPEN_FPS, 8)).toBeNull();
+    // Nothing else opens: the others fight as they're drawn.
+    expect(Object.keys(CREATURE_SPRITES).filter((id) => artFor(CREATURE_SPRITES[id])?.opens)).toEqual(["dire_wolf"]);
   });
 });

@@ -64,7 +64,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   "the same size in every frame"), and a jumpy loop (redo with the still as `last_frame` too, which closes
   it). art/walks-2026-11/ keeps every try and job id.
   - **The rest (2026-12-20, art/walks-2026-12/):** the same recipe, a gait to suit each body: four-legged
-    ones trot, plod or hop (the Mythiclaw prances on its hind legs, as its still rears), many-legged ones
+    ones trot, plod or hop (the Mythiclaw: see below), many-legged ones
     scuttle or creep, legless ones slither or ooze, and fliers and floaters (Mr Shadows among them since 2026-12-20, the user) flap,
     buzz, flicker or ripple with the body held still: they get no up-and-down of their own (the bob is
     the fights' alone; the 3D views play a walk the same for every creature). Asking for it: the motion
@@ -80,6 +80,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     measures how far each frame's head moved from the still and shifts the frame back (whole pixels,
     nothing redrawn; the Watcher, Storm Phoenix, Skinwing). Where the downstroke would then run off
     the frame's bottom, it lifts every frame too and the walk's y says so (the Skinwing's [2, 7]).
+  - **The Mythiclaw walks on all fours and rears up to fight** (the user, 2026-12-20; art/mythiclaw-rear-2026-12/,
+    set A of three): PixMiniMax of its reared still coming down onto all fours; its last frame is its standing
+    picture outside fights (`walk/dire_wolf-still.png`, the walk's `still`, shown when it stops in the 3D views),
+    a walk was made from that, and the come-down played backwards is its opening (`open/dire_wolf.png`, the art's
+    `opens`): as a fight opens a foe Mythiclaw stands on all fours past the dissolve, rears up and fights reared
+    (its art, as before; the cards too). Yours is seen from behind and has no opening.
 - ✅ **Fighters on a diagonal** (the user, 2026-11-04): yours near and low on the left, the foe
   further back, higher and smaller (`MY_SPOT`, `FOE_SPOT`, `FOE_DEPTH` 0.75 in
   components/BattleScreen.tsx; bosses `BOSS_BACK`, `BOSS_DEPTH` 0.8 in components/BossStage.tsx).

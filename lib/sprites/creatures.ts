@@ -122,15 +122,26 @@ export const CREATURE_WALKS: Record<string, [x: number, y: number]> = {
   rotgut_fly: [33, 62], rust_beetle: [23, 56], skinwing: [2, 7], storm_phoenix: [11, 11], the_watcher: [30, 43], tunnel_wyrm: [10, 16],
   void_serpent: [9, 28],
 };
+// Those that walk in another pose than their art, with their walk's own standing picture (walk/<id>-still.png, one
+// frame) shown when they stop: the Mythiclaw walks on all fours, drawn reared (the user, 2026-12-20).
+export const WALK_STILLS = new Set(["dire_wolf"]);
+// Those that rear up as a fight opens (open/<id>.png, 8 frames, the still at [x, y], the last leading into the art):
+// the Mythiclaw, from all fours (art/mythiclaw-rear-2026-12). Played by components/BattleScreen.tsx (useOpening).
+export const CREATURE_OPENINGS: Record<string, [x: number, y: number]> = { dire_wolf: [4, 0] };
 const walkOf = (id: string): Anim | undefined => {
   const at = CREATURE_WALKS[id];
-  return at && { src: `/sprites/creatures/walk/${id}.png`, frames: 8, w: WALK_FRAME, h: WALK_FRAME, x: at[0], y: at[1] };
+  return at && { src: `/sprites/creatures/walk/${id}.png`, frames: 8, w: WALK_FRAME, h: WALK_FRAME, x: at[0], y: at[1],
+    ...(WALK_STILLS.has(id) ? { still: `/sprites/creatures/walk/${id}-still.png` } : {}) };
+};
+const opensOf = (id: string): Anim | undefined => {
+  const at = CREATURE_OPENINGS[id];
+  return at && { src: `/sprites/creatures/open/${id}.png`, frames: 8, w: WALK_FRAME, h: WALK_FRAME, x: at[0], y: at[1] };
 };
 
 // Each one's art.
 for (const [id, [w, h]] of Object.entries(ART_SIZES)) {
-  const walk = walkOf(id);
-  CREATURE_SPRITES[id] = withArt(["."], { src: creatureArtSrc(id), w, h, ...(FLOATERS.has(id) ? { floats: true } : {}), ...(FACING_RIGHT.has(id) ? { faces: "right" as const } : {}), ...(walk ? { walk } : {}) });
+  const walk = walkOf(id), opens = opensOf(id);
+  CREATURE_SPRITES[id] = withArt(["."], { src: creatureArtSrc(id), w, h, ...(FLOATERS.has(id) ? { floats: true } : {}), ...(FACING_RIGHT.has(id) ? { faces: "right" as const } : {}), ...(walk ? { walk } : {}), ...(opens ? { opens } : {}) });
 }
 
 // Klutz (69×85, with an 8-frame walk), drawn walking right.

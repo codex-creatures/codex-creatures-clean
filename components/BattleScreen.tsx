@@ -47,7 +47,7 @@ import PixelSprite, { PotionIcon } from "@/components/PixelSprite";
 import VariantAura, { variantFilter } from "@/components/VariantAura";
 import { CREATURE_SPRITES, fightSprite } from "@/lib/sprites/creatures";
 import { spriteWidth, type Sprite } from "@/lib/sprites/pixels";
-import { artFor, flipToFace, fineWidth, fineHeight } from "@/lib/sprites/art";
+import { artFor, flipToFace, fineWidth, fineHeight, type Anim } from "@/lib/sprites/art";
 import { sizeHeight, smallerHeight } from "@/lib/creatures/sizes";
 import Glyph from "./Glyph";
 import { loadTavern, TAVERN_FIELD, type TavernQuest } from "@/lib/tavern";
@@ -1012,6 +1012,42 @@ export function Chips<T extends string>({ value, onChange, options }: { value: T
   );
 }
 
+// A fighter whose art has an opening (lib/sprites/art.ts `opens`: the Mythiclaw rearing up) plays it once as it
+// comes into the fight: its first frame held OPEN_HOLD s (past the dissolve), then the rest at OPEN_FPS, then its art.
+export const OPEN_HOLD = DISSOLVE_IN + 0.35; // 🧪
+export const OPEN_FPS = 12;                  // 🧪
+// The opening's frame `t` s after the fighter came in, or null once it's over (its art from then on).
+export function openingFrame(t: number, frames: number): number | null {
+  const f = t < OPEN_HOLD ? 0 : 1 + Math.floor((t - OPEN_HOLD) * OPEN_FPS);
+  return f < frames ? f : null;
+}
+function useOpening(clip: Anim | undefined): { frame: number } | null {
+  const [frame, setFrame] = useState<number | null>(clip ? 0 : null);
+  useEffect(() => {
+    if (!clip) return;
+    const start = performance.now();
+    const id = setInterval(() => {
+      const f = openingFrame((performance.now() - start) / 1000, clip.frames);
+      setFrame(f);
+      if (f === null) clearInterval(id);
+    }, 1000 / OPEN_FPS / 2);
+    return () => clearInterval(id);
+  }, [clip]);
+  return clip && frame !== null ? { frame } : null;
+}
+// One frame of the opening, laid over the (hidden) art exactly where the art's own box is: the frame's box is
+// placed so the still in it sits on the art, mirrored about the art's middle when the art is.
+function OpeningClip({ art, clip, frame, flip, filter }: { art: { w: number; h: number }; clip: Anim; frame: number; flip: boolean; filter?: string }) {
+  const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+  return (
+    <span aria-hidden style={{ position: "absolute", left: pct(-clip.x, art.w), top: pct(-clip.y, art.h), width: pct(clip.w, art.w), height: pct(clip.h, art.h),
+      overflow: "hidden", pointerEvents: "none", filter, ...(flip ? { transform: "scaleX(-1)", transformOrigin: `${((clip.x + art.w / 2) / clip.w) * 100}% 50%` } : {}) }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={clip.src} alt="" draggable={false} style={{ position: "absolute", left: `${-frame * 100}%`, top: 0, width: `${clip.frames * 100}%`, height: "100%", imageRendering: "pixelated", maxWidth: "none" }} />
+    </span>
+  );
+}
+
 // The squares of the walked dungeon's dissolve clearing off the fight as it opens (DISSOLVE_IN), once.
 function DissolveIn() {
   const ref = useRef<HTMLCanvasElement | null>(null);
@@ -1196,7 +1232,8 @@ export function Fighter({ f, side, slot, mi, fx, at, maxW, col, tall, aimed, onT
     // The target flinches (or dodges) when the move's effect reaches it: a shot once it's flown.
     const hitDelay = fx?.kind === "attack" && (anim === "anim-hit" || anim === "anim-dodge") ? fxHitMs(moveFx({ name: fx.move, type: fx.style }).fx) : 0;
     const sprite = mi.creatureId ? fightSprite(mi.creatureId, side === "A") : undefined; // yours from behind, where drawn
-    const floats = !!sprite && !!artFor(sprite)?.floats && f.hp > 0;
+    const art = sprite && artFor(sprite), floats = !!art?.floats && f.hp > 0;
+    const opening = useOpening(f.hp > 0 ? art?.opens : undefined);
     return (
       <div onClick={onTap} role={onTap ? "button" : undefined} aria-label={onTap ? `Aim at the ${f.name}` : undefined}
         style={{ position: "absolute", bottom: "13%", left: side === "A" ? "27%" : "73%", transform: "translateX(-50%)",
@@ -1211,8 +1248,10 @@ export function Fighter({ f, side, slot, mi, fx, at, maxW, col, tall, aimed, onT
               {sprite && f.hp > 0 && <VariantAura variant={mi.variant} layer="back" />}
               {sprite
                 ? <PixelSprite sprite={sprite} scale={3.6} title={f.name} style={{ ...(f.hp > 0 && mi.variant ? { filter: variantFilter(mi.variant) } : {}), ...(faceFoe(sprite, side) ? { transform: "scaleX(-1)" } : {}), ...(maxW ? { maxWidth: maxW, height: "auto" } : {}), ...(!maxW || col ? { width: "100%", height: "auto" } : {}),
-                  ...(tall ? { width: `calc(${tall} * ${(smallerHeight(mi.creatureId ?? "") * fineWidth(sprite) / fineHeight(sprite)).toFixed(3)})` } : {}) }} />
+                  ...(tall ? { width: `calc(${tall} * ${(smallerHeight(mi.creatureId ?? "") * fineWidth(sprite) / fineHeight(sprite)).toFixed(3)})` } : {}), ...(opening ? { visibility: "hidden" } : {}) }} />
                 : <Token name={f.name} rarity={mi.rarity} creatureId={mi.creatureId} />}
+              {opening && art?.opens && <OpeningClip art={art} clip={art.opens} frame={opening.frame} flip={faceFoe(sprite!, side)}
+                filter={mi.variant ? variantFilter(mi.variant) : undefined} />}
               {sprite && f.hp > 0 && <VariantAura variant={mi.variant} layer="front" />}
             </div>
             {floats

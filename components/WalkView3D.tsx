@@ -758,11 +758,12 @@ export function Upright({ src, x, y, w, h, below, colour, follow, pose, walk }: 
     if (m && typeof colour === "function") (m.material as THREE.MeshBasicMaterial).color.copy(colour());
     if (!m || !at) return;
     const p = pose?.(), sy = p?.sy ?? 1, flip = at.flip ? -1 : 1, mat = m.material as THREE.MeshBasicMaterial;
-    if (walk && frames && at.moving) {
+    // (One with its walk's own standing picture shows that when it stops, placed as a walk frame.)
+    if (walk && frames && (at.moving || walk.anim.still)) {
       // (Units per art pixel, from the still's width; the frame's middle and foot row against the still's.)
       const A = walk.anim, k = w / walk.artW, fw = A.w * k, fh = A.h * (h / walk.artH);
       const cx = (A.w / 2 - (A.x + walk.artW / 2)) * k, feet = (A.h - A.y - walk.artH) * (h / walk.artH);
-      const tex = frames[Math.floor((performance.now() / 1000) * WALK_FPS) % A.frames];
+      const tex = at.moving ? frames[Math.floor((performance.now() / 1000) * WALK_FPS) % A.frames] : texture(A.still!);
       if (mat.map !== tex) { mat.map = tex; mat.needsUpdate = true; }
       m.position.set(at.x + flip * cx + (p?.dx ?? 0), (fh * sy) / 2 - feet - below, at.y + 0.05);
       m.scale.set(flip * fw, fh * sy, 1);

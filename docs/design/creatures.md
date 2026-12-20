@@ -51,7 +51,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   basic"): a white unicorn-like beast with one coiled horn and hawk talons for hooves; Epic, Beast + Divine (still Beast's Epic first), a fast melee
   Bruiser (base HP 110; 34 / 3 / 6, agility 36, defences 12 / 6 / 14, HP % 15; size 4). It keeps the id `dire_wolf`, so
   every Dire Wolf and card players own is a Mythiclaw now (its %s move over once, `PCT_SHIFT_MYTHICLAW`, pctSet 3, keeping
-  its own roll). The wolf's old art went on 2026-12-20 (unused since the camp showed the Baby Cyclops).
+  its own roll). The wolf's old art went on 2026-12-20 (unused since the camp showed the Baby Cyclops). It walks on
+  all fours in the Labyrinth and the Den and rears up as a fight opens, fighting reared (the user, 2026-12-20; art.md Walks).
 - ✅ **The Labyrinth Sprite** (the user, 2026-11-26): a pixie, Uncommon, Divine, magic Arcanist, the fastest Uncommon and
   frail (base HP 66; 3 / 3 / 18, agility 26, defences 2 / 5 / 7, HP % 4; size 1, floats). Its %s are Claude's (the Flame
   Imp's total, magic and HP traded for agility). Every one is born knowing **Mirage** in its fourth slot, its signature move (the user's pick, `BORN_MOVES` in
