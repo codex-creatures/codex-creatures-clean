@@ -10,7 +10,7 @@
 // - Ascend: give up creatures of a kind to raise one of them a rarity
 //   (components/AscendRitual.tsx, lib/creatures/ascend.ts).
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useGameState } from "@/hooks/useGameState";
 import DenFrame from "@/components/DenFrame";
 import { CardFace } from "@/components/CardGallery";
@@ -39,11 +39,17 @@ export default function AltarPage() {
   const [startKind, setStartKind] = useState<string | null>(null); // a creature's cards to set in the circle as it opens
   const [startCard, setStartCard] = useState<string | null>(null); // the card tapped to come here, in view
 
-  // Sent here to summon a creature's cards (?summon=<id>, CardModal elsewhere).
+  // Sent here to summon a creature's cards (?summon=<id>: a card tapped in the Pit or the Storehouse). Read from the address
+  // at once, so the altar's two choices aren't drawn for a moment while the save loads (the user, 2026-12-21: "another
+  // screen flashes before it takes me to the correct one").
+  const incoming = useSyncExternalStore(noSubscribe, summonAsked, () => null);
+  const [checked, setChecked] = useState(false);
+  const waiting = !!incoming && !checked;
   useEffect(() => {
-    if (!game.hydrated || !mended) return;
+    if (!game.hydrated) return;
     const q = new URLSearchParams(window.location.search), id = q.get("summon");
-    if (id && cards.filter((d) => d.creatureId === id).length >= CARDS_TO_SUMMON) { setStartKind(id); setStartCard(q.get("card")); setPart("summon"); }
+    if (mended && id && cards.filter((d) => d.creatureId === id).length >= CARDS_TO_SUMMON) { setStartKind(id); setStartCard(q.get("card")); setPart("summon"); }
+    setChecked(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.hydrated]);
   const creatures = useMemo(() => game.inventory.filter((d) => d.dropType === "creature") as CreatureOrItemDrop[], [game.inventory]);
@@ -70,10 +76,10 @@ export default function AltarPage() {
   return (
     <DenFrame title="Soul Altar" icon="🔮" gold={game.gold} fill>
       <div style={{ position: "relative", height: "100%", minHeight: 0, containerType: "size" }}>
-        <AltarBackdrop size={part ? "58cqw" : "92cqw"} lift={part ? "31%" : "-8%"} dim={part ? 0.15 : 0} />
+        <AltarBackdrop size={part || waiting ? "58cqw" : "92cqw"} lift={part || waiting ? "31%" : "-8%"} dim={part || waiting ? 0.15 : 0} />
 
         <div style={{ position: "relative", zIndex: 1, height: "100%", minHeight: 0, display: "flex", flexDirection: "column" }}>
-          {part === null && (
+          {part === null && !waiting && (
             <>
               <div style={{ display: "flex", justifyContent: "flex-end", padding: "8px 8px 0" }}>
                 <AltarHelp />
@@ -154,6 +160,10 @@ function Rising({ creature }: { creature?: CreatureOrItemDrop }) {
     </div>
   );
 }
+
+// The creature asked for in the address (?summon=<id>), read as the page is drawn (null on the server).
+const noSubscribe = () => () => {};
+const summonAsked = () => new URLSearchParams(window.location.search).get("summon");
 
 function AltarHelp() {
   return (
