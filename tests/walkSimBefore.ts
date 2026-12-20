@@ -4,8 +4,10 @@
 // to "── Drawing ──"), copied with its refs, so tests/walkSim.test.ts can run
 // the two side by side and show the move changed nothing. Only the props
 // (P), React's setters and the clock are stand-ins; the rest is verbatim, apart from
-// one intended change since: turning as you walk (2026-11-14, tileArt.ts turnTo: your
-// heading smoothed, and a side view only once you're clearly past the diagonal).
+// intended changes since: turning as you walk (2026-11-14, tileArt.ts turnTo: your
+// heading smoothed, and a side view only once you're clearly past the diagonal), and room to
+// move (2026-12-20, foes.ts keepRoom: no foe walks into another or you; each comes at you to a
+// tile of its own, chargePath's `taken`).
 
 import { cutOffY, enter, isOpen, type Layout, type Progress } from "../lib/dungeon/layout";
 import { advance, roomAt, type Walker } from "../lib/dungeon/walk";
@@ -13,7 +15,7 @@ import { facingOf, smoothHeading, turnTo, type Facing } from "../lib/dungeon/til
 import { torchLit, rubbleOf, fallenIn, canIgnite, sconceInSight, fireInSight, torchReach, SCONCE_RADIUS, CANDLE_RADIUS, type Sconce, type Candle } from "../lib/dungeon/torch";
 import { byFire, warmBy, CAMPFIRE_LIGHT, EMBER_LIGHT, type Campfire } from "../lib/dungeon/campfire";
 import { foeClear } from "../lib/world/walkSim";
-import { spottedBy, stepFoe, chargePath, chargeFoe, fightReady, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../lib/dungeon/foes";
+import { spottedBy, stepFoe, stepFoes, chargePath, chargeFoe, keepRoom, fightReady, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../lib/dungeon/foes";
 import { hasFight, type Room } from "../lib/dungeon/run";
 import { ROCK, type Floorplan, type Pt } from "../lib/dungeon/floorplan";
 import { inReach, toRuns, type Thing } from "../lib/world/walkWorld";
@@ -35,7 +37,7 @@ export function oldWalk(o: {
   const sconces = ref(o.sconces), candles = ref(o.candles), fires = ref(o.fires), foes = ref(o.foes), npcs = ref(o.npcs);
   const flareLeft = ref(o.flare), facing = ref<Facing>("south"), heading = ref({ x: 0, y: 1 }), walked = ref(0), falls = ref(new Map<string, number>()), shakeAt = ref(-Infinity);
   const wantThing = ref<string | null>(null), fired = ref(0);
-  const alarm = ref<{ room: string; at: number; going: Set<number>; arrived: Map<number, number>; fadeAt: number | null } | null>(null);
+  const alarm = ref<{ room: string; at: number; going: Set<number>; arrived: Map<number, number>; fadeAt: number | null; taken?: Pt[] } | null>(null);
   const events: OldEvent[] = [];
   const props: Ref<OldProps & { things: () => Thing[] }> = ref(null as never);
   const state = () => ({
@@ -138,16 +140,17 @@ export function oldWalk(o: {
     const clear = foeClear(things, fires.current);
     if (!busy && A) {
       const t = (now - A.at) / 1000;
-      foes.current = foes.current.map((f) => {
+      const taken = (A.taken ??= []), all = [...foes.current];
+      foes.current = all.map((f, i) => {
         if (f.room !== A.room || A.arrived.has(f.index)) return f;
         let g = f;
         if (t < ALARM_PAUSE) g = { ...g, facing: Math.atan2(me.current.y - g.y, me.current.x - g.x) };
         else {
-          if (!A.going.has(f.index)) { A.going.add(f.index); g = { ...g, path: chargePath(live, g, me.current, clear) }; }
-          g = chargeFoe(g, dt);
+          if (!A.going.has(f.index)) { A.going.add(f.index); g = { ...g, path: chargePath(live, g, me.current, clear, taken) }; }
+          g = keepRoom(g, chargeFoe(g, dt), all.filter((_, j) => j !== i), me.current, dt);
           if (Math.hypot(g.x - me.current.x, g.y - me.current.y) <= ARRIVE || g.path.length === 0) A.arrived.set(f.index, t);
         }
-        return g;
+        return (all[i] = g);
       });
       const first = alarmed[0];
       if (first) facing.current = facingOf(first.x - me.current.x, first.y - me.current.y, facing.current);
@@ -157,7 +160,7 @@ export function oldWalk(o: {
         events.push({ type: "spotted", room: A.room, state: state() });
       }
     } else if (!busy) {
-      foes.current = foes.current.map((f) => stepFoe(live, f, dt, undefined, clear));
+      foes.current = stepFoes(live, foes.current, dt, undefined, clear, me.current);
       npcs.current = npcs.current.map((n) => (Math.hypot(n.x - me.current.x, n.y - me.current.y) <= NPC_STILL
         ? { ...n, path: [], facing: Math.atan2(me.current.y - n.y, me.current.x - n.x) } : stepFoe(live, n, dt * NPC_SPEED, undefined, clear)));
       const by = spottedBy(live, foes.current, me.current, awake);

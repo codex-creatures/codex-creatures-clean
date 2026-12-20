@@ -58,6 +58,14 @@ export const GUARD_REACH = 2;        // tiles: a chest's guards patrol this clos
 export const PACK_HUDDLE = 1.5;      // 🧪 tiles: a creature pack's members keep this close to its leader (packs.ts)
 export const PACK_START = 2;         // 🧪 tiles: …and start within this of it (lib/world/place.ts, world version 22)
 export const PACK_PAUSE: [number, number] = [4, 10]; // 🧪 seconds a pack stands huddled before it shuffles somewhere else together
+// Room to move (the user, 2026-12-20: "they all stack and just keep on walking when near you"): a walking foe never
+// steps closer than FOE_ROOM to another (middle to middle), nor YOU_ROOM to you; it waits for its way to clear, and
+// after BLOCKED_GIVE_UP stays where it is and picks somewhere else (after its pause). Coming at you, each makes for
+// its own tile round you (chargePath's `taken`), the nearest ring first, so they stand round you, not on one spot.
+export const FOE_ROOM = 1;            // 🧪 tiles
+export const YOU_ROOM = 1;            // 🧪 tiles
+export const BLOCKED_GIVE_UP = 1.5;   // 🧪 seconds
+export const CHARGE_RINGS = 2;        // 🧪 tiles out from you the tiles they make for go
 
 // facing: radians, 0 = east, π/2 = south (screen y runs down).
 // home: the room's floor, where a walker may go. path: tiles still to walk to.
@@ -66,7 +74,8 @@ export const PACK_PAUSE: [number, number] = [4, 10]; // 🧪 seconds a pack stan
 // patrols round, close (GUARD_REACH), instead of wandering its room.
 // mood: what a still one is busy with (foeMoods), if anything.
 // pack: a creature pack's member (lib/dungeon/packs.ts): moves with its room-mates (stepPack), not by itself.
-export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true; mood?: Mood; pack?: true };
+// blocked: seconds it's been waiting for its way to clear (keepRoom).
+export type Foe = { room: string; index: number; x: number; y: number; facing: number; walks: boolean; path: Pt[]; wait: number; waits?: boolean; end?: 0 | 1; guard?: Pt; allRound?: true; mood?: Mood; pack?: true; blocked?: number };
 export type Mood = "sleep" | "rummage";
 
 // A big room's second den (the user, 2026-11-06: big and long rooms can hold
@@ -145,13 +154,43 @@ export const ALARM_MAX = 4;       // …and, whatever else, this long after they
 export const FADE_TIME = 0.9;     // seconds fading into the fight: a pixel dissolve (components/pixelDissolve.ts; the user, 2026-12-02: 0.6 till then, a plain fade)
 export const ALARM_LIGHT = 2.5;   // tiles a foe that's seen you lights round it
 
-// The way a foe comes at you: the shortest way to you, stopping a tile short; round anything solid
-// (`clear`: walkSim's foeClear), or straight over it if that's the only way (so the fight still starts).
-// [] if it's next to you already, or can't get to you (it stays where it is).
-export function chargePath(fp: Floorplan, from: Pt, you: Pt, clear?: CanStep): Pt[] {
+// The way a foe comes at you: round anything solid (`clear`: walkSim's foeClear) to a tile of its own round you
+// (`taken`: those the room's others are making for; the one it picks is added), the nearest ring first and the
+// nearest of a ring to it; with none free, the shortest way to you stopping a tile short, straight over anything
+// solid if that's the only way (so the fight still starts). [] if it's there already, or can't get to you.
+export function chargePath(fp: Floorplan, from: Pt, you: Pt, clear?: CanStep, taken?: Pt[]): Pt[] {
   const start = { x: Math.round(from.x), y: Math.round(from.y) }, end = { x: Math.round(you.x), y: Math.round(you.y) };
+  if (taken) {
+    for (let ring = 1; ring <= CHARGE_RINGS; ring++) {
+      const spots: Pt[] = [];
+      for (let dy = -ring; dy <= ring; dy++) for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+        const q = { x: end.x + dx, y: end.y + dy };
+        if (!taken.some((t) => t.x === q.x && t.y === q.y) && (!clear || clear(q, q))) spots.push(q);
+      }
+      spots.sort((a, b) => Math.hypot(a.x - start.x, a.y - start.y) - Math.hypot(b.x - start.x, b.y - start.y));
+      for (const q of spots) {
+        const way = findPath(fp, start, q, clear);
+        if (way && lineOfSight(fp, q, end)) { taken.push(q); return way; }
+      }
+    }
+  }
   const way = (clear && findPath(fp, start, end, clear)) || findPath(fp, start, end);
   return way ? way.slice(0, -1) : [];
+}
+
+// A foe after a step (`was` before it, `now` after): kept off the others (`others`, where they stand now) and you
+// unless the step takes it further from them. Crowding, it waits where it was with its way kept, and gives up on it
+// after BLOCKED_GIVE_UP (an empty path: it pauses, then picks somewhere else, as at the end of a walk).
+export function keepRoom(was: Foe, now: Foe, others: Pt[], you: Pt | undefined, seconds: number): Foe {
+  const moved = now.x !== was.x || now.y !== was.y;
+  const crowds = (p: Pt, room: number) => {
+    const d = Math.hypot(p.x - now.x, p.y - now.y);
+    return d < room && d < Math.hypot(p.x - was.x, p.y - was.y);
+  };
+  if (!moved || !(others.some((o) => crowds(o, FOE_ROOM)) || (you && crowds(you, YOU_ROOM)))) return now.blocked ? { ...now, blocked: undefined } : now;
+  const blocked = (was.blocked ?? 0) + seconds;
+  return blocked < BLOCKED_GIVE_UP ? { ...was, facing: now.facing, blocked } : { ...was, path: [], blocked: undefined };
 }
 
 // Time to fade into the fight? `arrived`: when each foe that's reached you
@@ -286,12 +325,14 @@ export function stepPack(fp: Floorplan, pack: Foe[], seconds: number, rng: Rng =
 }
 
 // Every foe `seconds` later: each pack as one (stepPack, its members in the order they come), the
-// rest each by itself (stepFoe). With no packs, exactly stepFoe over the lot.
-export function stepFoes(fp: Floorplan, foes: Foe[], seconds: number, rng: Rng = Math.random, clear?: CanStep): Foe[] {
+// rest each by itself (stepFoe); then, one by one in order, each kept off the others and `you` (keepRoom).
+export function stepFoes(fp: Floorplan, foes: Foe[], seconds: number, rng: Rng = Math.random, clear?: CanStep, you?: Pt): Foe[] {
   const packs = new Map<string, Foe[]>();
   for (const f of foes) if (f.pack) packs.set(f.room, [...(packs.get(f.room) ?? []), f]);
   const stepped = new Map<Foe, Foe>();
   for (const members of packs.values()) stepPack(fp, members, seconds, rng, clear).forEach((g, i) => stepped.set(members[i], g));
-  return foes.map((f) => stepped.get(f) ?? stepFoe(fp, f, seconds, rng, clear));
+  const now: Foe[] = [...foes];
+  foes.forEach((f, i) => { now[i] = keepRoom(f, stepped.get(f) ?? stepFoe(fp, f, seconds, rng, clear), now.filter((_, j) => j !== i), you, seconds); });
+  return now;
 }
 

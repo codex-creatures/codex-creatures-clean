@@ -17,7 +17,7 @@ import { advance, roomAt, type CanStep, type Walker } from "../dungeon/walk";
 import { facingOf, smoothHeading, turnTo, type Facing } from "../dungeon/tileArt";
 import { torchLit, rubbleOf, fallenIn, showsRubble, canIgnite, sconceInSight, fireInSight, torchReach, thingLight, SCONCE_RADIUS, CANDLE_RADIUS, type Sconce, type Candle } from "../dungeon/torch";
 import { byFire, warmBy, CAMPFIRE_LIGHT, EMBER_LIGHT, type Campfire } from "../dungeon/campfire";
-import { spottedBy, stepFoe, stepFoes, chargePath, chargeFoe, fightReady, arrivalOrder, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../dungeon/foes";
+import { spottedBy, stepFoe, stepFoes, chargePath, chargeFoe, keepRoom, fightReady, arrivalOrder, parentOf, ALARM_PAUSE, ALARM_LIGHT, ARRIVE, FADE_TIME, type Foe } from "../dungeon/foes";
 import { hasFight, type Room } from "../dungeon/run";
 import type { WalkRun } from "../dungeon/walkRun";
 import { ROCK, type Floorplan, type Pt } from "../dungeon/floorplan";
@@ -38,8 +38,9 @@ export const FIRED_WAIT = 2000;  // ms: a fight called for that hasn't started b
 export type WalkState = Pick<WalkRun, "at" | "room" | "line" | "known" | "lit" | "trail" | "cuts" | "fires" | "flare" | "people">;
 // The campfire window: the team's health as it heals, who's getting some, what the fire has left.
 export type Warming = { hp: Record<string, number>; giving: string[]; left: number };
-// Seen: whose room, when (ms), the foes that have set off and reached you (by index: seconds after), the fade's start.
-export type Alarm = { room: string; at: number; going: Set<number>; arrived: Map<number, number>; fadeAt: number | null };
+// Seen: whose room, when (ms), the foes that have set off and reached you (by index: seconds after), the fade's start,
+// and the tiles round you they're making for (foes.ts chargePath: one each).
+export type Alarm = { room: string; at: number; going: Set<number>; arrived: Map<number, number>; fadeAt: number | null; taken?: Pt[] };
 
 export type WalkSim = {
   layout: Layout; plan: Floorplan;
@@ -259,16 +260,19 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
   if (!busy && A) {
     // Seen: a "!" a moment, then they come at you; it fades into the fight once they're there.
     const t = (now - A.at) / 1000;
-    sim.foes = sim.foes.map((f) => {
+    const taken = (A.taken ??= []);
+    const all = [...sim.foes];
+    sim.foes = all.map((f, i) => {
       if (f.room !== A.room || A.arrived.has(f.index)) return f;
       let g = f;
       if (t < ALARM_PAUSE) g = { ...g, facing: Math.atan2(sim.me.y - g.y, sim.me.x - g.x) };
       else {
-        if (!A.going.has(f.index)) { A.going.add(f.index); g = { ...g, path: chargePath(live, g, sim.me, clear) }; }
-        g = chargeFoe(g, dt);
+        if (!A.going.has(f.index)) { A.going.add(f.index); g = { ...g, path: chargePath(live, g, sim.me, clear, taken) }; }
+        // (Kept off the others as it comes, where they stand now: those before it in the list have moved already.)
+        g = keepRoom(g, chargeFoe(g, dt), all.filter((_, j) => j !== i), sim.me, dt);
         if (Math.hypot(g.x - sim.me.x, g.y - sim.me.y) <= ARRIVE || g.path.length === 0) A.arrived.set(f.index, t);
       }
-      return g;
+      return (all[i] = g);
     });
     const first = alarmed[0];
     if (first) sim.facing = facingOf(first.x - sim.me.x, first.y - sim.me.y, sim.facing);
@@ -278,7 +282,7 @@ export function stepWalk(sim: WalkSim, input: FrameInput): Frame {
       events.push({ type: "spotted", room: A.room, state: walkState(sim), order: arrivalOrder(sim.foes.filter((f) => f.room === A.room), A.arrived, sim.me) });
     }
   } else if (!busy) {
-    sim.foes = stepFoes(live, sim.foes, dt, rng, clear); // (a creature pack moves as one: foes.ts stepPack)
+    sim.foes = stepFoes(live, sim.foes, dt, rng, clear, sim.me); // (a creature pack moves as one: foes.ts stepPack; none walks into another, or you)
     // The witch wanders, slowly, and stops (facing you) to let you come up to her.
     sim.npcs = sim.npcs.map((n) => (Math.hypot(n.x - sim.me.x, n.y - sim.me.y) <= NPC_STILL
       ? { ...n, path: [], facing: Math.atan2(sim.me.y - n.y, sim.me.x - n.x) } : stepNpc(live, n, dt, rng, clear)));

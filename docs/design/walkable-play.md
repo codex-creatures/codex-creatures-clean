@@ -178,6 +178,14 @@ so far, with an in-memory test team; nothing touches a save.)
   - **How they move** 🧪: half of them walk about their room (`WANDER_SHARE`; the first
     always stands still), 1.5 tiles a second, pausing 1–3 s at each spot. The rest face one
     of 4 ways and turn every 2–5 s.
+  - **Room to move** 🧪 (the user, 2026-12-20: "they all stack and just keep on walking when near you"):
+    a walking foe never steps closer than 1 tile to another (`FOE_ROOM`, middle to middle) or to you
+    (`YOU_ROOM`); it waits for its way to clear, and after 1.5 s (`BLOCKED_GIVE_UP`) stays where it is
+    and picks somewhere else after its pause (foes.ts `keepRoom`; a step that takes it further off is
+    never stopped). Coming at you, each makes for a tile of its own round you, the ring next to you
+    first, then the next (`CHARGE_RINGS` 2), the nearest it can get to, in sight of you (`chargePath`'s
+    `taken`, kept on the alarm); with none free, the old way (a tile short of you). Foes' places are
+    never saved, so it changes no run or world version.
   - **Creature packs** 🧪 (the user, 2026-11-29; the groups the user's own, 2026-12-02;
     `lib/dungeon/packs.ts`; world version 22): a share by dungeon (`PACK_SHARE`: the Encampment 15%, the Cyclops 25%, the Hydra 35%, the Minotaur 45%; the user, 2026-12-02: more the harder the dungeon) of the creature dens and
     lurking brutes' rooms with two or more foes hold creatures that belong together (`PACKS`:

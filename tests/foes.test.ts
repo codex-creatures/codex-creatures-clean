@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ROCK, FLOOR, type Floorplan } from "../lib/dungeon/floorplan";
 import { rollLayout, layoutFloorplan, campMap, WALK_SPEC } from "../lib/dungeon/layout";
-import { lineOfSight, sees, spottedBy, stepFoe, chargePath, chargeFoe, fightReady, arrivalOrder, GUARD_REACH, DOOR_CLEAR, SIGHT_RANGE, SIGHT_NEAR, foeMoods, SLEEP_HEAR, SLEEP_SHARE, RUMMAGE_SHARE, ALARM_MAX, LATE_GRACE, CHARGE_SPEED, type Foe } from "../lib/dungeon/foes";
+import { stepFoes, FOE_ROOM, YOU_ROOM, lineOfSight, sees, spottedBy, stepFoe, chargePath, chargeFoe, fightReady, arrivalOrder, GUARD_REACH, DOOR_CLEAR, SIGHT_RANGE, SIGHT_NEAR, foeMoods, SLEEP_HEAR, SLEEP_SHARE, RUMMAGE_SHARE, ALARM_MAX, LATE_GRACE, CHARGE_SPEED, type Foe } from "../lib/dungeon/foes";
 import { rollWalkRooms, roomDepth } from "../lib/dungeon/walkRooms";
 import { routeLength } from "../lib/dungeon/map";
 import { fightEnemies, type Room } from "../lib/dungeon/run";
@@ -246,5 +246,51 @@ describe("busy foes (moods)", () => {
     const special = [still(1, { walks: true }), still(2, { waits: true }), still(3, { guard: { x: 1, y: 1 } }), still(4, { allRound: true })];
     expect(foeMoods(Array.from({ length: 50 }, () => special).flat(), 99).some((f) => f.mood)).toBe(false);
     expect(foeMoods(foes, 1235)).not.toEqual(moods); // another run, other sleepers
+  });
+});
+
+describe("room to move (the user, 2026-12-20: \"they all stack and just keep on walking when near you\")", () => {
+  const hall = plan(["##############", "#............#", "#............#", "#............#", "#............#", "##############"]);
+  const walker = (index: number, x: number, y: number, to: { x: number; y: number }): Foe =>
+    foe(x, y, 0, { index, walks: true, wait: 99, path: [{ x: Math.sign(to.x - x) + x, y }, ...Array.from({ length: Math.abs(to.x - x) - 1 }, (_, i) => ({ x: x + Math.sign(to.x - x) * (i + 2), y }))] });
+
+  it("two walking straight at each other never come closer than FOE_ROOM, and give up and go elsewhere", () => {
+    let foes = [walker(0, 2, 2, { x: 11, y: 2 }), walker(1, 11, 2, { x: 2, y: 2 })];
+    let closest = Infinity, gaveUp = false;
+    for (let i = 0; i < 200; i++) {
+      foes = stepFoes(hall, foes, 0.05, seeded(1));
+      closest = Math.min(closest, Math.hypot(foes[0].x - foes[1].x, foes[0].y - foes[1].y));
+      if (foes.some((f) => f.path.length === 0 && Math.abs(f.x - 6.5) < 2.5)) gaveUp = true;
+    }
+    expect(closest).toBeGreaterThanOrEqual(FOE_ROOM - 1e-9);
+    expect(gaveUp).toBe(true);
+  });
+
+  it("a walker stops short of you rather than walking through you", () => {
+    let foes = [walker(0, 2, 2, { x: 11, y: 2 })];
+    const you = { x: 7, y: 2 };
+    let closest = Infinity;
+    for (let i = 0; i < 200; i++) { foes = stepFoes(hall, foes, 0.05, seeded(2), undefined, you); closest = Math.min(closest, Math.hypot(foes[0].x - you.x, foes[0].y - you.y)); }
+    expect(closest).toBeGreaterThanOrEqual(YOU_ROOM - 1e-9);
+  });
+
+  it("one already too close may still step away (only a step closer is stopped)", () => {
+    const a = foe(5, 2, 0, { walks: true, path: [{ x: 4, y: 2 }] }), b = foe(5.5, 2, 0, { index: 1 });
+    const [moved] = stepFoes(hall, [a, b], 0.2, seeded(3));
+    expect(moved.x).toBeLessThan(5);
+  });
+
+  it("coming at you, each makes for a tile of its own round you, the nearest ring first", () => {
+    const you = { x: 6, y: 2 }, taken: { x: number; y: number }[] = [];
+    const ends = [[1, 1], [1, 4], [12, 1], [12, 4], [2, 2], [11, 3]].map(([x, y]) => {
+      const way = chargePath(hall, { x, y }, you, undefined, taken);
+      return way[way.length - 1];
+    });
+    const keys = ends.map((e) => `${e.x},${e.y}`);
+    expect(new Set(keys).size).toBe(ends.length);
+    expect(ends.every((e) => Math.max(Math.abs(e.x - you.x), Math.abs(e.y - you.y)) === 1)).toBe(true);
+    expect(keys).not.toContain("6,2");
+    // Without the list, as before: the shortest way to you, a tile short.
+    expect(chargePath(hall, { x: 1, y: 2 }, you).at(-1)).toEqual({ x: 5, y: 2 });
   });
 });
