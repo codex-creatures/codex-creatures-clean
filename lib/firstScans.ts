@@ -6,7 +6,7 @@
 // each rolls fresh here, up to Rare at most (CALIBRATION_TOP), and asks no
 // registry, global or local, so nothing about the barcode is written down.
 // Once calibrated, those same barcodes are new to you again: scan them and
-// they open from the registry, with the usual rules (explorer level and all).
+// they open from the registry, with the usual rules.
 //
 // Two of them are gifts (the user, 2026-11-20; CALIBRATION_GIFTS): a Rare
 // creature you've never had (a real one, not a card), so you've a second for

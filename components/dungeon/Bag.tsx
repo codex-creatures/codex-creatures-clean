@@ -18,6 +18,7 @@ import { TRINKETS, canLeave } from "@/lib/dungeon/vend";
 import CodexMove from "@/components/CodexMove";
 import { ForgetMove, codexBlock, codexSlots } from "@/components/CodexShelf";
 import { MOVE_SLOTS } from "@/lib/creatures/creatureData";
+import { gearLevelOf, gearTooLow } from "@/lib/items/gearLevel";
 
 const GOLD = "#f5c542";
 
@@ -145,7 +146,9 @@ export default function Bag({ run, bag, slots, name, itemOf, slotOf, byId, wornI
                 </div>
               )}
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
-                {slot && standing.map((id) => chip(id, `Equip on ${byId(id)!.name}`, done(() => onEquip(e, id)), {}, teaching))}
+                {slot && standing.map((id) => gearTooLow(byId(id)!.fighter.level, it)
+                  ? chip(id, `${byId(id)!.name}: needs Lv ${gearLevelOf(it)}`, () => {}, { opacity: 0.45, pointerEvents: "none" })
+                  : chip(id, `Equip on ${byId(id)!.name}`, done(() => onEquip(e, id)), {}, teaching))}
                 {it.tool && it.tool !== "revival" && it.tool !== "gold_key" && it.tool !== "klutz_pack" && onTool && chip("use", it.tool === "flare" ? "🧨 Light it" : isLocator(it.tool) ? `${TOOLS[it.tool].icon} Use it` : "🔮 Read it", done(() => onTool(e)))}
                 {it.tool === "revival" && onTool && downed.map((id) => chip(id, `💖 Revive ${byId(id)!.name}`, done(() => onTool(e, id))))}
                 {it.tool === "revival" && downed.length === 0 && <span style={{ fontSize: 12, color: MUTED }}>Nobody&apos;s knocked out.</span>}
@@ -158,7 +161,7 @@ export default function Bag({ run, bag, slots, name, itemOf, slotOf, byId, wornI
               </div>
               {slot && comparing && (
                 <GearCompare item={it} slotName={slot}
-                  creatures={run.party.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, creatureId: c.creatureId, worn: wornIn(id, slot) }] : []; })}
+                  creatures={run.party.flatMap((id) => { const c = byId(id); return c ? [{ id, name: c.name, creatureId: c.creatureId, worn: wornIn(id, slot), level: c.fighter.level }] : []; })}
                   onEquip={(id) => { if ((run.hp[id] ?? 1) > 0) done(() => onEquip(e, id))(); }}
                   onClose={() => setComparing(false)} />
               )}

@@ -35,6 +35,7 @@ import { CORE_MOVES } from "@/lib/creatures/raceKitsV2";
 import { PRIMARY_STATS_BY_ITEMKEY } from "@/lib/items/itemPrimaries";
 import { ARMOR_CEILINGS, ARMOR_KEYS, ARMOR_META, ARMOR_STAT_KEYS, SET_BONUS } from "@/lib/items/armor";
 import { RARITY_BUDGETS, type Rarity } from "@/lib/items/budgets";
+import { GEAR_LEVEL } from "@/lib/items/gearLevel";
 import { MAX_LEVEL, REF_LEVEL, hpAt, proficiencyAt, withHpPct } from "@/lib/creatures/levels";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_SPRITES, ARMOR_SPRITES } from "@/lib/sprites/items";
@@ -390,6 +391,7 @@ function Gear() {
     <div>
       <P>Every item rolls its rarity&apos;s budget of stat points ({RARITIES.map((r) => `${r} ${RARITY_BUDGETS[r]}`).join(", ")}) across its stats,
         up to each stat&apos;s cap. The bars show the Legendary caps — the gold bar is what the item leans to.</P>
+      <P>Rarer gear waits for a stronger creature: Rare from Lv {GEAR_LEVEL.rare}, Epic from Lv {GEAR_LEVEL.epic}, Legendary from Lv {GEAR_LEVEL.legendary}. You can find it any time and keep it till then.</P>
       {groups.map((g) => (
         <section key={g}>
           <H>{g}</H>

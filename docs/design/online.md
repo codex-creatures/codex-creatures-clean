@@ -19,8 +19,7 @@ account, kept entirely apart from Vouchee.
     or no answer in 8 s), waits in the altar window as 🔒 Sealed (save field `sealed`, barcode
     numbers; optional, default none). It takes one of the 9 cache spaces. Rescans of barcodes you
     already have still give gold offline. On visiting the altar, or coming back online, each is
-    asked again and becomes an ordinary Code Cache, and the scan counts then. One that turns out
-    too rare for your explorer level is dropped, with a note (scan it again later).
+    asked again and becomes an ordinary Code Cache, and the scan counts then.
   - No trading and no PvP.
   - Everything else (the Den, the Labyrinth, Klutz, inventory) works as now.
 - 📌 **Accounts:** for now, **Sign in with Google** (the user, 2026-10-31); the player then picks a

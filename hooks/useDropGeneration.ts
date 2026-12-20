@@ -6,7 +6,6 @@ import { goldDrop } from "@/lib/drops";
 import { openBarcode, scanDrop, scanKeys, type Opened } from "@/lib/scanning";
 import { onlineClient } from "@/lib/online/client";
 import { lookupOnline } from "@/lib/online/registry";
-import type { Rarity } from "@/lib/types";
 
 // "deterministic" (Repeatable): outcomes come from the barcode registry,
 //   rolled once on first-ever scan; your own rescans give gold.
@@ -39,10 +38,8 @@ type UseDropGenerationArgs = {
   // you) or "looted" (you already had: a rescan), so the altar can say so.
   // place: how many players have found it, you included (online only).
   onScan?: (drops: Drop[], found?: "first" | "looted", place?: number) => void;
-  playerLevel?: number;              // your explorer level: how rare a creature you can find
   // A barcode whose creature is too rare for you yet: it stays sealed (the
   // scan doesn't count), so you can come back for it at level `need`.
-  onSealed?: (rarity: Rarity, need: number) => void;
   // A new barcode with the global registry out of reach: it waits as a
   // sealed Code Cache (the scan counts once it's opened).
   onOffline?: (code: string) => void;
@@ -69,8 +66,6 @@ export function useDropGeneration({
   onDrop,
   onScanCountUpdate,
   onScan,
-  playerLevel = 1,
-  onSealed,
   onOffline,
   canScanNew,
   onScanUsed,
@@ -140,11 +135,7 @@ export function useDropGeneration({
       onOffline?.(code);
       return;
     }
-    const opened = openBarcode(code, found, playerLevel);
-    if (opened.kind === "too_rare") {
-      onSealed?.(opened.rarity, opened.need);
-      return;
-    }
+    const opened = openBarcode(code, found);
     onScanUsed?.(code);
     onScanCountUpdate(code, 1);
     opened.drops.forEach(onDrop);
@@ -154,7 +145,7 @@ export function useDropGeneration({
   // A barcode scanned offline, now asked again. null: still out of reach.
   async function openSealed(code: string): Promise<Opened | null> {
     const found = await lookUpBarcode(code);
-    return found && openBarcode(code, found, playerLevel);
+    return found && openBarcode(code, found);
   }
 
   return { generateDrop, openSealed };

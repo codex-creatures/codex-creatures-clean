@@ -134,9 +134,8 @@ export function impactsFromLog(
 }
 
 // ── The player's own level ────────────────────────────────────────
-// You (the explorer) level up too, from every fight's full XP. Your level
-// decides how rare a creature you can find when you scan (SCAN_UNLOCK):
-// anything rarer stays sealed in its barcode until you're strong enough.
+// You (the explorer) level up too, from every fight's full XP. SCAN_UNLOCK: how rare a find Klutz can bring home at your
+// level (lib/klutz.ts). Until 2026-12-20 it also sealed scanned creatures too rare for you; scans open anything now.
 export const PLAYER_MAX_LEVEL = 30;
 export const playerXpToNext = (level: number) => 60 + 40 * Math.max(1, Math.round(level));
 // (Sim: explorer Lv 2 comes on run 2–3, Lv 6 around run 7, Lv 12 around the first Cyclops kill.)

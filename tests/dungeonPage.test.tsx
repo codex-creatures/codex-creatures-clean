@@ -178,10 +178,17 @@ async function playEncampment() {
     }
     await tapIf("Take the gold");
     if (room === 2) { await unmount(); await mount(); note(`room ${room}: reloaded`); }
-    // Equip the first piece of gear in the bag, through the bag and the compare window.
+    // Equip the first piece of gear in the bag a creature is old enough for (lib/items/gearLevel.ts), through the bag and the
+    // compare window; a piece that has to wait says so.
     await tapIf("🎒 Bag");
-    const slot = document.querySelector("button[aria-pressed][title]:not([aria-label^='Empty'])") as HTMLElement | null; // (a bag slot with something in it)
-    if (slot) { await tap(slot); if (await tapIf(/^Equip on /)) { await tapIf(/^Equip$/); note(`room ${room}: equipped`); } }
+    const slots = [...document.querySelectorAll("button[aria-pressed][title]:not([aria-label^='Empty'])")] as HTMLElement[]; // (bag slots with something in them)
+    for (const slot of slots) {
+      if (!slot.isConnected) continue;
+      await tap(slot);
+      if (await tapIf(/^Equip on /)) { await tapIf(/^Equip$/); note(`room ${room}: equipped`); break; }
+      if ([...document.querySelectorAll("button")].some((b) => /: needs Lv \d+$/.test(b.textContent ?? ""))) note(`room ${room}: a piece too rare to wear yet`);
+      await tap(slot); // (tapped again: put back)
+    }
     await tapIf("✕");
   }
   const run = loadDungeon().run;

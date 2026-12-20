@@ -27,6 +27,7 @@ import { MATCH_BONUS, RACE_EFFECT } from "./combat/raceChart";
 import { ENERGY_REGEN, MAX_ENERGY } from "./combat/engine";
 import { STEADY_MAX_ENERGY } from "./creatures/creatureData";
 import { SWAP_ENERGY_RESTORE } from "./combat/battle";
+import { GEAR_LEVEL } from "./items/gearLevel";
 import { RARITY_BUDGETS } from "./items/budgets";
 
 export type TourPicture = "races" | "tablets" | "styles" | "flip" | "energy" | "chart";
@@ -43,7 +44,7 @@ const BASICS: TourStep[] = [
 
   // The scanner
   { path: "/", target: "scan-button", say: "The scanner. Scan a real barcode (a cereal box, a book, anything) and it cracks open a Code Cache: creatures, gear or potions." },
-  { path: "/scan", target: "altar-progress", say: "How much of the world you've discovered, and your explorer level. Scanning raises it, and higher levels turn up rarer creatures." },
+  { path: "/scan", target: "altar-progress", say: "How much of the world you've discovered, and your explorer level, which fights raise." },
   { path: "/scan", target: "scan", say: "Tap here to scan with your camera. Every barcode holds something different, and it's the same thing for every player." },
   { path: "/scan", target: "scan-mode", say: "Looting opens caches straight away. Storage keeps them here, unopened, for later." },
   { path: "/scan", target: "altar-window", say: "Your finds land here. The brighter the colour, the rarer: common, uncommon, rare, epic, legendary." },
@@ -111,6 +112,7 @@ const ITEMS: TourStep[] = [
   { path: "/chest", target: "tabs", say: "Weapons, armour and potions, each in its own box; codexes go on the bookcase. Boxes fill up, so sell what you don't need." },
   { path: "/chest", target: "grid", say: "Here's the gear from my box. Tap a piece to see its stats." },
   { path: "/chest", target: "grid", say: `Every piece rolls its stats when it's found. Rarer gear has more points to share out: common ${b.common}, uncommon ${b.uncommon}, rare ${b.rare}, epic ${b.epic}, legendary ${b.legendary}.` },
+  { path: "/chest", target: "grid", say: `But rarer gear waits for a stronger creature: rare from Lv ${GEAR_LEVEL.rare}, epic ${GEAR_LEVEL.epic}, legendary ${GEAR_LEVEL.legendary}. Keep it till then.` },
   { path: "/chest", target: "grid", say: "What it is decides where the points tend to go: a scythe leans to melee, a bow to ranged, a staff to magic. Two of the same can still roll quite differently." },
   { path: "/chest", target: "grid", say: "Armour comes as a helmet, chest and legs: defences, HP and agility. Wear all 3 of one kind for a set bonus." },
   { path: "/chest", say: "Now the clever bit. Every creature has stats of its own, from its species and level. A weapon adds its points on top." },

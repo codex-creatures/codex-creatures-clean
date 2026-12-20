@@ -95,11 +95,10 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ Scanned creatures: 20% are a real creature, 80% a **creature card** (`REAL_CREATURE_CHANCE`).
   In the loot window a real creature shows as the creature itself (its sprite, its plain name), a
   card as the card.
-- ✅ Your **explorer level** caps how rare a creature you can take from a barcode **someone already
-  found** (`SCAN_UNLOCK`: rare at Lv 2, epic at 6, legendary at 12). That barcode stays sealed: it
-  doesn't count, and the altar shows the level needed. **Being first beats the cap** (2026-10-20):
-  a barcode nobody has scanned rolls at the usual odds and is yours whatever it is
-  (`tooRare`). Online "someone" means any player; locally, any earlier player in this browser.
+- ✗ ~~Your explorer level caps how rare a creature you can take from a barcode someone already found~~ (`SCAN_UNLOCK`:
+  rare at Lv 2, epic at 6, legendary at 12; 2026-10-20 to 2026-12-20). Gone (the user, 2026-12-20: "remove the restriction
+  with your level for scans"): any barcode opens whatever it holds, at any explorer level; gear and codexes wait for a
+  creature's level instead (design/items.md). `SCAN_UNLOCK` still caps what Klutz brings home (design/klutz.md).
 - ✗ **Barcode merchant** (dropped by the user, 2026-11-04: the tavern has enough merchants). It
   was to be 10% of scans, taken from materials and consumables.
 - 📌 **Onboarding scan gate** (the user, 2026-11-04: later), deliberately unconventional: the game stays locked until you scan a

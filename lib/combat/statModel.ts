@@ -80,9 +80,10 @@ export const TODAY_LV50 = { atk: 119.3, def: 140.07, agil: 120.11, hp: 1078.8 };
 // the game today (0.585 a point to attack till then, to hold gear to 30%). Armour is a % of the creature's own stat
 // (ARMOUR_PCT; the user, 2026-12-17: "Armour scales"), so it protects what the creature already is; flat for a day, it
 // swamped low levels' own defence.
-// No HP from weapons (the user, 2026-12-17: "to encourage people to try build some damage on tanks": an all-HP weapon left a
-// Glob's strong moves worthless); a weapon's HP roll counts for nothing here, and a creature's own HP is higher instead
-// (HP_FROM_WEAPONS).
+// A weapon's HP roll is flat HP again, STAT_TUNING.weaponHp a point, the same at every level (the user, 2026-12-20: "keep HP
+// and reduce the HP of creatures", "keep flat"). From 2026-12-17 it had counted for nothing ("to encourage people to try build
+// some damage on tanks"), with every creature's own HP ×HP_FROM_WEAPONS instead; that now stays only on the Labyrinth's foes and
+// bosses, who fight without gear (foeToStatModel).
 // A creature's own attack, defence and agility ×2 alongside them (the user, 2026-12-17: "2x for all bar hp"), so the creature
 // keeps its weight against true rolls; HP as it was. (Damage is attack ÷ defence, so both ×2 leaves hits their size.)
 export const BASE_SCALE = { atk: 2, def: 2, agil: 2, hp: 1 };
@@ -115,8 +116,10 @@ export const HP_FROM_WEAPONS = 1.135;
 // on the way), 60% at +8 (40%), against today's 65% (30%); his run's foes then range Lv 20–35 (today 15–26). The Encampment's
 // +5 (the user, 2026-12-18: "increase the levels until its in line"): with no gear, Lv 1–5 foes fell far behind a new
 // player's flat weapon rolls; 60 simulated first hours cleared 95% of Encampment runs at +0, 69% at +4, 61% at +5, against
-// today's 59% (38% died, today 40%).
-export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 0: 5, 2: 4, 3: 7, 4: 7 } as Record<number, number> };
+// today's 59% (38% died, today 40%). Then +4 (the user, 2026-12-20: "ease the Encampment"): with weapon HP flat again and gear
+// locked by level (no Rare before Lv 10), 64 simulated players' first hours cleared 38% of Encampment runs at +5, 44% at +4,
+// 59% at +3, against 49% the day before; the Cyclops beaten in 4 hours about as often (34–45%, noisy).
+export const FOE_V2 = { stat: 1.2, hp: 1.1, levelSpread: 2, codexMoves: 1, codexMaxPower: 60, levelUp: { 0: 4, 2: 4, 3: 7, 4: 7 } as Record<number, number> };
 // The Minotaur's run under the model (the user, 2026-12-17: harder on the way to him, the last challenge before the hardcore
 // runs): this share of its room foes open the fight with their style's priority move (Rush, Quickshot, Blink), chipping in first.
 export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
@@ -131,7 +134,7 @@ export const OPENER_V2 = { dungeon: 4, chance: 0.7 };
 // which each weapon / armour got... I want those bands to still persist"; V2 isn't meant to copy today's gear gaps, where gear
 // decides fights). The overnight sims had set 1 for a day (Legendary v Epic 75%, today 73%).
 // levelPow: see LEVEL_SCALE_POW.
-export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278 * HP_FROM_WEAPONS, bossLevels: { cyclops: 16, hydra: 14, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.25 } as Record<string, number>, gearRarity: 0, levelPow: 1.0 };
+export const STAT_TUNING = { rarity: { common: 0.25, uncommon: 0.375, rare: 0.58, epic: 0.775, legendary: 1 } as Record<Rarity, number>, hpPace: 1.278, weaponHp: 2, bossLevels: { cyclops: 16, hydra: 14, minotaur: 30, broodmother: 28 } as Record<string, number>, bossHp: { broodmother: 1.5, minotaur: 1.25 } as Record<string, number>, gearRarity: 0, levelPow: 1.0 };
 // Pace: HP × this keeps a Lv 50 fight to today's hits a knockout; and the division constant (CombatRules.divideK).
 // (3.837 from the round-2 sims, × 0.981 pinned on the night sims of 2026-12-16 with additive bonuses, × 1.15 on the overnight
 // sims of 2026-12-17 after the day's changes (true rolls, the creature ×2, armour %): Lv 50 back to today's 9.6 hits a knockout.)
@@ -172,7 +175,7 @@ const rarityShare = (r: Rarity | undefined) => 1 - STAT_TUNING.gearRarity * (1 -
 // Gear's true rolls, stat by stat (a weapon's HP left out).
 function rollsIn(items: (CreatureOrItemDrop | undefined)[]): S8 {
   const o = zero8();
-  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k] && !(k === "hp" && it.itemCategory === "weapon")) o[KEY8[k]] += (v ?? 0) * rarityShare(it.rarity as Rarity);
+  for (const it of items) if (it?.stats) for (const [k, v] of Object.entries(it.stats)) if (KEY8[k]) o[KEY8[k]] += (v ?? 0) * rarityShare(it.rarity as Rarity) * (k === "hp" && it.itemCategory === "weapon" ? STAT_TUNING.weaponHp : 1);
   return o;
 }
 
@@ -232,11 +235,11 @@ export function toStatModel(f: Fighter, drop: Pick<CreatureOrItemDrop, "proficie
   };
 }
 
-// What one item adds under the model, stat by stat, as the gear picker shows it: a weapon's true roll (its HP: nothing), an
+// What one item adds under the model, stat by stat, as the gear picker shows it: a weapon's true roll (its HP × weaponHp), an
 // armour piece's %. rawKey: the item's stat name (melee, ranged, magic, agility, hp, mDef, rDef, magDef).
 export function itemModelStat(item: CreatureOrItemDrop, rawKey: string): { value: number; pct: boolean } {
   const roll = ((item.stats as Record<string, number> | undefined)?.[rawKey] ?? 0) * rarityShare(item.rarity as Rarity);
-  if (item.itemCategory === "weapon") return { value: rawKey === "hp" ? 0 : Math.round(roll), pct: false };
+  if (item.itemCategory === "weapon") return { value: Math.round(roll * (rawKey === "hp" ? STAT_TUNING.weaponHp : 1)), pct: false };
   const k = rawKey === "agility" ? ARMOUR_PCT.agil : rawKey === "hp" ? ARMOUR_PCT.hp : rawKey === "mDef" || rawKey === "rDef" || rawKey === "magDef" ? ARMOUR_PCT.def : 0;
   return { value: Math.round(roll * k), pct: true };
 }
@@ -251,10 +254,14 @@ export function gearStatShown(item: CreatureOrItemDrop | undefined, rawKey: stri
 }
 
 // A foe or a boss under the model (lib/dungeon/run.ts enemyFighter, lib/creatures/bosses.ts bossTeam): their gear is plain
-// stats with a rarity, so it's read as one weapon and one armour piece.
+// stats with a rarity, so it's read as one weapon and one armour piece. A weapon's HP isn't theirs (its HP roll was nothing to them
+// before weapon HP came back, 2026-12-20); their own HP keeps the ×HP_FROM_WEAPONS creatures had, so foes are as they were.
 export function foeToStatModel(f: Fighter, t: CreatureTemplate, level: number, proficiency: CreatureProficiency | undefined,
   weapon?: { stats?: Record<string, number>; rarity?: Rarity }, armour?: { stats?: Record<string, number>; rarity?: Rarity }): Fighter {
   const asItem = (g: { stats?: Record<string, number>; rarity?: Rarity } | undefined, itemCategory: "weapon" | "armor") =>
     g?.stats ? ({ id: itemCategory, dropType: "item", itemCategory, rarity: g.rarity ?? "legendary", stats: g.stats } as unknown as CreatureOrItemDrop) : undefined;
-  return toStatModel(f, { level, proficiency }, t, asItem(weapon, "weapon"), [asItem(armour, "armor")]);
+  const noHp = Object.fromEntries(Object.entries(weapon?.stats ?? {}).filter(([k]) => k !== "hp"));
+  const out = toStatModel(f, { level, proficiency }, t, asItem(weapon && { ...weapon, stats: noHp }, "weapon"), [asItem(armour, "armor")]);
+  const hp = Math.max(1, Math.round(out.maxHp * HP_FROM_WEAPONS));
+  return { ...out, hp, maxHp: hp };
 }

@@ -15,6 +15,7 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
 import { combatRules, damageTypesOn } from "@/lib/combat/engine";
 import { codexLevelOf, codexTooLow } from "@/lib/creatures/codexLevel";
+import { gearLevelOf, gearTooLow } from "@/lib/items/gearLevel";
 import { itemModelStat } from "@/lib/combat/statModel";
 import { canLearnFromCodex, CLASS_INFO, DAMAGE_TYPE_INFO, defaultMoveNames, findCreatureTemplate, MOVE_BY_NAME, MOVE_SLOTS, resolveMoves, type CombatClass, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { combatSummary } from "@/lib/combat/loadout";
@@ -159,8 +160,10 @@ export default function CreatureDetailModal({
   const keepName = () => { if (naming !== null) { if (naming.trim() !== creature.name) onRename?.(naming); setNaming(null); } };
   const pickerRef = useRef<HTMLDivElement>(null); // tapping anywhere else in the window closes the picker
   // Gear dragged from the picker onto its slot goes straight on (a tap only previews it).
+  // Too young to wear it yet (lib/items/gearLevel.ts): it can be looked at, not put on.
+  const young = (opt: CreatureOrItemDrop | null | undefined) => !!opt && gearTooLow(creature.level, opt);
   const { box: dragBox, ...dnd } = useDragDrop<CreatureOrItemDrop>({ onDrop: (opt, t) => {
-    if (!picking || t !== `slot:${picking}` || locked) return;
+    if (!picking || t !== `slot:${picking}` || locked || young(opt)) return;
     if (opt.id !== inSlot(picking)?.id) onEquip(picking, opt.id);
     closePicker();
   } });
@@ -187,7 +190,7 @@ export default function CreatureDetailModal({
   const [doubleTap] = useState(doubleTapper);
   const tapOption = (opt: CreatureOrItemDrop | null) => {
     setPreview(opt);
-    if (!doubleTap(opt?.id ?? "none") || !picking) return;
+    if (!doubleTap(opt?.id ?? "none") || !picking || young(opt)) return;
     if ((opt?.id ?? null) !== (inSlot(picking)?.id ?? null)) onEquip(picking, opt ? opt.id : null);
     closePicker();
   };
@@ -238,7 +241,7 @@ export default function CreatureDetailModal({
   const teachPicker = teach && !!picking && picking !== "weapon";
 
   function confirm() {
-    if (!picking || preview === undefined || isCurrent) return;
+    if (!picking || preview === undefined || isCurrent || young(preview)) return;
     onEquip(picking, preview ? preview.id : null);
     closePicker();
   }
@@ -429,6 +432,7 @@ export default function CreatureDetailModal({
                           onClick={() => { if (!dnd.wasDrag()) tapOption(opt); }}>
                           {sp ? <PixelSprite sprite={sp} scale={3} /> : <span style={{ fontSize: 22 }}>?</span>}
                           {here && <Badge color={GOLD}>ON</Badge>}
+                          {!here && young(opt) && <Badge color={MUTED}>Lv {gearLevelOf(opt)}</Badge>}
                           {owner && !here && <Badge color="#f5c542">{away ? "🌀" : "⚑"}</Badge>}
                         </Tile>
                       );
@@ -458,8 +462,8 @@ export default function CreatureDetailModal({
                           <div className="enchant-line" style={{ fontSize: 11, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: enchantOf(preview) ? "visible" : "hidden" }}>
                             ✦ {enchantOf(preview) ? ENCHANTS[enchantOf(preview)!].name : "-"}
                           </div>
-                          <div style={{ fontSize: 11, color: "#f5c542", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: previewOwner ? "visible" : "hidden" }}>
-                            {previewOwner ? `Worn by ${previewOwner} — equipping takes it from them.` : "-"}
+                          <div style={{ fontSize: 11, color: young(preview) ? "#ff8a80" : "#f5c542", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", visibility: previewOwner || (young(preview) && !isCurrent) ? "visible" : "hidden" }}>
+                            {young(preview) && !isCurrent ? `${creature.name} needs to be Lv ${gearLevelOf(preview)} to wear it.` : previewOwner ? `Worn by ${previewOwner} — equipping takes it from them.` : "-"}
                           </div>
                         </>
                       ) : (
@@ -468,8 +472,8 @@ export default function CreatureDetailModal({
                         </div>
                       )}
                     </div>
-                    <button className={`pixel-btn${teachPicker && preview && !isCurrent ? " tutorial-pulse" : ""}`} style={{ flexShrink: 0, minHeight: 44, fontSize: 14, padding: "6px 12px", opacity: preview === undefined || isCurrent ? 0.4 : 1 }}
-                      disabled={preview === undefined || isCurrent} onClick={confirm}>{preview === null ? "Unequip" : "Equip"}</button>
+                    <button className={`pixel-btn${teachPicker && preview && !isCurrent ? " tutorial-pulse" : ""}`} style={{ flexShrink: 0, minHeight: 44, fontSize: 14, padding: "6px 12px", opacity: preview === undefined || isCurrent || young(preview) ? 0.4 : 1 }}
+                      disabled={preview === undefined || isCurrent || young(preview)} onClick={confirm}>{preview === null ? "Unequip" : young(preview) && !isCurrent ? `Lv ${gearLevelOf(preview!)}` : "Equip"}</button>
                   </div>
                 )}
               </div>

@@ -1,6 +1,7 @@
 // hooks/useGameState.ts
 import { useEffect, useMemo, useRef, useState } from "react";
 import { codexTooLow } from "@/lib/creatures/codexLevel";
+import { gearTooLow } from "@/lib/items/gearLevel";
 import type { Drop } from "@/lib/types";
 import { ARMOR_SLOTS, type ArmorSlot } from "@/lib/items/armor";
 import { isRewardDrop, isItemDrop, isCreatureDrop, isCardDrop, isSellableItem } from "@/lib/types";
@@ -1159,8 +1160,14 @@ export function useGameState(initialTab: TabKey = "all") {
 
   // Put an item on a creature (itemId = null to unequip). An item can only be
   // on one creature, so equipping it here removes it from anyone else.
+  // A creature's (or Klutz's) level, and whether it's old enough for a piece (lib/items/gearLevel.ts). The Labyrinth asks first,
+  // before it moves a piece out of the bag; equipItem asks again for a piece it can find.
+  const levelOf = (creatureId: string) => (creatureId === KLUTZ_DROP_ID ? klutz.level : (inventory.find((d) => d.id === creatureId) as CreatureOrItemDrop | undefined)?.level) ?? 1;
+  const canWear = (creatureId: string, item: Pick<CreatureOrItemDrop, "rarity">) => !gearTooLow(levelOf(creatureId), item);
   function equipItem(creatureId: string, slot: EquipSlot, itemId: string | null) {
     const key = SLOT_FIELD[slot];
+    const piece = itemId ? (inventory.find((d) => d.id === itemId) as CreatureOrItemDrop | undefined) : undefined;
+    if (piece && !canWear(creatureId, piece)) return;
     // Klutz's gear is in the Labyrinth with him.
     if (klutzIsAway() && (creatureId === KLUTZ_DROP_ID || (itemId && klutzAwayItems.has(itemId)))) return;
     setEquipment((prev) => {
@@ -1429,7 +1436,7 @@ export function useGameState(initialTab: TabKey = "all") {
     sellableInView, sellTotal, selectedItemsForModal,
     // Actions
     addDrop, addScan, addGold, spendGold, updateScanCount, hydrated, bookcase, bookcaseSize: bookcaseSize(bookcase), buildSchematic, upgradeBookcase, storage, wantedPlans, cage, cageSize: cageSize(cage),
-    toggleFavorite, equipItem, setMoves, learnCodex, summon, ascendCreature, ascendAway, ascendBusy, toggleSellMode, toggleSelectItem,
+    toggleFavorite, equipItem, canWear, levelOf, setMoves, learnCodex, summon, ascendCreature, ascendAway, ascendBusy, toggleSellMode, toggleSelectItem,
     selectAllInView, deselectAll, confirmSell, sellOne, findValue, sellFind,resetAll, startNew, captureCaged, releaseCaged, sendKlutzOff, klutzSendBlock, klutzClears, spendKlutzSkill, pickKlutzTrait, setKlutzSelective, setKlutzCageFilter, upgradeKlutzChest, repairKlutzShack, packUpgradesHeld, sewKlutzPack, callKlutzBack, spendKlutzPoints, respecKlutzPoints, giveKlutzSoulStone, acceptQuest, questFoundClub, questBoxFound, handOverBox, questSawStorage, questLend, questSkipTutorial, removeDrop, markSeen, gainXp, readScroll, healKlutz, setSoulStone, player, gainPlayerXp, materials, depositMaterials, refreshPacked: () => setPackedIds(packedGear()),
   };
 }

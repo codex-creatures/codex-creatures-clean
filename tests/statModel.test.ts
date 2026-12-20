@@ -14,7 +14,7 @@ import { chooseAiAction } from "@/lib/combat/thinkingAi";
 import { bossTeam } from "@/lib/creatures/bosses";
 import { dice } from "@/lib/sim/teamSim";
 import { fighterFor } from "@/lib/creatures/instance";
-import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2, OPENER_V2, KLUTZ_V2 } from "@/lib/combat/statModel";
+import { STAT_TUNING, itemModelStat, IDENTITY, identityOf, shapedProf, modelStats, toStatModel, curve, STAT_MODEL_RULES, TODAY_LV50, gearStatShown, BASE_SCALE, FOE_V2, OPENER_V2, KLUTZ_V2, HP_FROM_WEAPONS } from "@/lib/combat/statModel";
 
 const ROSTER = CREATURE_TEMPLATES.filter((t) => !t.boss && !t.companion && SPECIES_RACES[t.id]);
 afterEach(() => { setCombatRules(LIVE_RULES); HIT_WHY.on = false; HIT_WHY.last = undefined; });
@@ -184,11 +184,11 @@ describe("foes and bosses under New stats", () => {
     expect(gearStatShown(weapon, "melee")).toEqual({ value: itemModelStat(weapon, "melee").value, unit: "" });
   });
 
-  it("a weapon gives no HP under the model (the user, 2026-12-17): its HP roll counts for nothing, shows 0", () => {
+  it("a weapon's HP is flat HP, STAT_TUNING.weaponHp a point, the same at every level (the user, 2026-12-20)", () => {
     const t = ROSTER[0], w = { id: "w", itemCategory: "weapon", rarity: "legendary", stats: { melee: 40, hp: 60 } } as never;
     const bare = { id: "w", itemCategory: "weapon", rarity: "legendary", stats: { melee: 40 } } as never;
-    expect(modelStats({ level: 50 }, t, w).hp).toBe(modelStats({ level: 50 }, t, bare).hp);
-    expect(itemModelStat(w, "hp").value).toBe(0);
+    for (const level of [5, 50]) expect(modelStats({ level }, t, w).hp - modelStats({ level }, t, bare).hp).toBeCloseTo(60 * STAT_TUNING.weaponHp, 6);
+    expect(itemModelStat(w, "hp").value).toBe(60 * STAT_TUNING.weaponHp);
   });
 
   it("a double race weakness is ×3 under the model, ×4 in the game (the user, 2026-12-17); one weakness ×2 in both", () => {
@@ -208,9 +208,9 @@ describe("foes and bosses under New stats", () => {
     // Its gear plays no part: the same foe in other gear is the same fighter.
     const bare = { ...e, gear: e.gear.map((g) => ({ ...g, stats: {} })) };
     expect(enemyFighter(bare).maxHp).toBe(a.maxHp);
-    // Its stats: its own, × FOE_V2.stat (HP × FOE_V2.hp).
+    // Its stats: its own, × FOE_V2.stat (HP × FOE_V2.hp, on the ×HP_FROM_WEAPONS foes keep since weapon HP came back).
     const own = modelStats({ level: a.level, proficiency: e.proficiency }, t);
-    expect(a.maxHp).toBe(Math.round(Math.round(own.hp) * FOE_V2.hp));
+    expect(Math.abs(a.maxHp - own.hp * HP_FROM_WEAPONS * FOE_V2.hp)).toBeLessThanOrEqual(2);
     // No codex move over the cap.
     expect(a.skills.every((s) => CREATURE_BY_ID[e.creatureId].skills.some((x) => x.name === s.name) || s.damage <= FOE_V2.codexMaxPower)).toBe(true);
   });
@@ -233,7 +233,7 @@ describe("foes and bosses under New stats", () => {
     expect(roomFoe(e, 4).level).toBe(enemyFighter(e).level); // (today's rules: as ever)
     setCombatRules(STAT_MODEL_RULES);
     expect(FOE_V2.levelUp[4]).toBe(7);
-    expect(FOE_V2.levelUp[0]).toBe(5); // (the Encampment's, 2026-12-18)
+    expect(FOE_V2.levelUp[0]).toBe(4); // (the Encampment's: +5 on 2026-12-18, +4 since 2026-12-20)
     expect([FOE_V2.levelUp[2], FOE_V2.levelUp[3]]).toEqual([4, 7]); // (the Hydra's and the Brood Mother's)
     expect(roomFoe(e, 4).level).toBe(enemyFighter({ ...e, level: 27 }).level);
     expect(roomFoe(e, 1).level).toBe(enemyFighter(e).level); // (a run without one, the Cyclops's: no change)

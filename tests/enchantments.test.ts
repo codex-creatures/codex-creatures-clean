@@ -92,11 +92,11 @@ describe("where they come from", () => {
   it("a scan's Rare weapon is enchanted on a roll under 25%; a plain drop (daily quests, Klutz) never", () => {
     const entry = { outcome: "item" as const, itemCategory: "weapon" as const, rarity: "rare" as const, itemKey: "void_scythe" as const, registeredAt: "" };
     vi.spyOn(Math, "random").mockReturnValue(0.1);
-    const opened = openBarcode("12345678", [{ entry, first: true }], 1);
+    const opened = openBarcode("12345678", [{ entry, first: true }]);
     expect(opened.kind === "found" && asItem(opened.drops[0]).enchant).toBeTruthy();
     expect(asItem(dropFromOutcome(entry)!).enchant).toBeUndefined();
     vi.spyOn(Math, "random").mockReturnValue(0.3);
-    const again = openBarcode("12345678", [{ entry, first: true }], 1);
+    const again = openBarcode("12345678", [{ entry, first: true }]);
     expect(again.kind === "found" && asItem(again.drops[0]).enchant).toBeUndefined();
   });
   it("any Labyrinth chest's weapons and armour (a stash's, a boss's): 10% of the Rare or better", () => {

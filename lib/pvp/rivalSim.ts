@@ -40,6 +40,7 @@ import {
   type CombatClass, type CreatureTemplate, type Skill,
 } from "../creatures/creatureData";
 import { bestGear, type Item as SimItem, type Role as SimRole } from "../sim/teamSim";
+import { gearTooLow } from "../items/gearLevel";
 import { SPECIES_RACES } from "../creatures/racesV2";
 import { addPlayerXp, addXp, canFind, impactsFromLog, shareXp, xpForEnemy, SCROLL_XP, MAX_LEVEL, type Progress } from "../creatures/levels";
 import { fighterFor } from "../creatures/instance";
@@ -105,6 +106,9 @@ const BOSS_DRINK_TO = 0.8;
 // Their warm-up: battles among themselves before anyone meets them (the
 // user, 2026-11-24), which set their first ratings (lib/pvp/elo.ts).
 export const WARMUP_BATTLES = 10;
+// The explorer-level lock on scanning creatures (SCAN_UNLOCK), gone from the game since 2026-12-20; on only for sims of the game
+// as it was before.
+export const SIM_SCAN_LOCK = { on: false };
 // Spare gear a rival keeps for the queues its best gear is too rare for (per creature and slot).
 const SPARES_KEPT = 8;
 export const RIVAL_NAMES = ["Blaze", "Cinder", "Dusk", "Ember", "Frost", "Gale", "Hollow"];
@@ -293,8 +297,8 @@ function klutzStep(s: Sim) {
 
 // ── Scanning ──────────────────────────────────────────────────────────
 // A barcode of its own each time (a sim player never rescans). Calibrating,
-// the calibration finds; after, the registry's odds, and a creature too rare
-// for its explorer level stays sealed (it scans something else instead).
+// the calibration finds; after, the registry's odds (with SIM_SCAN_LOCK on, as the game was till 2026-12-20, a creature
+// too rare for its explorer level stays sealed and it scans something else instead).
 export function simScan(s: Sim) {
   const code = `sim:${s.seed}:${++s.scanCodes}`;
   let drop: Drop | null = null;
@@ -305,7 +309,7 @@ export function simScan(s: Sim) {
   } else {
     for (let tries = 0; tries < 20 && !drop; tries++) {
       const outcome = rollBarcodeOutcome();
-      if (outcome.outcome === "creature" && !canFind(s.player.level, outcome.rarity)) continue;
+      if (SIM_SCAN_LOCK.on && outcome.outcome === "creature" && !canFind(s.player.level, outcome.rarity)) continue;
       drop = scanDrop(outcome, code);
     }
   }
@@ -621,12 +625,13 @@ export function goHome(s: Sim) {
     if (to === klutz) s.klutz = { ...s.klutz, learned: klutz.learned };
     s.inventory = s.inventory.filter((d) => d !== codex);
   }
-  // Gear: the team, strongest first, each takes the best of what's not worn by someone above it; Klutz after them.
+  // Gear: the team, strongest first, each takes the best of what's not worn by someone above it and it's old enough for
+  // (lib/items/gearLevel.ts); Klutz after them.
   const worn = new Set<string>();
   for (const c of [...team, klutz]) {
     const t = templateOf(c);
     const l: RivalLoadout = { ...(s.equipment[c.id] ?? {}) };
-    const free = items(s).filter((g) => !worn.has(g.id));
+    const free = items(s).filter((g) => !worn.has(g.id) && !gearTooLow(c.level, g));
     const weapon = free.filter((g) => g.itemCategory === "weapon" && g.itemKey !== "klutz_club").sort((a, b) => gearScore(b, t) - gearScore(a, t))[0];
     if (weapon) { l.weaponId = weapon.id; worn.add(weapon.id); } else delete l.weaponId;
     const current = ARMOR_SLOTS.map((slot) => items(s).find((g) => g.id === l[SLOT_FIELD[slot]])?.armorKey);

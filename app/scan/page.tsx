@@ -3,7 +3,7 @@
 import { useRef, useState, useMemo, useEffect } from "react";
 import { useGameState, CACHE_LIMIT } from "@/hooks/useGameState";
 import { useDropGeneration } from "@/hooks/useDropGeneration";
-import { TOTAL_CREATURES, TOTAL_ITEMS, RARITY_COLORS } from "@/lib/items/gameHelpers";
+import { TOTAL_CREATURES, TOTAL_ITEMS } from "@/lib/items/gameHelpers";
 import type { Drop } from "@/lib/types";
 import Link from "next/link";
 import DenFrame from "@/components/DenFrame";
@@ -16,8 +16,7 @@ import { ICON, NAME, lookOf } from "@/components/ContainerLoot";
 import { CardFace } from "@/components/CardGallery";
 import { findCreatureTemplate } from "@/lib/creatures/creatureData";
 import { CreatureArt } from "@/components/CreaturePortrait";
-import { playerXpToNext, SCAN_UNLOCK } from "@/lib/creatures/levels";
-import type { Rarity } from "@/lib/types";
+import { playerXpToNext } from "@/lib/creatures/levels";
 import { BOX_CAP, BOX_CAPS, BOX_NAMES, fitInBoxes, type CappedBox } from "@/lib/items/storage";
 import { onlineClient, onlineConfig } from "@/lib/online/client";
 import { testingToolsAllowed } from "@/lib/online/admin";
@@ -102,7 +101,6 @@ export default function ScanPage() {
       }
     },
     onScanCountUpdate: game.updateScanCount,
-    playerLevel:       game.player.level,
     onOffline:         (code) => { game.sealScan(code); countDaily("scan"); countCampaign("scan"); setNote(<>📡 No connection: kept as a sealed Code Cache.<br />It opens once you&apos;re online.</>); },
     canScanNew:        () => rollMode !== "random" && game.canScanNew(),
     onScanUsed:        (code) => { game.takeScanCharge(code); },
@@ -113,7 +111,6 @@ export default function ScanPage() {
     onAsking:          () => { if (!storing) setAsking(true); },
     onCalibratedAgain: () => setWarn((w) => ({ text: <>🔧 That one&apos;s calibrated already.<br />Try another barcode.</>, n: (w?.n ?? 0) + 1 })),
     onNoScans:         () => setNote(<><b style={{ color: "#ff8a80" }}>No scans left</b><br />The next one comes in {clockText(nextScanIn(game.scanCharges, Date.now()) ?? 0)}.</>),
-    onSealed:          (rarity, need) => setNote(<>🔒 Something <b style={{ color: RARITY_COLORS[rarity]?.text, textTransform: "capitalize" }}>{rarity}</b> stirs in it. Come back at explorer level <b>{need}</b>.</>),
   });
 
   // Every scan, camera or typed: with CACHE_LIMIT Code Caches waiting
@@ -159,13 +156,8 @@ export default function ScanPage() {
       for (const code of game.sealed) {
         const r = await openSealed(code);
         if (!r) break;
-        if (r.kind === "too_rare") {
-          game.unsealScan(code, null);
-          setNote(<>🔒 A sealed cache held something <b style={{ color: RARITY_COLORS[r.rarity]?.text, textTransform: "capitalize" }}>{r.rarity}</b>. Scan it again at explorer level <b>{r.need}</b>.</>);
-        } else {
-          game.unsealScan(code, r.drops);
-          opened++;
-        }
+        game.unsealScan(code, r.drops);
+        opened++;
       }
       if (opened) setNote(<>🔓 Back online: {opened === 1 ? "a sealed cache is" : `${opened} sealed caches are`} ready to open.</>);
       unsealing.current = false;
@@ -235,7 +227,7 @@ export default function ScanPage() {
               {game.firstLeft > 0 && <li>Klutz&apos;s scanner comes with <b>{FIRST_SCANS}</b> free scans and no clock. The first <b>{CALIBRATION_SCANS}</b> calibrate it: they find nothing past Rare and aren&apos;t recorded, so once it&apos;s calibrated you can scan the same barcodes again for what they really hold. When the free scans are gone, stored scans start from 0. Code Caches give enchanted gear 2.5× as often as chests.</li>}
               <li>You can store up to <b>{SCAN_MAX}</b> scans. Each barcode new to you uses one.</li>
               <li>Below {SCAN_MAX}, you get one back every <b>{SCAN_REGEN_MS / 60000} minutes</b>: {SCAN_MAX} every {SCAN_MAX * SCAN_REGEN_MS / 3600000} hours. Full, you get no more, so come back and scan while you can.</li>
-              <li>Rescanning a barcode you&apos;ve already opened is free, and so is one that&apos;s too rare for you yet.</li>
+              <li>Rescanning a barcode you&apos;ve already opened is free.</li>
             </ul>
           </Help>
         </div>
@@ -396,15 +388,13 @@ function Find({ d }: { d: Drop }) {
   );
 }
 
-// Your explorer level: fights level you up, and it decides how rare a creature you can find.
+// Your explorer level: fights level you up.
 function ExplorerLevel({ level, xp }: { level: number; xp: number }) {
   const need = playerXpToNext(level);
-  const next = (Object.entries(SCAN_UNLOCK) as [Rarity, number][]).find(([, l]) => l > level);
   return (
     <div style={{ marginTop: 10 }}>
       <div className="pixel-font" style={{ fontSize: 14, color: "#c9b48a" }}>
         🌟 Explorer level <b style={{ color: "#f1d9a0" }}>{level}</b>
-        {next && <span style={{ opacity: 0.75 }}> · <span style={{ color: RARITY_COLORS[next[0]].text, textTransform: "capitalize" }}>{next[0]}</span> creatures at {next[1]}</span>}
       </div>
       <div style={{ height: 6, background: "rgba(255,255,255,0.1)", borderRadius: 999, overflow: "hidden", marginTop: 4 }}>
         <div style={{ height: "100%", width: `${Math.min(100, (100 * xp) / need)}%`, background: "rgba(241,217,160,0.85)", borderRadius: 999 }} />

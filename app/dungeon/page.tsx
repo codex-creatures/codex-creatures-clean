@@ -149,7 +149,7 @@ export default function DungeonPage() {
     const cur = loadDungeon();
     const it = itemOf(entry, cur.meta);
     const slot = it && slotOf(it);
-    if (!it || !slot) return;
+    if (!it || !slot || !game.canWear(creatureId, it)) return; // (too young for it: lib/items/gearLevel.ts; the bag stays as it was)
     const loot = { ...(cur.meta.loot ?? {}) };
     if (lootIdOf(entry)) { game.addDrop(it); delete loot[it.id]; }
     const old = game.equipment[creatureId]?.[SLOT_FIELD[slot]];
@@ -788,7 +788,7 @@ export default function DungeonPage() {
     const index = sack.findIndex((x) => "gear" in x && x.gear.id === dropId);
     const it = index >= 0 ? (sack[index] as { gear: Drop }).gear as CreatureOrItemDrop : undefined;
     const slot = it && slotOf(it);
-    if (!cur.run?.current || !it || !slot) return;
+    if (!cur.run?.current || !it || !slot || !game.canWear(creatureId, it)) return;
     game.addDrop(it);
     const oldId = game.equipment[creatureId]?.[SLOT_FIELD[slot]];
     const old = oldId ? itemsById.get(oldId) : undefined;
@@ -1644,7 +1644,7 @@ export default function DungeonPage() {
     const standing = run.party.filter((id) => byId(id) && (run.hp[id] ?? 1) > 0);
     return (
       <GearViewModal item={item} slotName={slot} onClose={() => setViewGear(null)}
-        creatures={standing.map((id) => ({ id, name: byId(id)!.name, creatureId: byId(id)!.creatureId, worn: itemsById.get(game.equipment[id]?.[SLOT_FIELD[slot]] ?? "") }))}
+        creatures={standing.map((id) => ({ id, name: byId(id)!.name, creatureId: byId(id)!.creatureId, worn: itemsById.get(game.equipment[id]?.[SLOT_FIELD[slot]] ?? ""), level: byId(id)!.fighter.level }))}
         onSwap={inBag ? (id) => { askEquip(entry, id); setViewGear(null); } : undefined}
         why={inBag ? undefined
           : (run.pending ?? []).some((d) => d.id === item.id) ? "Your bag's full, so it's still on the floor. Make room to swap it on."

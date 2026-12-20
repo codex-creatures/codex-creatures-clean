@@ -23,6 +23,13 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 ### Gear
 
 - ✅ 15 weapons and 7 armour sets (helmet / chest / legs).
+- ✅ **Gear waits for a creature's level** (the user, 2026-12-20: "You can get legendary item, but need to be level 30 to use
+  it"; `lib/items/gearLevel.ts`), as codexes do: Rare from Lv 10, Epic from 20, Legendary from 30; Common and Uncommon at
+  any level; Klutz by his own level. Found and kept any time; only putting it on waits. Gear worn when this came in stays on.
+  The gear picker shows a locked piece with its level ("Lv 30" on its tile, the Equip button "Lv 30", "… needs to be Lv 30
+  to wear it"); the Labyrinth's bag and Compare say "needs Lv 30". The simulator gears its players by the same rule. Ranked
+  fights at Lv 30 and 50, where it never bites.
+- ✅ **A weapon's HP is flat HP again** under the New stats (the user, 2026-12-20): see design/combat.md (The New stats).
 - ✅ **Armour pieces roll in full** (decided 2026-10-19, so armour doesn't look weak next to
   weapons): every piece rolls the whole budget (60–150) within its armour's ceilings, and the slot
   doesn't change what it can roll. Defence counts at a third in the damage maths

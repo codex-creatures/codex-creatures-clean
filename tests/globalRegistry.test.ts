@@ -8,7 +8,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { parseLookup, lookupOnline } from "../lib/online/registry";
 import { openBarcode, scanKeys, SCAN_DROPS } from "../lib/scanning";
 import { REGISTRY_RULES, rollFromRules, type BarcodeOutcome, type Lookup } from "../lib/barcodeRegistry";
-import { SCAN_UNLOCK } from "../lib/creatures/levels";
 
 const look = (entry: BarcodeOutcome, first: boolean): Lookup => ({ entry: { ...entry, registeredAt: "" }, first });
 
@@ -49,7 +48,7 @@ describe("the server's answer", () => {
     expect(parseLookup({ entry: gold, first: false, place: 3 })?.place).toBe(3);
     expect(parseLookup({ entry: gold, first: false })?.place).toBeUndefined(); // an older server
     expect(parseLookup({ entry: gold, first: false, place: "3" })?.place).toBeUndefined();
-    const r = openBarcode("123456", [{ ...look({ outcome: "gold", amount: 70 }, false), place: 4 }], 1);
+    const r = openBarcode("123456", [{ ...look({ outcome: "gold", amount: 70 }, false), place: 4 }]);
     expect(r).toMatchObject({ kind: "found", first: false, place: 4 });
   });
 });
@@ -63,26 +62,25 @@ describe("opening a barcode", () => {
   });
 
   it("the first ever to scan it gets whatever it holds, at any level", () => {
-    const r = openBarcode("123456", [look(legendary, true)], 1);
+    const r = openBarcode("123456", [look(legendary, true)]);
     expect(r).toMatchObject({ kind: "found", first: true });
     expect(r.kind === "found" && r.drops).toHaveLength(1);
   });
 
-  it("someone else's find too rare for you stays sealed until your level can find it", () => {
-    expect(openBarcode("123456", [look(legendary, false)], 1)).toEqual({ kind: "too_rare", rarity: "legendary", need: SCAN_UNLOCK.legendary });
-    expect(openBarcode("123456", [look(legendary, false)], SCAN_UNLOCK.legendary)).toMatchObject({ kind: "found", first: false });
+  it("someone else's find opens whatever it is, at any explorer level (the user, 2026-12-20)", () => {
+    expect(openBarcode("123456", [look(legendary, false)])).toMatchObject({ kind: "found", first: false });
   });
 
   it("a soul stone is only for the first to scan it: anyone after gets gold", () => {
     const stone: BarcodeOutcome = { outcome: "soul_stone", stone: "toxic_skin" };
-    const mine = openBarcode("123456", [look(stone, true)], 1);
-    const theirs = openBarcode("123456", [look(stone, false)], 1);
+    const mine = openBarcode("123456", [look(stone, true)]);
+    const theirs = openBarcode("123456", [look(stone, false)]);
     expect(mine.kind === "found" && mine.drops[0].dropType).not.toBe("reward");
     expect(theirs.kind === "found" && theirs.drops[0].dropType).toBe("reward");
   });
 
   it("a species no longer in the game is skipped, not a crash", () => {
-    const r = openBarcode("123456", [look({ outcome: "creature", rarity: "common", creatureId: "long_gone" }, true)], 1);
+    const r = openBarcode("123456", [look({ outcome: "creature", rarity: "common", creatureId: "long_gone" }, true)]);
     expect(r).toEqual({ kind: "found", drops: [], first: true });
   });
 });

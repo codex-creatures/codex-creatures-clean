@@ -525,8 +525,14 @@ the switch went, leaving the Testing account's extras (lib/statModelSwitch.ts); 
 (supabase/migrations/20261219150000_ranked_new_season.sql). The rules (the user, 2026-12-17 on):
 - a creature's birth rolls are a % of its own stat (a +12 roll is +12%), as on its card;
 - a weapon adds its true rolls, a roll point a stat point; armour a % of the creature's own stat (`ARMOUR_PCT`: 0.44% defence,
-  0.553% agility, 0.306% HP a roll point); item views show both (`gearStatShown`); a weapon's
-  HP counts for nothing, so a creature's own HP is ×1.135 (what a Legendary weapon gave on average at Lv 50);
+  0.553% agility, 0.306% HP a roll point); item views show both (`gearStatShown`);
+- a weapon's HP is flat HP, `STAT_TUNING.weaponHp` a roll point, the same at every level (the user, 2026-12-20: "keep HP and
+  reduce the HP of creatures", "keep flat"; from 2026-12-17 it had counted for nothing, so tanks would carry some damage, with
+  every creature's own HP ×1.135, `HP_FROM_WEAPONS`, instead). That ×1.135 now stays only on the Labyrinth's foes and bosses,
+  who fight without gear (`foeToStatModel`). Flat can't match the old ×1.135 at every level: a Common weapon's ~17 HP is a big
+  share of a Lv 5 creature's ~130, a Legendary's ~45 a small one of a Lv 50's ~965 (shields roll about twice that). 2 a point
+  (64 simulated players' first four hours each at 1.5, 2 and 2.5, and ranked against the rivals: all close; 2 nearest the day
+  before, the Cyclops beaten as often, ranked wins 66% as before, matches 25.8 rounds against 27.4);
 - a creature's own attack, defence and agility are ×2 (`BASE_SCALE`), HP not, so it keeps its weight against true rolls;
 - a double race weakness is ×3, not ×4 (`RACE_DOUBLE`; one weakness ×2 as ever; ×3.45 with a move of the attacker's own race);
 - the bosses a few levels up (`STAT_TUNING.bossLevels`: Cyclops Lv 22, Hydra Lv 30 (pinned with a Lv 15 team, where players reach her), Minotaur Lv 50, Brood Mother Lv 54, re-pinned
@@ -535,8 +541,10 @@ the switch went, leaving the Testing account's extras (lib/statModelSwitch.ts); 
   ×1.5 Testing's team won 26% of the times it reached him against today's 67%, so ×1.25);
 - room foes wear no gear in the fight (it stays their loot): their own stats ×1.2, HP ×1.1, a level within ±2 of the room's, and
   one codex move their level allows, power 60 at most (`FOE_V2`);
-- in the Encampment, room foes are 5 levels higher (`FOE_V2.levelUp`; without gear, Lv 1–5 foes fell far behind a new
-  player's weapon: simulated first hours cleared 95% of Encampment runs, 61% at +5, today 59%);
+- in the Encampment, room foes are 4 levels higher (`FOE_V2.levelUp`; without gear, Lv 1–5 foes fell far behind a new
+  player's weapon: simulated first hours cleared 95% of Encampment runs, 61% at +5, today 59%; +4 since 2026-12-20, when
+  weapon HP came back flat and gear was locked by level: 64 simulated players cleared 44% in their first hour, 49% the day
+  before, the Cyclops beaten in four hours about as often);
 - in the Hydra's run, room foes are 4 levels higher (whole runs with a Lv 15 team: 83% reach her, 17% die on the way, today 80% / 20%);
 - in the Brood Mother's run, room foes are 7 levels higher (whole runs: 67% reach her, 33% die on the way, today 68% / 33%);
 - in the Minotaur's run, room foes are 7 levels higher (`FOE_V2.levelUp`; Lv 20–35 with the ±2, today 15–26: whole runs then

@@ -10,6 +10,7 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import Glyph from "./Glyph";
 import { STATS, type StatKey } from "./CreatureDetailModal";
+import { gearLevelOf, gearTooLow } from "@/lib/items/gearLevel";
 import { gearStatShown } from "@/lib/combat/statModel";
 
 const MUTED = "rgba(255,255,255,0.5)";
@@ -35,7 +36,8 @@ export function GearStatLine({ item }: { item: CreatureOrItemDrop }) {
   return <div style={{ fontSize: 12, color: "#c9b48a", marginTop: 3 }}>{parts.length ? parts.join(" · ") : "No stats"}</div>;
 }
 
-export type CompareWith = { id: string; name: string; creatureId?: string; worn?: CreatureOrItemDrop };
+// level: the creature's, for the gear lock (lib/items/gearLevel.ts): too young, and the equip button says so instead.
+export type CompareWith = { id: string; name: string; creatureId?: string; worn?: CreatureOrItemDrop; level?: number };
 
 export default function GearCompare({ item, slotName, creatures, onEquip, equipLabel, onClose }: {
   item: CreatureOrItemDrop;
@@ -98,7 +100,9 @@ export default function GearCompare({ item, slotName, creatures, onEquip, equipL
       </div>
 
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 10 }}>
-        {onEquip && <button className="chip" onClick={() => onEquip(c.id)}>{equipLabel ? equipLabel(c.name) : `Equip on ${c.name}`}</button>}
+        {onEquip && (gearTooLow(c.level, item)
+          ? <button className="chip" disabled style={{ opacity: 0.45 }}>{c.name}: needs Lv {gearLevelOf(item)}</button>
+          : <button className="chip" onClick={() => onEquip(c.id)}>{equipLabel ? equipLabel(c.name) : `Equip on ${c.name}`}</button>)}
         <button className="chip" onClick={onClose}>Close</button>
       </div>
     </div>

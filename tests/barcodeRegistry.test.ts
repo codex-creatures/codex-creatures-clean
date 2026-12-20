@@ -4,20 +4,17 @@
 // a soul stone is only the first finder's, and someone else's find too rare for you waits sealed.
 
 import { describe, it, expect } from "vitest";
-import { tooRare, rollBarcodeOutcome, claimedOutcome, CHEST_ODDS, type BarcodeEntry } from "../lib/barcodeRegistry";
-import { SCAN_UNLOCK } from "../lib/creatures/levels";
+import { rollBarcodeOutcome, claimedOutcome, CHEST_ODDS } from "../lib/barcodeRegistry";
 import { CREATURE_TEMPLATES } from "../lib/creatures/creatureData";
 import { ITEM_KEYS } from "../lib/items/ceilings";
 import { ARMOR_KEYS } from "../lib/items/armor";
 
 describe("your explorer level and barcodes", () => {
-  const legendary: BarcodeEntry = { outcome: "creature", rarity: "legendary", creatureId: "storm_phoenix", registeredAt: "" };
 
-  it("the first ever to scan a barcode gets whatever it rolls, at any level", () => {
+  it("a scan can roll a Legendary creature", () => {
     let found = 0;
     for (let i = 0; i < 3000; i++) {
       const entry = { ...rollBarcodeOutcome(), registeredAt: "" };
-      expect(tooRare({ entry, first: true }, 1)).toBe(false);
       if (entry.outcome === "creature" && entry.rarity === "legendary") found++;
     }
     expect(found).toBeGreaterThan(0); // ~12 expected (40% × 1%)
@@ -31,10 +28,6 @@ describe("your explorer level and barcodes", () => {
     expect(claimedOutcome(other)).toBe(other);
   });
 
-  it("someone else's find too rare for you is sealed until your level can find it", () => {
-    expect(tooRare({ entry: legendary, first: false }, 1)).toBe(true);
-    expect(tooRare({ entry: legendary, first: false }, SCAN_UNLOCK.legendary)).toBe(false);
-  });
 });
 
 describe("outcome odds (statistical)", () => {

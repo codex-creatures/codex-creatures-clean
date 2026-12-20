@@ -5,8 +5,7 @@
 // reason to come back and scan while you can.
 //
 // Only a new Code Cache uses one: a barcode new to you, opened or kept sealed
-// (offline). Rescans (a little gold), one too rare for you yet (it doesn't
-// count) and the testing "random" mode are free.
+// (offline). Rescans (a little gold) and the testing "random" mode are free.
 //
 // Kept in the save as { left, at }: scans stored at the time `at` (ms), the
 // moment the clock towards the next one started. Missing (an old save, a new

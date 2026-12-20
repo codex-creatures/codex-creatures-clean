@@ -19,7 +19,6 @@ import { ITEM_KEYS } from "./items/ceilings";
 import { RARITY_WEIGHTS } from "./items/budgets";
 import { ARMOR_KEYS, ARMOR_SLOTS, type ArmorKey, type ArmorSlot } from "./items/armor";
 import { CREATURES_BY_RARITY } from "./creatures/creatureData";
-import { canFind } from "./creatures/levels";
 import { SOUL_STONE_KEYS, type SoulStoneKey } from "./creatures/soulStones";
 import { SCAN_ENCHANT } from "./items/enchantments";
 
@@ -121,17 +120,11 @@ export function rollFromRules(rules: RegistryRules, rng: () => number = Math.ran
   return { outcome: "item", itemCategory, rarity };
 }
 
-// A fresh random outcome, at SCAN_ODDS (or the odds given). Any rarity can
-// come up: your explorer level only limits barcodes someone already found.
+// A fresh random outcome, at SCAN_ODDS (or the odds given). Any rarity can come up, for anyone (no explorer-level
+// lock since 2026-12-20).
 export const rollBarcodeOutcome = (odds: DropOdds = SCAN_ODDS): BarcodeOutcome => rollFromRules({ ...REGISTRY_RULES, odds });
 
 const goldOutcome = (): BarcodeOutcome => rollFromRules({ ...REGISTRY_RULES, odds: { gold: 1 } });
 
 // A barcode someone else scanned first: its soul stone was theirs, so you get gold.
 export const claimedOutcome = (entry: BarcodeOutcome): BarcodeOutcome => (entry.outcome === "soul_stone" ? goldOutcome() : entry);
-
-// Someone else's find too rare for your explorer level: it stays sealed
-// until you can find that rarity. Being first beats the cap: a barcode
-// nobody had scanned is yours whatever it is.
-export const tooRare = ({ entry, first }: Lookup, playerLevel: number) =>
-  !first && entry.outcome === "creature" && !canFind(playerLevel, entry.rarity);

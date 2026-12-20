@@ -132,13 +132,13 @@ function Stat({ icon, color, title, children }: { icon: React.ReactNode; color: 
   );
 }
 
-// Your explorer level (from every fight's XP; it decides how rare a creature you can scan):
+// Your explorer level (from every fight's XP):
 // this level, the bar with your XP over what the next needs, then the next level.
 function ExplorerBar({ level, xp }: { level: number; xp: number }) {
   const max = level >= PLAYER_MAX_LEVEL, need = playerXpToNext(level);
   const lv = { fontSize: "clamp(11px, 3.2cqw, 14px)", color: "#f1d9a0", whiteSpace: "nowrap" as const, flexShrink: 0 };
   return (
-    <div className="pixel-font" title="Explorer level: fights level you up, and it decides how rare a creature you can find" style={{ display: "flex", alignItems: "center", gap: "clamp(4px, 1.5cqw, 8px)", minWidth: 0, fontWeight: 400 }}>
+    <div className="pixel-font" title="Explorer level: fights level you up" style={{ display: "flex", alignItems: "center", gap: "clamp(4px, 1.5cqw, 8px)", minWidth: 0, fontWeight: 400 }}>
       <span style={lv}>Lv {level}</span>
       <div style={{ position: "relative", flex: 1, minWidth: 40, height: 16, background: "rgba(0,0,0,0.45)", border: "1px solid rgba(241,217,160,0.45)", borderRadius: 4, overflow: "hidden" }}>
         <div style={{ position: "absolute", inset: 0, width: `${max ? 100 : Math.min(100, (100 * xp) / need)}%`, background: "linear-gradient(#e8c66a, #b98a2e)" }} />
