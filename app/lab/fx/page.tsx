@@ -76,7 +76,7 @@ const TINTS: [string, string | null][] = [
 const FOES = [
   { id: "moss_wolf", name: "Moss Wolf", h: 120 }, { id: "cyclops", name: "Cyclops", h: 190 }, { id: "amber_wasp", name: "Amber Wasp", h: 100 },
 ];
-const YOURS = [{ id: "thicket_archer", name: "Thicket Archer", h: 130 }, { id: "dire_wolf", name: "Dire Wolf", h: 120 }];
+const YOURS = [{ id: "thicket_archer", name: "Thicket Archer", h: 130 }, { id: "dire_wolf", name: "Mythiclaw", h: 120 }];
 
 const STAGE_W = 380, STAGE_H = 340;
 const FOE_FEET = { x: 280, y: 220 }, YOUR_FEET = { x: 100, y: 325 };
