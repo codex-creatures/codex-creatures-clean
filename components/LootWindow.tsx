@@ -12,10 +12,11 @@
 //   what was in it goes into the chest. Two bag slots dragged one onto the other swap places.
 // - Drag something from your bag into the chest to leave it there.
 // - Drag a weapon or armour piece from your bag onto one of your creatures
-//   (the row under the bag, with each one's HP %) to equip it, or tap it and
-//   pick who. A potion goes on a hurt creature the same way, to heal it.
+//   (the row under the bag, with each one's HP %) to equip it. A potion goes
+//   on a hurt creature the same way, to heal it. (Dragging only: no "Equip on"
+//   buttons per creature, too cluttered: the user, 2026-12-20.)
 // - A potion in the chest can go straight onto a hurt creature too (drag it,
-//   or tap it and Give): no need to make room in your bag for it first.
+//   no need to make room in your bag for it first.
 // - So can gear: you see how it compares first, and nothing moves unless you
 //   equip it (it goes straight on; what it replaces goes in your bag, or the
 //   chest if your bag is full).
@@ -161,22 +162,14 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
     : u === "potion" ? (from === "loot" ? onDrinkLoot : onDrink)
     : (u === "scroll" || u === "revival") && onGive ? (i, id) => onGive(from, i, id)
     : undefined;
-  // Its buttons for using it here: one per creature it can go on, or just
-  // Light it / Read it (a flare, a clairvoyance scroll).
-  const actionChips = (from: From["kind"], i: number, pulse = false) => {
+  // Its one button for using it here: Light it / Read it / Use it (a flare, a
+  // clairvoyance scroll, a locator), used where it is. Anything that goes on a
+  // creature is dragged onto them.
+  const actionChips = (from: From["kind"], i: number) => {
     const x = thing({ kind: from, i });
-    const u = purposeOf(x);
-    const done = () => { setSeen(null); setPicked(null); };
-    if (u === "tool") {
-      const tool = x && "gear" in x ? (x.gear as CreatureOrItemDrop).tool : undefined;
-      return onUseTool && <button className="chip" onClick={() => { onUseTool(from, i); done(); }}>{tool === "flare" ? "🧨 Light it" : tool && isLocator(tool) ? `${TOOLS[tool].icon} Use it` : "🔮 Read it"}</button>;
-    }
-    const fn = giver(from, u);
-    if (!fn || (from === "loot" && u === "gear")) return null; // (gear in the chest: drag it onto someone to compare)
-    const verb = u === "gear" ? "Equip on" : u === "potion" ? "Give" : u === "scroll" ? "Read on" : "Revive";
-    return party.filter((c) => takes(u, c)).map((c) => (
-      <button key={c.id} className={`chip${pulse ? " tutorial-pulse" : ""}`} onClick={() => { fn(i, c.id); done(); }}>{verb} {c.name}</button>
-    ));
+    if (purposeOf(x) !== "tool" || !onUseTool) return null;
+    const tool = x && "gear" in x ? (x.gear as CreatureOrItemDrop).tool : undefined;
+    return <button className="chip" onClick={() => { onUseTool(from, i); setSeen(null); setPicked(null); }}>{tool === "flare" ? "🧨 Light it" : tool && isLocator(tool) ? `${TOOLS[tool].icon} Use it` : "🔮 Read it"}</button>;
   };
 
   return (
@@ -193,7 +186,7 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
         {teach && (
           <div className="tutorial-tip" style={{ fontSize: 13 }}>
             {teach.step === "take" ? <><b>Looting.</b> Drag Klutz&apos;s Club onto a creature, or into your bag. <span className="tutorial-arrow">👇</span></>
-              : teach.step === "equip" ? <><b>Equipping.</b> Now drag it from your bag onto a creature, or tap it and pick who. <span className="tutorial-arrow">👇</span></>
+              : teach.step === "equip" ? <><b>Equipping.</b> Now drag it from your bag onto a creature. <span className="tutorial-arrow">👇</span></>
               : <><b>That&apos;s it.</b> Gear you find down here works the same way. Tap Done.</>}
           </div>
         )}
@@ -235,9 +228,8 @@ export default function LootWindow({ name, sprite, items, bag, slots, bagName, o
           <ItemPeek item={items[seen]} action={actionChips("loot", seen)} />
         ) : picked !== null && bag[picked] ? (() => {
           const l = bag[picked];
-          const teaching = teach?.step === "equip" && teach.i === picked;
           return (
-            <ItemPeek item={l.peek} look={l} action={actionChips("bag", picked, teaching)} />
+            <ItemPeek item={l.peek} look={l} action={actionChips("bag", picked)} />
           );
         })() : null}
 
