@@ -13,7 +13,6 @@
  "cyclops": "1",
  "dust_sprite": "1",
  "flicker_wisp": "1",
- "labyrinth_sprite": "1",
  "dustwraith": "1",
  "hexed_puppet": "1",
  "ironhide": "2",
@@ -25,5 +24,6 @@
  "the_watcher": "3",
  "storm_phoenix": "3",
  "gleamling": "3",
- "skinwing": "6"
+ "skinwing": "6",
+ "labyrinth_sprite": "4"
 }

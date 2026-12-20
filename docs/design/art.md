@@ -65,7 +65,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   it). art/walks-2026-11/ keeps every try and job id.
   - **The rest (2026-12-20, art/walks-2026-12/):** the same recipe, a gait to suit each body: four-legged
     ones trot, plod or hop (the Mythiclaw prances on its hind legs, as its still rears), many-legged ones
-    scuttle or creep, legless ones slither, ooze or (Mr Shadows) writhe, and fliers and floaters flap,
+    scuttle or creep, legless ones slither or ooze, and fliers and floaters (Mr Shadows among them since 2026-12-20, the user) flap,
     buzz, flicker or ripple with the body held still: they get no up-and-down of their own (the bob is
     the fights' alone; the 3D views play a walk the same for every creature). Asking for it: the motion
     and "stays in the same spot and the same size in every frame", with `subject_description`, `view`

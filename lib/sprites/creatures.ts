@@ -71,7 +71,7 @@ const ART_SIZES: Record<string, [number, number]> = {
 // here by mistake: it runs leftwards, so it turned its back on its foe: the user, 2026-11-24.)
 const FACING_RIGHT = new Set(["mr_shadows"]);
 // Those that float rather than stand: drawn hanging in the air, bobbing.
-const FLOATERS = new Set(["flicker_wisp", "dust_sprite", "the_watcher", "dustwraith", "amber_wasp", "storm_phoenix", "gleamling", "rotgut_fly", "skinwing", "hexed_puppet", "labyrinth_sprite"]);
+const FLOATERS = new Set(["flicker_wisp", "dust_sprite", "the_watcher", "dustwraith", "amber_wasp", "storm_phoenix", "gleamling", "rotgut_fly", "skinwing", "hexed_puppet", "labyrinth_sprite", "mr_shadows"]);
 
 
 // Shown for creatures that don't have their own sprite yet.

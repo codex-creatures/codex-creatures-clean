@@ -19,7 +19,6 @@ dust_sprite	1	PASS	body sinks up to 2 px (a slight added bob); one stray black p
 flicker_wisp	1	PASS	orb steady within 1 px, flame tongues ripple; eyes wander 1-2 px on some frames
 the_watcher	1	FAIL	eyeball climbs 4 px over the loop then snaps back at 8 to 1; tentacles re-pose between 8 and 1
 gleamling	1	FAIL	the wings don't flap or buzz (match the still within 1-2 px): only tail and sparks move
-labyrinth_sprite	1	PASS	body steady; wings flutter ~3 px at the tips on 1/4/7 (subtle, uneven); mouth opens on 2 and 8
 rotgut_fly	1	FAIL	the body bobs 3 px up and down by itself on top of the game's bob (wing buzz good)
 dustwraith	1	PASS	body rises up to 2 px mid-loop (mild); tail whip changes the box width, as expected
 storm_phoenix	1	FAIL	head mangled on frame 7; far wing covers neck and chest on 3/4/8; uneven flap (6 to 7 has no in-between); head bobs 4 px
@@ -43,3 +42,7 @@ skinwing	3	FAIL	frame 4: both wings run off the bottom of the frame and are cut 
 gleamling	3	PASS	crown kept; body within 0 to -2 px; wing flutter subtle (a small tilt), flame tail flickers
 skinwing	4	FAIL	head and body rise 5 px (0,-1,-3,-4,-5,-3,-2,0); wings cut off at the frame's edges in frames 3-6
 skinwing	6	PASS	head and body hold the uniform 4 px lift in all 8 frames; nothing touches an edge; even, readable flap; far wing swings in front of the head on the downstroke
+labyrinth_sprite	1	FAIL	the user, 2026-12-20: does not pass (the reviewer had passed it, noting a subtle, uneven flutter on 1/4/7 and a face that flickers)
+labyrinth_sprite	2	FAIL	wings only switch between two poses (D U U D U D D U), tips ~5 px: an uneven flicker, not a beat; head and body 1 px high on 2-6
+labyrinth_sprite	3	FAIL	downstroke (4-5, starting 3 and 6) paints the wings opaquely over the torso, skirt and right arm, which blink out; frame 8 = frame 1, a small stall at the seam; the beat itself strong and even, body within 1 px
+labyrinth_sprite	4	PASS	a large even beat (tip y 13 to 62 and back); downstroke wings pass behind the torso and arm; face matches; body 1-2 px
