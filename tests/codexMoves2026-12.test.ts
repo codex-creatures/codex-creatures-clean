@@ -76,7 +76,7 @@ describe("the 2026-12 codex moves in a fight", () => {
     const s = createBattle([big(fighter("thicket_archer", ["Shot", "Barrage"]))], [big(fighter("rust_beetle", ["Strike"]))]);
     resolveRound(s, { A: attack("Barrage"), B: attack("Strike") });
     expect(hits(s.log, activeOf(s.sides.A).name)).toHaveLength(7);
-    expect(activeOf(s.sides.A).energy).toBe(100 - 55 + 30); // (paid once; 55 energy since Big moves, 2026-12-12)
+    expect(activeOf(s.sides.A).energy).toBe(100 - 45 + 30); // (paid once; 45 energy since the user's option B, 2026-12-21)
     vi.spyOn(Math, "random").mockReturnValue(0.6); // the 4th fails (0.6 ≥ 0.5): 3 hits
     const s2 = createBattle([big(fighter("thicket_archer", ["Shot", "Barrage"]))], [big(fighter("rust_beetle", ["Strike"]))]);
     resolveRound(s2, { A: attack("Barrage"), B: attack("Strike") });
@@ -154,9 +154,9 @@ describe("the 2026-12 codex moves in a fight", () => {
   });
 
   it("Ice Spike is a plain 25-power hit for 40 energy; Sun Blaze winds up then strikes for 3×", () => {
-    expect(MOVE_BY_NAME["Ice Spike"]).toMatchObject({ damage: 60, energyCost: 40, type: "ranged", race: "geo" }); // (Big moves, 2026-12-12: 25 before)
+    expect(MOVE_BY_NAME["Ice Spike"]).toMatchObject({ damage: 60, energyCost: 35, type: "ranged", race: "geo" }); // (energy: the user's option B, 2026-12-21) // (Big moves, 2026-12-12: 25 before)
     expect(MOVE_BY_NAME["Ice Spike"].effect).toBeUndefined();
-    expect(MOVE_BY_NAME["Sun Blaze"]).toMatchObject({ damage: 140, energyCost: 50, effect: { kind: "charge" } }); // (Big moves: its ×3 folded into 140)
+    expect(MOVE_BY_NAME["Sun Blaze"]).toMatchObject({ damage: 140, energyCost: 40, effect: { kind: "charge" } }); // (Big moves: its ×3 folded into 140) (energy: the user's option B, 2026-12-21)
     vi.spyOn(Math, "random").mockReturnValue(0.5);
     const s = createBattle([big(fighter("flame_imp", ["Zap", "Sun Blaze"]))], [big(fighter("moss_wolf", ["Strike"]))]);
     resolveRound(s, { A: attack("Sun Blaze"), B: attack("Strike") });

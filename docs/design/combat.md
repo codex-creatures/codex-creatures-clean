@@ -21,6 +21,12 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - ✅ **Hard counters are intended:** a counter means much less damage and a reason to swap, not
   invulnerability.
 - ✅ **Energy:** max 100, +30 after each attack, so energy never falls below 30 once it has attacked.
+- ✅ **Move costs compressed at the top** (the user's option B, 2026-12-21, decision 87): every creature move that cost
+  more than 30 energy now costs 30 plus half the rest, to the nearest 5 (40 → 35, 45 and 50 → 40, 55 and 60 → 45, 70 → 50,
+  75 → 55); moves of 30 or less are unchanged, and boss moves too. So the big moves come round more often instead of one or
+  two then filler. Sim (every ranked rival against every other, Hard AI): big moves 63% → 82% of attacks in 3v3 Rare and
+  55% → 78% in 5v5 Legendary; fights about 1 and 4 rounds shorter; the ladder held. Costs quoted further down this file
+  from before 2026-12-21 are the old ones: the code (`energyCost`) is the source.
 - ✅ **No resting** (the user, 2026-10-26): every set of moves keeps at least one **steady move**
   (30 energy or less, no cooldown: `isSteadyMove`, `STEADY_MAX_ENERGY`), so a creature can always
   attack. The Moves tab and the codex "forget which?" won't give up the last one; a set saved
@@ -220,9 +226,9 @@ How it came about, round by round: history.md.
 
   | | Melee | Ranged | Magic |
   |---|---|---|---|
-  | Light (10 dmg, 20⚡) | Strike | Shot | Zap |
-  | Heavy (25 dmg, 50⚡) | Smash | Power Shot | Blast |
-  | First (15 dmg, 50⚡, always first) | Rush | Quickshot | Blink |
+  | Light (30 power, 20⚡) | Strike | Shot | Zap |
+  | Heavy (55 power, 40⚡) | Smash | Power Shot | Blast |
+  | First (35 power, 40⚡, always first) | Rush | Quickshot | Blink |
 
   ✅ **Since 2026-11-12 (decision 41) they're neutral:** no race and no own-race bonus, so the race
   chart counts only for codex moves (a starter has its own race move for the guided first fight, and Klutz's tour

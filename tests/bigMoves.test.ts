@@ -20,9 +20,9 @@ describe("Big moves", () => {
     expect(MOVE_BY_NAME["Mega Smash"].mult).toBeUndefined(); // (its ×2.5 is in its power)
   });
   it("carries the user's numbers", () => {
-    expect([CORE_NUMBERS.light, CORE_NUMBERS.heavy, CORE_NUMBERS.first]).toEqual([{ damage: 30, energyCost: 20 }, { damage: 55, energyCost: 50 }, { damage: 35, energyCost: 45 }]);
+    expect([CORE_NUMBERS.light, CORE_NUMBERS.heavy, CORE_NUMBERS.first]).toEqual([{ damage: 30, energyCost: 20 }, { damage: 55, energyCost: 40 }, { damage: 35, energyCost: 40 }]); // (energy: the user's option B, 2026-12-21)
     const n = (name: string) => [MOVE_BY_NAME[name].damage, MOVE_BY_NAME[name].energyCost];
-    expect([n("Mega Smash"), n("Sun Blaze"), n("Bone Javelin"), n("Pin Down"), n("Smoke Bomb"), n("Spirit Blade")]).toEqual([[150, 55], [140, 50], [75, 50], [45, 60], [15, 40], [30, 55]]);
+    expect([n("Mega Smash"), n("Sun Blaze"), n("Bone Javelin"), n("Pin Down"), n("Smoke Bomb"), n("Spirit Blade")]).toEqual([[150, 45], [140, 40], [75, 40], [45, 45], [15, 35], [30, 45]]); // (energy: the user's option B, 2026-12-21)
     expect([BACKSTAB_MULT, SPIRIT_BLADE.share, SPIRIT_BLADE.boss]).toEqual([3, 0.1, 0.05]);
     expect([codexRarityOf("Mega Smash"), codexRarityOf("Sun Blaze")]).toEqual(["epic", "rare"]);
     expect((MOVE_BY_NAME["Septic Shock"].effect as { mult: number }).mult).toBe(2); // (only sometimes: kept on the move)

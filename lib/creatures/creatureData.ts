@@ -223,9 +223,9 @@ export const ALL_SKILLS: Skill[] = [
 // first-strike move does the dash's job, and RETIRED_LEARNABLES turns them
 // over to their closest core move.)
 const OLD_LEARNABLES: Skill[] = [
-  { name: "Cripple",        damage: 30, energyCost: 60, type: "melee",  dmgType: "force",  effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
-  { name: "Crippling Shot", damage: 30, energyCost: 60, type: "ranged", dmgType: "pierce", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
-  { name: "Hobble Hex",     damage: 30, energyCost: 60, type: "magic",  dmgType: "arcane", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Cripple",        damage: 30, energyCost: 45, type: "melee",  dmgType: "force",  effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Crippling Shot", damage: 30, energyCost: 45, type: "ranged", dmgType: "pierce", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
+  { name: "Hobble Hex",     damage: 30, energyCost: 45, type: "magic",  dmgType: "arcane", effect: { kind: "cripple", chance: 0.5 },    desc: "50% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
   { name: "Dash Lash",      damage: 15, energyCost: 60, type: "melee",  dmgType: "pierce", effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
   { name: "Quick Bolt",     damage: 15, energyCost: 60, type: "ranged", dmgType: "pierce", effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
   { name: "Quickcast",      damage: 15, energyCost: 60, type: "magic",  dmgType: "force",  effect: { kind: "dash", agilityBonus: 1 }, desc: "Double agility this round (so it can strike first)." },
@@ -240,23 +240,23 @@ const RETIRED_LEARNABLES: Skill[] = OLD_LEARNABLES.filter((m) => m.effect?.kind 
 // librarians or found in dungeon chests). Who can learn each is the user's
 // list (learners: the v2 codex review, 2026-11-16; it was its race, give or take). Tuning lives here and in lib/combat/battle.ts.
 export const RACE_MOVES: Skill[] = [
-  { name: "Pounce",     damage: 60, energyCost: 50, type: "melee",  dmgType: "force",  race: "beast",        effect: { kind: "pounce", lowHpBonus: 0.5 },
+  { name: "Pounce",     damage: 60, energyCost: 40, type: "melee",  dmgType: "force",  race: "beast",        effect: { kind: "pounce", lowHpBonus: 0.5 },
     learners: ["moss_wolf", "bellow_toad", "dire_wolf", "cave_bat", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "leafblade_scout", "aurelius", "gleamling", "deep_angler", "plague_rat", "cinder_husk", "gutsnout"],
     desc: "Always strikes first this round, whatever its agility. +50% damage if the target is below half HP." },
-  { name: "Rabid Bite", damage: 45, energyCost: 70, type: "melee",  dmgType: "pierce", race: "toxic", learners: ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"], effect: { kind: "venom", tick: 0.1, minRounds: 3, maxRounds: 5 },
+  { name: "Rabid Bite", damage: 45, energyCost: 50, type: "melee",  dmgType: "pierce", race: "toxic", learners: ["moss_wolf", "bellow_toad", "ironhide", "cave_bat", "rust_beetle", "crystalback", "hollow_matriarch", "veilstalker", "void_serpent", "shambler", "dustwraith", "mr_shadows", "swamp_witch", "deep_angler", "tunnel_wyrm", "plague_rat", "rotgut_fly", "glob", "dreadpox", "skinwing"], effect: { kind: "venom", tick: 0.1, minRounds: 3, maxRounds: 5 },
     desc: "Venom: the target loses 10% of its max HP at the end of each round for 3–5 rounds — even if it swaps to the bench. Toxic creatures are immune." },
-  { name: "Mirage",     damage: 0,  energyCost: 40, type: "magic",  dmgType: "arcane", race: "divine", effect: { kind: "mirage", evade: 0.3, rounds: 5 }, self: true,
+  { name: "Mirage",     damage: 0,  energyCost: 35, type: "magic",  dmgType: "arcane", race: "divine", effect: { kind: "mirage", evade: 0.3, rounds: 5 }, self: true,
     learners: ["dust_sprite", "flicker_wisp", "veilstalker", "the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "hexed_puppet", "mole_hag", "labyrinth_sprite", "tribal_marksman"],
     desc: "Shimmers half out of the world: a 30% chance to dodge each attack for 5 rounds." },
   { name: "Corpsify",   damage: 0,  energyCost: 30, type: "melee",  dmgType: "force",  race: "undead",       effect: { kind: "corpsify", reviveHp: 0.55 }, self: true, cooldown: 3,
     learners: ["rattlebones", "shambler", "dustwraith", "mr_shadows", "storm_phoenix", "plague_rat", "glob", "dreadpox", "pale_rider", "cinder_husk", "hexed_puppet"],
     desc: "If it's knocked out before the end of next round, it rises again with 55% HP. 3-round cooldown." },
   // (Bombard was Barrage until 2026-12-05, when the user gave that name to a new Humanoid codex: RENAMED_ONCE.)
-  { name: "Bombard",    damage: 45, energyCost: 60, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
+  { name: "Bombard",    damage: 45, energyCost: 45, type: "ranged", dmgType: "pierce", race: "humanoid", effect: { kind: "barrage" },
     learners: ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "rotgut_fly", "pale_rider"],
     desc: "A volley that hits every enemy on the field." },
   // Geo's race move (the user, 2026-10-31).
-  { name: "Erupt",      damage: 75, energyCost: 60, type: "magic",  dmgType: "force",  race: "geo", effect: { kind: "cripple", chance: 0.25, minRounds: 3, maxRounds: 5 },
+  { name: "Erupt",      damage: 75, energyCost: 45, type: "magic",  dmgType: "force",  race: "geo", effect: { kind: "cripple", chance: 0.25, minRounds: 3, maxRounds: 5 },
     learners: ["ironhide", "rust_beetle", "crystalback", "crystal_golem", "dust_sprite", "dustwraith", "mr_shadows", "swamp_witch", "gleamling", "flame_imp", "thunderhead", "tunnel_wyrm", "dreadpox", "cinder_husk"],
     desc: "25% chance to cripple for 3–5 rounds: the target loses 50% agility and has a 50% chance to stumble and lose each attack." },
 ];
@@ -269,12 +269,12 @@ export const RACE_MOVES: Skill[] = [
 // read them (the user's v2 codex review, 2026-11-16; they were for the
 // creatures fighting in that style).
 const empower = (name: string, style: CombatClass): Skill => ({
-  name, damage: 0, energyCost: 50, type: style, dmgType: "force", race: "divine", codexRarity: "epic", cooldown: 5, self: true,
+  name, damage: 0, energyCost: 40, type: style, dmgType: "force", race: "divine", codexRarity: "epic", cooldown: 5, self: true,
   effect: { kind: "empower", style, boost: 0.5 },
   desc: `Its ${CLASS_INFO[style].name.toLowerCase()} attack 175%, then 250% and 300% with each use, while it stays on the field (swapping out loses it). 5-round cooldown.`,
 });
 export const SPECIAL_MOVES: Skill[] = [
-  { name: "Dark Seal", damage: 20, energyCost: 50, type: "magic", dmgType: "force", race: "undead", codexRarity: "rare", cooldown: 5,
+  { name: "Dark Seal", damage: 20, energyCost: 40, type: "magic", dmgType: "force", race: "undead", codexRarity: "rare", cooldown: 5,
     effect: { kind: "seal", rounds: 3, chance: 1 },
     learners: ["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "thunderhead", "dreadpox", "pale_rider", "hexed_puppet", "labyrinth_sprite", "mazziki"],
     desc: "The target can't swap out for 3 rounds, even if you swap. 5-round cooldown." },
@@ -282,30 +282,30 @@ export const SPECIAL_MOVES: Skill[] = [
     effect: { kind: "meditate", energy: 30 },
     desc: "Restores 30 extra energy. 3-round cooldown." },
   // (Heals 30% every 5 rounds for 50 energy since 2026-11-25; it was 60% every 3 for 40, and won 88% of mirror fights as an Uncommon.)
-  { name: "Healing Blessing", damage: 0, energyCost: 50, type: "magic", dmgType: "force", race: "divine", codexRarity: "uncommon", cooldown: 5, self: true,
+  { name: "Healing Blessing", damage: 0, energyCost: 40, type: "magic", dmgType: "force", race: "divine", codexRarity: "uncommon", cooldown: 5, self: true,
     effect: { kind: "blessing", heal: 0.3 },
     learners: ["ironhide", "crystalback", "crystal_golem", "flicker_wisp", "the_watcher", "aurelius", "sylvaran", "gleamling", "flame_imp", "thunderhead", "dreadpox", "pale_rider", "gloom_gnome", "dire_wolf", "labyrinth_sprite", "mazziki"],
     desc: "Next round, once everyone has attacked, whoever you have on the field heals 30% of its max HP (stay, or swap in someone hurt). 5-round cooldown." },
-  { name: "Corrosive Soak", damage: 0, energyCost: 40, type: "magic", dmgType: "force", race: "toxic", codexRarity: "rare",
+  { name: "Corrosive Soak", damage: 0, energyCost: 35, type: "magic", dmgType: "force", race: "toxic", codexRarity: "rare",
     effect: { kind: "soak", cut: 0.3 },
     learners: ["bellow_toad", "crystalback", "hollow_matriarch", "the_watcher", "void_serpent", "swamp_witch", "gleamling", "flame_imp", "thunderhead", "plague_rat", "rotgut_fly", "glob", "dreadpox", "gloom_gnome", "labyrinth_sprite"],
     desc: "The target's melee, ranged and magic defences drop by 30% until it leaves the field. Doesn't stack." },
-  { name: "Impale", damage: 80, energyCost: 60, type: "ranged", dmgType: "force", race: "geo", codexRarity: "epic",
+  { name: "Impale", damage: 80, energyCost: 45, type: "ranged", dmgType: "force", race: "geo", codexRarity: "epic",
     effect: { kind: "seal", rounds: 2, chance: 0.6 },
     learners: ["ironhide", "crystalback", "crystal_golem", "hollow_matriarch", "veilstalker", "rattlebones", "storm_phoenix", "thicket_archer", "aurelius", "sylvaran", "deep_angler", "tunnel_wyrm", "pale_rider", "cinder_husk", "gravewarden"],
     desc: "60% chance the target can't swap out for 2 rounds." },
-  { name: "Pin Down", damage: 45, energyCost: 60, type: "ranged", dmgType: "force", race: "humanoid", codexRarity: "rare", cooldown: 5,
+  { name: "Pin Down", damage: 45, energyCost: 45, type: "ranged", dmgType: "force", race: "humanoid", codexRarity: "rare", cooldown: 5,
     effect: { kind: "seal", rounds: 2, chance: 1, extraChance: 0.3 },
     learners: ["hollow_matriarch", "storm_phoenix", "thicket_archer", "leafblade_scout", "aurelius", "sylvaran", "cinder_husk", "troglodyte_brute"],
     desc: "The target can't swap out for 2 rounds (30% chance of a third). 5-round cooldown." },
   // The user, 2026-11-03.
-  { name: "Brace", damage: 0, energyCost: 40, type: "magic", dmgType: "force", codexRarity: "rare", self: true,
+  { name: "Brace", damage: 0, energyCost: 35, type: "magic", dmgType: "force", codexRarity: "rare", self: true,
     effect: { kind: "brace", cut: 0.9 },
     desc: "Always goes first. The next attack on it this round does 90% less damage." },
   empower("Divine Strength", "melee"),
   empower("Arcane Channel", "magic"),
   empower("Sureshot Blessing", "ranged"),
-  { name: "Blood Sacrifice", damage: 0, energyCost: 70, type: "magic", dmgType: "force", race: "undead", codexRarity: "epic",
+  { name: "Blood Sacrifice", damage: 0, energyCost: 50, type: "magic", dmgType: "force", race: "undead", codexRarity: "epic",
     effect: { kind: "blood", cost: 0.25, tick: 0.05, entry: 0.2, entries: 3, burst: 25, leech: 0.5 },
     learners: ["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "dreadpox", "pale_rider", "hexed_puppet"],
     desc: "Costs 25% of its max HP. Blood pools under the foes: 5% max HP a round to the one out, 20% to each that comes in, and the third bursts for a 25-power magic hit. Whoever you have out heals half of it. Undead are untouched." },

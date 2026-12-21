@@ -15,11 +15,12 @@ export type CoreSlot = "light" | "heavy" | "first";
 export const CORE_SLOTS: CoreSlot[] = ["light", "heavy", "first"];
 
 // The light, heavy and first-strike moves (Big moves, the user's numbers, 2026-12-12: 10/25/15 power before, the first-strike
-// moves 50 energy).
+// moves 50 energy). Energy: the user's option B of 2026-12-21, every creature move above 30 energy halves the part above 30
+// (to the nearest 5): heavy 50 → 40, first 45 → 40.
 export const CORE_NUMBERS: Record<CoreSlot, { damage: number; energyCost: number }> = {
   light: { damage: 30, energyCost: 20 },
-  heavy: { damage: 55, energyCost: 50 },
-  first: { damage: 35, energyCost: 45 },
+  heavy: { damage: 55, energyCost: 40 },
+  first: { damage: 35, energyCost: 40 },
 };
 
 // The light moves (the old kits' shared light move, by its older name).

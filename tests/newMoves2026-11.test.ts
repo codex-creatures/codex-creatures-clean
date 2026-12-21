@@ -24,14 +24,14 @@ describe("who can learn the new codexes", () => {
       for (const t of CREATURE_TEMPLATES) expect(canLearnFromCodex(t, move), `${move} ${t.id}`).toBe(true);
       expect(canLearnFromCodex(KLUTZ, move)).toBe(true); // (Klutz can learn any codex: the user, 2026-11-14)
       expect((codexDrop(move) as CreatureOrItemDrop).rarity).toBe("epic");
-      expect(MOVE_BY_NAME[move]).toMatchObject({ energyCost: 50, cooldown: 5, race: "divine", self: true });
+      expect(MOVE_BY_NAME[move]).toMatchObject({ energyCost: 40, cooldown: 5, race: "divine", self: true }); // (energy: the user's option B, 2026-12-21)
     }
   });
-  it("Blood Sacrifice: its own list now (the v2 review: it was Dark Seal's); an Epic codex, 70 energy", () => {
+  it("Blood Sacrifice: its own list now (the v2 review: it was Dark Seal's); an Epic codex, 50 energy (70 until the user's option B, 2026-12-21)", () => {
     expect(MOVE_BY_NAME["Blood Sacrifice"].learners).toEqual(["the_watcher", "dustwraith", "mr_shadows", "swamp_witch", "dreadpox", "pale_rider", "hexed_puppet"]);
     for (const t of CREATURE_TEMPLATES) expect(canLearnFromCodex(t, "Blood Sacrifice"), t.id).toBe(MOVE_BY_NAME["Blood Sacrifice"].learners!.includes(t.id));
     expect((codexDrop("Blood Sacrifice") as CreatureOrItemDrop).rarity).toBe("epic");
-    expect(MOVE_BY_NAME["Blood Sacrifice"]).toMatchObject({ energyCost: 70, damage: 0 });
+    expect(MOVE_BY_NAME["Blood Sacrifice"]).toMatchObject({ energyCost: 50, damage: 0 });
   });
 });
 

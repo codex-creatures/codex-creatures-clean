@@ -23,8 +23,8 @@ const NEW = ["Bloodthirst", "Life Swap", "Smell Weakness", "Substitute", "Copyca
 describe("the 2026-12-13 codex moves: who, what rarity, what numbers", () => {
   it("are seven special-move codexes at the user's rarities, power and energy, each with learners, an ability word and an effect", () => {
     const want: Record<string, [string, number, number]> = {
-      Bloodthirst: ["rare", 35, 45], "Life Swap": ["rare", 0, 40], "Smell Weakness": ["common", 0, 20], Substitute: ["common", 0, 40],
-      Copycat: ["epic", 0, 40], Cull: ["rare", 55, 50], "Crystal Focus": ["uncommon", 0, 30],
+      Bloodthirst: ["rare", 35, 40], "Life Swap": ["rare", 0, 35], "Smell Weakness": ["common", 0, 20], Substitute: ["common", 0, 35], // (energy: the user's option B, 2026-12-21)
+      Copycat: ["epic", 0, 35], Cull: ["rare", 55, 40], "Crystal Focus": ["uncommon", 0, 30],
     };
     for (const n of NEW) {
       const m = MOVE_BY_NAME[n];
