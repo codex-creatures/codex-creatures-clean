@@ -16,14 +16,16 @@ import { ARMOR_SLOT_INFO } from "@/lib/items/armor";
 import type { CreatureOrItemDrop } from "@/lib/types";
 import { chestSize } from "@/lib/klutz";
 import { BOX_NAMES, roomFor } from "@/lib/items/storage";
+import { gearStatShown } from "@/lib/combat/statModel";
 
 const MUTED = "rgba(255,255,255,0.5)";
 const GOLD = "#f5c542";
 
-// An item's stats, short: "Atk 14 · Agi 6".
+// An item's stats, short: "Atk 14 · Agi 6", or what it adds, as everywhere else items are shown (an armour piece "Agi 12%").
 const LABELS: Record<string, string> = { melee: "Atk", ranged: "Rng", magic: "Mag", agility: "Agi", hp: "HP", mDef: "MDef", rDef: "RDef", magDef: "MgDef" };
 const statLine = (it: CreatureOrItemDrop) =>
-  Object.entries(it.stats ?? {}).filter(([, v]) => v).map(([k, v]) => `${LABELS[k] ?? k} ${v}`).join(" · ");
+  Object.keys(it.stats ?? {}).map((k) => [k, gearStatShown(it, k)] as const).filter(([, m]) => m.value)
+    .map(([k, m]) => `${LABELS[k] ?? k} ${m.value}${m.unit}`).join(" · ");
 
 // intro: the paragraph on what the crate is (left out in Klutz's Den, whose tab says it).
 export default function KlutzCrate({ game, intro = true }: { game: ReturnType<typeof useGameState>; intro?: boolean }) {
