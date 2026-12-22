@@ -81,7 +81,7 @@ const RETIRED_KIT_NAMES: Record<RaceV2, Record<CombatClass, Names>> = {
     magic:  ["Chill Touch", "Soul Siphon", "Necrotic Wave", "Haunt", "Death Mark"],
   },
   divine: {
-    melee:  ["Holy Strike", "Radiant Blade", "Judgement", "Swift Smite", "Righteous Thrust"],
+    melee:  ["Holy Strike", "Radiant Blade", "", "Swift Smite", "Righteous Thrust"], // (its Judgement deleted: the name is the 2026-12-22 Undead codex's, the user)
     ranged: ["Light Arrow", "Sunlance", "Heaven's Volley", "Glint Shot", "Halo Shot"],
     magic:  ["Smite", "Sacred Flame", "Divine Wrath", "Flash", "Seraph's Gaze"],
   },
@@ -104,4 +104,4 @@ const CLOSEST: CoreSlot[] = ["light", "light", "heavy", "first", "light"];
 export const RETIRED_KIT_MOVES: Record<string, string> = {};
 for (const race of Object.keys(RETIRED_KIT_NAMES) as RaceV2[])
   for (const style of STYLES)
-    RETIRED_KIT_NAMES[race][style].forEach((name, i) => { RETIRED_KIT_MOVES[name] = CORE[CLOSEST[i]][style].name; });
+    RETIRED_KIT_NAMES[race][style].forEach((name, i) => { if (name) RETIRED_KIT_MOVES[name] = CORE[CLOSEST[i]][style].name; });

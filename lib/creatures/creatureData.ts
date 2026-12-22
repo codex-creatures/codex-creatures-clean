@@ -339,10 +339,8 @@ export const REUSED_NAMES_2026_11: Record<string, string> = { Smite: RETIRED_KIT
 // Three more kit names the user's 2026-12-05 codexes took (Hunter's Mark, Ice Spike, Backstab): wiped the same way,
 // from creatures saved before them (codexSet below 2: instance.ts wipeReusedNames), and from Klutz once (moveSet).
 export const REUSED_NAMES_2026_12: Record<string, string> = { "Hunter's Mark": RETIRED_KIT_MOVES["Hunter's Mark"], "Ice Spike": RETIRED_KIT_MOVES["Ice Spike"], Backstab: RETIRED_KIT_MOVES.Backstab };
-// And Judgement, the user's 2026-12-22 Undead codex (set 3).
-export const REUSED_NAMES_2026_12_22: Record<string, string> = { Judgement: RETIRED_KIT_MOVES.Judgement };
-export const REUSED_NAMES: Record<string, string> = { ...REUSED_NAMES_2026_11, ...REUSED_NAMES_2026_12, ...REUSED_NAMES_2026_12_22 };
-export const REUSED_NAMES_BY_SET: Record<number, Record<string, string>> = { 1: REUSED_NAMES_2026_11, 2: REUSED_NAMES_2026_12, 3: REUSED_NAMES_2026_12_22 };
+export const REUSED_NAMES: Record<string, string> = { ...REUSED_NAMES_2026_11, ...REUSED_NAMES_2026_12 };
+export const REUSED_NAMES_BY_SET: Record<number, Record<string, string>> = { 1: REUSED_NAMES_2026_11, 2: REUSED_NAMES_2026_12 };
 const KIT_MOVES_STILL_RETIRED = Object.fromEntries(Object.entries(RETIRED_KIT_MOVES).filter(([n]) => !(n in REUSED_NAMES)));
 export const RETIRED_MOVES: Record<string, string> = {
   ...KIT_MOVES_STILL_RETIRED,

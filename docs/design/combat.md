@@ -503,8 +503,9 @@ lib/combat/battle.ts. Not simmed.
 
 Eleven more codexes: the user's names, styles, races, rarities, effects, power and energy (draft doc
 claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ; Cave-in at Impale's 80, Judgement 85 and melee, Venom Orb 35 energy, the
-user's edits), and the learners from the tick chart (claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc). The draft's open
-questions were left unanswered, so they're built as drafted (🧪 to play-test). In `lib/creatures/codexMoves.ts`; how
+user's edits), and the learners from the tick chart (claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc). The draft's
+answers were confirmed by the user for Countdown, Bone Boomerang, the Harpoon and Judo Throw; the rest are as drafted
+(🧪 to play-test). In `lib/creatures/codexMoves.ts`; how
 they play in lib/combat/battle.ts. Not simmed; the AI plays them through its look-ahead, with nothing written for them.
 
 - **Fire Bolt** (magic, Humanoid, Uncommon; 45 power, 30 energy): `FIRE_BOLT_IGNITE` (10%) to set a poison cloud
@@ -529,8 +530,8 @@ they play in lib/combat/battle.ts. Not simmed; the AI plays them through its loo
 - **Toxbomb** (magic, Toxic, Rare; 35 power, 40 energy, 3-round cooldown): hits every foe on the field and marks each
   (💣 `toxbomb`, 2 rounds, `TOXBOMB.within`; a ward keeps it off). A marked creature that faints, by this hit or
   anything else in that time, leaves Implode's cloud under its team (10% a round for 3–5 rounds).
-- **Judgement** (melee, Undead, Rare; 85 power, 40 energy, 4-round cooldown): a plain big hit. The name was a retired
-  Divine kit move's: an old one in a save is wiped once (`REUSED_NAMES_2026_12_22`, `CODEX_SET` 3).
+- **Judgement** (melee, Undead, Rare; 85 power, 40 energy, 4-round cooldown): a plain big hit. (A retired Divine kit
+  move had the name; it was deleted, the user's call: a save that still knew it now knows this one.)
 - **Countdown** (utility, Undead, Rare; 25 energy): a count of 3 (`COUNTDOWN_FROM`) on the foes' side, shown over their
   floor (⏳, a ground effect that nothing clears or smothers). Each Countdown from any of your creatures takes 1 off;
   at 0 the foe in front faints and the count goes. A boss pays it no heed.
