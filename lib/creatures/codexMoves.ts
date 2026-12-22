@@ -274,7 +274,8 @@ export const CODEX_MOVES_2026: Skill[] = [
   // The user's 2026-12-22 codex moves (the draft doc claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ): names, styles, races,
   // rarities, what they do, the power and energy, and the learners the user's (the tick chart
   // claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc; Judgement melee, the user); the rest Claude's draft (🧪).
-  move("Fire Bolt", "magic", "humanoid", 45, 30, "uncommon", { kind: "ignite", mult: 2, chance: FIRE_BOLT_IGNITE },
+  move("Fire Bolt", "magic", "humanoid", 40, 30, // (45 till 2026-12-23, the user: it out-hit Brittle Snap against Master)
+    "uncommon", { kind: "ignite", mult: 2, chance: FIRE_BOLT_IGNITE },
     ["cinder_husk", "crystalback", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "gloom_gnome", "mazziki", "mole_hag", "storm_phoenix", "swamp_witch", "thunderhead", "tribal_marksman", "tunnel_wyrm"],
     "10% chance to set a poison cloud under the target alight: this hit doubles, and the cloud burns away."),
   move("Judo Throw", "melee", "humanoid", 25, 30, "common", { kind: "judo" },

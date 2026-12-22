@@ -513,7 +513,7 @@ answers were confirmed by the user for Countdown, Bone Boomerang, the Harpoon an
 (🧪 to play-test). In `lib/creatures/codexMoves.ts`; how
 they play in lib/combat/battle.ts. Not simmed; the AI plays them through its look-ahead, with nothing written for them.
 
-- **Fire Bolt** (magic, Humanoid, Uncommon; 45 power, 30 energy): `FIRE_BOLT_IGNITE` (10%) to set a poison cloud
+- **Fire Bolt** (magic, Humanoid, Uncommon; 40 power, 30 energy; 45 till 2026-12-23, trimmed by the user after it won 63% against Brittle Snap with Master on both sides): `FIRE_BOLT_IGNITE` (10%) to set a poison cloud
   under the target alight, as Emulate does (this hit ×2, the cloud burns away). A fire move (`FIRE_MOVES`): an Inner
   Fire feeds on it, and it burns off the Brood Mother's silk.
 - **Judo Throw** (melee, Humanoid, Common; 25 power, 30 energy): goes last (with Implode); then the target is thrown

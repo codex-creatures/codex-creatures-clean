@@ -22,7 +22,7 @@ const NEW = ["Fire Bolt", "Judo Throw", "Mud Bolt", "Bone Boomerang", "Conjure C
 describe("the 2026-12-22 codex moves: who, what rarity, what numbers", () => {
   it("are eleven special-move codexes at the user's style, rarity, power and energy, each with learners, an ability word and an effect", () => {
     const want: Record<string, [string, string, number, number, number | undefined]> = {
-      "Fire Bolt": ["magic", "uncommon", 45, 30, undefined], "Judo Throw": ["melee", "common", 25, 30, undefined], "Mud Bolt": ["magic", "common", 30, 20, undefined],
+      "Fire Bolt": ["magic", "uncommon", 40, 30, undefined], "Judo Throw": ["melee", "common", 25, 30, undefined], "Mud Bolt": ["magic", "common", 30, 20, undefined],
       "Bone Boomerang": ["ranged", "uncommon", 80, 40, undefined], "Conjure Cave-in": ["magic", "epic", 80, 45, 2], "Bone-barb Harpoon": ["ranged", "legendary", 75, 45, 2],
       "Jungle Echo": ["magic", "common", 35, 30, undefined], "Venom Orb": ["magic", "uncommon", 45, 35, undefined], Toxbomb: ["magic", "rare", 35, 40, 3],
       Judgement: ["melee", "rare", 85, 40, 4], Countdown: ["magic", "rare", 0, 25, undefined],
