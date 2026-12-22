@@ -499,6 +499,43 @@ lib/combat/battle.ts. Not simmed.
   2–5). Spirit Blade's swings are fixed and don't count. Learners: mostly those who can learn Barrage or Hail of Blades.
 - Attack effects: drafts from the approved set (`MOVE_FX`), to review in /lab/fx. Tests: tests/codexMoves2026-12-13.test.ts.
 
+### The 2026-12-22 codex moves (✅ the user, 2026-12-22; decision 88)
+
+Eleven more codexes: the user's names, styles, races, rarities, effects, power and energy (draft doc
+claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ; Cave-in at Impale's 80, Judgement 85 and melee, Venom Orb 35 energy, the
+user's edits), and the learners from the tick chart (claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc). The draft's open
+questions were left unanswered, so they're built as drafted (🧪 to play-test). In `lib/creatures/codexMoves.ts`; how
+they play in lib/combat/battle.ts. Not simmed; the AI plays them through its look-ahead, with nothing written for them.
+
+- **Fire Bolt** (magic, Humanoid, Uncommon; 45 power, 30 energy): `FIRE_BOLT_IGNITE` (10%) to set a poison cloud
+  under the target alight, as Emulate does (this hit ×2, the cloud burns away). A fire move (`FIRE_MOVES`): an Inner
+  Fire feeds on it, and it burns off the Brood Mother's silk.
+- **Judo Throw** (melee, Humanoid, Common; 25 power, 30 energy): goes last (with Implode); then the target is thrown
+  out and a random teammate comes in, as the Minotaur's Kick (a seal doesn't hold; not a boss).
+- **Mud Bolt** (magic, Underkin, Common; 30 power, 20 energy): a plain hit.
+- **Bone Boomerang** (ranged, Underkin, Uncommon; 80 power, 40 energy): no hit when thrown. It flies at the foes' side
+  (`BattleSide.boomerangs`) and lands at the end of a round 2–5 later (`BOOMERANG_ROUNDS`), before the ground bites, on
+  whoever is in front then: its damage worked out from a copy of the thrower as it was when thrown (boosts and debuffs
+  then), against the target's defences and races. Several can be in the air; one still lands if its thrower has fallen.
+  Nobody in front: it falls to the floor.
+- **Conjure Cave-in** (magic, Underkin, Epic; 80 power, 45 energy, 2-round cooldown): a sure seal for 1 round.
+- **Bone-barb Harpoon** (ranged, Underkin, Legendary; 75 power, 45 energy, 2-round cooldown): a random living foe off
+  their bench is dragged in (the one in front goes back, sealed or not; the ground greets it), then takes the hit.
+  Nobody on the bench, a boss, or a side with two on the field: it hits the one in front. The first Legendary move
+  with power.
+- **Jungle Echo** (magic, Beast, Common; 35 power, 30 energy): Nibble's build-up, +10% each use in a row up to +100%.
+- **Venom Orb** (magic, Toxic, Uncommon; 45 power, 35 energy): 5% to poison (5% max HP a round, 3–5 rounds), Flame
+  Spit's numbers.
+- **Toxbomb** (magic, Toxic, Rare; 35 power, 40 energy, 3-round cooldown): hits every foe on the field and marks each
+  (💣 `toxbomb`, 2 rounds, `TOXBOMB.within`; a ward keeps it off). A marked creature that faints, by this hit or
+  anything else in that time, leaves Implode's cloud under its team (10% a round for 3–5 rounds).
+- **Judgement** (melee, Undead, Rare; 85 power, 40 energy, 4-round cooldown): a plain big hit. The name was a retired
+  Divine kit move's: an old one in a save is wiped once (`REUSED_NAMES_2026_12_22`, `CODEX_SET` 3).
+- **Countdown** (utility, Undead, Rare; 25 energy): a count of 3 (`COUNTDOWN_FROM`) on the foes' side, shown over their
+  floor (⏳, a ground effect that nothing clears or smothers). Each Countdown from any of your creatures takes 1 off;
+  at 0 the foe in front faints and the count goes. A boss pays it no heed.
+- Attack effects: drafts from the approved set (`MOVE_FX`), to review in /lab/fx. Tests: tests/codexMoves2026-12-22.test.ts.
+
 ### Attack effects on screen (✅ the user, 2026-12-02)
 
 - Every move plays an effect in the fight: the user's approved map (`lib/fx/moveFx.ts` `MOVE_FX`, tested in

@@ -791,6 +791,13 @@ function MoveButton({ sk, me, them, myAgil, theirAgil, raceHint, disabled, glow,
   if (fx?.kind === "substitute") tags.push(`swap · they take ${pc(fx.share)} of your stat changes`);
   if (fx?.kind === "copycat") tags.push("goes first · copies their stat increases");
   if (fx?.kind === "cull") tags.push(`a knockout: +${pc(fx.gain)} melee attack and agility`);
+  // The 2026-12-22 codex moves.
+  if (fx?.kind === "judo") tags.push("goes last · throws them out");
+  if (fx?.kind === "boomerang") tags.push(`lands ${fx.minRounds}–${fx.maxRounds} rounds later`);
+  if (fx?.kind === "harpoon") tags.push("drags in one from their bench");
+  if (fx?.kind === "toxbomb") tags.push(`hits every foe · a cloud if one faints within ${fx.within} rounds`);
+  if (fx?.kind === "countdown") tags.push(`count ${fx.from} down: at 0 the one in front faints`);
+  if (fx?.kind === "ignite" && fx.chance) tags.push(`${pc(fx.chance)}: sets a cloud alight`);
   if (fx?.kind === "focus") tags.push(me.statuses.some((s) => s.id === "focus") ? "already focused" : "multi-hits land more hits");
   if (fx?.kind === "weaken") tags.push(fx.forceSwap ? `${pc(fx.forceSwap)}: they flee · else attacks −${pc(fx.loss)}` : `their ${fx.style ?? "attacks"} −${pc(fx.loss)} while out`);
   if (fx?.kind === "smoke") tags.push("strikes first, then swaps out");

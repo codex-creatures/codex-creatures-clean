@@ -21,6 +21,7 @@ const ABILITY: Record<MoveEffect["kind"], string> = {
   soulswap: "Soul swap", backstab: "Backstab", brittle: "Brittle",
   bloodthirst: "Strikes the next", lifeswap: "Life swap", sniff: "Find weakness", substitute: "Pass buffs on", copycat: "Copy buffs",
   cull: "Kills feed it", focus: "More hits",
+  judo: "Throw out", boomerang: "Lands later", harpoon: "Drag in", toxbomb: "Hits every foe", countdown: "Countdown",
 };
 
 // Its ability (a few kinds read differently by what they do), or none for a core move's plain hit.

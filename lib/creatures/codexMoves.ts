@@ -32,6 +32,11 @@ export const BRITTLE_BONUS = 0.5;
 // The 2026-12-13 moves' numbers (🧪 Claude's draft; see docs/design/combat.md "The 2026-12-13 codex moves").
 export const SUBSTITUTE_SHARE = 0.5; // the share of each stat change the one coming in takes on
 export const CULL_GAIN = 0.5;        // melee attack and agility added a knockout
+// The 2026-12-22 moves' numbers (🧪 Claude's draft, the user's power and energy; see docs/design/combat.md "The 2026-12-22 codex moves").
+export const FIRE_BOLT_IGNITE = 0.1;                             // its chance to set a cloud under the target alight
+export const BOOMERANG_ROUNDS = { min: 2, max: 5 };              // rounds till it lands
+export const TOXBOMB = { within: 2, tick: 0.1, minRounds: 3, maxRounds: 5, tailMin: 1, tailMax: 2 }; // Implode's cloud
+export const COUNTDOWN_FROM = 3;
 type Extra = Partial<Skill>;
 
 // A move that lands as its own race (asRace), and is that race's codex (race).
@@ -266,4 +271,40 @@ export const CODEX_MOVES_2026: Skill[] = [
   utility("Crystal Focus", "geo", 30, "uncommon", { kind: "focus" },
     ["amber_wasp", "aurelius", "cave_bat", "cinder_husk", "crystal_golem", "crystalback", "deep_angler", "dire_wolf", "dust_sprite", "flame_imp", "gravewarden", "gutsnout", "hexed_puppet", "hollow_matriarch", "ironhide", "labyrinth_sprite", "leafblade_scout", "moss_wolf", "pale_rider", "rattlebones", "rotgut_fly", "shambler", "skinwing", "storm_phoenix", "sylvaran", "the_watcher", "thicket_archer", "thunderhead", "tribal_marksman", "troglodyte_brute", "veilstalker"],
     "Its multi-hit moves land more hits till it swaps out.", { self: true }),
+  // The user's 2026-12-22 codex moves (the draft doc claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ): names, styles, races,
+  // rarities, what they do, the power and energy, and the learners the user's (the tick chart
+  // claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc; Judgement melee, the user); the rest Claude's draft (🧪).
+  move("Fire Bolt", "magic", "humanoid", 45, 30, "uncommon", { kind: "ignite", mult: 2, chance: FIRE_BOLT_IGNITE },
+    ["cinder_husk", "crystalback", "dustwraith", "flame_imp", "flicker_wisp", "gleamling", "gloom_gnome", "mazziki", "mole_hag", "storm_phoenix", "swamp_witch", "thunderhead", "tribal_marksman", "tunnel_wyrm"],
+    "10% chance to set a poison cloud under the target alight: this hit doubles, and the cloud burns away."),
+  move("Judo Throw", "melee", "humanoid", 25, 30, "common", { kind: "judo" },
+    ["cave_bat", "gloom_gnome", "gravewarden", "grub_keeper", "leafblade_scout", "sylvaran", "thicket_archer", "tribal_marksman", "veilstalker"],
+    "Goes last. Then it throws the target out, and a random teammate of theirs comes in."),
+  move("Mud Bolt", "magic", "underkin", 30, 20, "common", undefined,
+    ["bellow_toad", "cave_bat", "crystal_golem", "crystalback", "dust_sprite", "dustwraith", "gloom_gnome", "grub_keeper", "gutsnout", "hexed_puppet", "labyrinth_sprite", "mazziki", "mole_hag", "plague_rat", "rust_beetle", "shambler", "thunderhead", "tribal_marksman", "troglodyte_brute", "tunnel_wyrm"],
+    "A plain hit of mud."),
+  move("Bone Boomerang", "ranged", "underkin", 80, 40, "uncommon", { kind: "boomerang", minRounds: BOOMERANG_ROUNDS.min, maxRounds: BOOMERANG_ROUNDS.max },
+    ["cave_bat", "cinder_husk", "dreadpox", "grub_keeper", "pale_rider", "rattlebones", "storm_phoenix", "sylvaran", "tribal_marksman", "troglodyte_brute"],
+    "No hit now: it lands 2–5 rounds later on whoever is in front, as hard as it was thrown. Several can be in the air."),
+  move("Conjure Cave-in", "magic", "underkin", 80, 45, "epic", { kind: "seal", rounds: 1, chance: 1 },
+    ["crystalback", "dustwraith", "gloom_gnome", "hexed_puppet", "ironhide", "labyrinth_sprite", "mazziki", "mole_hag", "mr_shadows", "the_watcher", "thunderhead", "tunnel_wyrm"],
+    "A big hit, and the target can't swap out next round. 2-round cooldown.", { cooldown: 2 }),
+  move("Bone-barb Harpoon", "ranged", "underkin", 75, 45, "legendary", { kind: "harpoon" },
+    ["cave_bat", "gravewarden", "grub_keeper", "hollow_matriarch", "moss_wolf", "pale_rider", "rattlebones", "storm_phoenix", "sylvaran", "tribal_marksman", "troglodyte_brute"],
+    "Drags a random foe off their bench and into the fight (the one in front goes back), then hits it. 2-round cooldown.", { cooldown: 2 }),
+  move("Jungle Echo", "magic", "beast", 35, 30, "common", { kind: "chain", step: 0.1, cap: 1 },
+    ["amber_wasp", "aurelius", "bellow_toad", "crystalback", "dire_wolf", "dreadpox", "flame_imp", "gloom_gnome", "grub_keeper", "gutsnout", "hollow_matriarch", "ironhide", "mazziki", "mole_hag", "moss_wolf", "plague_rat", "skinwing", "tribal_marksman", "tunnel_wyrm", "veilstalker", "void_serpent"],
+    "+10% each time in a row (up to 10 times: +100%)."),
+  move("Venom Orb", "magic", "toxic", 45, 35, "uncommon", { kind: "poison", chance: 0.05, tick: 0.05, minRounds: 3, maxRounds: 5 },
+    ["bellow_toad", "dreadpox", "gloom_gnome", "grub_keeper", "mazziki", "mr_shadows", "plague_rat", "rotgut_fly", "shambler", "swamp_witch", "the_watcher", "tribal_marksman", "void_serpent"],
+    "5% chance to poison the target: 5% of its max HP a round for 3–5 rounds."),
+  move("Toxbomb", "magic", "toxic", 35, 40, "rare", { kind: "toxbomb", within: TOXBOMB.within },
+    ["bellow_toad", "dreadpox", "glob", "gloom_gnome", "grub_keeper", "hexed_puppet", "hollow_matriarch", "labyrinth_sprite", "leafblade_scout", "mazziki", "mole_hag", "plague_rat", "rotgut_fly", "swamp_witch", "the_watcher", "tribal_marksman", "void_serpent"],
+    "Hits every foe on the field. One it hit that faints within 2 rounds leaves a poison cloud under its team. 3-round cooldown.", { cooldown: 3 }),
+  move("Judgement", "melee", "undead", 85, 40, "rare", undefined,
+    ["crystal_golem", "dreadpox", "gravewarden", "ironhide", "pale_rider", "troglodyte_brute", "tunnel_wyrm"],
+    "A huge blow. 4-round cooldown.", { cooldown: 4 }),
+  utility("Countdown", "undead", 25, "rare", { kind: "countdown", from: COUNTDOWN_FROM },
+    ["hexed_puppet", "labyrinth_sprite", "pale_rider"],
+    "Starts a count of 3 on the foes' side; each Countdown (from any of yours) takes 1 off. At 0, the foe in front faints. Not a boss."),
 ];

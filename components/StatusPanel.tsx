@@ -39,6 +39,7 @@ export function describeStatus(s: StatusEffect): { icon: string; art?: string; n
     case "brittle": return { icon: "🧊", art: "status_brittle", name: "Brittle", text: "melee hits do more" };
     case "frost": return { icon: "❄️", art: "status_frost", name: "Frost Armour", text: "defences up, shatters on the foe" };
     case "focus": return { icon: "🔷", name: "Focused", text: "multi-hits land more hits" };
+    case "toxbomb": return { icon: "💣", name: "Toxbombed", text: "leaves a poison cloud if it faints soon" };
     case "sniffed": return { icon: "👃", name: "Sniffed out", text: `weakest to ${style.trim() || "a style"}` };
     default: return null;
   }
@@ -52,6 +53,7 @@ export function describeGround(g: GroundEffect): string {
     case "blood": return `🩸 Blood pool: hurts each creature coming in`;
     case "gore": return `🩸 Gore: hits do ${pct(g.amp)} more (${g.rounds} rounds)`;
     case "silk": return `🕸️ Silk (${g.rounds} rounds)`;
+    case "countdown": return `⏳ Countdown: ${g.left} more and the one in front faints`;
   }
 }
 

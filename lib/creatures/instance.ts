@@ -48,7 +48,8 @@ export const retireLearned = (learned: string[] | undefined) => learned?.map(ren
 // Ambush it knows is the new one. Returns whether its moves changed.
 // Set 2 (2026-12-05): Hunter's Mark, Ice Spike and Backstab the same way; a creature at set 1 keeps its new Smite or
 // Ambush and has only the newer names wiped (REUSED_NAMES_BY_SET).
-export const CODEX_SET = 2;
+// Set 3 (2026-12-22): Judgement.
+export const CODEX_SET = 3;
 export function wipeReusedNames(c: { moves?: string[]; learned?: string[]; codexSet?: number }, t: CreatureTemplate): boolean {
   const from = c.codexSet ?? 0;
   if (from >= CODEX_SET) return false;

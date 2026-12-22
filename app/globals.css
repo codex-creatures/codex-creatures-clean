@@ -256,6 +256,8 @@ body {
 .ground-cloud { position: absolute; bottom: 4%; width: 44%; transform: translateX(-50%); pointer-events: none;
   display: flex; flex-direction: column; align-items: center; }
 .ground-cloud span { font-size: 11px; color: #c9a8e6; text-shadow: 0 1px 0 #000; }
+/* Countdown (battle.ts ground effects): the count left over the foes' floor, above a cloud's place. */
+.ground-countdown { position: absolute; bottom: 22%; transform: translateX(-50%); pointer-events: none; font-size: 14px; color: #e6d3a8; text-shadow: 0 1px 0 #000; }
 /* The Brood Mother's silk (bossAi.ts SILK): the Silk Floor web over the floor (its loop: GroundEffects), its rounds left under it. */
 .ground-silk { position: absolute; transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 .ground-silk span { font-size: 11px; color: #ecebe0; text-shadow: 0 1px 0 #000; }

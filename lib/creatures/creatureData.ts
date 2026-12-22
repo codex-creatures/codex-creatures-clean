@@ -78,7 +78,7 @@ export type MoveEffect =
   | { kind: "septic"; mult: number }                     // more damage if the target bleeds or blood lies under it
   | { kind: "execute"; below: number; bonus: number }    // more damage if the target is below this share of HP
   | { kind: "cloud"; tick: number; minRounds: number; maxRounds: number; tailMin: number; tailMax: number } // a poison cloud under the foes (see battle.ts: clouds)
-  | { kind: "ignite"; mult: number; fireproof?: true }   // more damage if a cloud lies under the target, and the cloud burns away (fireproof: not on a target that can't burn, battle.ts burnImmune)
+  | { kind: "ignite"; mult: number; fireproof?: true; chance?: number } // more damage if a cloud lies under the target, and the cloud burns away (fireproof: not on a target that can't burn, battle.ts burnImmune; chance: only that often, Fire Bolt)
   | { kind: "ambush"; bonus: number }                    // goes first; more damage if the target is at full HP
   | { kind: "surge"; gain: number }                      // a hit, then its magic damage is this share higher for the rest of the fight
   | { kind: "poison"; chance: number; tick: number; minRounds: number; maxRounds: number } // a chance to poison the target
@@ -119,7 +119,13 @@ export type MoveEffect =
   | { kind: "substitute"; share: number }                    // a swap to the teammate you pick, who comes in with share of each stat change
   | { kind: "copycat" }                                      // goes first: copies each of the foe's stat increases that beats its own
   | { kind: "cull"; gain: number }                           // a hit; a knockout adds gain to its melee attack and agility (stacking) till it swaps out
-  | { kind: "focus" };                                       // self: its multi-hit moves land more hits till it swaps out
+  | { kind: "focus" }                                        // self: its multi-hit moves land more hits till it swaps out
+  // The user's 2026-12-22 codex moves (docs/design/combat.md "The 2026-12-22 codex moves").
+  | { kind: "judo" }                                         // goes last: a hit, then the target is thrown out and a random teammate comes in
+  | { kind: "boomerang"; minRounds: number; maxRounds: number } // no hit now: it lands on whoever is in front that many rounds on, as hard as it was thrown
+  | { kind: "harpoon" }                                      // pulls a random benched foe in (the one in front goes to the bench), then hits it
+  | { kind: "toxbomb"; within: number }                      // hits every foe on the field; one it hit that faints within rounds leaves a poison cloud under its team
+  | { kind: "countdown"; from: number };                     // no hit: a counter on the foes' side goes down by one; at 0, whoever is in front faints
 
 export type Skill = {
   name: string;
@@ -333,8 +339,10 @@ export const REUSED_NAMES_2026_11: Record<string, string> = { Smite: RETIRED_KIT
 // Three more kit names the user's 2026-12-05 codexes took (Hunter's Mark, Ice Spike, Backstab): wiped the same way,
 // from creatures saved before them (codexSet below 2: instance.ts wipeReusedNames), and from Klutz once (moveSet).
 export const REUSED_NAMES_2026_12: Record<string, string> = { "Hunter's Mark": RETIRED_KIT_MOVES["Hunter's Mark"], "Ice Spike": RETIRED_KIT_MOVES["Ice Spike"], Backstab: RETIRED_KIT_MOVES.Backstab };
-export const REUSED_NAMES: Record<string, string> = { ...REUSED_NAMES_2026_11, ...REUSED_NAMES_2026_12 };
-export const REUSED_NAMES_BY_SET: Record<number, Record<string, string>> = { 1: REUSED_NAMES_2026_11, 2: REUSED_NAMES_2026_12 };
+// And Judgement, the user's 2026-12-22 Undead codex (set 3).
+export const REUSED_NAMES_2026_12_22: Record<string, string> = { Judgement: RETIRED_KIT_MOVES.Judgement };
+export const REUSED_NAMES: Record<string, string> = { ...REUSED_NAMES_2026_11, ...REUSED_NAMES_2026_12, ...REUSED_NAMES_2026_12_22 };
+export const REUSED_NAMES_BY_SET: Record<number, Record<string, string>> = { 1: REUSED_NAMES_2026_11, 2: REUSED_NAMES_2026_12, 3: REUSED_NAMES_2026_12_22 };
 const KIT_MOVES_STILL_RETIRED = Object.fromEntries(Object.entries(RETIRED_KIT_MOVES).filter(([n]) => !(n in REUSED_NAMES)));
 export const RETIRED_MOVES: Record<string, string> = {
   ...KIT_MOVES_STILL_RETIRED,

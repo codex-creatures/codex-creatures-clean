@@ -36,6 +36,7 @@ import {
 } from "./engine";
 import type { CombatClass, Skill } from "../creatures/creatureData";
 import { raceOfMove, raceVsAll } from "./raceChart";
+import { TOXBOMB } from "../creatures/codexMoves";
 import { bossActions, bossEndOfRound, bossFallen, bossFeeds, bossMinHp, bossOnFoot, bossSelfMove, bossSetup, broodBurst, burnsSilk, silkPace, silkSide, BROOD, type BossKind, type BossState } from "./bossAi";
 import { DEFLECT_CHANCE, NULLIFY_REFLECT, SET_BONUS, type ArmorKey } from "../items/armor";
 import { ABSORBENT_MULT, SPIKED_REFLECT, ENERGIZED_START, FIRE_MOVES, HAUNT_CHANCE, INNER_FIRE_HEAL, PERFECTIONIST_STEP, RECKLESS_MULT, REVITALISE_HEAL, SOUL_STONES, TOXIC_SKIN,
@@ -121,7 +122,8 @@ export type GroundEffect =
   | { kind: "cloud"; move: string; rounds: number; tick: number; tailMin: number; tailMax: number; boost?: number; onEntry?: boolean }
   | { kind: "caltrops"; move: string; entry: number }
   | { kind: "gore"; move: string; rounds: number; amp: number }
-  | { kind: "silk"; move: string; rounds: number }; // the Brood Mother's Spread Silk (bossAi.ts SILK)
+  | { kind: "silk"; move: string; rounds: number } // the Brood Mother's Spread Silk (bossAi.ts SILK)
+  | { kind: "countdown"; move: string; left: number }; // Countdown (the user, 2026-12-22): at 0, whoever is in front faints (not laid like the rest: nothing smothers it)
 export const CLOUD_BLOOD_BOOST = 0.5;
 type BloodPool = Extract<GroundEffect, { kind: "blood" }>;
 type GroundKind = GroundEffect["kind"];
@@ -173,7 +175,7 @@ export function poisonWith(f: Combatant, dmg: number, rounds: number): boolean {
   return true;
 }
 // Warded (Crystal Armour): no new status effects, and clouds don't touch it.
-export const WARD_BLOCKS = ["cripple", "venom", "poison", "bleed", "seal", "weaken", "soak", "fear", "burn", "curse", "slow", "marked", "brittle"];
+export const WARD_BLOCKS = ["cripple", "venom", "poison", "bleed", "seal", "weaken", "soak", "fear", "burn", "curse", "slow", "marked", "brittle", "toxbomb"];
 // The 2026-12-05 codex moves (lib/creatures/codexMoves.ts):
 // - Reckless Swing: lands only part of the time; a miss costs the user a share of what the swing would have done.
 // - Barrage, Hail of Blades ("multihit"): several hits in a row on the one target, each its own hit (its own
@@ -376,6 +378,7 @@ export type BattleSide = {
   blessing?: { round: number; heal: number; by: string }; // Healing Blessing: heals whoever is on the field in that round
   ground?: GroundEffect[]; // lying under this side's field (a blood pool)
   arrived?: number;        // (old saved fights) sent in between rounds: the ground greets it as the next round starts
+  boomerangs?: { move: string; lands: number; thrower: Combatant }[]; // Bone Boomerangs in the air at this side: each lands at the end of round lands, thrown as hard as thrower was
   thirst?: { by: number; move: string }; // a Bloodthirst felled this side's creature: the foe's `by` strikes the replacement as it comes in
 };
 
@@ -811,16 +814,39 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
       continue;
     }
 
+    // Bone Boomerang: no hit now. It's in the air at the foes' side, thrown as hard as the thrower is now
+    // (a copy of it: its boosts and debuffs as they stand); it lands at the end of a round to come (boomerangLands).
+    if (fx?.kind === "boomerang") {
+      actor.streak = undefined;
+      const lands = state.round + roll(fx.minRounds, fx.maxRounds);
+      const foeSide = state.sides[other(key)];
+      foeSide.boomerangs = [...(foeSide.boomerangs ?? []), { move: skill.name, lands, thrower: JSON.parse(JSON.stringify(actor)) as Combatant }];
+      state.log.push({ type: "effect", side: key, index: actorIdx, name: actor.name, text: `throws ${skill.name} — it'll come back round in ${lands - state.round} rounds`,
+        hp: actor.hp, statuses: actor.statuses.map((x) => ({ ...x })), kind: "ability" });
+      continue;
+    }
+
     // The chosen target, or whoever is still standing if it's gone. A
     // barrage hits everyone on the field.
     const foeKey = other(key);
     const foe = state.sides[foeKey];
+    // Bone-barb Harpoon: a random foe off their bench is dragged in (the one in front goes back, a seal or not), and
+    // takes the hit. Nobody on the bench (or a boss): it hits the one in front.
+    if (fx?.kind === "harpoon" && !foe.boss && foe.partner == null) {
+      const bench = foe.team.map((_, i) => i).filter((i) => i !== foe.active && foe.team[i].hp > 0 && !foe.team[i].hidden);
+      if (bench.length > 0) {
+        const to = bench[Math.floor(Math.random() * bench.length)], from = activeOf(foe).name;
+        changeActive(state, foeKey, to);
+        state.log.push({ type: "swap", side: foeKey, from, to: activeOf(foe).name, toIndex: to, energyRestored: 0 });
+        groundOnEntry(state, foeKey, to);
+      }
+    }
     const standing = fieldOf(foe).filter((i) => foe.team[i].hp > 0);
     const chosen = action.target !== undefined && standing.includes(action.target) ? action.target : standing[0];
     if (chosen === undefined) continue;
     // (A multi-hit: the same target that many times over, each its own hit.)
     const swings = fx?.kind === "multihit" ? multiHits(fx, actor.statuses.some((s) => s.id === "focus")) : 1;
-    const targets = (fx?.kind === "barrage" ? standing : [chosen]).flatMap((t) => Array<number>(swings).fill(t));
+    const targets = (fx?.kind === "barrage" || fx?.kind === "toxbomb" ? standing : [chosen]).flatMap((t) => Array<number>(swings).fill(t));
     // Backstab on one bouncing out: if it hasn't gone yet, the blow lands as it turns (a chosen swap is struck before the swap, above).
     const foeAct = actions[foeKey];
     const foeBouncing = foeAct.kind === "attack" && !foe.boss && activeOf(foe).skills.find((sk) => sk.name === foeAct.skillName)?.effect?.kind === "bounce";
@@ -861,7 +887,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         if (fx?.kind === "execute" && target.hp < target.maxHp * fx.below) m *= 1 + fx.bonus;
         if (fx?.kind === "ambush" && target.hp >= target.maxHp) m *= 1 + fx.bonus;
         if (fx?.kind === "septic" && (target.statuses.some((s) => s.id === "bleed") || groundOf(foe, "blood") || groundOf(foe, "gore"))) m *= fx.mult;
-        if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target))) { m *= fx.mult; burnt = groundOf(foe, "cloud"); } // (it burns away once the hit is logged, below)
+        if (fx?.kind === "ignite" && groundOf(foe, "cloud") && !(fx.fireproof && burnImmune(target)) && (fx.chance === undefined || Math.random() < fx.chance)) { m *= fx.mult; burnt = groundOf(foe, "cloud"); } // (it burns away once the hit is logged, below)
         if (fx?.kind === "chain") m *= 1 + Math.min(fx.cap, fx.step * (streak.hits - 1));
         // Hunter's Mark: a Humanoid hit on a marked target. Brittle: a melee hit shatters it (once).
         const mark = target.statuses.find((s) => s.id === "marked");
@@ -1007,7 +1033,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
         }
         if (target.hp > 0) {
           // Sweeping Horns: knocked aside (a seal doesn't hold against it), and a random teammate comes in.
-          const swept = fx?.kind === "sweep" && !foe.boss ? foe.team.map((_, i) => i).filter((i) => i !== foe.active && i !== foe.partner && foe.team[i].hp > 0) : [];
+          const swept = (fx?.kind === "sweep" || fx?.kind === "judo") && !foe.boss ? foe.team.map((_, i) => i).filter((i) => i !== foe.active && i !== foe.partner && foe.team[i].hp > 0) : [];
           if (swept.length > 0) {
             const to = swept[Math.floor(Math.random() * swept.length)];
             changeActive(state, foeKey, to);
@@ -1095,6 +1121,9 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
             changed.push("SLAPPED CLEAN");
           }
         }
+        // Toxbomb: a creature it hit that faints within its rounds (this hit too) leaves a cloud under its team (knockedOut).
+        if (fx?.kind === "toxbomb") target.statuses = [...target.statuses.filter((s) => s.id !== "toxbomb"), { id: "toxbomb", rounds: fx.within + 1, move: skill.name }];
+        if (fx?.kind === "countdown") countDown(state, key, targetIdx, skill.name, fx.from);
         if (fx?.kind === "caltrops") layGround(state, foeKey, { kind: "caltrops", move: skill.name, entry: fx.entry });
         if (fx?.kind === "gore") layGround(state, foeKey, { kind: "gore", move: skill.name, rounds: fx.rounds + 1, amp: fx.amp });
         if (fx?.kind === "cloud") layGround(state, foeKey, { kind: "cloud", move: skill.name, rounds: roll(fx.minRounds, fx.maxRounds) + 1, tick: fx.tick, tailMin: fx.tailMin, tailMax: fx.tailMax });
@@ -1275,6 +1304,7 @@ export function resolveRound(state: BattleState, actions: Record<SideKey, Battle
   //    (field and bench), then status effects and cooldowns tick down.
   //    The witch's illness works the same way (lib/dungeon/run.ts: curse), each
   //    one a creature has biting on its own (they stack: decision 39).
+  for (const k of ["A", "B"] as SideKey[]) boomerangsLand(state, k);
   for (const k of ["A", "B"] as SideKey[]) {
     const pool = groundOf(state.sides[k], "blood");
     if (!pool) continue;
@@ -1494,13 +1524,13 @@ function cleanse(state: BattleState, key: SideKey, index: number) {
 
 // Who goes first in a round, before agility: 2 a Trickster's utility move (any
 // move with no damage), 1 a first-strike move (and a Quickscale set's first
-// attack), -1 Implode (last), 0 the rest.
+// attack), -1 Implode and Judo Throw (last), 0 the rest.
 export const isUtilityMove = (s: Skill) => s.damage <= 0;
 export function turnPriority(f: Combatant, a: BattleAction): number {
   const sk = a.kind === "attack" ? f.skills.find((s) => s.name === a.skillName) : undefined;
   if (sk && isUtilityMove(sk) && hasStone(f, "trickster")) return 2;
   const k = sk?.effect?.kind;
-  if (k === "implode") return -1; // Implode goes last
+  if (k === "implode" || k === "judo") return -1; // Implode and Judo Throw go last
   return k === "pounce" || k === "quick" || k === "brace" || k === "smoke" || k === "ambush" || k === "reflect" || k === "copycat" || quickscaleTurn(f, a) ? 1 : 0;
 }
 // A Quickscale set's first attack of the fight.
@@ -1516,11 +1546,56 @@ function knockedOut(state: BattleState, key: SideKey, index: number) {
     if (state.sides[key].boss) state.log.push(...bossFallen(state, key, index)); // (the Brood Mother's brood scatters with her)
     const burst = state.sides[key].boss ? broodBurst(state, key, index) : 0;
     if (burst) spiderBurst(state, other(key), burst);
+    // Toxbombed lately: a poison cloud spreads under its team (Implode's cloud).
+    if (f.statuses.some((s) => s.id === "toxbomb")) {
+      f.statuses = f.statuses.filter((s) => s.id !== "toxbomb");
+      layGround(state, key, { kind: "cloud", move: "Toxbomb", rounds: roll(TOXBOMB.minRounds, TOXBOMB.maxRounds) + 1, tick: TOXBOMB.tick, tailMin: TOXBOMB.tailMin, tailMax: TOXBOMB.tailMax });
+    }
     return;
   }
   f.hp = Math.max(1, Math.round(f.maxHp * (corpse.hp ?? 0.5)));
   f.statuses = f.statuses.filter((s) => s !== corpse);
   state.log.push({ type: "effect", side: key, index, name: f.name, text: `rises again with ${f.hp} HP!`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "revive" });
+}
+
+// Countdown: side `key` counts the foes' side down by one (starting at `from`); at 0, the foe in front (`index`)
+// falls (the hit's own knockout, in resolveRound, sees to it) and the count is gone. A boss doesn't count down.
+function countDown(state: BattleState, key: SideKey, index: number, move: string, from: number) {
+  const foeKey = other(key), foe = state.sides[foeKey], f = foe.team[index];
+  if (foe.boss) {
+    state.log.push({ type: "effect", side: foeKey, index, name: f.name, text: `pays ${move} no heed`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "ability" });
+    return;
+  }
+  const old = groundOf(foe, "countdown"), left = (old ? old.left : from) - 1;
+  foe.ground = (foe.ground ?? []).filter((g) => g.kind !== "countdown");
+  if (left > 0) foe.ground.push({ kind: "countdown", move, left });
+  state.log.push({ type: "ground", side: foeKey, ground: foe.ground.map((g) => ({ ...g })) });
+  if (left > 0) {
+    state.log.push({ type: "effect", side: foeKey, index, name: f.name, text: `hears the count: ${left}…`, hp: f.hp, statuses: f.statuses.map((s) => ({ ...s })), kind: "ability" });
+    return;
+  }
+  f.hp = 0;
+  state.log.push({ type: "effect", side: foeKey, index, name: f.name, text: "hears the count reach 0, and falls", hp: 0, statuses: f.statuses.map((s) => ({ ...s })), kind: "curse" });
+}
+
+// Bone Boomerangs due back at side `key` land on whoever is in front, as hard as they were thrown (their race
+// against its races); with nobody standing in front, they fall to the floor.
+function boomerangsLand(state: BattleState, key: SideKey) {
+  const s = state.sides[key];
+  const due = (s.boomerangs ?? []).filter((b) => b.lands <= state.round);
+  if (!due.length) return;
+  s.boomerangs = s.boomerangs!.filter((b) => b.lands > state.round);
+  if (!s.boomerangs.length) s.boomerangs = undefined;
+  for (const b of due) {
+    const f = s.team[s.active];
+    const skill = b.thrower.skills.find((sk) => sk.name === b.move);
+    if (!f || f.hp <= 0 || f.hidden || !skill) continue;
+    const damage = Math.min(f.hp - bossMinHp(state, key, s.active), calcDamage(skill, b.thrower, f, false, PRECISE_IGNORE, rollDamage()).damage);
+    if (damage <= 0) continue;
+    f.hp -= damage;
+    state.log.push({ type: "effect", side: key, index: s.active, name: f.name, text: `is struck by ${b.thrower.name}'s ${b.move} as it comes back round (${damage} damage)`, hp: f.hp, statuses: f.statuses.map((x) => ({ ...x })), kind: "burst", damage });
+    if (f.hp <= 0) knockedOut(state, key, s.active);
+  }
 }
 
 // A spiderling bursts as it dies (bossAi.ts BROOD.BURST): side `key`'s creature in front takes BURST × n of its max HP.

@@ -47,7 +47,7 @@ export const RECKLESS_MULT = 1.2;     // dealt, and taken
 export const ENERGIZED_START = 120;   // energy at the start of a fight (the most is usually MAX_ENERGY, 100)
 // The fire moves (Inner Fire): every move that burns or is made of flame, whatever its race. Not the Cyclops's
 // Searing Beam (a beam of light).
-export const FIRE_MOVES = new Set(["Flame Spit", "Flame Burst", "Ember Sling", "Eruption", "Erupt", "Firebolt", "Fireball", "Sacred Flame", "Emulate"]);
+export const FIRE_MOVES = new Set(["Flame Spit", "Flame Burst", "Ember Sling", "Eruption", "Erupt", "Firebolt", "Fireball", "Sacred Flame", "Emulate", "Fire Bolt"]);
 
 // Chance a Rare / Epic / Legendary is born with a stone.
 export const SOUL_STONE_CHANCE: Partial<Record<Rarity, number>> = { rare: 0.25, epic: 0.6, legendary: 1 };

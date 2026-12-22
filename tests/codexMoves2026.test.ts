@@ -18,8 +18,8 @@ const has = (f: Combatant, id: string) => f.statuses.some((s) => s.id === id);
 afterEach(() => vi.restoreAllMocks());
 
 describe("the 2026-11 codex moves: who, what rarity, where they come from", () => {
-  it("all 63 are special-move codexes, each with learners, a rarity and a short description", () => {
-    expect(CODEX_MOVES_2026).toHaveLength(63); // (+3 healing moves, the user, 2026-12-01; +12, the user, 2026-12-05; +7, the user, 2026-12-13)
+  it("all 74 are special-move codexes, each with learners, a rarity and a short description", () => {
+    expect(CODEX_MOVES_2026).toHaveLength(74); // (+3 healing moves, the user, 2026-12-01; +12, the user, 2026-12-05; +7, the user, 2026-12-13; +11, the user, 2026-12-22)
     for (const m of CODEX_MOVES_2026) {
       expect(SPECIAL_MOVES).toContain(m);
       expect(MOVE_BY_NAME[m.name], m.name).toBe(m);
@@ -53,7 +53,7 @@ describe("the 2026-11 codex moves: who, what rarity, where they come from", () =
   it("Smite and Ambush are the new moves now; an old one in a save is wiped once", () => {
     expect(isRetiredMove("Smite")).toBe(false);
     expect(MOVE_BY_NAME.Smite.effect?.kind).toBe("execute");
-    expect(Object.keys(REUSED_NAMES)).toEqual(["Smite", "Ambush", "Hunter's Mark", "Ice Spike", "Backstab"]); // (+3, the user's 2026-12-05 codexes)
+    expect(Object.keys(REUSED_NAMES)).toEqual(["Smite", "Ambush", "Hunter's Mark", "Ice Spike", "Backstab", "Judgement"]); // (+3, the user's 2026-12-05 codexes; Judgement 2026-12-22)
     const t = CREATURE_BY_ID.flicker_wisp; // learns the new Smite
     const old = { moves: ["Zap", "Smite", "Blast"], learned: ["Smite"] };
     expect(wipeReusedNames(old, t)).toBe(true);
@@ -70,7 +70,13 @@ describe("the 2026-11 codex moves: who, what rarity, where they come from", () =
     expect(between.moves).toContain("Smite");
     expect(between.moves).not.toContain("Ice Spike");
     expect(between.learned).toEqual(["Smite"]);
-    expect(between.codexSet).toBe(2);
+    expect(between.codexSet).toBe(3);
+    // One stamped with set 2 keeps its new Ice Spike, and only an old kit Judgement goes (the 2026-12-22 codex took the name).
+    const set2 = { moves: ["Zap", "Ice Spike", "Judgement"], learned: ["Ice Spike"], codexSet: 2 };
+    expect(wipeReusedNames(set2, CREATURE_BY_ID.flicker_wisp)).toBe(true);
+    expect(set2.moves).toContain("Ice Spike");
+    expect(set2.moves).not.toContain("Judgement");
+    expect(set2.codexSet).toBe(3);
   });
 });
 

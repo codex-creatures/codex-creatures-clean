@@ -8,6 +8,7 @@
 // - a poison cloud (Choking Smog, Implode, the Hydra's breath): the Toxic Cloud,
 //   with the rounds it has left;
 // - caltrops: spikes scattered on the floor;
+// - Countdown's count: the number left, over the floor;
 // - the Brood Mother's silk: the Silk Floor web over the whole floor, with the rounds it has left (approved 2026-12-10).
 // (The effects: lib/fx/moveFx.ts GROUND_FX, the user's approved loops, 2026-12-02.)
 
@@ -25,8 +26,10 @@ export default function GroundEffects({ ground, at }: { ground?: GroundEffect[];
   const cloud = ground.find((g) => g.kind === "cloud");
   const trops = ground.find((g) => g.kind === "caltrops");
   const silk = ground.find((g) => g.kind === "silk");
+  const count = ground.find((g) => g.kind === "countdown");
   return (
     <>
+      {count && <div aria-label={`Countdown: ${count.left} left`} className="ground-countdown pixel-font" style={at}>⏳ {count.left}</div>}
       {silk && (
         <div aria-label={`Silk: ${silk.rounds} rounds left`} className="ground-silk" style={at}>
           <Loop clip={loopOf(GROUND_FX.silk!)} />

@@ -58,6 +58,10 @@ export const MOVE_FX: Record<string, MoveFx> = {
   Bloodthirst: m("bite", "blood"), "Life Swap": m("drain", "holy", undefined, { fx: "aura", tint: "holy", on: "self" }),
   "Smell Weakness": m("hex", "nature", small), Substitute: m("poof", "own"), Copycat: m("shimmer", "plain"),
   Cull: m("slash", "blood"), "Crystal Focus": m("aura", "frost"),
+  // The user's 2026-12-22 codexes (drafts from the approved effects, to review in /lab/fx).
+  "Fire Bolt": m("orb", "fire"), "Judo Throw": m("smash"), "Mud Bolt": m("lob", "nature"), "Bone Boomerang": m("lob"),
+  "Conjure Cave-in": m("stalactite"), "Bone-barb Harpoon": m("shot", "plain", big), "Jungle Echo": m("scream", "nature"),
+  "Venom Orb": m("orb", "toxic"), Toxbomb: m("lob", "toxic"), Judgement: m("smash", "plain", big), Countdown: m("hex", "ghost"),
   // Codexes: melee.
   Claw: m("claw"), "Cursed Claw": m("claw", "ghost"), Haemorrhage: m("claw", "blood"),
   "Vampiric Bite": m("bite", "blood", undefined, { fx: "drain", tint: "blood", on: "target" }),
