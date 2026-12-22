@@ -296,7 +296,7 @@ export const CODEX_MOVES_2026: Skill[] = [
   move("Jungle Echo", "magic", "beast", 35, 30, "common", { kind: "chain", step: 0.1, cap: 1 },
     ["amber_wasp", "aurelius", "bellow_toad", "crystalback", "dire_wolf", "dreadpox", "flame_imp", "gloom_gnome", "grub_keeper", "gutsnout", "hollow_matriarch", "ironhide", "mazziki", "mole_hag", "moss_wolf", "plague_rat", "skinwing", "tribal_marksman", "tunnel_wyrm", "veilstalker", "void_serpent"],
     "+10% each time in a row (up to 10 times: +100%)."),
-  move("Venom Orb", "magic", "toxic", 45, 35, "uncommon", { kind: "poison", chance: 0.05, tick: 0.05, minRounds: 3, maxRounds: 5 },
+  move("Venom Strike", "magic", "toxic", 45, 35, "uncommon", { kind: "poison", chance: 0.05, tick: 0.05, minRounds: 3, maxRounds: 5 },
     ["bellow_toad", "dreadpox", "gloom_gnome", "grub_keeper", "mazziki", "mr_shadows", "plague_rat", "rotgut_fly", "shambler", "swamp_witch", "the_watcher", "tribal_marksman", "void_serpent"],
     "5% chance to poison the target: 5% of its max HP a round for 3–5 rounds."),
   move("Toxbomb", "magic", "toxic", 35, 40, "rare", { kind: "toxbomb", within: TOXBOMB.within },

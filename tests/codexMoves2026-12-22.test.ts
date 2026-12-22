@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { createBattle, resolveRound, activeOf, turnPriority, type BattleAction, type BattleEvent, type Combatant } from "../lib/combat/battle";
 import { buildFighter } from "../lib/combat/loadout";
-import { CREATURE_BY_ID, MOVE_BY_NAME, SPECIAL_MOVES, canLearnFromCodex } from "../lib/creatures/creatureData";
+import { CREATURE_BY_ID, MOVE_BY_NAME, SPECIAL_MOVES, canLearnFromCodex, renamedMove } from "../lib/creatures/creatureData";
 import { codexRarityOf } from "../lib/drops";
 import { moveFx } from "../lib/fx/moveFx";
 import { abilityOf } from "../lib/creatures/moveAbility";
@@ -17,14 +17,14 @@ const has = (f: Combatant, id: string) => f.statuses.some((s) => s.id === id);
 const texts = (log: BattleEvent[]) => log.filter((e): e is Extract<BattleEvent, { type: "effect" }> => e.type === "effect").map((e) => e.text);
 afterEach(() => vi.restoreAllMocks());
 
-const NEW = ["Fire Bolt", "Judo Throw", "Mud Bolt", "Bone Boomerang", "Conjure Cave-in", "Bone-barb Harpoon", "Jungle Echo", "Venom Orb", "Toxbomb", "Judgement", "Countdown"];
+const NEW = ["Fire Bolt", "Judo Throw", "Mud Bolt", "Bone Boomerang", "Conjure Cave-in", "Bone-barb Harpoon", "Jungle Echo", "Venom Strike", "Toxbomb", "Judgement", "Countdown"];
 
 describe("the 2026-12-22 codex moves: who, what rarity, what numbers", () => {
   it("are eleven special-move codexes at the user's style, rarity, power and energy, each with learners, an ability word and an effect", () => {
     const want: Record<string, [string, string, number, number, number | undefined]> = {
       "Fire Bolt": ["magic", "uncommon", 40, 30, undefined], "Judo Throw": ["melee", "common", 25, 30, undefined], "Mud Bolt": ["magic", "common", 30, 20, undefined],
       "Bone Boomerang": ["ranged", "uncommon", 80, 40, undefined], "Conjure Cave-in": ["magic", "epic", 80, 45, 2], "Bone-barb Harpoon": ["ranged", "legendary", 75, 45, 2],
-      "Jungle Echo": ["magic", "common", 35, 30, undefined], "Venom Orb": ["magic", "uncommon", 45, 35, undefined], Toxbomb: ["magic", "rare", 35, 40, 3],
+      "Jungle Echo": ["magic", "common", 35, 30, undefined], "Venom Strike": ["magic", "uncommon", 45, 35, undefined], Toxbomb: ["magic", "rare", 35, 40, 3],
       Judgement: ["melee", "rare", 85, 40, 4], Countdown: ["magic", "rare", 0, 25, undefined],
     };
     for (const n of NEW) {
@@ -40,6 +40,8 @@ describe("the 2026-12-22 codex moves: who, what rarity, what numbers", () => {
     expect(canLearnFromCodex(CREATURE_BY_ID.rattlebones, "Countdown")).toBe(false);
     expect(canLearnFromCodex(CREATURE_BY_ID.hollow_matriarch, "Bone-barb Harpoon")).toBe(true);
     expect(canLearnFromCodex(CREATURE_BY_ID.deep_angler, "Bone-barb Harpoon")).toBe(false);
+    // Venom Orb, its name for a day: a save that has it reads Venom Strike.
+    expect(renamedMove("Venom Orb")).toBe("Venom Strike");
   });
 });
 

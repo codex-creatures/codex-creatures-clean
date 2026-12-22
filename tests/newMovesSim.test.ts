@@ -13,7 +13,7 @@ import { CREATURE_BY_ID, MOVE_BY_NAME, SPECIAL_MOVES, type Skill } from "../lib/
 import { codexRarityOf } from "../lib/drops";
 
 const job = process.env.NEW_MOVES_SIM ? JSON.parse(process.env.NEW_MOVES_SIM) as { moves: string[]; games: number; out: string; level?: number; peer?: string } : null;
-export const NEW_MOVES = ["Fire Bolt", "Judo Throw", "Mud Bolt", "Bone Boomerang", "Conjure Cave-in", "Bone-barb Harpoon", "Jungle Echo", "Venom Orb", "Toxbomb", "Judgement", "Countdown"];
+export const NEW_MOVES = ["Fire Bolt", "Judo Throw", "Mud Bolt", "Bone Boomerang", "Conjure Cave-in", "Bone-barb Harpoon", "Jungle Echo", "Venom Strike", "Toxbomb", "Judgement", "Countdown"];
 const RANK = ["common", "uncommon", "rare", "epic", "legendary"];
 
 // The style's heavy core move: a yardstick every damaging move is measured against too.

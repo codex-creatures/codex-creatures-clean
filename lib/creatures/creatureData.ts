@@ -631,7 +631,7 @@ export function replaceRetired(c: CreatureTemplate, names: string[], retired: Re
 // spell is Quickcast). Only for codexes, moves learned from codexes and the
 // discovery list: the new Blink never comes as a codex, so a Blink there is
 // always the old one.
-export const RENAMED_MOVES: Record<string, string> = { Blink: "Quickcast" };
+export const RENAMED_MOVES: Record<string, string> = { Blink: "Quickcast", "Venom Orb": "Venom Strike" }; // (Venom Orb: live a day, 2026-12-23, renamed by the user)
 export const renamedMove = (name: string) => RENAMED_MOVES[name] ?? name;
 // Renamed once, by a save's MOVE_SET (hooks/useGameState.ts loadSave): the Humanoid race move Barrage became
 // Bombard on 2026-12-05, when the user gave the name Barrage to a new Humanoid codex (lib/creatures/codexMoves.ts).

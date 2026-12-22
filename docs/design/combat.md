@@ -507,7 +507,7 @@ lib/combat/battle.ts. Not simmed.
 ### The 2026-12-22 codex moves (✅ the user, 2026-12-22; decision 88)
 
 Eleven more codexes: the user's names, styles, races, rarities, effects, power and energy (draft doc
-claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ; Cave-in at Impale's 80, Judgement 85 and melee, Venom Orb 35 energy, the
+claude.ai/artifact/45bq1XFWnFdyKhSbGuhDzQ; Cave-in at Impale's 80, Judgement 85 and melee, Venom Strike 35 energy, the
 user's edits), and the learners from the tick chart (claude.ai/artifact/QvqxCzmEFfkbb6ufnbo2dc). The draft's
 answers were confirmed by the user for Countdown, Bone Boomerang, the Harpoon and Judo Throw; the rest are as drafted
 (🧪 to play-test). In `lib/creatures/codexMoves.ts`; how
@@ -530,7 +530,7 @@ they play in lib/combat/battle.ts. Not simmed; the AI plays them through its loo
   Nobody on the bench, a boss, or a side with two on the field: it hits the one in front. The first Legendary move
   with power.
 - **Jungle Echo** (magic, Beast, Common; 35 power, 30 energy): Nibble's build-up, +10% each use in a row up to +100%.
-- **Venom Orb** (magic, Toxic, Uncommon; 45 power, 35 energy): 5% to poison (5% max HP a round, 3–5 rounds), Flame
+- **Venom Strike** (Venom Orb for its first day; a save's Venom Orb reads as it, `RENAMED_MOVES`) (magic, Toxic, Uncommon; 45 power, 35 energy): 5% to poison (5% max HP a round, 3–5 rounds), Flame
   Spit's numbers.
 - **Toxbomb** (magic, Toxic, Rare; 35 power, 40 energy, 3-round cooldown): hits every foe on the field and marks each
   (💣 `toxbomb`, 2 rounds, `TOXBOMB.within`; a ward keeps it off). A marked creature that faints, by this hit or

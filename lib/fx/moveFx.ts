@@ -61,7 +61,7 @@ export const MOVE_FX: Record<string, MoveFx> = {
   // The user's 2026-12-22 codexes (drafts from the approved effects, to review in /lab/fx).
   "Fire Bolt": m("orb", "fire"), "Judo Throw": m("smash"), "Mud Bolt": m("lob", "nature"), "Bone Boomerang": m("lob"),
   "Conjure Cave-in": m("stalactite"), "Bone-barb Harpoon": m("shot", "plain", big), "Jungle Echo": m("scream", "nature"),
-  "Venom Orb": m("orb", "toxic"), Toxbomb: m("lob", "toxic"), Judgement: m("smash", "plain", big), Countdown: m("hex", "ghost"),
+  "Venom Strike": m("orb", "toxic"), Toxbomb: m("lob", "toxic"), Judgement: m("smash", "plain", big), Countdown: m("hex", "ghost"),
   // Codexes: melee.
   Claw: m("claw"), "Cursed Claw": m("claw", "ghost"), Haemorrhage: m("claw", "blood"),
   "Vampiric Bite": m("bite", "blood", undefined, { fx: "drain", tint: "blood", on: "target" }),
