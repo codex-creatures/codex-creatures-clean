@@ -163,6 +163,11 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   swap less"), and never within `SWAP_COOLDOWN` 3 rounds of its last swap, while wound up or locked into a move, or
   when its best hit knocks the foe out this round (`maySwap`, lib/combat/teamBattle.ts: the greedy AI and the
   imagined futures follow the same rules). The race's long end is still seen through `raceEnd`.
+  **Since 2026-12-23 it sees damage still to come** (the user: Master barely threw Bone Boomerang and undervalued
+  Brittle Snap): before the race is read, the creature in front loses what's on its way (`pendingOn`): Bone Boomerangs
+  in the air at it, and on a brittle one, the extra the foe's best melee hit would do. The quick read (`aiChooseSkill`,
+  which both sides play in the imagined futures) hits a brittle foe with melee when that's now the bigger hit, and
+  counts Brittle Snap as its hit plus the extra on its own next melee hit.
 - ✅ **Enemies' moves** (`enemyMoves`, `ENEMY_MOVE_LEVELS` in lib/dungeon/run.ts): its core moves,
   as yours (and now and then a rare cripple move it was born with). From Lv 5 a hybrid's empty
   fourth slot holds its second style's heavy move. (Until 2026-11-12 foes drew more of their race

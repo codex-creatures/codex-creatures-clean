@@ -130,13 +130,18 @@ export function aiChooseSkill(me: Combatant, them: Combatant): Skill | undefined
 
   const myAgil = currentAgility(me), theirAgil = currentAgility(them);
   const theirHit = expectedDamage(them, me);
+  // Brittle (Brittle Snap): their next melee hit does more, so a melee move now, or a Brittle Snap now for the melee hit after.
+  const brittle = them.statuses.find((s) => s.id === "brittle")?.gain ?? 0;
+  const bestMelee = () => Math.max(0, ...pool.filter((s) => s.type === "melee" && s.damage > 0).map((s) => calcDamage(s, me, them, false).damage));
   // Damage past a knockout is worth nothing (overkill = false only for the walled check).
   const value = (s: Skill, overkill = false) => {
     const fx = s.effect;
     // (Spirit Blade's share of their max HP lands on top of the hit.)
-    const hit = calcDamage(s, me, them, fx?.kind === "precise").damage + (fx?.kind === "spiritblade" ? Math.round(them.maxHp * fx.share) : 0);
+    const hit = Math.round((calcDamage(s, me, them, fx?.kind === "precise").damage + (fx?.kind === "spiritblade" ? Math.round(them.maxHp * fx.share) : 0)) * (s.type === "melee" ? 1 + brittle : 1));
     const counted = overkill ? hit : Math.min(hit, them.hp);
     let v = fx?.kind === "precise" ? counted * fx.hitChance : counted;
+    // Brittle Snap: worth the extra its own next melee hit will do (none if they're brittle already, or it has no melee).
+    if (fx?.kind === "brittle" && !brittle && hit < them.hp) v += Math.min(them.hp - hit, fx.bonus * bestMelee());
     if (fx?.kind === "cripple" && !isCrippled(them) && theirAgil >= myAgil && theirAgil * (1 - CRIPPLE_AGILITY_LOSS) < myAgil) {
       v += fx.chance * expectedDamage(me, them);
     }

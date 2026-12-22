@@ -6,6 +6,8 @@ import { CREATURE_BY_ID, MOVE_BY_NAME, SPECIAL_MOVES, canLearnFromCodex } from "
 import { codexRarityOf } from "../lib/drops";
 import { moveFx } from "../lib/fx/moveFx";
 import { abilityOf } from "../lib/creatures/moveAbility";
+import { pendingOn } from "../lib/combat/thinkingAi";
+import { aiChooseSkill } from "../lib/combat/teamBattle";
 
 const fighter = (id: string, moves: string[]) => buildFighter(CREATURE_BY_ID[id], { melee: 20, ranged: 20, magic: 20 }, { mDef: 5, rDef: 5, magDef: 5 }, moves);
 const big = <T extends { maxHp: number; hp: number }>(f: T) => ({ ...f, maxHp: 999, hp: 999 });
@@ -127,5 +129,27 @@ describe("the 2026-12-22 codex moves in a fight", () => {
     expect(s.sides.B.team[0].hp).toBe(0);
     expect(s.needsReplacement).toContain("B");
     expect(s.sides.B.ground?.some((g) => g.kind === "countdown") ?? false).toBe(false);
+  });
+});
+
+describe("the AI sees what's still to come (the user, 2026-12-23)", () => {
+  it("counts a Bone Boomerang in the air, and a brittle foe's next melee hit, as damage to come", () => {
+    vi.spyOn(Math, "random").mockReturnValue(0.5);
+    const s = createBattle([big(fighter("cave_bat", ["Bone Boomerang", "Brace"]))], [big(fighter("moss_wolf", ["Brace"]))]);
+    expect(pendingOn(s, "B")).toBe(0);
+    resolveRound(s, { A: attack("Bone Boomerang"), B: attack("Brace") });
+    expect(pendingOn(s, "B")).toBeGreaterThan(0);
+    const b = createBattle([big(fighter("dire_wolf", ["Strike", "Smash"]))], [big(fighter("moss_wolf", ["Brace"]))]);
+    expect(pendingOn(b, "B")).toBe(0);
+    b.sides.B.team[0].statuses.push({ id: "brittle", rounds: 99, gain: 0.5 });
+    expect(pendingOn(b, "B")).toBeGreaterThan(0);
+  });
+
+  it("the quick read hits a brittle foe in melee, and counts Brittle Snap's follow-up", () => {
+    // A magic caster hits with Zap, until the foe is brittle: then Strike (+50%) out-hits it.
+    const me = { ...big(fighter("mr_shadows", ["Strike", "Zap"])), statuses: [] } as Combatant;
+    const them = { ...big(fighter("moss_wolf", ["Strike"])), statuses: [] } as Combatant;
+    expect(aiChooseSkill(me, them)?.name).toBe("Zap");
+    expect(aiChooseSkill(me, { ...them, statuses: [{ id: "brittle", rounds: 99, gain: 0.5 }] })?.name).toBe("Strike");
   });
 });

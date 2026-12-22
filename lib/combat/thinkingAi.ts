@@ -162,9 +162,26 @@ function evaluate(state: BattleState, key: SideKey, t?: Thinking): number {
   const race = t?.energy ? paidRaceEnd(state, t.energy) : raceEnd(state);
   const hp = (k: SideKey) => {
     const side = state.sides[k], team = side.team;
-    return team.reduce((t, f, i) => t + (i === side.active && race ? race[k] : f.hp) / f.maxHp, 0) / team.length;
+    return team.reduce((t, f, i) => t + (i === side.active ? (race ? race[k] : Math.max(0, f.hp - pendingOn(state, k))) : f.hp) / f.maxHp, 0) / team.length;
   };
   return hp(key) - hp(other(key));
+}
+
+// Damage still to come to side k's creature in front, which no hit this round shows (the user, 2026-12-23: the AI
+// should see it): Bone Boomerangs in the air at it (as hard as they were thrown), and, if it's brittle, what the
+// foe's best melee hit gains on it. Taken off its HP before the race is read.
+export function pendingOn(state: BattleState, k: SideKey): number {
+  const side = state.sides[k], f = activeOf(side);
+  if (!f || f.hp <= 0) return 0;
+  let dmg = 0;
+  for (const b of side.boomerangs ?? []) {
+    const sk = b.thrower.skills.find((x) => x.name === b.move);
+    if (sk) dmg += calcDamage(sk, b.thrower, f, false).damage;
+  }
+  const brittle = f.statuses.find((x) => x.id === "brittle")?.gain ?? 0;
+  const foe = state.sides[other(k)], them = foe.boss ? undefined : activeOf(foe);
+  if (brittle && them && them.hp > 0) dmg += brittle * Math.max(0, ...them.skills.filter((x) => x.type === "melee" && x.damage > 0).map((x) => calcDamage(x, them, f, false).damage));
+  return Math.min(f.hp, dmg);
 }
 
 // Where the race between the two active creatures ends if both keep hitting (teamBattle's reading
@@ -173,7 +190,7 @@ function evaluate(state: BattleState, key: SideKey, t?: Thinking): number {
 function raceEnd(state: BattleState): Record<SideKey, number> | null {
   const A = state.sides.A, B = state.sides.B;
   if (A.boss || B.boss || fieldOf(A).length > 1 || fieldOf(B).length > 1) return null;
-  const a = activeOf(A), b = activeOf(B);
+  const a = withPending(state, "A"), b = withPending(state, "B");
   if (a.hp <= 0 || b.hp <= 0) return null;
   const dA = expectedDamage(a, b), dB = expectedDamage(b, a);
   if (dA <= 0 && dB <= 0) return null;
@@ -187,6 +204,12 @@ function raceEnd(state: BattleState): Record<SideKey, number> | null {
     : { A: 0, B: Math.max(1, b.hp - hitsTaken * dA) };
   return { A: a.hp + (end.A - a.hp) * RACE_WEIGHT, B: b.hp + (end.B - b.hp) * RACE_WEIGHT };
 }
+
+// Side k's creature in front, its HP less what's still to come to it (pendingOn); itself when nothing is.
+const withPending = (state: BattleState, k: SideKey): Combatant => {
+  const f = activeOf(state.sides[k]), p = pendingOn(state, k);
+  return p > 0 ? { ...f, hp: f.hp - p } : f;
+};
 
 // The race read with energy paid (Brain.energy): each side hits with the best move it can afford, round by
 // round, and gets ENERGY_REGEN back, so a costly move can't be spammed and a creature low on energy hits
@@ -221,7 +244,7 @@ function damageOf(hits: number[], n: number): number {
 function paidRaceEnd(state: BattleState, weight: number): Record<SideKey, number> | null {
   const free = raceEnd(state);
   if (!free) return null;
-  const a = activeOf(state.sides.A), b = activeOf(state.sides.B);
+  const a = withPending(state, "A"), b = withPending(state, "B");
   const hA = paidHits(a, b), hB = paidHits(b, a);
   const aNeeds = hitsFor(hA, b.hp), bNeeds = hitsFor(hB, a.hp);
   if (!isFinite(aNeeds) && !isFinite(bNeeds)) return free;

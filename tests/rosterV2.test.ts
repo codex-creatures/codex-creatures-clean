@@ -43,8 +43,8 @@ describe("Combat V2 core moves (the user, 2026-11-12)", () => {
     expect(raceMultiplier(MOVE_BY_NAME["Mega Smash"], { races: ["beast"] }, { races: ["humanoid"] }, "drafted")).toBeCloseTo(RACE_EFFECT.strong * MATCH_BONUS);
   });
 
-  it("the 105 retired race-kit moves each become their closest core move", () => {
-    expect(Object.keys(RETIRED_KIT_MOVES)).toHaveLength(105);
+  it("the 104 retired race-kit moves (105 till Judgement went, 2026-12-22) each become their closest core move", () => {
+    expect(Object.keys(RETIRED_KIT_MOVES)).toHaveLength(104);
     expect(["Claw Swipe", "Gore", "Maul", "Lunge", "Throat Bite"].map((n) => RETIRED_KIT_MOVES[n])).toEqual(["Strike", "Strike", "Smash", "Rush", "Strike"]);
     expect(resolveMoves(v2("moss_wolf"), ["Claw Swipe", "Maul"]).map((m) => m.name)).toEqual(["Strike", "Smash"]);
     expect(MOVE_BY_NAME["Claw Swipe"]).toBe(BALANCED_MOVES.melee);
