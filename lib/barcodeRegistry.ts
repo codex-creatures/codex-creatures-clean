@@ -55,7 +55,7 @@ export const SCAN_ODDS = { creature: 40, weapon: 13, armor: 26, consumable: 7, m
 // scans can be better; "legendary should feel like a big achievement", 5%). 40% creature at 5% legendary: a legendary
 // creature or card about every 50 scans, a real one about every 250. Chests, daily caches and calibration keep
 // RARITY_WEIGHTS (40/30/20/9/1); a scan's consumables too (consumableRarity).
-export const SCAN_RARITY: Record<Rarity, number> = { common: 22, uncommon: 27, rare: 30, epic: 16, legendary: 5 };
+export const SCAN_RARITY: Record<Rarity, number> = { common: 30, uncommon: 27, rare: 22, epic: 16, legendary: 5 };
 // A Labyrinth chest keeps the original table (its creatures come as cards).
 export const CHEST_ODDS = { creature: 20, weapon: 12, armor: 24, consumable: 12, material: 12, gold: 20, soul_stone: 0 } satisfies DropOdds;
 

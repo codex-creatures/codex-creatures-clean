@@ -54,7 +54,7 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
 - 🧪 Outcome odds (`SCAN_ODDS`, 2026-10-20, for playtesting): 40% creature, 13% weapon, 26% armour,
   7% consumable, 6% material, 7% Enchantment gem, 1% soul stone (2026-10-25, first scanner only). ✅ (the user, 2026-12-23,
   decision 89) Gems took gold's 7% (a rescan still pays gold), and a scan's creatures, gear and materials roll rarity at
-  `SCAN_RARITY` 22/27/30/16/5 (consumables keep 40/30/20): a legendary creature or card about every 50 scans, a real one about
+  `SCAN_RARITY` 30/27/22/16/5 (consumables keep 40/30/20): a legendary creature or card about every 50 scans, a real one about
   every 250; legendary gear about every 50. Daily quests' Code Caches and calibration scans keep the old table and
   40/30/20/9/1 (`OLD_SCAN_ODDS`); chests keep theirs. A real creature every 12–13 scans. Players will also hunt legendaries with good
   rolls, so the chase goes on past the first. Shared barcode lists (once there's a global database)

@@ -84,8 +84,8 @@ describe("outcome odds (statistical)", () => {
     expect(consumable.rare / total).toBeCloseTo(20 / 90, 1);
   });
 
-  it("rarity follows SCAN_RARITY, 22/27/30/16/5 (everything but consumables and gems)", () => {
-    const expected = { common: 22, uncommon: 27, rare: 30, epic: 16, legendary: 5 };
+  it("rarity follows SCAN_RARITY, 30/27/22/16/5 (everything but consumables and gems)", () => {
+    const expected = { common: 30, uncommon: 27, rare: 22, epic: 16, legendary: 5 };
     for (const [r, target] of Object.entries(expected)) {
       expect(Math.abs(pct(rarity[r] ?? 0, rarityTotal) - target), r).toBeLessThan(0.6);
     }

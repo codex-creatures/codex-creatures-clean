@@ -17,7 +17,7 @@ describe("scans", () => {
     expect(SCAN_ODDS).not.toHaveProperty("gold");
     expect(SCAN_ODDS.gem).toBe(7);
     expect(Object.values(SCAN_ODDS).reduce((a, b) => a + b, 0)).toBe(100);
-    expect(SCAN_RARITY).toEqual({ common: 22, uncommon: 27, rare: 30, epic: 16, legendary: 5 });
+    expect(SCAN_RARITY).toEqual({ common: 30, uncommon: 27, rare: 22, epic: 16, legendary: 5 });
     expect(REGISTRY_RULES.rarity).toEqual(SCAN_RARITY);
   });
 
