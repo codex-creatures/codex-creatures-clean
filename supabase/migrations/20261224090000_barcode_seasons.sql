@@ -29,11 +29,11 @@ grant execute on function public.registry_season() to anon, authenticated;
 create function public.wipe_barcode_registry() returns int
 language plpgsql volatile security definer set search_path = '' as $$
 declare
-  next int;
+  new_season int;
 begin
   delete from public.barcode_registry where true;
-  update public.registry_season set season = season + 1, started_at = now() where id = 1 returning season into next;
-  return next;
+  update public.registry_season set season = season + 1, started_at = now() where id = 1 returning season into new_season;
+  return new_season;
 end;
 $$;
 revoke execute on function public.wipe_barcode_registry() from public, anon, authenticated;
