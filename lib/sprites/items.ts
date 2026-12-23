@@ -7,6 +7,7 @@ import type { Sprite } from "./pixels";
 import { withArt } from "./art";
 import type { MaterialKey, ToolKey } from "../items/materials";
 import type { SoulStoneKey } from "../creatures/soulStones";
+import { ENCHANT_KEYS } from "../items/enchantments";
 import type { TrinketKey, VendPotion } from "../dungeon/vend";
 import type { PotionKind } from "../types";
 import { ITEM_CEILINGS, type ItemKey } from "../items/ceilings";
@@ -31,7 +32,10 @@ export const GOLD_SPRITE = icon("gold");
 export const POTION_SPRITES: Record<PotionKind, Sprite> = { potion: icon("potion"), lesser: icon("lesser_potion"), greater: icon("greater_potion") };
 export const BACKPACK_SPRITE = icon("backpack");
 // Building materials.
-export const MATERIAL_SPRITES: Partial<Record<MaterialKey, Sprite>> = { planks: icon("materials/planks"), nails: icon("materials/nails"), metal_bars: icon("materials/metal_bars"), essence: icon("materials/essence"), essence_stones: icon("materials/stone") }; // (the essence crystal and Stone, 2026-11-16)
+export const MATERIAL_SPRITES: Partial<Record<MaterialKey, Sprite>> = { planks: icon("materials/planks"), nails: icon("materials/nails"), metal_bars: icon("materials/metal_bars"), essence: icon("materials/essence"), essence_stones: icon("materials/stone"), // (the essence crystal and Stone, 2026-11-16)
+  // The Enchantment gems (2026-12-23): two PixelLab gems, a blade cut and a shield cut, tinted one colour each (PIXELLAB.md).
+  ...Object.fromEntries(ENCHANT_KEYS.map((k) => [`gem_${k}`, icon(`gems/${k}`)])),
+};
 // The Labyrinth's tools (the Torch, drawn at 32px, keeps its old id: flare), codexes,
 // XP scrolls and schematics.
 export const TOOL_SPRITES: Record<ToolKey, Sprite> = {

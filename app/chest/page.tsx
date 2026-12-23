@@ -92,6 +92,7 @@ export default function InventoryPage() {
         onSetMoves={game.setMoves}
         onLearnCodex={game.learnCodex}
         onReadScroll={game.readScroll}
+        onSetGem={game.setGemIn}
         klutzReads={klutzHelping(quest) ? game.klutz.level ?? 1 : undefined}
         onSetSoulStone={game.setSoulStone}
         gold={game.gold}

@@ -22,20 +22,30 @@
 
 import type { Drop, Rarity } from "../types";
 import { SOUL_STONES, type SoulStoneKey } from "../creatures/soulStones";
+import { ENCHANTS, ENCHANT_KEYS, type EnchantKey } from "./enchantments";
 
 // (The key essence_stones is Stone: the rare material was the essence stone
 // until 2026-11-03, when the user made essence stones epic and put Stone in
 // its place. Saves keep the key, so the stones they hold are Stone now. The
 // epic essence stone is essence.)
-export type MaterialKey = "planks" | "metal_bars" | "nails" | "essence_stones" | "essence";
+// An Enchantment gem (the user, 2026-12-23; lib/items/gems.ts) is a material too, one key for each enchantment.
+export type GemKey = `gem_${EnchantKey}`;
+export type MaterialKey = "planks" | "metal_bars" | "nails" | "essence_stones" | "essence" | GemKey;
 export const MATERIALS: Record<MaterialKey, { name: string; icon: string; rarity: Rarity; desc: string }> = {
   planks:         { name: "Planks",         icon: "🪵", rarity: "common",   desc: "Rough-sawn wood. For building furniture." },
   nails:          { name: "Nails",          icon: "📌", rarity: "common",   desc: "A fistful of bent iron nails." },
   metal_bars:     { name: "Metal bars",     icon: "🧱", rarity: "uncommon", desc: "Dull iron ingots. For upgrades that need to be strong." },
   essence_stones: { name: "Stone",          icon: "🪨", /* (its art: materials/stone.png, 2026-11-16) */ rarity: "rare",     desc: "Squared blocks of cave stone. For building that has to last." },
   essence:        { name: "Essence crystal", icon: "💎", rarity: "epic",    desc: "A crystal that hums like the barcodes do. For magical building." }, // (named Essence stones till 2026-11-16)
+  ...(Object.fromEntries(ENCHANT_KEYS.map((k) => [`gem_${k}`, {
+    name: `${ENCHANTS[k].name} Gem`, icon: "💠", rarity: "epic",
+    desc: `Sets ${ENCHANTS[k].name} into a Rare or better ${ENCHANTS[k].on === "weapon" ? "weapon" : "armour piece"}, from its window, with an Essence crystal. Only barcodes hold them.`,
+  }])) as Record<GemKey, { name: string; icon: string; rarity: Rarity; desc: string }>),
 };
 export const MATERIAL_KEYS = Object.keys(MATERIALS) as MaterialKey[];
+export const isGem = (k: MaterialKey): k is GemKey => k.startsWith("gem_");
+// The building materials (the Den's top bar lists these; the gems sit in the Storehouse's Materials).
+export const BUILD_MATERIAL_KEYS = MATERIAL_KEYS.filter((k) => !isGem(k));
 
 export type ToolKey = "flare" | "clairvoyance" | "revival" | "gold_key" | "klutz_pack" | LocatorKey;
 export type LocatorKey = "merchant_map" | "crystal_ball" | "librarian_locator";

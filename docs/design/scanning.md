@@ -52,15 +52,21 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   kept (`codex_creatures_registry_v3`) and its "Global reset" went then; the key stays a part of a
   save file, so old saves and files load as before.
 - 🧪 Outcome odds (`SCAN_ODDS`, 2026-10-20, for playtesting): 40% creature, 13% weapon, 26% armour,
-  7% consumable, 6% material, 7% gold, 1% soul stone (2026-10-25, first scanner only). Aim: about 1 legendary creature or card per 250 scans (from
-  explorer level 12); a real creature every 12–13 scans. Players will also hunt legendaries with good
+  7% consumable, 6% material, 7% Enchantment gem, 1% soul stone (2026-10-25, first scanner only). ✅ (the user, 2026-12-23,
+  decision 89) Gems took gold's 7% (a rescan still pays gold), and a scan's creatures, gear and materials roll rarity at
+  `SCAN_RARITY` 22/27/30/16/5 (consumables keep 40/30/20): a legendary creature or card about every 50 scans, a real one about
+  every 250; legendary gear about every 50. Daily quests' Code Caches and calibration scans keep the old table and
+  40/30/20/9/1 (`OLD_SCAN_ODDS`); chests keep theirs. A real creature every 12–13 scans. Players will also hunt legendaries with good
   rolls, so the chase goes on past the first. Shared barcode lists (once there's a global database)
   are an open risk: ideas are seasons, limited stock, or the legendary species rolled per player.
 - ✅ Labyrinth chests keep the original table (`CHEST_ODDS`): 20% creature, 12% weapon, 24% armour,
   12% consumable, 12% material, 20% gold. Creatures found in the Labyrinth always come as cards;
   only encampment cages hold real creatures.
-- ✅ **1 drop per new scan** (`SCAN_DROPS`). Items should stay scarce; gold scans are the
-  "dud" consolation.
+- ✅ **1 drop per new scan** (`SCAN_DROPS`). Items should stay scarce. (Gold scans were the "dud" consolation
+  till 2026-12-23: gone from new barcodes.)
+- ✅ **Enchantment gems** (the user, 2026-12-23, decision 89; lib/items/gems.ts): only scans give them. One of the
+  fourteen enchantments' gems, each as likely, rolled per player (the registry holds only "a gem"), kept with your
+  materials (`gem_<enchantment>`; not on the Den's top bar). Using them: [items.md](items.md) §3.
 - ✅ The scanner (layout 2026-10-20; on the Soul Altar until 2026-11-18, when it moved to its own
   screen, app/scan, behind the Den's 🔍 button, and the altar became where creatures are made:
   [creatures.md](creatures.md) §4, decision 49). A big **Scan Barcode** button, the Looting/Storage toggle, and a

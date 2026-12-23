@@ -16,6 +16,7 @@ import { CORE_MOVE_NAMES, CORE_SLOTS, coreFor } from "./creatures/raceKitsV2";
 import type { BarcodeOutcome } from "./barcodeRegistry";
 import { SCROLLS, type ScrollKind } from "./creatures/levels";
 import { materialBundle } from "./items/materials";
+import { gemDrop } from "./items/gems";
 import { seeded, SOUL_STONES, SOUL_STONE_REPLACE_COST, type SoulStoneKey } from "./creatures/soulStones";
 
 const now = () => new Date().toISOString();
@@ -178,6 +179,7 @@ export function dropFromOutcome(result: BarcodeOutcome, barcode = ""): Drop | nu
     return creature ? creatureOrCard(creature, barcode) : null;
   }
   const { itemCategory, rarity, itemKey, armorKey, armorSlot } = result;
+  if (itemCategory === "gem") return gemDrop(barcode);
   // Consumables: a Lesser Potion or a Common codex, a codex of a learnable
   // move or an Uncommon special (Uncommon), or a Healing Potion or a Rare codex (Rare).
   if (itemCategory === "consumable") {

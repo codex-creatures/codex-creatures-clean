@@ -87,6 +87,13 @@ to do there (Bounty in a duel, with no gold) just does nothing.
   in the Storehouse's dock and the Pit's items dock alike; both show gear four a row.
 - **Rerolling:** only the Enchantress, a tavern visitor ([den.md](den.md) §9): 1 essence crystal
   plus 1,000 / 2,000 / 5,000 gold by the item's rarity.
+- ✅ **Enchantment gems** (the user, 2026-12-23, decision 89; lib/items/gems.ts): scan-only, one per enchantment
+  ([scanning.md](scanning.md) §2). The gem button by an item's enchantment line (the Storehouse's item window; Rare+
+  gear only, kept in place hidden on anything else) opens its kind's seven gems with how many you hold; Set, tapped
+  twice ("Replace X?" when it has one), puts that enchantment on it at its rarity's strength for the gem and
+  `GEM_ESSENCE` (1) Essence crystal. Weapon gems fit weapons only, armour gems armour. The Enchantress takes
+  `GEM_TRADE` (3) gems for an Essence crystal, from your biggest piles first. Art: two PixelLab gems (a blade cut,
+  a shield cut) tinted per enchantment, items/gems/<key>.png.
 - **Look:** an enchanted item's picture has a moving shine over it (like Minecraft's), drawn in
   code: no new art. ✅ A purple glint sweeping across, masked to the picture's shape (CSS
   `.enchant-shine`; `shining` in lib/sprites/art.ts gives an enchanted piece's picture its own

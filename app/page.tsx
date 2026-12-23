@@ -25,7 +25,7 @@ import { tourDenTarget } from "@/lib/tour";
 import { hasPit, hydraStep } from "@/lib/trainingPit";
 import { PLAYER_MAX_LEVEL, playerXpToNext } from "@/lib/creatures/levels";
 import { MaterialIcon } from "@/components/PixelSprite";
-import { MATERIALS, MATERIAL_KEYS } from "@/lib/items/materials";
+import { MATERIALS, BUILD_MATERIAL_KEYS } from "@/lib/items/materials";
 
 // The Den, in 3D (its Three.js loaded with it, in the browser only).
 const Den3D = dynamic(() => import("@/components/Den3D"), { ssr: false, loading: () => <div style={{ position: "absolute", inset: 0, background: "#000" }} /> });
@@ -89,7 +89,7 @@ export default function Home() {
       </header>
       {/* Your materials, every one even at 0, so nothing shifts as counts change. */}
       <div className="screen-wallet pixel-font">
-        {MATERIAL_KEYS.map((k) => (
+        {BUILD_MATERIAL_KEYS.map((k) => (
           <span key={k} title={MATERIALS[k].name} style={{ opacity: game.materials[k] ? 1 : 0.4, whiteSpace: "nowrap" }}>
             <MaterialIcon k={k} /> {game.materials[k] ?? 0}
           </span>

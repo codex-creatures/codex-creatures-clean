@@ -45,7 +45,7 @@ describe("outcome odds (statistical)", () => {
     const e = rollBarcodeOutcome();
     outcomes[e.outcome]++;
     if (e.outcome === "item") categories[e.itemCategory] = (categories[e.itemCategory] ?? 0) + 1;
-    if (e.outcome === "gold" || e.outcome === "soul_stone") continue;
+    if (e.outcome === "gold" || e.outcome === "soul_stone" || (e.outcome === "item" && e.itemCategory === "gem")) continue;
     if (e.outcome === "item" && e.itemCategory === "consumable") { consumable[e.rarity] = (consumable[e.rarity] ?? 0) + 1; continue; }
     rarity[e.rarity] = (rarity[e.rarity] ?? 0) + 1;
     rarityTotal++;
@@ -55,9 +55,10 @@ describe("outcome odds (statistical)", () => {
   }
   const pct = (n: number, total: number) => (n / total) * 100;
 
-  it("is 40% creature, 13% weapon, 26% armour, 7% consumable, 6% material, 7% gold, 1% soul stone", () => {
+  it("is 40% creature, 13% weapon, 26% armour, 7% consumable, 6% material, 7% gem, 1% soul stone (no gold: 2026-12-23)", () => {
     expect(pct(outcomes.creature, N)).toBeCloseTo(40, 0);
-    expect(pct(outcomes.gold, N)).toBeCloseTo(7, 0);
+    expect(outcomes.gold ?? 0).toBe(0);
+    expect(pct(categories.gem, N)).toBeCloseTo(7, 0);
     expect(pct(categories.weapon, N)).toBeCloseTo(13, 0);
     expect(pct(categories.armor, N)).toBeCloseTo(26, 0);
     expect(pct(outcomes.soul_stone, N)).toBeCloseTo(1, 0);
@@ -83,8 +84,8 @@ describe("outcome odds (statistical)", () => {
     expect(consumable.rare / total).toBeCloseTo(20 / 90, 1);
   });
 
-  it("rarity follows 40/30/20/9/1 (everything but consumables)", () => {
-    const expected = { common: 40, uncommon: 30, rare: 20, epic: 9, legendary: 1 };
+  it("rarity follows SCAN_RARITY, 22/27/30/16/5 (everything but consumables and gems)", () => {
+    const expected = { common: 22, uncommon: 27, rare: 30, epic: 16, legendary: 5 };
     for (const [r, target] of Object.entries(expected)) {
       expect(Math.abs(pct(rarity[r] ?? 0, rarityTotal) - target), r).toBeLessThan(0.6);
     }

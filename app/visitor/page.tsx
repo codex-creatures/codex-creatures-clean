@@ -25,6 +25,7 @@ import type { Rarity } from "@/lib/items/budgets";
 import { TRADE_UP_COUNT, creaturePrice, rarityAbove } from "@/lib/collector";
 import { guestOf, materialOffer, tavernVisitors, type Visitor } from "@/lib/tavern";
 import { canReroll, enchantedItems, rerollCost, REROLL_ESSENCE } from "@/lib/enchantress";
+import { GEM_TRADE, gemCount } from "@/lib/items/gems";
 import { ENCHANTS, enchantOf } from "@/lib/items/enchantments";
 import { MaterialIcon } from "@/components/PixelSprite";
 
@@ -152,6 +153,8 @@ function EnchantressDesk({ game }: { game: ReturnType<typeof useGameState> }) {
     { key: "armor", label: "Armour", items: items.filter((d) => d.itemCategory === "armor") },
   ];
   const essence = countMaterial(game.materials, "essence");
+  const gems = gemCount(game.materials);
+  const [tradeArmed, setTradeArmed] = useState(false);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <p style={{ fontSize: 13, color: "#d8d4c8", margin: 0 }}>&ldquo;Every charm can be woven again, for a price.&rdquo;</p>
@@ -176,6 +179,21 @@ function EnchantressDesk({ game }: { game: ReturnType<typeof useGameState> }) {
           ? <>{got.name} is now <span className="enchant-line">✦ {ENCHANTS[enchantOf(got)!].name}</span></>
           : <>You have {essence} essence {essence === 1 ? "stone" : "stones"} and {game.gold} gold.</>}
       </p>
+      {/* Spare Enchantment gems for an Essence crystal (lib/items/gems.ts: she takes your biggest piles first).
+          Always shown, greyed out without enough gems, so the desk keeps its shape. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ flex: 1, minWidth: 0, fontSize: 12, color: MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          <MaterialIcon k="gem_keen" /> {gems} {gems === 1 ? "gem" : "gems"} · {GEM_TRADE} for <MaterialIcon k="essence" />1
+        </span>
+        <button className="chip" disabled={gems < GEM_TRADE} style={{ ...ARMED_BTN, width: 176, background: tradeArmed ? "#6e1f18" : undefined }}
+          onClick={() => {
+            if (!tradeArmed) { setTradeArmed(true); return; }
+            setTradeArmed(false);
+            game.tradeGemsWithEnchantress();
+          }}>
+          {tradeArmed ? "Trade?" : <>Trade {GEM_TRADE} <MaterialIcon k="gem_keen" /> → <MaterialIcon k="essence" />1</>}
+        </button>
+      </div>
     </div>
   );
 }

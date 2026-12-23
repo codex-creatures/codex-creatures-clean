@@ -12,6 +12,7 @@ import { CreatureToolbar, NO_CARD_FILTER, passes, sortCreatures, type InventoryF
 import { CARDS_TO_SUMMON } from "@/lib/creatures/summon";
 import { SOUL_STONES, type SoulStoneKey } from "@/lib/creatures/soulStones";
 import { SOUL_COLOR } from "./SoulStoneTag";
+import { StoneIcon } from "./PixelSprite";
 import { CreatureArt } from "./CreaturePortrait";
 import type { Variant } from "@/lib/creatures/variants";
 
@@ -175,7 +176,8 @@ export function CardFace({ t, creatureId, soulStone, footer, badge, glow, onClic
         {!mini && <div style={CARD_WELL}>
           <div style={{ fontFamily: PIXEL, fontSize: "clamp(8px, 6.4cqw, 12px)", color: YELLOW, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{roleOf(t)}</div>
           <div style={{ fontSize: "clamp(8px, 5.8cqw, 10px)", lineHeight: 1.2, height: "2.4em", marginTop: 1, color: stone ? SOUL_COLOR : "rgba(255,255,255,0.6)", ...clamp2 }}>
-            {stone ? `${stone.icon} ${stone.name}` : shortFlavour(t.flavour)}
+            {/* (The stone's pixel art, as in the creature window: the card showed its old emoji.) */}
+            {stone ? <><StoneIcon k={soulStone!} scale={1} /> {stone.name}</> : shortFlavour(t.flavour)}
           </div>
         </div>}
       </CardBody>

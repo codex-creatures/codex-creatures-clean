@@ -283,7 +283,7 @@ function CreatureCard({ t, level }: { t: CreatureTemplate; level: number }) {
         <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>Codex: {raceMovesFor(t).map((m) => <MoveChip key={m.name} m={m} />)}</div>
       )}
       {stones.length > 0 && (
-        <div style={{ fontSize: 12, color: "#b9e6ff", marginTop: 6 }}>Soul stones ({pct(SOUL_STONE_CHANCE[t.rarity] ?? 0)}): {stones.map((s) => `${SOUL_STONES[s].icon} ${SOUL_STONES[s].name}`).join(", ")}</div>
+        <div style={{ fontSize: 12, color: "#b9e6ff", marginTop: 6 }}>Soul stones ({pct(SOUL_STONE_CHANCE[t.rarity] ?? 0)}): {stones.map((s, i) => <span key={s}>{i > 0 && ", "}<StoneIcon k={s} scale={1} /> {SOUL_STONES[s].name}</span>)}</div>
       )}
     </div>
   );

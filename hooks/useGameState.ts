@@ -20,6 +20,8 @@ import { collectKlutz, klutzGainXp, klutzProficiency, recallKlutz, respecKlutz, 
 import { NEW_QUEST, klutzHelping, skipTutorial, type QuestState } from "@/lib/quest";
 import { endTour } from "@/lib/tour";
 import { canReroll, reroll, rerollCost, REROLL_ESSENCE } from "@/lib/enchantress";
+import { setGem, tradeGems } from "@/lib/items/gems";
+import type { EnchantKey } from "@/lib/items/enchantments";
 import { VISITORS, tavernVisitors, guestOf, tavernNow, upgradeVisitor, blast, forceOpen, callVisitor, buyFromVisitor, clearTavern, loadTavern, materialOffer, merchantCalls, summonVisitor, SUMMON_PRICE, type Visitor, repair, tavernPlan, tavernQuestDue, tavernSellables, updateTavern, type TavernQuest } from "@/lib/tavern";
 import { clearDaily, countDaily } from "@/lib/daily";
 import { clearChallenge } from "@/lib/challenge";
@@ -1107,6 +1109,24 @@ export function useGameState(initialTab: TabKey = "all") {
     setInventory((prev) => prev.map((x) => (x.id === id ? next : x)));
     return next;
   }
+  // An Enchantment gem set into an item from its window (lib/items/gems.ts), for the gem and an
+  // Essence crystal. Returns the item as it is now (null: not done).
+  function setGemIn(id: string, k: EnchantKey): CreatureOrItemDrop | null {
+    const d = inventory.find((x) => x.id === id) as CreatureOrItemDrop | undefined;
+    const done = d && setGem(d, k, materials);
+    if (!done) return null;
+    setMaterials(done.materials);
+    setInventory((prev) => prev.map((x) => (x.id === id ? done.item : x)));
+    return done.item;
+  }
+  // The Enchantress takes GEM_TRADE spare gems for an Essence crystal (false: not done).
+  function tradeGemsWithEnchantress(): boolean {
+    if (!guestOf(loadTavern(), "enchantress")) return false;
+    const next = tradeGems(materials);
+    if (!next) return false;
+    setMaterials(next);
+    return true;
+  }
   // Returns the card he gives (null: no trade).
   function tradeUpWithCollector(ids: string[]): CreatureOrItemDrop | null {
     if (!guestOf(loadTavern(), "collector")) return null;
@@ -1432,7 +1452,7 @@ export function useGameState(initialTab: TabKey = "all") {
 
   return {
     // State
-    gold, inventory, scanCounts, totalScans, favoriteIds: shownFavorites, teams: ownTeams, toggleTeam, pvpTeams, togglePvp, equipment, lastDrop, recentScans, caged, klutz, klutzFighter, klutzAwayItems, quest, tavern, blastRubble, openRubbleForTesting, callVisitorForTesting, seeTavern, repairTavern, buildTrainingPit, claimHydraPlans, trainingStatuses, trainCreature, levelUpTraining, takeOutOfTraining, findBookPlans, merchantVisits, summonTavernVisitor, buyTavernWare, buyTavernCodex, tavernSells, sellToTavern, sellCodex, sellMaterialToTavern, collectorOffers, sellToCollector, tradeUpWithCollector, rerollEnchantment, upgradeTavernVisitor, shelfFree, seenIds, scanTipDue, scanTipRead, noteLabyrinthDeath, readScanTip, nameTipDue, nameTipRead, readNameTip, renameCreature, wornBy, scanMode, setScanMode, caches, openCaches, addCache, sealed, sealScan, unsealScan, scanCharges: charges, scansNow, takeScanCharge, canScanNew, firstScans, firstLeft, creaturesOwned, calibrating: calibrating(firstScans), crate, crateSellValue, keepFromCrate, sellFromCrate,
+    gold, inventory, scanCounts, totalScans, favoriteIds: shownFavorites, teams: ownTeams, toggleTeam, pvpTeams, togglePvp, equipment, lastDrop, recentScans, caged, klutz, klutzFighter, klutzAwayItems, quest, tavern, blastRubble, openRubbleForTesting, callVisitorForTesting, seeTavern, repairTavern, buildTrainingPit, claimHydraPlans, trainingStatuses, trainCreature, levelUpTraining, takeOutOfTraining, findBookPlans, merchantVisits, summonTavernVisitor, buyTavernWare, buyTavernCodex, tavernSells, sellToTavern, sellCodex, sellMaterialToTavern, collectorOffers, sellToCollector, tradeUpWithCollector, rerollEnchantment, setGemIn, tradeGemsWithEnchantress, upgradeTavernVisitor, shelfFree, seenIds, scanTipDue, scanTipRead, noteLabyrinthDeath, readScanTip, nameTipDue, nameTipRead, readNameTip, renameCreature, wornBy, scanMode, setScanMode, caches, openCaches, addCache, sealed, sealScan, unsealScan, scanCharges: charges, scansNow, takeScanCharge, canScanNew, firstScans, firstLeft, creaturesOwned, calibrating: calibrating(firstScans), crate, crateSellValue, keepFromCrate, sellFromCrate,
     activeTab, setActiveTab,
     sellMode, selectedForSale, showSellConfirm, setShowSellConfirm,
     // Derived

@@ -20,7 +20,8 @@
 
 import type { Drop, Rarity } from "./types";
 import type { ItemKey } from "./items/ceilings";
-import { REGISTRY_RULES, SCAN_ODDS, rollFromRules, type BarcodeOutcome } from "./barcodeRegistry";
+import { OLD_SCAN_ODDS, REGISTRY_RULES, rollFromRules, type BarcodeOutcome } from "./barcodeRegistry";
+import { RARITY_WEIGHTS } from "./items/budgets";
 import { scanDrop } from "./scanning";
 import { weaponDrop } from "./drops";
 import { enchanted } from "./items/enchantments";
@@ -70,9 +71,9 @@ export function spendFirstScan(f: FirstScans, code?: string): FirstScans {
 // soul stone (that's for whoever registers a barcode first, and calibrating
 // registers nothing).
 const UP_TO: Rarity[] = ["common", "uncommon", "rare"];
-const CALIBRATION_ODDS = { ...SCAN_ODDS, soul_stone: 0 };
+const CALIBRATION_ODDS = { ...OLD_SCAN_ODDS, soul_stone: 0 };
 export function calibrationRoll(rng: () => number = Math.random): BarcodeOutcome {
-  const rarity = Object.fromEntries(Object.entries(REGISTRY_RULES.rarity).filter(([r]) => UP_TO.includes(r as Rarity)));
+  const rarity = Object.fromEntries(Object.entries(RARITY_WEIGHTS).filter(([r]) => UP_TO.includes(r as Rarity)));
   return rollFromRules({ ...REGISTRY_RULES, odds: CALIBRATION_ODDS, rarity }, rng);
 }
 

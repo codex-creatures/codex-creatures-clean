@@ -26,7 +26,7 @@ import { rollArmorPiece } from "./items/rollArmorStats";
 import { materialBundle, toolDrop } from "./items/materials";
 import { CREATURES_BY_RARITY } from "./creatures/creatureData";
 import { makeCreatureDrop, CARDS_TO_SUMMON } from "./creatures/summon";
-import { rollBarcodeOutcome } from "./barcodeRegistry";
+import { OLD_SCAN_ODDS, rollBarcodeOutcome } from "./barcodeRegistry";
 import { klutzHelping, type QuestState } from "./quest";
 import { TAVERN_FIELD } from "./tavern";
 import type { DungeonId } from "./dungeon/run";
@@ -211,7 +211,7 @@ export function rollDailyReward(reward: DailyReward, rng: Rng = Math.random, loo
     case "material": return [materialBundle(rollRarity(rng), rng)];
     case "elixir": return [toolDrop("revival")];
     case "codex": return [codexOfRarity(rollRarity(rng))];
-    case "cache": { const d = dropFromOutcome(rollBarcodeOutcome()); return d ? [d] : []; }
+    case "cache": { const d = dropFromOutcome(rollBarcodeOutcome(OLD_SCAN_ODDS)); return d ? [d] : []; }
     default: return [];
   }
 }

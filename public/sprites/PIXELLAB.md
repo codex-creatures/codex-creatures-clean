@@ -633,3 +633,12 @@ Faces for its prop recipes (lib/props/recipes/lever.json, lever-arm.json), Pro F
 |---|---|
 | props/lever3d/plate.png | job 979e3f0b-4e9b-4182-b595-b0ed4a860a47 (36 × 48 canvas, props/lever/up.png as the style image; the plate drawn 19 × 30 at 8, 8, used as drawn) |
 | props/lever3d/knob.png | job 41c7dcf6-e3c0-472e-a12d-4ce9b6398dbc (16 × 16, the flame reds; a ball, its middle wrapped round the knob) |
+
+## Enchantment gems (2026-12-23; samples, awaiting the user's approval)
+
+Pro Flash 64×64, seed 7, items/stones/toxic_skin.png as the style image (outline, detail, shading; not its colours): two pale gems, a blade cut for weapon enchantments and a shield cut for armour ones (art/gems-2026-12/base-*.png), then tinted one colour per enchantment in code (an overlay blend on each pixel's brightness) into items/gems/<enchantment>.png. Contact sheet: art/gems-2026-12/sheet.png.
+
+| File | Job |
+|---|---|
+| art/gems-2026-12/base-weapon.png | f34b1a67-310a-4d11-a4c6-5a8cc8d37d26 |
+| art/gems-2026-12/base-armour.png | 83a34d79-e4b2-4f24-b0eb-1b91ffb617c8 |

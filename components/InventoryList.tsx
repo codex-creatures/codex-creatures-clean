@@ -5,6 +5,7 @@ import { Coin } from "./GoldCount";
 import { useMemo, useRef, useState } from "react";
 import type { Drop } from "@/lib/types";
 import type { CreatureOrItemDrop } from "@/lib/types";
+import type { EnchantKey } from "@/lib/items/enchantments";
 import { isRewardDrop, isItemDrop, isCreatureDrop, isCardDrop, isSellableItem } from "@/lib/types";
 import { teamsWith, type Teams } from "@/lib/teams";
 import { RARITY_COLORS, getStatCapForDrop } from "@/lib/items/gameHelpers";
@@ -46,6 +47,7 @@ type Props = {
   onSetMoves?: (creatureId: string, moves: string[]) => void;
   onLearnCodex?: (creatureId: string, codexId: string) => void;
   onReadScroll?: (creatureId: string, scrollId: string) => void;
+  onSetGem?: (itemId: string, gem: EnchantKey) => CreatureOrItemDrop | null; // set an Enchantment gem from an item's window (lib/items/gems.ts)
   onSetSoulStone?: (creatureId: string, stoneId: string) => void; // set a loose soul stone in a creature
   gold?: number;                                                // (what replacing a stone costs is checked against it)
   tabCounts: Record<GameTabKey, number>;
@@ -87,7 +89,7 @@ const TABS: GameTabKey[] = ["all", "roster", "creatures", "weapons", "armor", "m
 const TAB_LABELS: Partial<Record<GameTabKey, string>> = { roster: "★ Teams" };
 
 export default function InventoryList({
-  inventory, filteredInventory, equipment, equippedOn, lockedIds, onEquip, onSetMoves, onLearnCodex, onReadScroll, onSetSoulStone, gold = 0,
+  inventory, filteredInventory, equipment, equippedOn, lockedIds, onEquip, onSetMoves, onLearnCodex, onReadScroll, onSetGem, onSetSoulStone, gold = 0,
   tabCounts, activeTab, onTabChange,
   favoriteIds, onToggleFavorite, teams, onToggleTeam, sellMode, selectedForSale,
   onToggleSelectItem, onSelectAll, onDeselectAll,
@@ -424,6 +426,7 @@ export default function InventoryList({
           wornBy={wornBy?.get(navigableItems[detailIndex].id)}
           materials={materials}
           onRead={onReadScroll && (() => setReadingScroll(navigableItems[detailIndex].id))}
+          onSetGem={onSetGem && ((k) => onSetGem(navigableItems[detailIndex].id, k))}
           // Sold: the window stays open on the next piece (or the one before,
           // at the end), and closes once there's nothing left.
           onSell={onSellOne && ((id) => {

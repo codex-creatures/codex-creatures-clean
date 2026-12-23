@@ -12,7 +12,7 @@
 import Link from "next/link";
 import GoldCount, { Coin } from "./GoldCount";
 import { MaterialIcon } from "./PixelSprite";
-import { MATERIALS, MATERIAL_KEYS, type Materials } from "@/lib/items/materials";
+import { MATERIALS, BUILD_MATERIAL_KEYS, type Materials } from "@/lib/items/materials";
 
 export default function DenFrame({
   title, icon, gold, materials, back = "/", backLabel = "Den", backLocked, onBack, fill, dock, children,
@@ -52,7 +52,7 @@ export default function DenFrame({
         <div className="screen-wallet pixel-font">
           {gold !== undefined && <GoldCount gold={gold} />}
           {/* Every material, even at 0, so nothing shifts as counts change. */}
-          {MATERIAL_KEYS.map((k) => (
+          {BUILD_MATERIAL_KEYS.map((k) => (
             <span key={k} title={MATERIALS[k].name} style={{ opacity: materials[k] ? 1 : 0.4, whiteSpace: "nowrap" }}>
               <MaterialIcon k={k} /> {materials[k] ?? 0}
             </span>

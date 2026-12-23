@@ -22,6 +22,9 @@ import { MaterialIcon } from "./PixelSprite";
 import { MATERIALS, SCHEMATICS, STORAGE_PLANS, STORAGE_TIER, countMaterial, type MaterialKey, type StoragePlan } from "@/lib/items/materials";
 import { BOX_CAPS, BOX_NAMES } from "@/lib/items/storage";
 import { gearStatShown } from "@/lib/combat/statModel";
+import { canEnchant, enchantOf, enchantText, ENCHANTS, ENCHANT_KEYS, type EnchantKey } from "@/lib/items/enchantments";
+import { GEM_ESSENCE, gemKey, gemsFor } from "@/lib/items/gems";
+import Help from "./Help";
 
 type Props = {
   item: CreatureOrItemDrop;
@@ -36,7 +39,8 @@ type Props = {
   locked?: boolean; // favourited, packed, or worn and above Rare: not for sale
   wornBy?: string;  // who's wearing it (a worn piece of Rare or less sells, after a second "take it off?": the user, 2026-11-24)
   onRead?: () => void; // an XP scroll: pick who reads it (components/ScrollTargetPicker)
-  materials?: Partial<Record<MaterialKey, number>>; // yours, for a schematic's have/need
+  materials?: Partial<Record<MaterialKey, number>>; // yours, for a schematic's have/need (and your gems)
+  onSetGem?: (k: EnchantKey) => CreatureOrItemDrop | null; // set an Enchantment gem in it (lib/items/gems.ts)
 };
 
 // How far a finger must travel sideways to flick to the next item.
@@ -108,7 +112,57 @@ function RarityBadge({ rarity }: { rarity: Rarity }) {
   );
 }
 
-export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, onClose, items, currentIndex, onNavigate, onSell, locked, wornBy, onRead, materials }: Props) {
+// The gems that fit an item (its kind's seven), opened from the gem button by its enchantment line: how many of
+// each you hold, and Set (tap twice: the second sets it, for the gem and an Essence crystal). A fixed list, so
+// it never changes shape: one you don't hold, or the item's own enchantment, is greyed out.
+function GemPicker({ item, materials, onSet, onClose }: {
+  item: CreatureOrItemDrop; materials: Partial<Record<MaterialKey, number>>; onSet: (k: EnchantKey) => void; onClose: () => void;
+}) {
+  const [armed, setArmed] = useState<EnchantKey | null>(null);
+  const slot = item.itemCategory === "weapon" ? "weapon" : "armor";
+  const usable = new Set(gemsFor(item, materials));
+  const essence = countMaterial(materials, "essence");
+  const was = enchantOf(item);
+  return (
+    <div onClick={(e) => { e.stopPropagation(); onClose(); }} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.75)", zIndex: 5, display: "flex", alignItems: "flex-start", justifyContent: "center", padding: 14, paddingTop: 60 }}>
+      <div onClick={(e) => e.stopPropagation()} className="stone-panel" style={{ width: "100%", padding: 14, boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <b className="pixel-font" style={{ color: "#f1d9a0", fontSize: 15 }}>Enchantment gems</b>
+          <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Help title="Enchantment gems" label="About Enchantment gems">
+              <p>Only barcodes hold them. Set one into a Rare or better {slot === "weapon" ? "weapon" : "armour piece"} for the gem and {GEM_ESSENCE} Essence crystal: it takes that enchantment at its rarity&apos;s strength, in place of the one it had.</p>
+              <p>The Enchantress takes spare gems for Essence crystals.</p>
+            </Help>
+            <button onClick={onClose} aria-label="Close" style={{ background: "transparent", border: "none", color: "rgba(255,255,255,0.5)", fontSize: 20, cursor: "pointer", minWidth: 44, minHeight: 44 }}>✕</button>
+          </span>
+        </div>
+        {ENCHANT_KEYS.filter((k) => ENCHANTS[k].on === slot).map((k) => {
+          const have = countMaterial(materials, gemKey(k));
+          const can = usable.has(k) && essence >= GEM_ESSENCE;
+          const on = armed === k;
+          return (
+            <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, opacity: usable.has(k) ? 1 : 0.45 }}>
+              <span title={enchantText(k, item.rarity)} style={{ flex: 1, minWidth: 0, fontSize: 13, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                <MaterialIcon k={gemKey(k)} /> <b className="enchant-line">{ENCHANTS[k].name}</b> <span style={{ opacity: 0.6 }}>×{have}</span>
+              </span>
+              <button className="chip" disabled={!can} onClick={() => { if (!on) { setArmed(k); return; } setArmed(null); onSet(k); }}
+                style={{ minHeight: 44, width: 132, flexShrink: 0, justifyContent: "center", whiteSpace: "nowrap", overflow: "hidden", background: on ? "#6e1f18" : undefined }}>
+                {k === was ? "Has it" : on ? (was ? `Replace ${ENCHANTS[was].name}?` : "Set?") : <>Set <MaterialIcon k="essence" />{GEM_ESSENCE}</>}
+              </button>
+            </div>
+          );
+        })}
+        <p style={{ margin: 0, fontSize: 12, opacity: 0.6 }}>You have {essence} Essence {essence === 1 ? "crystal" : "crystals"}.</p>
+      </div>
+    </div>
+  );
+}
+
+export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, onClose, items, currentIndex, onNavigate, onSell, locked, wornBy, onRead, materials, onSetGem }: Props) {
+  // The gem list open (for this item: flicking to another closes it).
+  const [gemListFor, setGemListFor] = useState<string | null>(null);
+  const gemsOpen = gemListFor === item.id;
+  const gemmable = !!onSetGem && !!materials && canEnchant(item);
   // "Sell for …?" waiting for a yes (then, worn, "take it off?"). Flicking to another item cancels it.
   const [confirmFor, setConfirmFor] = useState<{ id: string; step: 1 | 2 } | null>(null);
   const confirming = confirmFor?.id === item.id ? confirmFor.step : 0;
@@ -185,8 +239,17 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
               </div>
             ) : null}
           </div>}
-          {/* Its enchantment, if any (the line keeps its place either way). */}
-          <EnchantLine item={item} style={{ marginTop: 6, fontSize: 14 }} />
+          {/* Its enchantment, if any (the line keeps its place either way), and the gem button (Rare+ gear: kept in
+              place, hidden, on anything else, so nothing below moves). */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, height: 44 }}>
+            <EnchantLine item={item} style={{ fontSize: 14, flex: 1 }} />
+            <button className="chip" onClick={() => setGemListFor(item.id)} aria-label="Enchantment gems" title="Enchantment gems"
+              style={{ minWidth: 44, minHeight: 44, justifyContent: "center", flexShrink: 0, visibility: gemmable ? "visible" : "hidden" }}>
+              {/* (A gem that fits: one of yours, else greyed out.) */}
+              {materials && gemsFor(item, materials).length > 0 ? <MaterialIcon k={gemKey(gemsFor(item, materials)[0])} />
+                : <span style={{ opacity: 0.4 }}><MaterialIcon k={item.itemCategory === "armor" ? "gem_stalwart" : "gem_keen"} /></span>}
+            </button>
+          </div>
         </div>
 
         <div style={{ height: 1, background: "rgba(255,255,255,0.07)", marginBottom: 20 }} />
@@ -290,6 +353,9 @@ export default function ItemDetailModal({ item, isFavorite, onToggleFavorite, on
           </div>
         )}
 
+        {gemsOpen && materials && onSetGem && (
+          <GemPicker item={item} materials={materials} onClose={() => setGemListFor(null)} onSet={(k) => { onSetGem(k); setGemListFor(null); }} />
+        )}
       </div>
     </div>
   );
