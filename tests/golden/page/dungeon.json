@@ -14,7 +14,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "8f48b659bcbc2a98d168308f1917b1b6019c656d"
+    "hash": "07d16bd7a2746f9b44220c2c3682bd8ef32f169c"
    }
   },
   {
@@ -31,7 +31,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "8f48b659bcbc2a98d168308f1917b1b6019c656d"
+    "hash": "07d16bd7a2746f9b44220c2c3682bd8ef32f169c"
    }
   },
   {
@@ -61,7 +61,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "3ce96fe0e93957eab94226c130fcb831415c02c2"
+    "hash": "1e2511f771903ce529dfda826baa77a01b05c5cb"
    }
   },
   {
@@ -91,7 +91,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "90ebab63cf9a9cd5e9581ef199075b0955691350"
+    "hash": "b3633c83cda99008b67738f028bd2474c0c980a5"
    }
   },
   {
@@ -121,7 +121,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "e24264e1785f8d3cbb0a621bd4291afddff848c3"
+    "hash": "4cb4c01cbe61267214b18342f8c0257745ce74d6"
    }
   },
   {
@@ -151,7 +151,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "a3b977bfa5a6a688fd0664c963062966818768bb"
+    "hash": "c810f4a6a9e876da05273778d98e35c49c68a82a"
    }
   },
   {
@@ -181,7 +181,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "044ff082002a3f3b70f7cf3fcdc7c31e31fd0c22"
+    "hash": "2b8e0bdd4efe3eb271ef3ebd53a73a33ef3a828c"
    }
   },
   {
@@ -211,7 +211,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "6e5cfb382f207bfdd19558dd21e49f37310b07be"
+    "hash": "1bdbebde7d235af415e4fef192191cb6945454a3"
    }
   },
   {
@@ -243,7 +243,7 @@
       "12 gold"
      ]
     },
-    "hash": "d9ac4e6b5391c86acfc4d7fdbbbb797f88034aca"
+    "hash": "d11f18a3b172c15ef03b6ebdaf74892950d698fd"
    }
   },
   {
@@ -275,7 +275,7 @@
       "12 gold"
      ]
     },
-    "hash": "83f9d53c027c635783b9f9173071ebb95ac88ecb"
+    "hash": "26b597725e7dcf8f72a3186efee3f6755d933105"
    }
   },
   {
@@ -307,7 +307,7 @@
       "12 gold"
      ]
     },
-    "hash": "d9e3d6ee62231aba28eeabc50e1d667274668635"
+    "hash": "216a751e17d5b1e3d0f011635f9d001896f532ed"
    }
   },
   {
@@ -339,7 +339,7 @@
       "12 gold"
      ]
     },
-    "hash": "6a2415d0020ed09ddadb7304bc9273043bc16908"
+    "hash": "507f99476dda0d8cf34826ab1242215c4c7625c8"
    }
   },
   {
@@ -371,7 +371,7 @@
       "12 gold"
      ]
     },
-    "hash": "ae573554d9d9bb3b209cf2b3271ba3d9061550f6"
+    "hash": "ccd4921a87f11ff67368154ee0f8dbaf3f3ac3fb"
    }
   },
   {
@@ -404,7 +404,7 @@
       "19 gold"
      ]
     },
-    "hash": "ae1da8954d3f49124030ca7dce9bae85ed2feb4f"
+    "hash": "fe01e5bd31e6ad5d7a6df686307545e6b1de485d"
    }
   },
   {
@@ -437,7 +437,7 @@
       "19 gold"
      ]
     },
-    "hash": "ae1da8954d3f49124030ca7dce9bae85ed2feb4f"
+    "hash": "fe01e5bd31e6ad5d7a6df686307545e6b1de485d"
    }
   },
   {
@@ -470,7 +470,7 @@
       "19 gold"
      ]
     },
-    "hash": "2050f79c951d112bfaaf0b144fa927165edc75b2"
+    "hash": "db5e85f10d9057ef4287286fb4311fe170df0524"
    }
   },
   {
@@ -503,7 +503,7 @@
       "19 gold"
      ]
     },
-    "hash": "3cc7bd4e89194d8c096cad84e35a33c607b5e1f3"
+    "hash": "0dbf806cf54600ebfb3e52addc4ec95f08525746"
    }
   },
   {
@@ -536,7 +536,7 @@
       "19 gold"
      ]
     },
-    "hash": "3a9c27441c4fbcddf14b41ab5412d29bc7d2d362"
+    "hash": "76192d3022d5b1ec28e11d2749fca872314aba1a"
    }
   },
   {
@@ -569,7 +569,7 @@
       "19 gold"
      ]
     },
-    "hash": "e4f3dbf4269622bfae6a4b86af30bd3ac2e8ed56"
+    "hash": "311769725fcd7e3aee332629f49e2fd6eac704a4"
    }
   },
   {
@@ -603,7 +603,7 @@
       "15 gold"
      ]
     },
-    "hash": "ee95ba287afabe46d2c3e93f5fee2b1d2e323176"
+    "hash": "d18cef02065d2b32fb26815c686e9adb0ce87483"
    }
   },
   {
@@ -637,7 +637,7 @@
       "15 gold"
      ]
     },
-    "hash": "de0a7806f0bfa533d4457a9c7aada8550507559b"
+    "hash": "96ce40508af84b28244a4198d86953a966c707ef"
    }
   },
   {
@@ -671,7 +671,7 @@
       "15 gold"
      ]
     },
-    "hash": "ebf3beb509d6e273faed80516077187e0fae9fc8"
+    "hash": "6fc44dde7884ffc06476c0af85d86de18bd58c6e"
    }
   },
   {
@@ -705,7 +705,7 @@
       "15 gold"
      ]
     },
-    "hash": "422f5673b4a2f6f50bcc8a2b1b539476b2344aed"
+    "hash": "009934ae35ced31863d8c0112f01ee3e47394c19"
    }
   },
   {
@@ -739,7 +739,7 @@
       "15 gold"
      ]
     },
-    "hash": "1442dd007964aedfa4ec5aab77c66b0e86f22ce4"
+    "hash": "332aa559cfb4e792cd37033ae154e4bf3dfc7021"
    }
   },
   {
@@ -774,7 +774,7 @@
       "15 gold"
      ]
     },
-    "hash": "9c602e034f6168e48e1d5de8f516f8302a8397c2"
+    "hash": "208ad8e12c74f1b6df162dfa17fd69b182a78079"
    }
   },
   {
@@ -809,7 +809,7 @@
       "15 gold"
      ]
     },
-    "hash": "23c7c266910c62b1edfeaa658b2dce59cf40015f"
+    "hash": "a87b79722f4c23718e3311a9422cec9ce2a4dde2"
    }
   },
   {
@@ -844,7 +844,7 @@
       "15 gold"
      ]
     },
-    "hash": "94f71a97caee545125b943d74fa339b9592994d6"
+    "hash": "fa8c7555f8ce7727859bc25a68082898dd4aa555"
    }
   },
   {
@@ -886,7 +886,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "6ace365d5578228e8677c290db22329b0f0bbaeb"
+    "hash": "c223d276a2d4839cb9cf9b612092be3314ef1662"
    }
   },
   {
@@ -928,7 +928,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "6ace365d5578228e8677c290db22329b0f0bbaeb"
+    "hash": "c223d276a2d4839cb9cf9b612092be3314ef1662"
    }
   },
   {
@@ -970,7 +970,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "6ace365d5578228e8677c290db22329b0f0bbaeb"
+    "hash": "c223d276a2d4839cb9cf9b612092be3314ef1662"
    }
   },
   {
@@ -1012,7 +1012,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "2ae8259a312731cfa32653cd02a0d52771522ebb"
+    "hash": "8774a21b86e7f2c5b71a1fed4c3330c0710892c8"
    }
   },
   {
@@ -1054,7 +1054,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "1159e357f7f4d9904e1b5cc304e1f9fb5c150bda"
+    "hash": "0abd7841ff560c1ba89eb867c7b0922724d59b47"
    }
   },
   {
@@ -1096,7 +1096,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "1159e357f7f4d9904e1b5cc304e1f9fb5c150bda"
+    "hash": "0abd7841ff560c1ba89eb867c7b0922724d59b47"
    }
   },
   {
@@ -1138,7 +1138,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "1159e357f7f4d9904e1b5cc304e1f9fb5c150bda"
+    "hash": "0abd7841ff560c1ba89eb867c7b0922724d59b47"
    }
   },
   {
@@ -1180,7 +1180,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "1159e357f7f4d9904e1b5cc304e1f9fb5c150bda"
+    "hash": "0abd7841ff560c1ba89eb867c7b0922724d59b47"
    }
   },
   {
@@ -1222,7 +1222,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "bd710c548d2c0a67ef51d523062706c1f24075f3"
+    "hash": "3934434bcfbeaed6e143804e4d3be0e21a9876b1"
    }
   },
   {
@@ -1264,7 +1264,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "bd710c548d2c0a67ef51d523062706c1f24075f3"
+    "hash": "3934434bcfbeaed6e143804e4d3be0e21a9876b1"
    }
   },
   {
@@ -1306,7 +1306,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "d7ff960f36c88ea791236450ce2bd72d6232d536"
+    "hash": "23de5757c568dff01604a57641d1b44b28ac3124"
    }
   },
   {
@@ -1348,7 +1348,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "fc700a5fb7d3458af3b8e26849d561e0a60350d7"
+    "hash": "7f2f0abfa709bcb29f38e006e8ae12fda7ff8d4b"
    }
   },
   {
@@ -1390,7 +1390,7 @@
       "Lesser Potion (common)"
      ]
     },
-    "hash": "e750323b7f9dde30c999baf052fee9ac97c8ca33"
+    "hash": "580436b8b09b45a72dd81b950292a69f63a91ed2"
    }
   },
   {
@@ -1433,7 +1433,7 @@
       "10 gold"
      ]
     },
-    "hash": "a630f5f1af46e367e324525c7513a0d6ad7485bd"
+    "hash": "ea8ea017d413b02a9b3c03644fee257511b9291f"
    }
   },
   {
@@ -1476,7 +1476,7 @@
       "10 gold"
      ]
     },
-    "hash": "a630f5f1af46e367e324525c7513a0d6ad7485bd"
+    "hash": "ea8ea017d413b02a9b3c03644fee257511b9291f"
    }
   },
   {
@@ -1519,7 +1519,7 @@
       "10 gold"
      ]
     },
-    "hash": "a630f5f1af46e367e324525c7513a0d6ad7485bd"
+    "hash": "ea8ea017d413b02a9b3c03644fee257511b9291f"
    }
   },
   {
@@ -1562,7 +1562,7 @@
       "10 gold"
      ]
     },
-    "hash": "921052fc25df8127e950bba5b5ebbcd128b2f500"
+    "hash": "9e0ac545c4d18c711fbb9bce147a8fa012acb078"
    }
   },
   {
@@ -1605,7 +1605,7 @@
       "10 gold"
      ]
     },
-    "hash": "377e48ce8bebbd592ad288490f5937098b91d318"
+    "hash": "cfc432d464e801f3a84a294007cec371194d1de1"
    }
   },
   {
@@ -1648,7 +1648,7 @@
       "10 gold"
      ]
     },
-    "hash": "53a543f7050eb5cea1e0330af269ab997b58ecaa"
+    "hash": "263a70ba6be6ff7c5579cd289043094ed61a222c"
    }
   },
   {
@@ -1691,7 +1691,7 @@
       "10 gold"
      ]
     },
-    "hash": "86c7f4a88ff285a248663532086460a2aa349752"
+    "hash": "e3959e85a82b7f65cc406001ae9a2bf1d6c6cda9"
    }
   },
   {
@@ -1735,7 +1735,7 @@
       "11 gold"
      ]
     },
-    "hash": "1f7dae5a5b6175a016490c7611484da04f327811"
+    "hash": "7520804dcb5d8977bce1aede15e9ff11994d7b16"
    }
   },
   {
@@ -1779,7 +1779,7 @@
       "11 gold"
      ]
     },
-    "hash": "1f7dae5a5b6175a016490c7611484da04f327811"
+    "hash": "7520804dcb5d8977bce1aede15e9ff11994d7b16"
    }
   },
   {
@@ -1823,7 +1823,7 @@
       "11 gold"
      ]
     },
-    "hash": "1f7dae5a5b6175a016490c7611484da04f327811"
+    "hash": "7520804dcb5d8977bce1aede15e9ff11994d7b16"
    }
   },
   {
@@ -1867,7 +1867,7 @@
       "11 gold"
      ]
     },
-    "hash": "5a43a2c74b8ad0129d843463124dc879fdc4823b"
+    "hash": "c039673f62bcd52c8862c25df6fe60e35611d825"
    }
   },
   {
@@ -1911,7 +1911,7 @@
       "11 gold"
      ]
     },
-    "hash": "70a9d26d54d5e6d0e0bc2fc4fded21bff18b4882"
+    "hash": "4a68e8af32db1ec45cce7f9d343a5155eb952629"
    }
   },
   {
@@ -1955,7 +1955,7 @@
       "11 gold"
      ]
     },
-    "hash": "f8634ad51fb20e4bbd5c46db00c18b1e3eb4f222"
+    "hash": "ad71406fa4ec126869b8db655ae9160a382ddce1"
    }
   },
   {
@@ -1999,7 +1999,7 @@
       "11 gold"
      ]
     },
-    "hash": "890a1faa5745d65fd5cb4a9d73de8c2464d4f297"
+    "hash": "0f6cd5c745e1c71f5439c52fa3fd89b70f7a8cd3"
    }
   },
   {
@@ -2044,7 +2044,7 @@
       "14 gold"
      ]
     },
-    "hash": "2a5bf8db14bb3a2f020b68d0b2e6ab1af2556373"
+    "hash": "a6d3270cc273846639ae57ebad6017a3f8769329"
    }
   },
   {
@@ -2089,7 +2089,7 @@
       "14 gold"
      ]
     },
-    "hash": "2a5bf8db14bb3a2f020b68d0b2e6ab1af2556373"
+    "hash": "a6d3270cc273846639ae57ebad6017a3f8769329"
    }
   },
   {
@@ -2134,7 +2134,7 @@
       "14 gold"
      ]
     },
-    "hash": "2a5bf8db14bb3a2f020b68d0b2e6ab1af2556373"
+    "hash": "a6d3270cc273846639ae57ebad6017a3f8769329"
    }
   },
   {
@@ -2179,7 +2179,7 @@
       "14 gold"
      ]
     },
-    "hash": "2a5bf8db14bb3a2f020b68d0b2e6ab1af2556373"
+    "hash": "a6d3270cc273846639ae57ebad6017a3f8769329"
    }
   },
   {
@@ -2224,7 +2224,7 @@
       "14 gold"
      ]
     },
-    "hash": "2a5bf8db14bb3a2f020b68d0b2e6ab1af2556373"
+    "hash": "a6d3270cc273846639ae57ebad6017a3f8769329"
    }
   },
   {
@@ -2269,7 +2269,7 @@
       "14 gold"
      ]
     },
-    "hash": "498cff64097c5084c9b0fdb194f4836cd72ce095"
+    "hash": "b051dec64e88c0e3df3227fe0408a58ecff7725b"
    }
   },
   {
@@ -2286,7 +2286,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "a6d908c83bdb529fefc1c9bea9f21d8ec9492615"
+    "hash": "e77a0f08c954dbc932ce6c1a3b804cbe8d72aa5b"
    }
   }
  ],
@@ -2318,7 +2318,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "a49877c1580bf0fdec560f0b7e825c8a0708b3f9"
+    "hash": "8927929eec3910e946a659d0e24daad5cd63c8f7"
    }
   },
   {
@@ -2348,7 +2348,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "79e424b471418d81e4f74f46d472eb683b9076e4"
+    "hash": "0b57ab76d977764353ee29b1b82f76862fc11f60"
    }
   },
   {
@@ -2378,7 +2378,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "fc773737ed17cd58d2170aef8f14639d33c4368f"
+    "hash": "4ca950fd8cb4cd9e1fcd97edfe831540ffeff476"
    }
   },
   {
@@ -2395,7 +2395,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "6f665d792410797b0ccae4843658701c977300a7"
+    "hash": "4d7c4af6f852c3d05f9c0eefc33e85aac9c484af"
    }
   }
  ],
@@ -2427,7 +2427,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "e95489a9fa4b0c6bf503f958b6d0eb4c266c3425"
+    "hash": "38528d082e010a6b27ed1d41141bebb69fa2135d"
    }
   },
   {
@@ -2457,7 +2457,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "ee612077e48a9b774a1f5a77911726fde4c3b05f"
+    "hash": "63f344c63e791fe9aae84ece045a1d294b47c47d"
    }
   },
   {
@@ -2487,7 +2487,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "ee612077e48a9b774a1f5a77911726fde4c3b05f"
+    "hash": "63f344c63e791fe9aae84ece045a1d294b47c47d"
    }
   },
   {
@@ -2517,7 +2517,7 @@
      "floor": 0,
      "loot": []
     },
-    "hash": "4227865c5ef5e3d82f9e34c86e0165b4aa8b9aff"
+    "hash": "5169e0c9c6b3593fead04c3267bedfd094ddd4a9"
    }
   },
   {
@@ -2534,7 +2534,7 @@
     "equipment": {},
     "bag": [],
     "run": null,
-    "hash": "041bf7e562dd93c578943050d3cd18a9e6338c36"
+    "hash": "fc5d85fd45bc9b90ef95aa69e05ea6c834b91223"
    }
   }
  ]
