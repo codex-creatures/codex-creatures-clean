@@ -55,3 +55,14 @@ export async function lookupOnline(client: SupabaseClient, code: string): Promis
     return null;
   }
 }
+
+// The registry's season (lib/registrySeason.ts): it goes up by one each time the
+// registry is wiped (every Friday). null: no answer, so nothing changes.
+export async function fetchRegistrySeason(client: SupabaseClient): Promise<number | null> {
+  try {
+    const { data, error } = await timeout(client.rpc("registry_season"));
+    return !error && typeof data === "number" && Number.isInteger(data) && data >= 0 ? data : null;
+  } catch {
+    return null;
+  }
+}

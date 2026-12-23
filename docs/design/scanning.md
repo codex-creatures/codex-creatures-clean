@@ -111,6 +111,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   real barcode, then Klutz drags you out of the labyrinth. Don't "fix" this for convenience. Edge
   cases still need solving: manual entry, no camera, app-store review. Not built: a new game starts
   at the Den.
+- ✅ **Barcode seasons** (the user, 2026-12-24, decision 90): the global registry is wiped every Friday at 06:00
+  UTC and every barcode is new to you again ("The Labyrinth has shifted"): [online.md](online.md) §12.
 - ✅ **Global registry** (the user, 2026-10-31): the online registry replaces the local one, and
   offline scans wait as sealed Code Caches. See §12.
 - ✅ **The camera** (2026-11-01, for Samsungs that never read a code and phones without a close-up

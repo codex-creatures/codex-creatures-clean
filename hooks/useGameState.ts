@@ -61,6 +61,7 @@ import { setStoneIn, soulStoneOf, seeded } from "@/lib/creatures/soulStones";
 import { readTeams, toggleInTeam, keepOwned, type Teams } from "@/lib/teams";
 import { readPvpTeams, togglePvpTeam, type PvpTeams } from "@/lib/pvp/teams";
 import { scanCharges, spendScan, type ScanCharges } from "@/lib/scanCharges";
+import { countSeasonScan, readSeason, turnSeason, type SeasonState } from "@/lib/registrySeason";
 import { NEW_FIRST_SCANS, calibrating, firstScansLeft, readFirstScans, spendFirstScan, type FirstScans } from "@/lib/firstScans";
 export const RECENT_SCANS = 10; // how many recent scan drops the altar remembers
 export const CACHE_LIMIT = 9;   // Code Caches the altar can hold (Storage mode): its 3×3 window
@@ -122,6 +123,9 @@ type SaveState = {
   pvpTeams?: string[][];               // line-ups saved at the PvP portal (lib/pvp/teams.ts)
   scanCharges?: ScanCharges;           // new barcodes you can scan, stored (lib/scanCharges.ts; missing: full)
   firstScans?: FirstScans;             // a new game's first scans and calibration (lib/firstScans.ts; missing: none)
+  registrySeason?: number;             // the barcode season this save is in (lib/registrySeason.ts; missing: 0)
+  seasonScans?: Record<string, number>;// barcodes scanned this season, which decide a rescan (missing: scanCounts)
+  seasonNews?: number;                 // a new season's news not yet seen ("The Labyrinth has shifted"; missing: none)
 };
 
 // A new player's first creature (a Lv 3 Rare): lib/creatures/starter.ts.
@@ -252,6 +256,7 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
     // (No game in the save at all, a new player or Settings → Start new game: a new game's first scans. A save from
     // before them, with a game in it, has none. It read as none for a new game too, till 2026-11-20.)
     firstScans: parsed.inventory === undefined && parsed.scanCounts === undefined ? { ...NEW_FIRST_SCANS } : readFirstScans(parsed.firstScans),
+    ...(() => { const se = readSeason(parsed); return { registrySeason: se.season, seasonScans: se.scans, ...(se.news !== undefined ? { seasonNews: se.news } : {}) }; })(),
     owned: Array.isArray(parsed.owned) ? parsed.owned.filter((c: unknown) => typeof c === "string") : [],
     ownedCreatures: Array.isArray(parsed.ownedCreatures) ? parsed.ownedCreatures.filter((c: unknown) => typeof c === "string") : [],
     found: (Array.isArray(parsed.found) ? parsed.found as string[] : []).map((k) => (k.startsWith("c:") ? `c:${renameOnce(renamedMove(k.slice(2)))}` : k)),
@@ -300,6 +305,7 @@ export function useGameState(initialTab: TabKey = "all") {
   const [charges, setCharges] = useState<ScanCharges | undefined>(undefined);
   // A new game starts with its first scans (no save yet); an old save has none.
   const [firstScans, setFirstScans] = useState<FirstScans | undefined>(NEW_FIRST_SCANS);
+  const [season, setSeason] = useState<SeasonState>({ season: 0, scans: {} });
   // Gear packed in your bag (lib/dungeon/run.ts): it can't be sold.
   const [packedIds, setPackedIds] = useState<Set<string>>(new Set());
   const [lastDrop, setLastDrop]     = useState<Drop | null>(null);
@@ -349,6 +355,7 @@ export function useGameState(initialTab: TabKey = "all") {
       setPvpTeams(readPvpTeams(saved.pvpTeams));
       setCharges(saved.scanCharges);
       setFirstScans(saved.firstScans);
+      setSeason(readSeason(saved));
     }
     setTavern(tavernNow());
     setPackedIds(packedGear());
@@ -357,8 +364,9 @@ export function useGameState(initialTab: TabKey = "all") {
 
   useEffect(() => {
     if (!hydrated) return;
-    safeSave({ gold, moveSet: MOVE_SET, inventory, scanCounts, favoriteIds: Array.from(favoriteIds), equipment, recentScans: recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, shelf: bookcase, cage, storage, storageV: STORAGE_V, materials, found, owned, ownedCreatures, teams, pvpTeams, scanCharges: charges, firstScans });
-  }, [hydrated, gold, inventory, scanCounts, favoriteIds, equipment, recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, bookcase, cage, storage, materials, found, owned, ownedCreatures, teams, pvpTeams, charges, firstScans]);
+    safeSave({ gold, moveSet: MOVE_SET, inventory, scanCounts, favoriteIds: Array.from(favoriteIds), equipment, recentScans: recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, shelf: bookcase, cage, storage, storageV: STORAGE_V, materials, found, owned, ownedCreatures, teams, pvpTeams, scanCharges: charges, firstScans,
+      registrySeason: season.season, seasonScans: season.scans, ...(season.news !== undefined ? { seasonNews: season.news } : {}) });
+  }, [season, hydrated, gold, inventory, scanCounts, favoriteIds, equipment, recentScanIds, caged, klutz, quest, seen, deathsSinceScan, scanTipRead, nameTipRead, scanMode, caches, sealed, crate, player, bookcase, cage, storage, materials, found, owned, ownedCreatures, teams, pvpTeams, charges, firstScans]);
 
   // ── Klutz's scanning tip ──────────────────────────────
   // Lose SCAN_TIP_DEATHS Labyrinth runs in a row without scanning a barcode
@@ -1016,6 +1024,7 @@ export function useGameState(initialTab: TabKey = "all") {
     setSealed((prev) => prev.filter((c) => c !== code));
     if (!drops) return;
     setScanCounts((prev) => ({ ...prev, [code]: (prev[code] ?? 0) + 1 }));
+    setSeason((s) => countSeasonScan(s, code, (s.scans[code] ?? 0) + 1));
     setCaches((prev) => [...prev, ...drops]);
   }
 
@@ -1163,8 +1172,19 @@ export function useGameState(initialTab: TabKey = "all") {
     return true;
   }
 
+  // A scan counted: count is its scans this season (lib/registrySeason.ts); every scan ever adds one to scanCounts.
   function updateScanCount(code: string, count: number) {
-    setScanCounts((prev) => ({ ...prev, [code]: count }));
+    setSeason((s) => countSeasonScan(s, code, count));
+    setScanCounts((prev) => ({ ...prev, [code]: (prev[code] ?? 0) + 1 }));
+  }
+  // The registry's season, as the server says (app/scan asks it): a newer one makes every barcode new to you
+  // again, its news waiting in seasonNews till read.
+  function seeSeason(server: number) {
+    setSeason((s) => turnSeason(s, server));
+  }
+  // The new season's news, read.
+  function readSeasonNews() {
+    setSeason((s) => ({ season: s.season, scans: s.scans }));
   }
 
   // Put a creature in a team, or take it out (lib/teams.ts).
@@ -1412,6 +1432,7 @@ export function useGameState(initialTab: TabKey = "all") {
     setInventory([]);
     setGold(0);
     setScanCounts({});
+    setSeason((s) => ({ season: s.season, scans: {} }));
     setFavoriteIds(new Set());
     setKlutz({ ...NEW_KLUTZ });
     setQuest({ ...NEW_QUEST });
@@ -1447,12 +1468,13 @@ export function useGameState(initialTab: TabKey = "all") {
   function startNew() {
     resetAll();
     setScanCounts({});
+    setSeason((s) => ({ season: s.season, scans: {} }));
     clearBattles();
   }
 
   return {
     // State
-    gold, inventory, scanCounts, totalScans, favoriteIds: shownFavorites, teams: ownTeams, toggleTeam, pvpTeams, togglePvp, equipment, lastDrop, recentScans, caged, klutz, klutzFighter, klutzAwayItems, quest, tavern, blastRubble, openRubbleForTesting, callVisitorForTesting, seeTavern, repairTavern, buildTrainingPit, claimHydraPlans, trainingStatuses, trainCreature, levelUpTraining, takeOutOfTraining, findBookPlans, merchantVisits, summonTavernVisitor, buyTavernWare, buyTavernCodex, tavernSells, sellToTavern, sellCodex, sellMaterialToTavern, collectorOffers, sellToCollector, tradeUpWithCollector, rerollEnchantment, setGemIn, tradeGemsWithEnchantress, upgradeTavernVisitor, shelfFree, seenIds, scanTipDue, scanTipRead, noteLabyrinthDeath, readScanTip, nameTipDue, nameTipRead, readNameTip, renameCreature, wornBy, scanMode, setScanMode, caches, openCaches, addCache, sealed, sealScan, unsealScan, scanCharges: charges, scansNow, takeScanCharge, canScanNew, firstScans, firstLeft, creaturesOwned, calibrating: calibrating(firstScans), crate, crateSellValue, keepFromCrate, sellFromCrate,
+    gold, inventory, scanCounts, totalScans, seasonScans: season.scans, seasonNews: season.news, seeSeason, readSeasonNews, favoriteIds: shownFavorites, teams: ownTeams, toggleTeam, pvpTeams, togglePvp, equipment, lastDrop, recentScans, caged, klutz, klutzFighter, klutzAwayItems, quest, tavern, blastRubble, openRubbleForTesting, callVisitorForTesting, seeTavern, repairTavern, buildTrainingPit, claimHydraPlans, trainingStatuses, trainCreature, levelUpTraining, takeOutOfTraining, findBookPlans, merchantVisits, summonTavernVisitor, buyTavernWare, buyTavernCodex, tavernSells, sellToTavern, sellCodex, sellMaterialToTavern, collectorOffers, sellToCollector, tradeUpWithCollector, rerollEnchantment, setGemIn, tradeGemsWithEnchantress, upgradeTavernVisitor, shelfFree, seenIds, scanTipDue, scanTipRead, noteLabyrinthDeath, readScanTip, nameTipDue, nameTipRead, readNameTip, renameCreature, wornBy, scanMode, setScanMode, caches, openCaches, addCache, sealed, sealScan, unsealScan, scanCharges: charges, scansNow, takeScanCharge, canScanNew, firstScans, firstLeft, creaturesOwned, calibrating: calibrating(firstScans), crate, crateSellValue, keepFromCrate, sellFromCrate,
     activeTab, setActiveTab,
     sellMode, selectedForSale, showSellConfirm, setShowSellConfirm,
     // Derived

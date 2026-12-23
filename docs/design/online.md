@@ -86,7 +86,8 @@ account, kept entirely apart from Vouchee.
 - 📌 **Global registry:** the first scan of a barcode anywhere is rolled **on the server** and
   stored, and everyone after gets that outcome (their own stat roll, as now). This makes "being
   first" (the explorer-level cap, soul stones) work between players. It starts **empty** (a fresh
-  start, not a copy of any local registry). No global resets planned for now.
+  start, not a copy of any local registry). ✅ **Wiped every Friday** (the user, 2026-12-24, decision 90): see
+  Barcode seasons below.
   ✅ Built (2026-10-31): the `barcode_registry` table and the database function `scan_barcode`
   (supabase/migrations), asked by lib/online/registry.ts. Only signed-in players may call it, and
   nobody reads the table directly. It stores the barcode number and its outcome, and in `barcode_finders` (2026-11-01) which players
@@ -98,6 +99,15 @@ account, kept entirely apart from Vouchee.
   apply the migration it writes. tests/registryRules.test.ts fails until the copy matches.
   Until it's applied, the server keeps rolling from the old copy. Labyrinth chests (`CHEST_ODDS`)
   and the altar's Random testing mode still roll on the device and register nothing.
+- ✅ **Barcode seasons** (the user, 2026-12-24, decision 90; lib/registrySeason.ts,
+  supabase/migrations/20261224090000_barcode_seasons.sql): every Friday at 06:00 UTC (6am UK in winter, 7am in
+  summer) pg_cron runs `wipe_barcode_registry()`: the registry and its finders are emptied and `registry_season`
+  goes up by one. The scan screen asks `registry_season()` once the save has loaded; a newer season empties the
+  save's `seasonScans` (the barcodes scanned this season, which decide a rescan) but not `scanCounts` (Total scans,
+  the leaderboards), and shows "🌀 The Labyrinth has shifted! Every barcode has reset" till tapped. Every barcode is
+  then new to every player: a fresh roll, a scan used, "First to find" open again; sealed caches open from whatever
+  the registry holds when they're opened. Twice a week later: `cron.alter_job` (the migration says how). Saved as
+  `registrySeason`, `seasonScans` and `seasonNews` (missing: season 0, scanCounts, none).
   - ✅ **New barcodes are counted on the server too** (the user, 2026-12-02, decision 70;
     supabase/migrations/…_fair_play.sql, `scan_allowance`): 28 free (the 25 free first scans that reach the
     server, plus 3 to spare), then the stored scans' rule with one of headroom (10 stored, one back every 20

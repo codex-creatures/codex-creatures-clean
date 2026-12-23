@@ -19,6 +19,7 @@ import { CreatureArt } from "@/components/CreaturePortrait";
 import { playerXpToNext } from "@/lib/creatures/levels";
 import { BOX_CAP, BOX_CAPS, BOX_NAMES, fitInBoxes, type CappedBox } from "@/lib/items/storage";
 import { onlineClient, onlineConfig } from "@/lib/online/client";
+import { fetchRegistrySeason } from "@/lib/online/registry";
 import { testingToolsAllowed } from "@/lib/online/admin";
 import { findLine, newFinds, type NewFind } from "@/lib/scanReveal";
 import { countDaily } from "@/lib/daily";
@@ -68,6 +69,12 @@ export default function ScanPage() {
   const [revealing, setRevealing]   = useState<Drop[]>([]); // finds being unveiled, one at a time
   const [tools, setTools]           = useState(false); // the testing tools, once we know they're allowed
   useEffect(() => { testingToolsAllowed(onlineClient(), window.localStorage).then(setTools); }, []);
+  // The barcode season (lib/registrySeason.ts), asked once the save has loaded: a new one has news (below).
+  const { hydrated, seeSeason } = game;
+  useEffect(() => {
+    const client = onlineClient();
+    if (hydrated && client) fetchRegistrySeason(client).then((n) => { if (n !== null) seeSeason(n); });
+  }, [hydrated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const storing = game.scanMode === "store";
   const kept = useRef(new Set<string>()); // this scan's finds kept as Code Caches (Looting, full box)
@@ -79,7 +86,7 @@ export default function ScanPage() {
 
   const { generateDrop, openSealed } = useDropGeneration({
     rollMode,
-    scanCounts: game.scanCounts,
+    scanCounts: game.seasonScans, // (this season's: a new season makes every barcode new again, lib/registrySeason.ts)
     onDrop:            (d) => { if (game.addScan(d)) kept.current.add(d.id); },
     onScan:            (drops, found, place) => {
       const opened = drops.filter((d) => !kept.current.has(d.id));
@@ -294,6 +301,16 @@ export default function ScanPage() {
         </div>
       </div>
 
+      {/* A new barcode season (every Friday): stays till tapped. */}
+      {game.seasonNews !== undefined && (
+        <div role="alert" onClick={game.readSeasonNews} style={{ position: "fixed", inset: 0, zIndex: 260, display: "flex", alignItems: "center", justifyContent: "center", padding: 24, background: "rgba(0,0,0,0.6)" }}>
+          <div className="stone-panel pixel-font klutz-say" style={{ maxWidth: 320, padding: "18px 20px", textAlign: "center", fontSize: 16, lineHeight: 1.45, color: "#ffd66e",
+            borderColor: "#ffd66e", boxShadow: "0 0 0 2px #ffd66e, 0 10px 30px rgba(0,0,0,0.8)", transformOrigin: "center" }}>
+            🌀 <b>The Labyrinth has shifted!</b><br />Every barcode has reset: scan them again for new finds.
+            <div style={{ marginTop: 10, fontSize: 12, color: "#c9b48a" }}>Tap to carry on</div>
+          </div>
+        </div>
+      )}
       {warn && (
         <div role="alert" onClick={() => setWarn(null)} style={{ position: "fixed", inset: 0, zIndex: 250, display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
           <div key={warn.n} className="stone-panel pixel-font klutz-say" style={{ maxWidth: 320, padding: "16px 18px", textAlign: "center", fontSize: 16, lineHeight: 1.4, color: "#ffd66e",
