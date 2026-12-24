@@ -603,8 +603,10 @@ machine". The numbers are 🧪, Claude's, unless marked the user's.
 - 🧪 **Draft, not in the game: dug alcoves** (the user, 2026-12-25: the Labyrinth feels "a little too empty", "what if an alcove
   could have a corridor behind it?"). Today's alcoves fit in about 2.7 rooms a run (most rooms are too small for a 4 × 4
   nook taken out of their floor), so a run gets about 1.4. The draft digs the nook back into the rock behind a room's top
-  wall instead (alcove.ts `addDugAlcoves`, `LayoutRoom.dug`): `DUG_W` × `DUG_D` (4 × 3) tiles, a tile of rock round it, off
-  the doors, in `DUG_CHANCE` (20%) of the rooms it fits behind (about 36 a run): about 8 a run, the same fills. Shown in
+  wall instead (alcove.ts `addDugAlcoves`, `LayoutRoom.dug`): `DUG_W` × `DUG_D` (4 × 3) tiles, `DUG_ROCK` (3 tiles of rock behind it,
+  2 at its sides: with only one, the room or tunnel beyond had a stray full-height wall and you saw down into the nook over
+  its low south rim, the user's find), off the doors and the other nooks, in `DUG_CHANCE` (30%) of the rooms it fits behind:
+  about 8 a run, the same fills. Shown in
   /lab/alcoves only (`startWalkRun`'s `alcoves: "dug"`); going into the game would be a new world version.
 
 
