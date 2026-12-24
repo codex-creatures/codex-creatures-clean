@@ -22,7 +22,7 @@ export const RARITY_COLORS: Record<Rarity, { text: string; border: string; glow:
 };
 
 // A rarity's glow behind a thing in an inventory (stronger than .glow).
-export const rarityGlow = (r: Rarity) => `${RARITY_COLORS[r].text}5c`;
+export const rarityGlow = (r: Rarity) => `${RARITY_COLORS[r].text}8c`;
 
 // ── Deterministic hashing ────────────────────────────────
 export function deterministicRoll(seed: string): number {

@@ -242,15 +242,15 @@
 [data-look="ember"] .tile-well {
   border-radius: 6px !important;
   background:
-    radial-gradient(circle at 50% 60%, var(--em-rar, rgba(255, 255, 255, 0.12)) 0%, transparent 65%),
+    radial-gradient(circle at 50% 60%, var(--em-rar, rgba(255, 255, 255, 0.12)) 0%, transparent 80%),
     linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3)) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-rar-line, #6b6b6b) 55%, transparent), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-rar-line, #6b6b6b) 85%, transparent), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 255, 255, 0.04);
 }
-[data-look="ember"] .tile-well[data-rarity="common"] { --em-rar: rgba(170, 170, 170, 0.16); --em-rar-line: #9a9a9a; }
-[data-look="ember"] .tile-well[data-rarity="uncommon"] { --em-rar: rgba(88, 214, 120, 0.22); --em-rar-line: #58d678; }
-[data-look="ember"] .tile-well[data-rarity="rare"] { --em-rar: rgba(78, 161, 255, 0.24); --em-rar-line: #4ea1ff; }
-[data-look="ember"] .tile-well[data-rarity="epic"] { --em-rar: rgba(190, 120, 255, 0.26); --em-rar-line: #b97cff; }
-[data-look="ember"] .tile-well[data-rarity="legendary"] { --em-rar: rgba(255, 200, 80, 0.28); --em-rar-line: #f5c542; }
+[data-look="ember"] .tile-well[data-rarity="common"] { --em-rar: rgba(170, 170, 170, 0.30); --em-rar-line: #9a9a9a; }
+[data-look="ember"] .tile-well[data-rarity="uncommon"] { --em-rar: rgba(88, 214, 120, 0.42); --em-rar-line: #58d678; }
+[data-look="ember"] .tile-well[data-rarity="rare"] { --em-rar: rgba(78, 161, 255, 0.46); --em-rar-line: #4ea1ff; }
+[data-look="ember"] .tile-well[data-rarity="epic"] { --em-rar: rgba(190, 120, 255, 0.50); --em-rar-line: #b97cff; }
+[data-look="ember"] .tile-well[data-rarity="legendary"] { --em-rar: rgba(255, 200, 80, 0.52); --em-rar-line: #f5c542; }
 [data-look="ember"] .tile:active:not(:disabled) .tile-well { filter: brightness(1.2); }
 /* A group's heading (Legendary · 1): a strip with a hairline running off it. */
 [data-look="ember"] .tile-group {
@@ -300,14 +300,14 @@
 /* A codex on the shelf: a recessed slot lit in its rarity, like loot's. */
 [data-look="ember"] .codex-slot {
   border-radius: 6px !important; border-color: var(--em-ink) !important;
-  background: radial-gradient(circle at 50% 45%, var(--em-rar, rgba(255, 255, 255, 0.12)) 0%, transparent 65%), linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3)), #121016 !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-rar-line, #6b6b6b) 55%, transparent), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(0, 0, 0, 0.5) !important;
+  background: radial-gradient(circle at 50% 45%, var(--em-rar, rgba(255, 255, 255, 0.12)) 0%, transparent 80%), linear-gradient(180deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.3)), #121016 !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--em-rar-line, #6b6b6b) 85%, transparent), inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 2px 0 rgba(0, 0, 0, 0.5) !important;
 }
-[data-look="ember"] .codex-slot[data-rarity="common"] { --em-rar: rgba(170, 170, 170, 0.16); --em-rar-line: #9a9a9a; }
-[data-look="ember"] .codex-slot[data-rarity="uncommon"] { --em-rar: rgba(88, 214, 120, 0.22); --em-rar-line: #58d678; }
-[data-look="ember"] .codex-slot[data-rarity="rare"] { --em-rar: rgba(78, 161, 255, 0.24); --em-rar-line: #4ea1ff; }
-[data-look="ember"] .codex-slot[data-rarity="epic"] { --em-rar: rgba(190, 120, 255, 0.26); --em-rar-line: #b97cff; }
-[data-look="ember"] .codex-slot[data-rarity="legendary"] { --em-rar: rgba(255, 200, 80, 0.28); --em-rar-line: #f5c542; }
+[data-look="ember"] .codex-slot[data-rarity="common"] { --em-rar: rgba(170, 170, 170, 0.30); --em-rar-line: #9a9a9a; }
+[data-look="ember"] .codex-slot[data-rarity="uncommon"] { --em-rar: rgba(88, 214, 120, 0.42); --em-rar-line: #58d678; }
+[data-look="ember"] .codex-slot[data-rarity="rare"] { --em-rar: rgba(78, 161, 255, 0.46); --em-rar-line: #4ea1ff; }
+[data-look="ember"] .codex-slot[data-rarity="epic"] { --em-rar: rgba(190, 120, 255, 0.50); --em-rar-line: #b97cff; }
+[data-look="ember"] .codex-slot[data-rarity="legendary"] { --em-rar: rgba(255, 200, 80, 0.52); --em-rar-line: #f5c542; }
 /* The Bestiary's pages: two equal columns rather than a ragged wrap. */
 [data-look="ember"] .guide-tabs { display: grid !important; grid-template-columns: 1fr 1fr; }
 /* A button that can't be pressed yet stays bronze, just unlit (not a grey slab). */
