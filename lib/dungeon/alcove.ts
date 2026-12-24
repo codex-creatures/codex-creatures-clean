@@ -13,7 +13,7 @@
 import type { Layout } from "./layout";
 import type { DungeonMap } from "./map";
 import { ROCK, type Floorplan, type Rect, type Pt } from "./floorplan";
-import { layoutFloorplan } from "./layout";
+import { layoutFloorplan, roomCentre } from "./layout";
 import { pocketIn } from "./pocket";
 import { rollVend } from "./vend";
 import { SCONCE_EVERY } from "./torch";
@@ -68,6 +68,53 @@ export function addAlcoves(map: DungeonMap, layout: Layout, rooms: Record<string
     const vend = fill === "vendor" ? r.vend ?? rollVend(false, rng, true) ?? undefined : r.vend;
     out[id] = { ...r, alcove, ...(vend ? { vend } : {}) };
     laid[id] = { ...laid[id], inner: [...(laid[id].inner ?? []), p.wall] };
+  }
+  return { rooms: out, layout: { ...layout, rooms: laid } };
+}
+
+// 🧪 Draft (the user, 2026-12-25: "what if an alcove could have a corridor behind it?"), /lab/alcoves only so far: the
+// nook dug back into the rock behind a room's top wall instead of taken out of its floor, so small rooms can hold one and
+// keep all their floor. DUG_W by DUG_D tiles of floor (LayoutRoom.dug), opening onto the room's top row, with a tile of
+// rock left round it on every side but the room's; never by a door. (The wall torches are placed after it, so they move
+// along the wall to wherever there's rock to hang on; the nook gets one of its own, as any floor does: place.ts pass 5.)
+export const DUG_W = 4, DUG_D = 3;
+export const DUG_CHANCE = 0.2;   // 🧪 of the rooms one fits behind (Claude's suggestion: about 7 a run)
+
+// Where a nook dug behind a room's top wall fits, or null: each spot along the wall that's rock all round, in a random order.
+function dugIn(fp: Floorplan, id: string, rng: Rng): Rect | null {
+  const floors = fp.rooms[id];
+  if (!floors?.length) return null;
+  const f = floors.reduce((a, b) => (b.y < a.y ? b : a));
+  const rock = (x: number, y: number) => x >= 0 && y >= 0 && x < fp.w && y < fp.h && fp.tiles[y * fp.w + x] === ROCK;
+  const doors = fp.doors.filter((d) => d.room === id);
+  const spots: Rect[] = [];
+  for (let x0 = f.x; x0 + DUG_W <= f.x + f.w; x0++) {
+    let ok = true;
+    for (let y = f.y - DUG_D - 1; y <= f.y - 1 && ok; y++) for (let x = x0 - 1; x <= x0 + DUG_W && ok; x++) if (!rock(x, y)) ok = false;
+    if (!ok || doors.some((d) => d.x >= x0 - 1 && d.x <= x0 + DUG_W && d.y >= f.y - 2 && d.y <= f.y)) continue;
+    spots.push({ x: x0, y: f.y - DUG_D, w: DUG_W, h: DUG_D });
+  }
+  return spots.length ? spots[Math.floor(rng() * spots.length)] : null;
+}
+
+// A run's dug alcoves (the draft), in place of addAlcoves: the same rooms and fills, the floor added to the layout.
+export function addDugAlcoves(map: DungeonMap, layout: Layout, rooms: Record<string, Room>, seed: number, seeded: (text: string) => Rng, chance = DUG_CHANCE): { rooms: Record<string, Room>; layout: Layout } {
+  const fp = layoutFloorplan(layout), out = { ...rooms }, laid = { ...layout.rooms };
+  for (const id of Object.keys(layout.rooms).sort()) {
+    const r = rooms[id];
+    if (!r || id === map.start || id === map.boss || map.nodes[id]?.large || r.pocket || r.vault || r.lever || !ALCOVE_KINDS.has(r.kind)) continue;
+    const rng = seeded(`alcove:${seed}:${id}`);
+    if (rng() >= chance) continue;
+    const inside = dugIn(fp, id, rng);
+    if (!inside) continue;
+    const fill = ALCOVE_FILL[Math.floor(rng() * ALCOVE_FILL.length)];
+    // (Its crates line its back and the side nearer the room's middle wall; no wall of its own: the rock is its wall.)
+    const side = inside.x + inside.w / 2 < roomCentre(layout.rooms[id]).x ? "left" : "right";
+    const alcove: Alcove = { inside, wall: { x: inside.x, y: inside.y, w: 0, h: 0 }, side, fill,
+      ...(fill === "chest" ? { chest: { x: inside.x + (inside.w - 1) / 2, y: inside.y + 0.2 } } : {}) };
+    const vend = fill === "vendor" ? r.vend ?? rollVend(false, rng, true) ?? undefined : r.vend;
+    out[id] = { ...r, alcove, ...(vend ? { vend } : {}) };
+    laid[id] = { ...laid[id], dug: [...(laid[id].dug ?? []), inside] };
   }
   return { rooms: out, layout: { ...layout, rooms: laid } };
 }

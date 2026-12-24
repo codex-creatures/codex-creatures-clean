@@ -18,7 +18,7 @@
 
 import { seeded } from "../creatures/soulStones";
 import { addPocket } from "./pocket";
-import { addAlcoves, ALCOVES_V } from "./alcove";
+import { addAlcoves, addDugAlcoves, ALCOVES_V } from "./alcove";
 import { withBrood } from "./brood";
 import { NEW_RUNS_V } from "../world/version";
 import { addVault } from "./vault";
@@ -81,7 +81,7 @@ export const SECOND_DEN = 0.35;
 // vault: a lever and what it opens (every walked Labyrinth run): from world version 25 a barred pocket in a room deep in
 // (pocket.ts; the sealed room it replaced, vault.ts, is in runs made from version 20 to 24, and still made with
 // vault "sealed", for its tests).
-export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault: boolean | "sealed" = wander, world = NEW_RUNS_V): DungeonRun {
+export function startWalkRun(party: string[], team: string[], hp: Record<string, number>, runNumber: number, cages: Cage[], bindle = false, rng: Rng = Math.random, dungeon: WalkDungeon = 0, dynamite = false, wander = dungeon !== 0, vault: boolean | "sealed" = wander, world = NEW_RUNS_V, alcoves: "open" | "dug" = "open"): DungeonRun {
   let layout = rollLayout(dungeon === 0 ? WALK_SPEC : dungeon === 2 || dungeon === 4 || dungeon === 3 ? WALK_HYDRA : WALK_LABYRINTH, rng);
   const map = dungeon === 0 ? campMap(layout, false, rng) : labyrinthMap(layout, false, dungeon, rng, dynamite, wander);
   const rooms = rollWalkRooms(map, rng, true, [], dungeon, bindle);
@@ -118,7 +118,8 @@ export function startWalkRun(party: string[], team: string[], hp: Record<string,
   start = vended.start;
   // Open alcoves (lib/dungeon/alcove.ts; world version 26), the same way, in rooms the lever and its pocket left alone.
   // (Only in a run made at 26 or later: `world`, the version it'll be placed at.)
-  if (vault !== "sealed" && world >= ALCOVES_V) { const a = addAlcoves(map, layout, rooms, seed, seeded); Object.assign(rooms, a.rooms); layout = a.layout; }
+  // (`alcoves` "dug": the draft dug back into the rock behind the rooms, alcove.ts addDugAlcoves, /lab/alcoves only.)
+  if (vault !== "sealed" && world >= ALCOVES_V) { const a = (alcoves === "dug" ? addDugAlcoves : addAlcoves)(map, layout, rooms, seed, seeded); Object.assign(rooms, a.rooms); layout = a.layout; }
   const fires = placeCampfires(layoutFloorplan(layout), map, (id) => roomCentre(layout.rooms[id]), rng, dungeon === 0 ? CAMPFIRE_CHANCE : 0);
   const people = wander ? rollPeople(map, layout, layoutFloorplan(layout), rooms, rng, dungeon, bindle) : null;
   if (people) Object.assign(rooms, people.rooms);

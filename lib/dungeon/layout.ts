@@ -128,7 +128,8 @@ const CORNERS: Corner[] = ["ne", "nw", "se", "sw"];
 // Blocks, y down. cut and arm: a dog-leg's missing corner and thickness.
 // block: tiles across a block (blockOf: missing in older saved runs, 3).
 // inner: solid stone built inside it, in tiles (interior.ts; none in older runs).
-export type LayoutRoom = { id: string; shape: string; x: number; y: number; w: number; h: number; cut?: Corner; arm?: number; block?: number; inner?: Rect[] };
+// dug: 🧪 floor dug back into the rock behind it, in tiles (alcove.ts addDugAlcoves: /lab/alcoves only so far).
+export type LayoutRoom = { id: string; shape: string; x: number; y: number; w: number; h: number; cut?: Corner; arm?: number; block?: number; inner?: Rect[]; dug?: Rect[] };
 // up: `a` is the room below, `b` the one above (one way, up). Sideways: `a` on the left.
 export type Tunnel = { key: string; a: string; b: string; up: boolean; rect: Rect }; // rect in tiles, door rows included
 export type Layout = { w: number; h: number; start: string; boss: string; rooms: Record<string, LayoutRoom>; tunnels: Tunnel[]; block?: number };
@@ -727,7 +728,7 @@ export function layoutFloorplan(layout: Layout): Floorplan {
   const tiles = new Uint8Array(w * h);
   const rooms: Record<string, Rect[]> = {};
   for (const r of Object.values(layout.rooms)) {
-    for (const f of (rooms[r.id] = floorsOf(r))) for (let y = f.y; y < f.y + f.h; y++) tiles.fill(FLOOR, y * w + f.x, y * w + f.x + f.w);
+    for (const f of (rooms[r.id] = [...floorsOf(r), ...(r.dug ?? [])])) for (let y = f.y; y < f.y + f.h; y++) tiles.fill(FLOOR, y * w + f.x, y * w + f.x + f.w);
   }
   // What's built inside the rooms: stone, like the walls (interior.ts).
   for (const r of Object.values(layout.rooms)) for (const q of r.inner ?? []) for (let y = q.y; y < q.y + q.h; y++) tiles.fill(ROCK, y * w + q.x, y * w + q.x + q.w);

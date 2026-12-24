@@ -600,6 +600,13 @@ machine". The numbers are 🧪, Claude's, unless marked the user's.
   (opened once; its window shows only its own finds, so it never mixes with the room's own chest or loot).
 - Rolled once as the run starts, from the run's seed and each room's id (`alcove:<seed>:<room>`); placed by the world's
   rules (place.ts pass 0 and 6b). Runs made before version 26 have neither.
+- 🧪 **Draft, not in the game: dug alcoves** (the user, 2026-12-25: the Labyrinth feels "a little too empty", "what if an alcove
+  could have a corridor behind it?"). Today's alcoves fit in about 2.7 rooms a run (most rooms are too small for a 4 × 4
+  nook taken out of their floor), so a run gets about 1.4. The draft digs the nook back into the rock behind a room's top
+  wall instead (alcove.ts `addDugAlcoves`, `LayoutRoom.dug`): `DUG_W` × `DUG_D` (4 × 3) tiles, a tile of rock round it, off
+  the doors, in `DUG_CHANCE` (20%) of the rooms it fits behind (about 36 a run): about 8 a run, the same fills. Shown in
+  /lab/alcoves only (`startWalkRun`'s `alcoves: "dug"`); going into the game would be a new world version.
+
 
 
 ## 8. ✅ People who wander, and the locators (the user, 2026-11-10; decision 39; built 2026-11-10)
