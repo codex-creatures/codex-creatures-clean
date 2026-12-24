@@ -5,13 +5,13 @@
 // is always up to date. Creatures you haven't come across yet are black
 // silhouettes ("???"); you fill the Bestiary in by exploring.
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import DenFrame from "@/components/DenFrame";
 import { useGameState } from "@/hooks/useGameState";
 import PixelSprite, { creatureSprite, StoneIcon } from "@/components/PixelSprite";
 import RaceTag from "@/components/RaceTag";
 import RaceChart from "@/components/RaceChart";
-import ClassBadge, { MoveKind, moveKind } from "@/components/ClassBadge";
+import { MoveKind, moveKind } from "@/components/ClassBadge";
 import Glyph, { RaceIcon } from "@/components/Glyph";
 import { CreatureFilterBar, CreatureMarks, NO_FILTER, matchesFilter, type CreatureFilter } from "@/components/CreatureMarks";
 import {
@@ -37,6 +37,9 @@ import { ARMOR_CEILINGS, ARMOR_KEYS, ARMOR_META, ARMOR_STAT_KEYS, SET_BONUS } fr
 import { RARITY_BUDGETS, type Rarity } from "@/lib/items/budgets";
 import { GEAR_LEVEL } from "@/lib/items/gearLevel";
 import { MAX_LEVEL, REF_LEVEL, hpAt, proficiencyAt, withHpPct } from "@/lib/creatures/levels";
+import { maxSteps, rarityAfter } from "@/lib/creatures/ascendStats";
+import { preferredStyles } from "@/lib/creatures/creatureType";
+import SideArrow from "@/components/SideArrow";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { WEAPON_SPRITES, ARMOR_SPRITES } from "@/lib/sprites/items";
 
@@ -184,13 +187,12 @@ const stat = (icon: string, text: string, art?: string) => <><Glyph icon={icon} 
 const PROF_LABELS: [keyof CreatureProficiency, React.ReactNode][] = [["atk", stat("⚔️", "Melee", "stat_atk")], ["rng", stat("🏹", "Ranged")], ["mag", stat("🔮", "Magic", "stat_mag")], ["agil", stat("💨", "Agility", "stat_agil")], ["mdef", stat("🛡️", "M.Def")], ["rdef", stat("🔰", "R.Def")], ["magdef", stat("🧿", "Mg.Def")], ["hp", stat("❤️", "HP", "stat_hp")]];
 const byRarity = (a: CreatureTemplate, b: CreatureTemplate) => RARITIES.indexOf(b.rarity) - RARITIES.indexOf(a.rarity) || a.name.localeCompare(b.name);
 
-// The levels a creature's stats can be looked at (the user, 2026-11-23: Lv 50, the new top): its species'
-// listed %s are its Lv 15 ones (REF_LEVEL).
-const STAT_LEVELS = [REF_LEVEL, 30, MAX_LEVEL];
-
+// The Bestiary's creatures (the user, 2026-11-18): a grid of every creature, the ones you've come across in their own
+// art on their rarity's glow, the rest black shapes; tap one for its page (BestiaryEntry), with sliders for its rarity
+// (its own up to Legendary, as ascension makes it) and level moving its HP and %s (levels.ts hpAt / proficiencyAt).
 function Creatures({ seen }: { seen: Set<string> }) {
   const [filter, setFilter] = useState<CreatureFilter>(NO_FILTER);
-  const [level, setLevel] = useState(REF_LEVEL);
+  const [open, setOpen] = useState<string | null>(null);
   const known = (t: CreatureTemplate) => seen.has(t.id);
   // You only know a creature's race and class once you've seen it.
   const filtering = filter.race !== "all" || filter.cls !== "all";
@@ -201,90 +203,117 @@ function Creatures({ seen }: { seen: Set<string> }) {
     : filter.groupBy === "race" ? [...RACES.map((r): [string, React.ReactNode, string, CreatureTemplate[]] => [r, <><RaceIcon r={r} /> {RACE_INFO[r].name}</>, RACE_INFO[r].color, shown.filter((t) => known(t) && t.race === r).sort(byRarity)]), ["unseen", "❔ Not seen yet", MUTED, unseen]]
     : [...RARITIES].reverse().map((r) => [r, r, RARITY_COLORS[r].text, shown.filter((t) => t.rarity === r).sort(byRarity)]);
   const count = CREATURE_TEMPLATES.filter(known).length;
+  // The pages you can flick between: the seen creatures, in the order the grid shows them.
+  const pages = groups.flatMap(([, , , list]) => list.filter(known));
+  const at = open ? pages.findIndex((t) => t.id === open) : -1;
   return (
     <div>
       <P>You&apos;ve come across <b>{count} of {CREATURE_TEMPLATES.length}</b> creatures. The rest are shadows until you see one — scan barcodes,
-        explore the Labyrinth, or send Klutz hunting.</P>
+        explore the Labyrinth, or send Klutz hunting. Tap one to read its page.</P>
       <CreatureFilterBar value={filter} onChange={setFilter}
         raceCount={(r) => CREATURE_TEMPLATES.filter((t) => known(t) && (t.races ?? []).includes(r) && (filter.cls === "all" || t.cls === filter.cls)).length}
         classCount={(c) => CREATURE_TEMPLATES.filter((t) => known(t) && t.cls === c && (filter.race === "all" || (t.races ?? []).includes(filter.race))).length} />
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
-        <span style={{ fontSize: 13, color: MUTED }}>Stats at</span>
-        {STAT_LEVELS.map((l) => (
-          <button key={l} onClick={() => setLevel(l)} aria-pressed={level === l}
-            style={{ minWidth: 56, minHeight: 44, padding: "0 10px", fontSize: 14, fontWeight: 700, cursor: "pointer", color: level === l ? "#14151b" : "white",
-              background: level === l ? "#f1d9a0" : "#1b1d25", border: "1px solid #3a3d4a" }}>Lv {l}</button>
-        ))}
-      </div>
       {groups.map(([key, title, color, list]) => list.length > 0 && (
         <section key={key}>
           <H><span style={{ color, textTransform: "capitalize" }}>{title}</span> <span style={{ color: MUTED, fontSize: 13 }}>· {list.length}</span></H>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 8 }}>
-            {list.map((t) => (known(t) ? <CreatureCard key={t.id} t={t} level={level} /> : <UnseenCard key={t.id} t={t} />))}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(84px, 1fr))", gap: 6 }}>
+            {list.map((t) => <CreatureTile key={t.id} t={t} known={known(t)} onOpen={() => setOpen(t.id)} />)}
           </div>
         </section>
       ))}
+      {at >= 0 && (
+        <BestiaryEntry key={pages[at].id} t={pages[at]} count={pages.length} onClose={() => setOpen(null)}
+          onPrev={() => setOpen(pages[(at - 1 + pages.length) % pages.length].id)} onNext={() => setOpen(pages[(at + 1) % pages.length].id)} />
+      )}
     </div>
   );
 }
 
-// A creature you haven't come across: a black shape and its rarity, nothing more.
-function UnseenCard({ t }: { t: CreatureTemplate }) {
+// One creature in the grid: its art on its rarity's glow (no box round it, the user, 2026-11-27) and its name, one line;
+// one you haven't come across is a black shape and "???", and doesn't open.
+function CreatureTile({ t, known, onOpen }: { t: CreatureTemplate; known: boolean; onOpen: () => void }) {
   const rc = RARITY_COLORS[t.rarity];
   return (
-    <div style={{ ...PANEL, marginTop: 0, borderColor: rc.border, opacity: 0.85 }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        <div style={{ background: "radial-gradient(circle, rgba(255,255,255,0.06), transparent 70%)", padding: 4 }}>
-          <PixelSprite sprite={creatureSprite(t.id)} scale={2} style={{ filter: "brightness(0) drop-shadow(0 0 1px rgba(255,255,255,0.35))" }} />
-        </div>
-        <div>
-          <div className="pixel-font" style={{ color: MUTED, fontSize: 18 }}>???</div>
-          <div style={{ fontSize: 12, color: rc.text, textTransform: "capitalize", marginTop: 2 }}>{t.rarity}</div>
-          <div style={{ fontSize: 12, color: MUTED, marginTop: 4 }}>Not seen yet.</div>
-        </div>
+    <button onClick={known ? onOpen : undefined} disabled={!known} aria-label={known ? t.name : `An unseen ${t.rarity} creature`}
+      style={{ minHeight: 44, padding: "6px 2px 4px", background: "#14151c", border: `1px solid ${known ? rc.border : "#2a2d38"}`, cursor: known ? "pointer" : "default",
+        display: "flex", flexDirection: "column", alignItems: "center", gap: 2, color: "inherit", opacity: known ? 1 : 0.8 }}>
+      <div style={{ background: `radial-gradient(circle, ${known ? rc.glow : "rgba(255,255,255,0.06)"}, transparent 70%)`, padding: 2 }}>
+        <PixelSprite sprite={creatureSprite(t.id)} scale={2} style={known ? undefined : { filter: "brightness(0) drop-shadow(0 0 1px rgba(255,255,255,0.35))" }} />
       </div>
-    </div>
+      <div className="pixel-font" style={{ fontSize: 11, lineHeight: 1.2, color: known ? rc.text : MUTED, width: "100%", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+        {known ? t.name : "???"}
+      </div>
+    </button>
   );
 }
 
-// level: its stats at that level, before gear (no rolls, no ascension).
-function CreatureCard({ t, level }: { t: CreatureTemplate; level: number }) {
-  const rc = RARITY_COLORS[t.rarity];
-  const stones = stonesFor(t.id);
-  const prof = proficiencyAt(t, undefined, level, 0);
+// A creature's page, in a window over the Bestiary (‹ › or ← → for the next one you've seen): its art, races and style,
+// then two sliders, its rarity (its own up to Legendary, as ascending at the Soul Altar would make it) and its level,
+// moving its HP and %s (the species' own figures: no birth roll, no gear), then its moves and soul stones. A fixed frame:
+// flicking or sliding changes only the words and numbers in it.
+function BestiaryEntry({ t, count, onClose, onPrev, onNext }: { t: CreatureTemplate; count: number; onClose: () => void; onPrev: () => void; onNext: () => void }) {
+  const [steps, setSteps] = useState(0);
+  const [level, setLevel] = useState(REF_LEVEL);
+  const most = maxSteps(t), rarity = rarityAfter(t, steps), rc = RARITY_COLORS[rarity];
+  const prof = proficiencyAt(t, undefined, level, steps);
+  const styles = preferredStyles(prof);
+  const stones = stonesFor(t.id), codex = raceMovesFor(t);
+  // (← → flick too, Escape closes.)
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === "ArrowLeft") onPrev(); else if (e.key === "ArrowRight") onNext(); else if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [onPrev, onNext, onClose]);
+  const slider = (label: React.ReactNode, value: number, min: number, max: number, set: (n: number) => void, hidden = false) => (
+    <label style={{ display: "grid", gridTemplateColumns: "92px 1fr", alignItems: "center", gap: 8, minHeight: 44, visibility: hidden ? "hidden" : "visible" }}>
+      <span style={{ fontSize: 13 }}>{label}</span>
+      <input type="range" min={min} max={max} step={1} value={value} onChange={(e) => set(Number(e.target.value))} style={{ width: "100%", height: 44, accentColor: GOLD }} />
+    </label>
+  );
   return (
-    <div style={{ ...PANEL, marginTop: 0, borderColor: rc.border }}>
-      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-        {/* (No box round it: its rarity's glow fades into the panel, the user, 2026-11-27.) */}
-        <div style={{ background: `radial-gradient(circle, ${rc.glow}, transparent 70%)`, padding: 4 }}>
-          <PixelSprite sprite={creatureSprite(t.id)} scale={2} title={t.name} />
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "flex-start", justifyContent: "center", zIndex: 200, padding: 16 }}>
+      {count > 1 && (["prev", "next"] as const).map((d) => (
+        <SideArrow key={d} dir={d} label={d === "prev" ? "Previous creature" : "Next creature"} onClick={(e) => { e.stopPropagation(); (d === "prev" ? onPrev : onNext)(); }} />
+      ))}
+      <div onClick={(e) => e.stopPropagation()} className="modal-panel stone-panel" style={{ width: "100%", maxWidth: 420, maxHeight: "100%", overflowY: "auto", padding: 12, position: "relative" }}>
+        <button onClick={onClose} aria-label="Close" style={{ position: "absolute", top: 4, right: 4, minWidth: 44, minHeight: 44, background: "none", border: "none", color: GOLD, fontSize: 20, cursor: "pointer" }}>✕</button>
+        {/* Its name, rarity, races and style. */}
+        <div className="pixel-font" style={{ textAlign: "center", color: rc.text, fontSize: 22, lineHeight: 1.1, margin: "6px 40px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{t.name}</div>
+        <div style={{ textAlign: "center", fontSize: 14, marginTop: 4, display: "flex", gap: 6, justifyContent: "center", alignItems: "center", flexWrap: "wrap", minHeight: 22 }}>
+          <span style={{ color: rc.text, textTransform: "capitalize" }}>{rarity}</span>
+          <RaceTag race={t.race} races={t.races} />
+          <span style={{ color: MUTED }}>{styles.map((st) => CLASS_INFO[st].name).join(" - ") || CLASS_INFO[t.cls].name}</span>
         </div>
-        <div style={{ minWidth: 0 }}>
-          <div className="pixel-font" style={{ color: rc.text, fontSize: 16, lineHeight: 1.1 }}>{t.name}</div>
-          <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 4 }}>
-            <RaceTag race={t.race} races={t.races} /><ClassBadge cls={t.cls} />
-          </div>
-          <div style={{ fontSize: 12, color: MUTED, marginTop: 3, textTransform: "capitalize" }}>{t.rarity} · {withHpPct(hpAt(t, level, 0), prof.hp)} HP at Lv {level}</div>
+        {/* Its art on the glow of the rarity it's shown at. */}
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: 150, margin: "4px 0", background: `radial-gradient(circle, ${rc.glow}, transparent 65%)` }}>
+          <PixelSprite sprite={creatureSprite(t.id)} scale={4} title={t.name} />
+        </div>
+        {slider(<>Rarity <b style={{ color: rc.text, textTransform: "capitalize" }}>{rarity}</b></>, steps, 0, most, setSteps, most === 0)}
+        {slider(<>Level <b style={{ color: GOLD }}>{level}</b></>, level, 1, MAX_LEVEL, setLevel)}
+        <div style={{ fontSize: 11, color: MUTED, textAlign: "center", visibility: steps > 0 ? "visible" : "hidden" }}>As ascended {steps} time{steps === 1 ? "" : "s"} at the Soul Altar</div>
+        {/* HP and its %s: the species' own, before its birth roll and gear. */}
+        <div className="pixel-font" style={{ textAlign: "center", fontSize: 18, color: GOLD, margin: "6px 0 4px" }}><Glyph icon="❤️" art="stat_hp" /> {withHpPct(hpAt(t, level, steps), prof.hp)} HP</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 3 }}>
+          {PROF_LABELS.filter(([k]) => k !== "hp").map(([k, label]) => (
+            <div key={k} style={{ background: "#0e0f14", padding: "3px 2px", textAlign: "center" }}>
+              <div style={{ fontSize: 10, color: MUTED, whiteSpace: "nowrap", overflow: "hidden" }}>{label}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: prof[k] > 0 ? "white" : MUTED }}>+{prof[k]}%</div>
+            </div>
+          ))}
+        </div>
+        <div style={{ fontSize: 11, color: MUTED, textAlign: "center", marginTop: 3 }}>Before its birth roll and gear</div>
+        {/* Its moves, its codex moves and its soul stones. */}
+        <div style={{ fontSize: 12, color: MUTED, marginTop: 10 }}>Moves</div>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 3 }}>{t.skills.map((m) => <MoveChip key={m.name} m={m} />)}</div>
+        <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>From codexes</div>
+        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 3, minHeight: 22 }}>
+          {codex.length ? codex.map((m) => <MoveChip key={m.name} m={m} />) : <span style={{ fontSize: 12, color: MUTED }}>None of its own</span>}
+        </div>
+        <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>Soul stones{stones.length ? ` (${pct(SOUL_STONE_CHANCE[rarity] ?? 0)} at ${rarity})` : ""}</div>
+        <div style={{ fontSize: 12, color: "#b9e6ff", marginTop: 3, minHeight: 18 }}>
+          {stones.length ? stones.map((s, i) => <span key={s}>{i > 0 && ", "}<StoneIcon k={s} scale={1} /> {SOUL_STONES[s].name}</span>) : <span style={{ color: MUTED }}>None</span>}
         </div>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 3, marginTop: 8 }}>
-        {PROF_LABELS.map(([k, label]) => (
-          <div key={k} style={{ background: "#0e0f14", padding: "3px 2px", textAlign: "center" }}>
-            <div style={{ fontSize: 10, color: MUTED, whiteSpace: "nowrap", overflow: "hidden" }}>{label}</div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: prof[k] > 0 ? "white" : MUTED }}>+{prof[k]}%</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ fontSize: 12, color: MUTED, marginTop: 8 }}>Move pool</div>
-      <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginTop: 3 }}>
-        {t.skills.map((m) => <MoveChip key={m.name} m={m} />)}
-      </div>
-      {raceMovesFor(t).length > 0 && (
-        <div style={{ fontSize: 12, color: MUTED, marginTop: 6 }}>Codex: {raceMovesFor(t).map((m) => <MoveChip key={m.name} m={m} />)}</div>
-      )}
-      {stones.length > 0 && (
-        <div style={{ fontSize: 12, color: "#b9e6ff", marginTop: 6 }}>Soul stones ({pct(SOUL_STONE_CHANCE[t.rarity] ?? 0)}): {stones.map((s, i) => <span key={s}>{i > 0 && ", "}<StoneIcon k={s} scale={1} /> {SOUL_STONES[s].name}</span>)}</div>
-      )}
     </div>
   );
 }

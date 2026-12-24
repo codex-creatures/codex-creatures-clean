@@ -136,10 +136,11 @@ interesting situations, real decisions, progression and surprises, not feel they
   [world/art-pipeline.md](world/art-pipeline.md) §6.6
 - ✅ **The Soul Altar: summoning and ascension; scanning on its own screen** (decision 49, built
   2026-11-18). [design/creatures.md](design/creatures.md) §4
-- 📌 **The Bestiary as a proper page** (the user, 2026-11-18; next session): a grid of the
-  creatures you've seen, each with its own page: art, races, moves, and sliders for rarity (its own
-  up to Legendary, as ascension would make it) and level (10, 20, 30) moving its HP and %s (the
-  species' figures, no roll: `hpAt` / `proficiencyAt` with steps).
+- ✅ **The Bestiary as a proper page** (the user, 2026-11-18; built 2026-12-25, app/guide/page.tsx `Creatures`,
+  `BestiaryEntry`): a grid of every creature (the unseen ones shadows), each seen one opening its page in a window (‹ › to
+  the next): art, races, style, and sliders for rarity (its own up to Legendary, as ascension would make it) and level
+  (any, 1 to 50: the spec's 10, 20, 30 was written when 30 was the top) moving its HP and %s (the species' figures, no
+  roll: `hpAt` / `proficiencyAt` with steps), its moves, codex moves and soul stones.
 - ✅ **Enchantments** (decision 46, built 2026-11-16). [design/items.md](design/items.md) §3
 - ✅ **The Enchantress, visitors on the clock and tavern upgrades** (decision 47, built
   2026-11-16). [design/den.md](design/den.md) §9
