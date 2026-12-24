@@ -18,9 +18,15 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   another (the user, 2026-12-21: "if you are +5 somewhere, you need to -5% somewhere else"; from 2026-12-18 to 12-21 each roll
   was only up or only down), HP % included, so the total never changes; no stat more than 10% from the species' value nor below 0
   (`ROLL_COUNTS`, `ROLL_CHUNKS`, `ROLL_CAP` in creatureRoll.ts). Till then a small zero-sum spread, one point at a time (`ROLL_SPREAD_*`), bigger for rarer creatures; the
-  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. Creatures keep the rolls they were born with,
-  except those born with the uneven roll (from 2026-12-17 21:00 UTC, `ROLL_V2_FROM`), re-rolled evenly once on load; cards from
-  before the even roll were re-rolled with it, once, on load (`CARD_ROLL_V`, now 3; the user: "no one tracks them"). 4 move slots: it's
+  Labyrinth's foes still roll that way, as theirs are made while a run's map is built. Creatures born with the uneven roll (from
+  2026-12-17 21:00 UTC, `ROLL_V2_FROM`) were re-rolled evenly once on load; creatures born before it are moved onto the even roll
+  once on load in their old roll's image (the user's option B, 2026-12-25, `evenRollLike`): as many rolls of each size as the
+  even roll makes, each up on a stat the old roll raised and down on one it lowered, so a creature keeps its leanings at the even
+  roll's size (old rolls moved about 5 points in all, even ones about 13); cards from
+  before the even roll were re-rolled with it, once, on load (`CARD_ROLL_V`, now 3; the user: "no one tracks them"). Klutz brought his catches home with the foe's old roll till
+  2026-12-24: a catch now gets an even roll of its own, and one already home (no barcode, born since `ROLL_V2_FROM`, %s the
+  even roll couldn't have made: `isEvenRoll`) gets an even roll in its old roll's image once on load; about a quarter of old rolls look like even
+  ones and are kept. 4 move slots: it's
   born with its 3 starting moves (§6), and a 10% chance (`RARE_MOVE_CHANCE`) of a rare learnable
   move of its style in the empty fourth (the user, 2026-10-26: never in place of a starting move).
 - ✅ **Cards:** a card shows one specific rolled creature. Summon with 3 cards of a species

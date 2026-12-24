@@ -9,9 +9,9 @@ import type { CreatureOrItemDrop } from "@/lib/types";
 import { canSellWorn, computeSellGold } from "@/lib/items/economy/sell";
 import { ownedSpecies, ownedCreatureSpecies, getStatCapForDrop } from "@/lib/items/gameHelpers";
 import { clearBattles } from "@/lib/battleHistory";
-import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency } from "@/lib/creatures/creatureData";
+import { defaultMoveNames, findCreatureTemplate, isRetiredMove, KLUTZ, renamedMove, replaceRetired, REUSED_NAMES, REUSED_NAMES_2026_11, MOVE_SET, RENAMED_ONCE, type CreatureProficiency, type CreatureTemplate } from "@/lib/creatures/creatureData";
 import { summonFromCards, CARD_ROLL_V, ROLL_V2_FROM } from "@/lib/creatures/summon";
-import { rollProficiency } from "@/lib/creatures/creatureRoll";
+import { evenRollLike, isEvenRoll, rollProficiency } from "@/lib/creatures/creatureRoll";
 import { findPrice, isSellableConsumable } from "@/lib/scanReveal";
 import { clearDungeon, loadDungeon, saveDungeon, altarMended, gearEntry, gearIdOf, lootIdOf, codexPrice, codexSellPrice, onBindle, bagSize, wareDrop, BACKPACK, BAG_MAX, POTIONS, potionHeal, type Ware } from "@/lib/dungeon/run";
 import { codexDrop, potionDrop, retiredCodexMove, scrollDesc } from "@/lib/drops";
@@ -164,8 +164,8 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
     Object.assign(sc, { scroll: k, name: SCROLLS[k].name, rarity: SCROLLS[k].rarity, desc: scrollDesc(k) });
   }
   // A card from before the even birth roll (2026-12-21) is re-rolled with it, once (the user: "no one tracks them"), and so is
-  // a creature born with the uneven roll of 2026-12-18 (the user, 2026-12-21: "fix and reroll"); older creatures keep their
-  // zero-sum rolls. Seeded on the card or creature, so every device makes the same roll.
+  // a creature born with the uneven roll of 2026-12-18 (the user, 2026-12-21: "fix and reroll"). Older creatures are moved
+  // onto it below, once their %s are up to date. Seeded on the card or creature, so every device makes the same roll.
   const rerollBirth = (d: Drop) => {
     const c = d as CreatureOrItemDrop;
     if (c.rollV === CARD_ROLL_V) return false;
@@ -175,6 +175,11 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
     const c = d as CreatureOrItemDrop, t = findCreatureTemplate(c.creatureId, c.name);
     if (t) Object.assign(c, { proficiency: rollProficiency(t.proficiency, seeded(`card-roll|${c.id}`)), rollV: CARD_ROLL_V });
   }
+  // A creature still on the old roll (born before 2026-12-17), or one Klutz brought home with its foe's old roll marked as the
+  // even one (till 2026-12-24: no barcode, born since, %s the even roll couldn't have made), gets an even roll in its old
+  // roll's image, once (the user, 2026-12-25: option B, evenRollLike).
+  const onOldRoll = (c: CreatureOrItemDrop, t: CreatureTemplate) => c.dropType === "creature" && !!c.proficiency && (c.rollV !== CARD_ROLL_V
+    || (!c.barcode && !!c.createdAt && c.createdAt >= ROLL_V2_FROM && !isEvenRoll(t.proficiency, c.proficiency)));
   for (const d of [...inventory, ...caged, ...caches]) {
     if (!isCreatureDrop(d) && !isCardDrop(d)) continue;
     const c = d as CreatureOrItemDrop & { ability?: unknown };
@@ -189,6 +194,7 @@ export function loadSave(raw?: Record<string, unknown>): SaveState | null {
     if (upgradeMoveSet(c, t) && equipment[c.id]?.moves) equipment[c.id] = { ...equipment[c.id], moves: undefined };
     upgradePcts(c, t); // (before the style move, which sets a restyled one's attack %s outright)
     if (upgradeStyle(c, t) && equipment[c.id]?.moves) equipment[c.id] = { ...equipment[c.id], moves: undefined };
+    if (t && onOldRoll(c, t)) Object.assign(c, { proficiency: evenRollLike(t.proficiency, c.proficiency!, seeded(`old-roll|${c.id}`)), rollV: CARD_ROLL_V });
     if (c.learned) c.learned = retireLearned(c.learned);
     c.moves = renamedList(c.moves); c.learned = renamedList(c.learned);
     if (equipment[c.id]?.moves) equipment[c.id] = { ...equipment[c.id], moves: renamedList(equipment[c.id].moves) };

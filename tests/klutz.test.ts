@@ -11,6 +11,8 @@ import { ENTRY_FEES } from "../lib/dungeon/run";
 import { DEST_ORDER, KLUTZ_DESTS } from "../lib/klutz";
 import { xpToReach } from "../lib/creatures/levels";
 import type { Rarity } from "../lib/items/budgets";
+import { isEvenRoll } from "../lib/creatures/creatureRoll";
+import type { CreatureOrItemDrop } from "../lib/types";
 
 // A small seeded random number generator, so expeditions are repeatable.
 function seeded(seed: number) {
@@ -86,7 +88,7 @@ describe("Klutz's expeditions (v2, the user, 2026-11-14)", () => {
     expect(catchChance("legendary")).toBe(CATCH_CHANCE.legendary);
     expect(catchChance("epic", 5)).toBeCloseTo(CATCH_CHANCE.epic + 5 * TRAP_STEP);
     expect(catchChance("common", SKILL_MAX)).toBe(1);
-    let won = 0, caught = 0, filtered = true;
+    let won = 0, caught = 0, filtered = true, oddRoll = 0;
     for (let s = 1; s < 200; s++) {
       const ex = planExpedition(mighty(), t0, seeded(s), { ...top, dest: 0, pack: 20, traits: { cageFilter: "uncommon" } });
       for (const e of ex.encounters.filter((x) => x.won)) {
@@ -94,9 +96,12 @@ describe("Klutz's expeditions (v2, the user, 2026-11-14)", () => {
         if (e.caught) caught++;
         if (e.caught && e.rarity === "common") filtered = false;
         expect(e.loot.some((d) => d.dropType === "creature")).toBe(!!e.caught);
+        // A catch has a birth roll of its own, the even one (the foe it was rolled the old way).
+        for (const d of e.loot) if (d.dropType === "creature") { const c = d as CreatureOrItemDrop; if (!isEvenRoll(CREATURE_BY_ID[c.creatureId!].proficiency, c.proficiency!)) oddRoll++; }
       }
     }
     expect(filtered).toBe(true);
+    expect(oddRoll).toBe(0);
     expect(caught / won).toBeLessThan(0.75); // Commons let go by the filter, the rest at their chances
   });
 

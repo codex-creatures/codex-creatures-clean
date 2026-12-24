@@ -24,7 +24,8 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
     it's something: a creature 30%, a codex 10%, a material or potion 20%, a weapon or armour piece 40% (`FIND_MIX`). Rarities at the usual split, capped by the dungeon, by his level
     (`SCAN_UNLOCK`) and by your explorer level (`capRarity`). The old "never rarer than his piece" rule is gone.
   - **Creatures:** he fights it (no healing on the way); beaten, it's caught at `CATCH_CHANCE` (Common 100%,
-    Uncommon 90%, Rare 70%, Epic 40%, Legendary 15%; 🧪), plus Trapping. Caught ones go to the cage (spares let go,
+    Uncommon 90%, Rare 70%, Epic 40%, Legendary 15%; 🧪), plus Trapping. Caught ones keep the foe's moves, soul stone and
+    level but get a birth roll of their own, the even one (the foe's is the old roll). Caught ones go to the cage (spares let go,
     as before); a beaten one drops a piece of its gear 20% of the time (`GEAR_DROP_CHANCE`). Legendaries come home
     as creatures.
   - **Home** when his pack is full, when he's down to 10% HP (`HOME_AT`), or when something beats him: no penalty, he

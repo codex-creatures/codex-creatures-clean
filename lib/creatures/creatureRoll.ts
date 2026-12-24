@@ -55,6 +55,54 @@ export function rollProficiency(base: CreatureProficiency, rng: Rng = Math.rando
   return p;
 }
 
+// Whether the even roll (rollProficiency) could have made these %s: their differences from the species' are at most
+// ROLL_COUNTS' most pairs of one ROLL_CHUNKS size up and as much down. (Klutz brought foes home with the old roll till
+// 2026-12-24: this finds them.)
+export function isEvenRoll(base: CreatureProficiency, p: CreatureProficiency): boolean {
+  const keys: ProfKey[] = base.hp === undefined ? KEYS : [...KEYS, "hp"];
+  const d = keys.map((k) => (p[k] ?? 0) - (base[k] ?? 0));
+  const biggest = Math.max(...ROLL_CHUNKS) * 2;
+  const undo = (left: number): boolean => {
+    if (d.every((x) => x === 0)) return true;
+    if (left === 0 || d.reduce((s, x) => s + Math.abs(x), 0) > left * biggest) return false;
+    for (const size of ROLL_CHUNKS) for (let up = 0; up < d.length; up++) for (let down = 0; down < d.length; down++) {
+      if (up === down) continue;
+      d[up] -= size; d[down] += size;
+      const ok = undo(left - 1);
+      d[up] += size; d[down] -= size;
+      if (ok) return true;
+    }
+    return false;
+  };
+  return undo(Math.max(...ROLL_COUNTS));
+}
+
+// An even roll in the image of an old one (the user's option B, 2026-12-25): as many rolls of each size as the even roll
+// makes, each going up on a stat the old roll raised and down on one it lowered (the more it moved a stat, the likelier),
+// so the creature keeps its leanings at the even roll's size. An old roll that moved nothing gets a plain even roll.
+export function evenRollLike(base: CreatureProficiency, old: CreatureProficiency, rng: Rng = Math.random): CreatureProficiency {
+  const keys: ProfKey[] = base.hp === undefined ? KEYS : [...KEYS, "hp"];
+  const moved = (k: ProfKey) => (old[k] ?? 0) - (base[k] ?? 0);
+  const ups = keys.filter((k) => moved(k) > 0), downs = keys.filter((k) => moved(k) < 0);
+  if (!ups.length || !downs.length) return rollProficiency(base, rng);
+  const weighted = (ks: ProfKey[]) => {
+    let x = rng() * ks.reduce((s, k) => s + Math.abs(moved(k)), 0);
+    return ks.find((k) => (x -= Math.abs(moved(k))) < 0) ?? ks[ks.length - 1];
+  };
+  const p = { ...base };
+  const rolls = pick(ROLL_COUNTS, rng);
+  for (let i = 0; i < rolls; i++) {
+    const size = pick(ROLL_CHUNKS, rng);
+    const upOk = ups.filter((k) => (p[k] ?? 0) + size <= (base[k] ?? 0) + ROLL_CAP);
+    const downOk = downs.filter((k) => (p[k] ?? 0) - size >= Math.max(0, (base[k] ?? 0) - ROLL_CAP));
+    const up = upOk.length ? weighted(upOk) : undefined, down = downOk.length ? weighted(downOk) : undefined;
+    if (!up || !down) continue;
+    p[up] = (p[up] ?? 0) + size;
+    p[down] = (p[down] ?? 0) - size;
+  }
+  return p;
+}
+
 // The roll before 2026-12-18, kept for the Labyrinth's foes (see the top of this file).
 export function rollProficiencyOld(base: CreatureProficiency, rng: Rng = Math.random): CreatureProficiency {
   const p = { ...base };

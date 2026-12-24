@@ -53,7 +53,8 @@ import { rollArmorPiece } from "./items/rollArmorStats";
 import { materialBundle, MATERIALS, TOOLS, SCHEMATICS, type MaterialKey, type ToolKey, type SchematicKey } from "./items/materials";
 import { isCreatureDrop, type CreatureOrItemDrop, type Drop } from "./types";
 import type { CreatureProficiency } from "./creatures/creatureData";
-import { setStoneCost, SOUL_STONES, type SoulStoneKey } from "./creatures/soulStones";
+import { setStoneCost, SOUL_STONES, seeded, type SoulStoneKey } from "./creatures/soulStones";
+import { rollProficiency } from "./creatures/creatureRoll";
 import { addXp, canFind, clampLevel, xpForEnemy } from "./creatures/levels";
 
 // ── v2 trips ──
@@ -366,10 +367,13 @@ export function capRarity(rolled: Rarity, dest: KlutzDest, level: number, explor
 // The best rarity he can bring back from there now (for the picker).
 export const bestRarity = (dest: KlutzDest, level: number, explorer: number) => capRarity("legendary", dest, level, explorer);
 
-// A caught creature (it comes home at its level, but no higher than CATCH_MAX_LEVEL).
+// A caught creature (it comes home at its level, but no higher than CATCH_MAX_LEVEL), with the foe's moves and soul stone
+// but a birth roll of its own: the foe's is the old roll (lib/dungeon/run.ts makeEnemy). Seeded on its id, so the trip's
+// dice stay as they were.
 function creatureFrom(e: Enemy): Drop {
   const t = CREATURE_BY_ID[e.creatureId];
-  return { ...makeCreatureDrop(t, "creature", "", { proficiency: e.proficiency, moves: e.moves, soulStone: e.soulStone ?? null }), level: Math.min(e.level ?? 1, CATCH_MAX_LEVEL) };
+  const d = makeCreatureDrop(t, "creature", "", { proficiency: e.proficiency, moves: e.moves, soulStone: e.soulStone ?? null });
+  return { ...d, proficiency: rollProficiency(t.proficiency, seeded(`klutz-roll|${d.id}`)), level: Math.min(e.level ?? 1, CATCH_MAX_LEVEL) };
 }
 // A piece of a creature's gear: its weapon, or one armour piece.
 function gearFrom(e: Enemy, rng: Rng): Drop {
