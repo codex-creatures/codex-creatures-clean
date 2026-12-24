@@ -194,7 +194,7 @@ describe("looted chests and sacks (the user, 2026-11-14)", () => {
 describe("rats' holes in real rooms", () => {
   it(`about ${RAT_CHANCE * 100}% of rooms have one, with the wall torches where they are`, () => {
     let rooms = 0, holes = 0;
-    for (const run0 of runs.slice(0, 4)) {
+    for (const run0 of runs.slice(0, 8)) {
       const run = newWalkRun(run0), walk = run.walk!, plan = layoutFloorplan(walk.layout);
       const placements = placementsOfWalk(walk, run.map, 0, (k) => walkRoom(run, k));
       const things = thingsOf(walk.layout, placements, roomIds(walk.layout, run.map), (k) => walkRoom(run, k), [], {}, 0);
@@ -204,6 +204,6 @@ describe("rats' holes in real rooms", () => {
       // The hole itself is never right under a wall torch.
       for (const h of life.holes) expect(placements.sconces.some((s) => Math.hypot(s.x - h.x, s.y - h.y) < 1.5)).toBe(false);
     }
-    expect(holes / rooms).toBeGreaterThan(RAT_CHANCE / 3); // (seeded: these four runs have 9%; it was 2% before the rat could run under a torch)
+    expect(holes / rooms).toBeGreaterThan(RAT_CHANCE / 3); // (seeded: 20 such runs have about 15% since the dug alcoves of v27 took some top wall, 17% before, 2026-12-25; it was 2% before the rat could run under a torch)
   }, 60_000);
 });

@@ -72,12 +72,13 @@ export function addAlcoves(map: DungeonMap, layout: Layout, rooms: Record<string
   return { rooms: out, layout: { ...layout, rooms: laid } };
 }
 
-// 🧪 Draft (the user, 2026-12-25: "what if an alcove could have a corridor behind it?"), /lab/alcoves only so far: the
-// nook dug back into the rock behind a room's top wall instead of taken out of its floor, so small rooms can hold one and
+// Dug alcoves (the user, 2026-12-25: "what if an alcove could have a corridor behind it?"; world version 27, DUG_V, in
+// place of the open ones above, which runs made at 26 keep): the nook dug back into the rock behind a room's top wall instead of taken out of its floor, so small rooms can hold one and
 // keep all their floor. DUG_W by DUG_D tiles of floor (LayoutRoom.dug), opening onto the room's top row, with DUG_ROCK
 // tiles of rock left behind it and at its sides (any less and the room or tunnel beyond has a full-height wall standing in
 // it, and you see down into the nook over that room's low south rim: the user, 2026-12-25); never by a door. (The wall torches are placed after it, so they move
 // along the wall to wherever there's rock to hang on; the nook gets one of its own, as any floor does: place.ts pass 5.)
+export const DUG_V = 27;          // the world version they come in (walkRun.ts startWalkRun)
 export const DUG_W = 4, DUG_D = 3;
 export const DUG_CHANCE = 0.3;   // 🧪 of the rooms one fits behind (about 8 a run)
 export const DUG_ROCK = { back: 3, side: 2 }; // 🧪 tiles of solid rock it keeps behind it and at its sides
@@ -101,7 +102,7 @@ function dugIn(fp: Floorplan, id: string, rng: Rng, dug: Rect[]): Rect | null {
   return spots.length ? spots[Math.floor(rng() * spots.length)] : null;
 }
 
-// A run's dug alcoves (the draft), in place of addAlcoves: the same rooms and fills, the floor added to the layout.
+// A run's dug alcoves, in place of addAlcoves: the same rooms and fills, the floor added to the layout.
 export function addDugAlcoves(map: DungeonMap, layout: Layout, rooms: Record<string, Room>, seed: number, seeded: (text: string) => Rng, chance = DUG_CHANCE): { rooms: Record<string, Room>; layout: Layout } {
   const fp = layoutFloorplan(layout), out = { ...rooms }, laid = { ...layout.rooms }, dug: Rect[] = [];
   for (const id of Object.keys(layout.rooms).sort()) {

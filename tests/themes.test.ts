@@ -67,7 +67,7 @@ function check(r: DungeonRun, name: string) {
 
 describe("themed spots and open alcoves (world version 26)", () => {
   it("is a world version the game reads; new runs are made at it only once it's signed off", () => {
-    expect(WALK_V).toBe(THEMES_V);
+    expect(WALK_V).toBeGreaterThanOrEqual(THEMES_V);
     expect(PLACED_V).toBe(NEW_RUNS_V);
     expect(PLACED_V).toBeLessThanOrEqual(WALK_V);
     // (Held back: a new game run gets no alcoves.)

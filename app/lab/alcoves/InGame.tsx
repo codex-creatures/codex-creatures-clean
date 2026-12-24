@@ -1,7 +1,7 @@
 "use client";
-// app/lab/alcoves/InGame.tsx — 🧪 the dug alcoves draft (lib/dungeon/alcove.ts addDugAlcoves; the user, 2026-12-25) in the
+// app/lab/alcoves/InGame.tsx — the dug alcoves (lib/dungeon/alcove.ts addDugAlcoves; the user, 2026-12-25; world version 27) in the
 // game's own 3D view (components/WalkView3D.tsx) on a made-up Labyrinth run held in memory, as /lab/chairs shows the
-// themed spots: jump from one alcove to the next, or flick to today's open alcoves on the same seed, and walk about (tap,
+// themed spots: jump from one alcove to the next, or flick to the open alcoves before them (version 26) on the same seed, and walk about (tap,
 // or WASD). Every room's foes are cleared (a foe that spots you holds you still for a fight the lab never starts).
 // Everything's shown as seen. Nothing is saved.
 
@@ -95,8 +95,8 @@ export default function InGame() {
       <div style={{ flex: "1 1 220px", maxWidth: 340, display: "flex", flexDirection: "column", gap: 8 }}>
         <p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>A made-up Labyrinth run (seed {seed}) with no foes, by torchlight. Tap to walk, or WASD. Nothing is saved.</p>
         <div style={{ display: "flex", gap: 8 }}>
-          <button style={btn(way === "dug")} onClick={() => remake(seed, "dug")}>Dug in (draft)</button>
-          <button style={btn(way === "open")} onClick={() => remake(seed, "open")}>Today&apos;s</button>
+          <button style={btn(way === "dug")} onClick={() => remake(seed, "dug")}>Dug in (the game's)</button>
+          <button style={btn(way === "open")} onClick={() => remake(seed, "open")}>Before (v26)</button>
         </div>
         <p style={{ fontSize: 15, margin: 0 }}>{spots.length} alcoves in this run{s ? `; number ${at + 1} holds ${FILL[s.fill]}` : ""}</p>
         <button disabled={!spots.length} style={{ ...btn(false), opacity: spots.length ? 1 : 0.4 }} onClick={() => rebuild(() => go(run, at + 1))}>Next alcove</button>

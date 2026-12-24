@@ -30,7 +30,9 @@ import { unsupportedRun } from "../lib/world/version";
 // off the panels by stone; new runs are made at it.
 
 const made = (d: 0 | 1, seed: number, v = 5): DungeonRun => {
-  const run = startWalkRun(["a", "b"], ["a", "b"], { a: 1, b: 0.5 }, 4, d === 0 ? [{ creatureId: "moss_wolf", level: 3 }, {}] : [], false, seeded(seed * 7919 + 13), d, false, false); // (rooms as rolled before people wandered, decision 39)
+  // (Rooms as rolled at world version 26, as these sims were tuned on: v27's dug alcoves add a floor to their room, which the
+  // v7 sim would read as a dog-leg's second leg.)
+  const run = startWalkRun(["a", "b"], ["a", "b"], { a: 1, b: 0.5 }, 4, d === 0 ? [{ creatureId: "moss_wolf", level: 3 }, {}] : [], false, seeded(seed * 7919 + 13), d, false, false, false, 26); // (rooms as rolled before people wandered, decision 39)
   return { ...run, walk: { ...run.walk!, v } };
 };
 const placedOf = (run: DungeonRun) => placeWalk(run.walk!, run.map, dungeonOf(run), (id) => walkRoom(run, id));
