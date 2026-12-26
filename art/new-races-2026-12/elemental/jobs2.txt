@@ -1,0 +1,8 @@
+xC1_cinder_rat 08fd665c-5c5d-4c9f-a2fd-a8fcad075a72
+xE1_storm_wolf 1533c37d-63ef-4e64-ae65-24be2520da10
+xE2_tidal_horror 8b0bdc2d-f987-4a03-99f2-6a5f997179cd
+xE3_pyre_stag 29ab6ce4-e51a-4b38-b26f-a935a7354629
+xE4_blizzard_wraith 03a20a8b-1caf-4178-b865-fa64aa0a2629
+xU1_soot_hound 6483dfcc-3b48-4e66-bb2e-21ceea8cddcf
+xR2_gale_raven e020a6ed-899b-4e9d-81c5-8d179c7c6012
+xR1_wildfire_lynx 3510c2fb-1c7a-4821-9cca-ac182761a993

@@ -192,6 +192,17 @@ interesting situations, real decisions, progression and surprises, not feel they
   overhead camera, so from low down their sizes and the floor's texture come out wrong; it would need real 3D
   assets with real heights, as the furniture has. Its pixel dissolve into the fight was kept (walkable-play.md §7).
   PvP would get an arena look of its own.
+- **Two new races, Saurian and Elemental** (the user, 2026-12-26; shelved the same day to think of more creatures):
+  future intent, nothing built. **Saurian** is lizards, serpents, wyrms, kobolds and a dragon or two (Draconic was
+  tried first and dropped: "everything is just a version of a dragon"). **Elemental** is creatures whose body *is* the
+  element (fire, smoke, ash, wind, water, lightning, frost), with no flesh underneath; **Geo** narrows to solid matter
+  (stone, crystal, metal, sand, clay, mud). Moves decided: Cinder Husk to Elemental, Void Serpent to Divine / Saurian,
+  Tunnel Wyrm to Geo / Saurian; Crystalback stays Geo / Beast; Flame Imp fails the Elemental test. Assumed but
+  unconfirmed: Dust Sprite, Flicker Wisp and Thunderhead to Elemental. The user wants at least one of every rarity
+  (Common to Legendary) in each new race. Picked so far: Wyrmgrub, Carrion Wyvern, Skullcrown Drake (Saurian), Sootling,
+  Spark Eel (Elemental), Obsidian Stalker (Geo), Thunderwretch (Undead / Humanoid). Open: the empty rarity slots, the
+  race chart for 9 races, Underkin left with no Epic if Tunnel Wyrm moves, Flame Imp's race. Drafts, art, specs and
+  the picker page: art/new-races-2026-12/ (README.md, specs.md).
 - The re-entry cooldown (the gold fee is the bar). [design/labyrinth.md](design/labyrinth.md)
 - The intro (Klutz drags you in, you tip him gold), until the art direction settles.
   [design/klutz.md](design/klutz.md)

@@ -95,7 +95,9 @@ Moved here word for word from design.md on 2026-11-09 (the original is in [archi
   from a description.
 - **Recipes that worked:**
   - creatures: `create_image_pixen`, side view, "…to the right in profile…"; **always a 128×128 canvas** (the user,
-    2026-11-25: every creature at the Pale Rider's detail, not smaller canvases for small ones), and say "zoomed out small
+    2026-11-25: every creature at the Pale Rider's detail, not smaller canvases for small ones). **The whole creature
+    and nothing else** (the user, 2026-12-26): head to feet and tail in frame, and no floor, ground patch, base, plinth,
+    puddle or cast shadow under it (the game stands it on its own floor); check each take for both before showing it. Say "zoomed out small
     full-body sprite … fits inside the frame with empty space on every side, nothing cut off" or about one in three comes
     out cropped. Small fixes: `edit_image_pro_flash` on the 128px raw ("keep this exact …; add/replace …"), 6 generations;
   - items: `create_image_pro_flash` 64×64 with the Void Scythe as the style image;

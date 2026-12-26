@@ -1,0 +1,332 @@
+<title>New Race Creatures</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+/* Layout: a coverage grid (race × rarity) up top that fills as you pick, then each race's drafts grouped by rarity as tappable cards. Picks save to the artifact's database so Claude can read them. */
+:root {
+  color-scheme: dark;
+  --bg: #1d1a17;
+  --stone: #2b2622;
+  --stone-edge: #4a4038;
+  --text: #e9e1d4;
+  --muted: #a3968a;
+  --gold: #f1d9a0;
+  --pick: #e0a43c;
+  --c-common: #9a9a9a; --c-uncommon: #5fbf5f; --c-rare: #4f8fe0; --c-epic: #b065e0; --c-legendary: #f09a32;
+  --warn: #e0684f;
+  --display: "Silkscreen", "Courier New", monospace;
+  --body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; display: grid; gap: 22px; }
+h1 { font-family: var(--display); color: var(--gold); font-size: clamp(22px, 5vw, 32px); font-weight: 400; margin: 0; }
+.intro { color: var(--muted); margin: 6px 0 0; max-width: 72ch; }
+.status { font-size: 14px; color: var(--muted); }
+.status.bad { color: var(--warn); }
+.box { background: var(--stone); border: 1px solid var(--stone-edge); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; }
+.box h3 { margin: 0; font-family: var(--display); font-weight: 400; color: var(--gold); font-size: 14px; }
+.box ul { margin: 0; padding-left: 20px; display: grid; gap: 3px; font-size: 15px; }
+.warn { color: var(--warn); font-weight: 700; }
+.cov-wrap { overflow-x: auto; }
+table.cov { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 13px; }
+.cov th, .cov td { border: 1px solid var(--stone-edge); padding: 6px 8px; vertical-align: top; text-align: left; }
+.cov th { font-family: var(--display); font-weight: 400; font-size: 11px; color: var(--gold); }
+.cov td.empty { color: var(--warn); font-weight: 700; }
+.cov .old { color: var(--muted); }
+.cov .new { color: var(--pick); font-weight: 700; }
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--stone-edge); padding-block: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.count { font-family: var(--display); color: var(--gold); font-size: 13px; margin-right: 8px; }
+.bar button { font: 700 14px var(--body); color: var(--text); background: var(--stone); border: 1px solid var(--stone-edge); border-radius: 4px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+.bar button[aria-pressed="true"] { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+section.race { display: grid; gap: 10px; }
+section.race > h2 { font-family: var(--display); font-weight: 400; color: var(--gold); font-size: 20px; margin: 0; }
+.rar-h { margin: 6px 0 0; font-family: var(--display); font-weight: 400; font-size: 13px; color: var(--r); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.card { position: relative; display: grid; gap: 4px; align-content: start; text-align: left; color: inherit; font: inherit; background: var(--stone); border: 2px solid var(--stone-edge); border-top: 4px solid var(--r); border-radius: 4px; padding: 8px 10px 10px; cursor: pointer; }
+.card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.card.picked { border-color: var(--pick); border-top-color: var(--r); box-shadow: 0 0 0 2px var(--pick); }
+.card[disabled] { cursor: default; }
+.tick { position: absolute; top: 8px; left: 8px; width: 24px; height: 24px; border: 2px solid var(--stone-edge); border-radius: 3px; display: grid; place-items: center; font-weight: 700; color: var(--bg); background: var(--bg); }
+.card.picked .tick { background: var(--pick); border-color: var(--pick); }
+.im { height: 132px; display: grid; place-items: center; background: radial-gradient(circle at 50% 62%, color-mix(in srgb, var(--r) 20%, transparent), transparent 70%); }
+.im img { max-height: 128px; max-width: 100%; image-rendering: pixelated; }
+.nm { font-family: var(--display); font-size: 12px; color: var(--gold); }
+.mt { font-size: 13px; color: var(--muted); }
+.mt b { color: var(--text); }
+.chip { font-size: 11px; font-weight: 700; padding: 1px 5px; border-radius: 3px; border: 1px solid currentColor; margin-left: 4px; font-family: var(--body); }
+.chip.cute { color: #e8a0c8; }
+.chip.nov { color: var(--muted); }
+.chip.new { color: var(--pick); }
+.note { font-size: 12px; font-weight: 700; color: var(--warn); }
+@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>New Race Creatures</h1>
+    <p class="intro">Tap a creature to pick it; tap again to drop it. Your picks save as you go and Claude can read them, so there's nothing to copy. The grid shows each race's rarities filling up; red means nobody's there yet.</p>
+    <p class="status" id="status">Connecting…</p>
+  </header>
+
+  <div class="box">
+    <h3>Decided so far (2026-12-26)</h3>
+    <ul>
+      <li>New races: <b>Saurian</b> (lizards, serpents, wyrms, dragons, kobolds) and <b>Elemental</b>; Geo keeps the physical elements. Draconic is folded into Saurian.</li>
+      <li>Void Serpent becomes <b>Divine / Saurian</b>. Crystalback stays Geo / Beast.</li>
+      <li>Tunnel Wyrm becomes <b>Geo / Saurian</b>. <span class="warn">It's Underkin's only Epic, so Underkin would have none.</span></li>
+      <li><b>Elemental</b> means the body <i>is</i> the element (fire, smoke, ash, wind, water, lightning, frost), with no flesh underneath. <b>Geo</b> is solid matter: stone, crystal, metal, sand, clay, mud.</li>
+      <li>Cinder Husk moves to Elemental. Dust Sprite, Flicker Wisp and Thunderhead pass the test (the grid assumes they move). <span class="warn">Flame Imp fails it (a flesh devil holding fire).</span></li>
+      <li>Drafts marked "Not Elemental" fail the test: flesh, objects or people with an element on them. Frost counts as Elemental. The 12 marked <b>New</b> were drawn to the test.</li>
+      <li>Thunderwretch is picked as <b>Undead / Humanoid</b> (it leaves the new races).</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3>Coverage: one of each rarity per race (by first race)</h3>
+    <div class="cov-wrap"><table class="cov" id="cov"></table></div>
+  </div>
+
+  <div class="bar">
+    <span class="count" id="count">0 picked</span>
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="saurian" aria-pressed="false">Saurian</button>
+    <button type="button" data-f="elemental" aria-pressed="false">Elemental</button>
+    <button type="button" data-f="geo" aria-pressed="false">Geo</button>
+    <button type="button" data-f="picked" aria-pressed="false">Picked only</button>
+  </div>
+
+  <div id="races"></div>
+</div>
+
+<script>
+const RARITIES = ["common", "uncommon", "rare", "epic", "legendary"];
+const RACES = [
+  { id: "saurian", name: "Saurian" },
+  { id: "elemental", name: "Elemental" },
+  { id: "geo", name: "Geo" },
+];
+// Creatures already in the game that fill a slot by first race (with the moves above).
+const EXISTING = {
+  saurian: {},
+  elemental: { common: ["Dust Sprite"], uncommon: ["Flicker Wisp"], rare: ["Cinder Husk"], legendary: ["Thunderhead"] },
+  geo: { rare: ["Crystalback"], epic: ["Crystal Golem", "Tunnel Wyrm"] },
+};
+// Every draft: [file, name, race, races shown, rarity, style, size, strong, weak, tag, note]
+const C = [
+  // Saurian (the 2026-12-26 Draconic drafts, plus the gap options)
+  ["d01_wyrmgrub.png","Wyrmgrub","saurian","Saurian / Underkin","common","Melee · Skirmisher",1,"ranged","melee"],
+  ["d02_ashen_hatchling.png","Ashen Hatchling","saurian","Saurian","common","Magic · Arcanist",1,"magic","melee","cute"],
+  ["d03_kobold_scavenger.png","Kobold Scavenger","saurian","Saurian / Humanoid","common","Ranged · Sniper",2,"ranged","melee"],
+  ["d04_scab_drake.png","Scab Drake","saurian","Saurian / Toxic","common","Melee · Bruiser",2,"melee","magic","","shadow under it"],
+  ["gaps/gC1_grit_lizard.png","Grit Lizard","saurian","Saurian / Geo","common","Melee · Skirmisher",1,"ranged","magic"],
+  ["d05_carrion_wyvern.png","Carrion Wyvern","saurian","Saurian / Undead","uncommon","Melee · Skirmisher",3,"melee","ranged"],
+  ["d06_gilt_tick.png","Gilt Tick","saurian","Saurian","uncommon","Melee · Bulwark",2,"melee","magic","","eggs, not coins"],
+  ["d07_drake_cultist.png","Drake Cultist","saurian","Saurian / Humanoid","uncommon","Magic · Spellbow",3,"magic","melee","","cut off at the waist"],
+  ["d08_fen_wyrm.png","Fen Wyrm","saurian","Saurian / Toxic","uncommon","Ranged · Sniper",3,"ranged","magic"],
+  ["d09_bone_whelp.png","Bone Whelp","saurian","Saurian / Undead","uncommon","Magic · Arcanist",1,"ranged","melee","cute"],
+  ["gaps/gU1_crag_tortoise.png","Crag Tortoise","saurian","Saurian / Geo","uncommon","Melee · Bulwark",3,"melee","magic","","close to a plain tortoise"],
+  ["d10_moult_drake.png","Moult Drake","saurian","Saurian","rare","Melee · Bulwark",4,"melee","ranged"],
+  ["d11_chained_drake.png","Chained Drake","saurian","Saurian","rare","Melee · Bruiser",4,"melee","magic"],
+  ["d12_gloomwyrm.png","Gloomwyrm (first)","saurian","Saurian / Underkin","rare","Magic · Warden",4,"magic","melee"],
+  ["gaps/dR1_gloomwyrm.png","Gloomwyrm (redrawn)","saurian","Saurian / Underkin","rare","Magic · Warden",4,"magic","melee"],
+  ["d13_plague_wyvern.png","Plague Wyvern","saurian","Saurian / Toxic","rare","Magic · Spellbow",4,"magic","ranged"],
+  ["gaps/dR2_barbed_drake.png","Barbed Drake","saurian","Saurian / Beast","rare","Melee · Skirmisher",3,"melee","ranged"],
+  ["gaps/dR3_tar_drake.png","Tar Drake","saurian","Saurian / Toxic","rare","Melee · Bulwark",4,"melee","magic"],
+  ["d14_fossil_drake.png","Fossil Drake","saurian","Saurian / Geo","epic","Melee · Bulwark",5,"melee","magic","","a small skeleton, not set in rock"],
+  ["d15_wyrm_priest.png","Wyrm Priest","saurian","Saurian / Humanoid","epic","Magic · Battlemage",3,"magic","ranged","","cut off at the knees"],
+  ["d16_rot_wyrm.png","Rot Wyrm","saurian","Saurian / Undead","epic","Melee · Bruiser",5,"melee","magic","","front half only"],
+  ["d17_embermaw.png","Embermaw","saurian","Saurian / Elemental","epic","Magic · Arcanist",4,"magic","melee","","fire on its tail; shadow"],
+  ["gaps/dE1_clutch_mother.png","Clutch Mother","saurian","Saurian / Beast","epic","Melee · Bulwark",5,"melee","ranged"],
+  ["gaps/dE2_scorched_wyrm.png","Scorched Wyrm","saurian","Saurian / Elemental","epic","Magic · Battlemage",4,"magic","melee"],
+  ["gaps/dE3_skullcrown_drake.png","Skullcrown Drake","saurian","Saurian / Undead","epic","Magic · Arcanist",4,"ranged","melee"],
+  ["gaps/dL1_ancient_wyrm.png","Ancient Wyrm","saurian","Saurian","legendary","Melee · Bruiser",5,"melee","magic"],
+  ["gaps/dL2_hollow_king.png","Hollow King","saurian","Saurian / Undead","legendary","Magic · Warden",5,"magic","ranged"],
+  ["gaps/dL3_plague_dragon.png","Plague Dragon","saurian","Saurian / Toxic","legendary","Magic · Spellbow",5,"magic","melee"],
+  ["gaps/gL2_basilisk.png","Basilisk","saurian","Saurian / Geo","legendary","Magic · Arcanist",4,"magic","melee"],
+  // Elemental
+  ["e01_wick_imp.png","Wick Imp","elemental","Elemental","common","Magic · Arcanist",1,"magic","melee"],
+  ["e02_sootling.png","Sootling","elemental","Elemental","common","Magic · Skirmisher",1,"ranged","magic","cute"],
+  ["e03_bog_light.png","Bog Light","elemental","Elemental / Toxic","common","Ranged · Sniper",1,"melee","magic","","patch of bog under it"],
+  ["e04_frostbitten.png","Frostbitten","elemental","Elemental / Undead","common","Melee · Bruiser",3,"melee","magic"],
+  ["e05_drowned_lantern.png","Drowned Lantern","elemental","Elemental / Undead","uncommon","Magic · Warden",2,"magic","melee","","boat and puddle under it"],
+  ["e06_smoke_choker.png","Smoke Choker","elemental","Elemental / Humanoid","uncommon","Magic · Arcanist",3,"melee","magic","","legs cut off"],
+  ["e07_hail_hag.png","Hail Hag","elemental","Elemental / Humanoid","uncommon","Ranged · Spellbow",3,"magic","melee"],
+  ["e08_static_jelly.png","Static Jelly","elemental","Elemental / Beast","uncommon","Magic · Skirmisher",1,"ranged","melee","cute"],
+  ["e09_brine_wretch.png","Brine Wretch","elemental","Elemental / Toxic","uncommon","Melee · Bruiser",3,"melee","ranged"],
+  ["e10_ash_crone.png","Ash Crone","elemental","Elemental / Humanoid","rare","Magic · Arcanist",3,"magic","ranged","nov"],
+  ["e11_windflayer.png","Windflayer","elemental","Elemental","rare","Ranged · Sniper",2,"melee","magic"],
+  ["e12_cinder_monk.png","Cinder Monk","elemental","Elemental / Divine","rare","Magic · Warden",3,"magic","ranged"],
+  ["e13_storm_vulture.png","Storm Vulture","elemental","Elemental / Beast","rare","Ranged · Ranger",3,"melee","ranged"],
+  ["e14_pyre_wraith.png","Pyre Wraith","elemental","Elemental / Undead","epic","Magic · Battlemage",4,"melee","magic","","mostly a bonfire"],
+  ["e15_rime_husk.png","Rime Husk","elemental","Elemental","epic","Melee · Bulwark",5,"melee","magic"],
+  ["e16_thunderwretch.png","Thunderwretch","elemental","Undead / Humanoid (leaves the new races)","epic","Melee · Battlemage",3,"ranged","magic"],
+  ["e17_maelstrom_eye.png","Maelstrom Eye","elemental","Elemental","epic","Magic · Arcanist",4,"magic","ranged","","a tornado, not water"],
+  ["gaps/eE1_cinderhound.png","Cinderhound","elemental","Elemental / Beast","epic","Melee · Skirmisher",3,"magic","ranged"],
+  ["gaps/eE2_rime_stag.png","Rime Stag","elemental","Elemental / Beast","epic","Magic · Warden",4,"melee","magic"],
+  ["gaps/eE3_storm_heron.png","Storm Heron","elemental","Elemental / Beast","epic","Ranged · Sniper",3,"ranged","melee","","plain heron"],
+  // Built wholly from the element (2026-12-26, second round)
+  ["elemental/xC1_cinder_rat.png","Cinder Rat","elemental","Elemental","common","Melee · Skirmisher",1,"magic","ranged","new"],
+  ["elemental/xC2_frost_moth.png","Frost Moth","elemental","Elemental","common","Magic · Skirmisher",1,"ranged","melee","new"],
+  ["elemental/xU1_soot_hound.png","Soot Hound","elemental","Elemental","uncommon","Melee · Skirmisher",3,"melee","magic","new","still reads as a dog"],
+  ["elemental/xU2_spark_eel.png","Spark Eel","elemental","Elemental","uncommon","Magic · Arcanist",2,"ranged","melee","new"],
+  ["elemental/xU3_tide_crawler.png","Tide Crawler","elemental","Elemental","uncommon","Melee · Bulwark",2,"melee","magic","new","reads as a plain crab"],
+  ["elemental/xR1_wildfire_lynx.png","Wildfire Lynx","elemental","Elemental / Beast","rare","Melee · Skirmisher",3,"magic","ranged","new"],
+  ["elemental/xR2_gale_raven.png","Gale Raven","elemental","Elemental","rare","Ranged · Sniper",2,"melee","ranged","new","still reads as a raven"],
+  ["elemental/xR3_frost_mantis.png","Frost Mantis","elemental","Elemental","rare","Melee · Skirmisher",3,"ranged","magic","new"],
+  ["elemental/xE1_storm_wolf.png","Storm Wolf","elemental","Elemental","epic","Magic · Battlemage",4,"ranged","melee","new","still reads as a grey wolf"],
+  ["elemental/xE2_tidal_horror.png","Tidal Horror","elemental","Elemental / Undead","epic","Magic · Warden",4,"melee","magic","new","small splash of drips under its hand"],
+  ["elemental/xE3_pyre_stag.png","Pyre Stag","elemental","Elemental","epic","Magic · Spellbow",4,"magic","ranged","new"],
+  ["elemental/xE4_blizzard_wraith.png","Blizzard Wraith","elemental","Elemental / Undead","epic","Magic · Arcanist",3,"melee","ranged","new"],
+  // Geo
+  ["g01_slag_crab.png","Slag Crab","geo","Geo / Beast","common","Melee · Bulwark",2,"melee","magic","nov"],
+  ["g02_magma_slug.png","Magma Slug","geo","Geo / Toxic","common","Ranged · Sniper",2,"melee","magic","nov"],
+  ["g03_geodling.png","Geodling","geo","Geo","common","Magic · Arcanist",1,"melee","magic","cute"],
+  ["g04_gravel_mite.png","Gravel Mite","geo","Geo / Underkin","common","Melee · Skirmisher",1,"melee","ranged","","shadow under it"],
+  ["gaps/gC2_shale_beetle.png","Shale Beetle","geo","Geo / Underkin","common","Melee · Bulwark",1,"melee","magic"],
+  ["gaps/gC3_flint_rat.png","Flint Rat","geo","Geo / Beast","common","Melee · Skirmisher",1,"melee","ranged","","plain rat"],
+  ["g05_clay_effigy.png","Clay Effigy","geo","Geo / Undead","uncommon","Magic · Arcanist",2,"ranged","melee"],
+  ["g06_salt_pillar.png","Salt Pillar","geo","Geo / Divine","uncommon","Magic · Warden",3,"magic","melee","","dark smudge behind it"],
+  ["g07_mire_mudman.png","Mire Mudman","geo","Geo / Toxic","uncommon","Melee · Bruiser",3,"ranged","magic","","cut off at the thighs"],
+  ["g08_tin_scrapper.png","Tin Scrapper","geo","Geo / Humanoid","uncommon","Ranged · Ranger",2,"melee","magic","cute"],
+  ["gaps/gU2_quartz_bat.png","Quartz Bat","geo","Geo / Underkin","uncommon","Ranged · Skirmisher",2,"magic","melee"],
+  ["gaps/gU3_clay_hound.png","Clay Hound","geo","Geo","uncommon","Melee · Bruiser",3,"ranged","melee","","plain dog"],
+  ["g09_obsidian_stalker.png","Obsidian Stalker","geo","Geo","rare","Melee · Skirmisher",3,"magic","melee","nov"],
+  ["g10_weeping_saint.png","Weeping Saint","geo","Divine / Geo","rare","Magic · Warden",3,"magic","melee","nov","on a plinth"],
+  ["g11_rust_grub.png","Rust Grub","geo","Geo / Underkin","rare","Melee · Bruiser",4,"melee","ranged"],
+  ["g12_quarry_thrall.png","Quarry Thrall","geo","Geo / Humanoid","rare","Melee · Bulwark",4,"melee","magic"],
+  ["g13_iron_maiden.png","Iron Maiden","geo","Geo / Undead","rare","Melee · Bulwark",3,"melee","magic"],
+  ["g14_rust_revenant.png","Rust Revenant","geo","Geo / Undead","epic","Melee · Battlemage",3,"melee","magic","nov"],
+  ["g15_basalt_sentinel.png","Basalt Sentinel","geo","Geo","epic","Magic · Warden",5,"magic","melee","nov"],
+  ["g16_shard_widow.png","Shard Widow","geo","Geo / Underkin","epic","Ranged · Sniper",4,"ranged","melee"],
+  ["gaps/gL1_mountain_behemoth.png","Mountain Behemoth","geo","Geo / Beast","legendary","Melee · Bulwark",5,"melee","magic"],
+  ["gaps/gL3_ore_leviathan.png","Ore Leviathan","geo","Geo / Underkin","legendary","Melee · Bruiser",5,"melee","ranged"],
+];
+// Elemental drafts that fail the test (the user, 2026-12-26: built almost wholly from the element).
+const NOT_ELEMENTAL = ["Wick Imp", "Frostbitten", "Drowned Lantern", "Hail Hag", "Brine Wretch", "Cinder Monk", "Storm Vulture", "Thunderwretch", "Rime Stag", "Storm Heron"];
+for (const row of C) if (NOT_ELEMENTAL.includes(row[1])) row[10] = "Not Elemental: not made of the element" + (row[10] ? "; " + row[10] : "");
+const idOf = name => name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const ALL = C.map(([file, name, race, races, rarity, style, size, strong, weak, tag, note]) =>
+  ({ id: idOf(name), file, name, race, races, rarity, style, size, strong, weak, tag, note }));
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+let picks = new Set();
+let db = null;
+let filter = "all";
+const statusEl = document.getElementById("status");
+const setStatus = (t, bad) => { statusEl.textContent = t; statusEl.classList.toggle("bad", !!bad); };
+
+// Build the cards once; picking only toggles classes.
+const cards = new Map();
+const root = document.getElementById("races");
+for (const r of RACES) {
+  const sec = document.createElement("section");
+  sec.className = "race"; sec.dataset.race = r.id;
+  const h = document.createElement("h2"); h.textContent = r.name; sec.appendChild(h);
+  for (const rar of RARITIES) {
+    const list = ALL.filter(c => c.race === r.id && c.rarity === rar);
+    if (!list.length) continue;
+    const hh = document.createElement("h4"); hh.className = "rar-h"; hh.style.setProperty("--r", `var(--c-${rar})`);
+    hh.textContent = cap(rar); hh.dataset.group = r.id + "_" + rar; sec.appendChild(hh);
+    const grid = document.createElement("div"); grid.className = "grid"; grid.dataset.group = r.id + "_" + rar;
+    for (const c of list) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "card"; b.style.setProperty("--r", `var(--c-${rar})`);
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = `<span class="tick" aria-hidden="true">✓</span>
+        <div class="im"><img src="${c.file}" alt="" loading="lazy"></div>
+        <div class="nm"></div>
+        <div class="mt"><b></b></div>
+        <div class="mt"></div>
+        <div class="mt"></div>
+        ${c.note ? '<div class="note"></div>' : ""}`;
+      const nm = b.querySelector(".nm"); nm.textContent = c.name;
+      if (c.tag === "cute") nm.insertAdjacentHTML("beforeend", '<span class="chip cute">cute</span>');
+      if (c.tag === "nov") nm.insertAdjacentHTML("beforeend", '<span class="chip nov">Nov</span>');
+      if (c.tag === "new") nm.insertAdjacentHTML("beforeend", '<span class="chip new">New</span>');
+      const mts = b.querySelectorAll(".mt");
+      mts[0].querySelector("b").textContent = c.races;
+      mts[1].textContent = `${c.style} · size ${c.size}`;
+      mts[2].textContent = `strong v ${c.strong}, weak v ${c.weak}`;
+      if (c.note) b.querySelector(".note").textContent = "Take: " + c.note;
+      b.querySelector("img").alt = c.name;
+      b.addEventListener("click", () => toggle(c, b));
+      cards.set(c.id, b); grid.appendChild(b);
+    }
+    sec.appendChild(grid);
+  }
+  root.appendChild(sec);
+}
+
+let busy = new Set();
+async function toggle(c, b) {
+  if (!db) { setStatus("Can't save picks here: open this page signed in on claude.ai.", true); return; }
+  if (busy.has(c.id)) return;
+  busy.add(c.id);
+  const on = !picks.has(c.id);
+  try {
+    const ref = db.doc("picks/" + c.id);
+    if (on) await ref.set({ name: c.name, race: c.race, rarity: c.rarity, at: new Date().toISOString() });
+    else await ref.delete();
+  } catch (e) {
+    setStatus("That pick didn't save (" + (e && e.code || "error") + "). Try again.", true);
+  } finally { busy.delete(c.id); }
+}
+
+function render() {
+  for (const [id, b] of cards) {
+    const on = picks.has(id);
+    b.classList.toggle("picked", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  document.getElementById("count").textContent = `${picks.size} picked`;
+  applyFilter();
+  renderCoverage();
+}
+
+function renderCoverage() {
+  const t = document.getElementById("cov");
+  const head = "<tr><th></th>" + RARITIES.map(r => `<th style="color:var(--c-${r})">${cap(r)}</th>`).join("") + "</tr>";
+  const rows = RACES.map(race => {
+    const cells = RARITIES.map(rar => {
+      const old = (EXISTING[race.id][rar] || []);
+      const fresh = ALL.filter(c => c.race === race.id && c.rarity === rar && picks.has(c.id) && c.races.toLowerCase().startsWith(race.id)).map(c => c.name);
+      if (!old.length && !fresh.length) return '<td class="empty">none</td>';
+      const esc = s => s.replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+      return "<td>" + old.map(n => `<div class="old">${esc(n)}</div>`).join("") + fresh.map(n => `<div class="new">${esc(n)}</div>`).join("") + "</td>";
+    }).join("");
+    return `<tr><th>${race.name}</th>${cells}</tr>`;
+  }).join("");
+  t.innerHTML = head + rows + `<tr><td colspan="6" class="old">Grey: already in the game. Gold: your picks.</td></tr>`;
+}
+
+function applyFilter() {
+  document.querySelectorAll("section.race").forEach(s => {
+    s.hidden = !(filter === "all" || filter === "picked" || filter === s.dataset.race);
+  });
+  for (const c of ALL) cards.get(c.id).hidden = filter === "picked" && !picks.has(c.id);
+  document.querySelectorAll("[data-group]").forEach(el => {
+    if (filter !== "picked") { el.hidden = false; return; }
+    const [race, rar] = el.dataset.group.split("_");
+    el.hidden = !ALL.some(c => c.race === race && c.rarity === rar && picks.has(c.id));
+  });
+}
+
+document.querySelectorAll(".bar button").forEach(btn => btn.addEventListener("click", () => {
+  filter = btn.dataset.f;
+  document.querySelectorAll(".bar button").forEach(x => x.setAttribute("aria-pressed", x === btn ? "true" : "false"));
+  applyFilter();
+}));
+
+render();
+
+(async () => {
+  db = await window.claude?.use?.("db");
+  if (!db) { setStatus("Picks can't be saved in this view. Open the page signed in on claude.ai.", true); return; }
+  const timer = setTimeout(() => setStatus("Still connecting: your picks may not be up to date yet.", true), 10000);
+  db.collection("picks").onSnapshot(snap => {
+    picks = new Set(snap.docs.filter(d => d.exists).map(d => d.id));
+    if (!snap.metadata.fromCache) { clearTimeout(timer); setStatus("Saved picks load here; tap to change them."); }
+    render();
+  }, e => { clearTimeout(timer); setStatus("Couldn't load picks (" + (e && e.code || "error") + ").", true); });
+})();
+</script>
