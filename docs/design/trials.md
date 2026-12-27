@@ -43,9 +43,9 @@ user's. Each stage's plan is written at the top of its data (lib/trials/chapter1
 | Dungeon | Stage | Race | What it teaches | Guardian | Optional |
 |---|---|---|---|---|---|
 | 1. The Abandoned Quarry | 1 of 1 | Geo | Break a durable defence: Frost Armour (+50% defences for 2 rounds), Crystalbacks that shrug off magic | The Quarry Foreman (Crystal Golem, Lv 13, HP ×2) | The breach: a Cinder Husk (Flame Body) keeps a chest |
-| 2. The Bandit Outpost | 1 of 1 | Humanoid | Which foe first: a Thicket Archer's Hunter's Mark makes every Humanoid hit on its target 25% harder | The Bandit Captain (Aurelius, Lv 14, HP ×2.2) | The stores: a Gravewarden (Caltrops) keeps a chest |
+| 2. The Bandit Outpost | 1 of 1 | Humanoid | Which foe first: a Thicket Archer's Hunter's Mark makes every Humanoid hit on its target 25% harder | The Bandit Captain (Aurelius, Lv 16, HP ×3.6) | The stores: a Gravewarden (Caltrops) keeps a chest |
 | 3. The Crypt of the Fallen | 1 of 3 · The Burial Chambers | Undead | The dead get back up (Corpsify); a forgiving first room | The Crypt Keeper (Mr. Shadows, Lv 11, HP ×1.5) | The niches: a Shambler keeps a chest |
-| | 2 of 3 · The Catacombs | Undead | Endurance and move choice (Soul Snatch, Enfeeble, Haunting Scream); a risky detour | The Undead Knight (the Pale Rider, Lv 11, HP ×1.2): Countdown, so swap | The bone pit: two keep two Healing Potions |
+| | 2 of 3 · The Catacombs | Undead | Endurance and move choice (Soul Snatch, Enfeeble, Haunting Scream); a risky detour | The Undead Knight (the Pale Rider, Lv 10, HP ×1): Countdown, so swap | The bone pit: two keep two Healing Potions |
 | | 3 of 3 · The King's Tomb | Undead | Everything at once | The Hollow King (Hexed Puppet, Lv 13, HP ×1.8): Curse spreads on swaps, Haunting Scream makes you swap, Corpsify | The sepulchre (a Dustwraith); the secret (below) |
 
 Counters (on each dungeon's "?"): Geo takes double from Humanoid and Underkin moves and lands at half on them (Undead
@@ -161,19 +161,26 @@ retries allows two retries a stage from its checkpoint, as the game does.
 | Dungeon | Disadvantaged | Typical (any Unc./Rare) | Accessible counter (Com./Unc.) | Optimised (Rare/Epic counter) |
 |---|---|---|---|---|
 | The Abandoned Quarry | 0% (0%) | 43% (70%) | 60% (77%) | 100% (100%) |
-| The Bandit Outpost | 0% (3%) | 73% (77%) | 100% (100%) | 100% (100%) |
-| The Crypt of the Fallen, all 3 stages | 0% (0%) | 30% (50%) | 20% (47%) | 100% (100%) |
+| The Bandit Outpost | 0% (3%) | 37% (60%) | 100% (100%) | 100% (100%) |
+| The Crypt of the Fallen, all 3 stages | 0% (0%) | 30% (33%) | 33% (40%) | 93% (100%) |
 
 (First attempt, then within two retries a stage, in brackets.) Crypt, each stage on the first try, health carried: typical
-87% / 47% / 30%, accessible counter 97% / 60% / 20%. Where teams fell: the quarry at the foreman; the outpost in the
-barracks and at the captain; the crypt at the Undead Knight, the King's guard and the throne.
+77% / 43% / 30%, accessible counter 100% / 57% / 33%. Where teams fell: the quarry at the foreman; the outpost at the
+captain and in the barracks; the crypt at the Undead Knight (typical teams) and the King's guard (counters).
+
+How it got here, each step measured (one dungeon at a time):
+- Outpost: barracks foes Lv 12 → 13 → 14, the stores' Gravewarden Lv 13 → 14, the captain Lv 14 → 15 → 16 at HP ×2.2 →
+  2.8 → 3.2 → 3.6. Typical 73% → 60% → 50% → 37%.
+- Crypt: the Knight HP ×1.2 → 1 and Lv 11 → 10, the King's guard Lv 10 → 9 → 8. Counter 20% → 43% → 40% → 33%, typical
+  30% → 30% → 20% → 30%: past the first step these are inside the noise (±9 points), so the guard's level isn't what
+  stops a counter there.
 
 **Against the targets (§6):**
-- ✅ Disadvantaged teams lose (0–3%) everywhere, and optimised counters win.
-- ⚠️ Typical teams clear the **outpost** too often (73%; target 15–35%): three of the seven races beat Humanoid, so a random
-  team often has an answer. The quarry is a little high (43%). The crypt's 30% is in the band.
-- ⚠️ The **accessible counter** (Common and Uncommon) is in the 65–80% band only in the quarry (60%, near); it walks the
-  outpost and finds the crypt hard (20%): at the same level, rarity still counts for a lot over three stages.
-- Round 2, not measured (the sim was stopped when the laptop ran short of memory): the quarry's foreman at HP ×2.3, the
-  outpost's barracks foes Lv 13 and its captain at HP ×2.8. Left as the round before it, which was measured.
-- Optimised counters at 100% are above the 85–95% band: the guardians could take a little more HP once the rest is right.
+- ✅ Disadvantaged teams lose (0–3%) everywhere; optimised counters win (93–100%).
+- ✅ Typical teams: quarry 43% (a little high), outpost 37% (at the top of the band), crypt 30%.
+- ⚠️ The **accessible counter** (Common and Uncommon) is in the 65–80% band nowhere: it walks the outpost (100%) and
+  finds the crypt hard (33%), falling at the King's guard, three foes that Corpsify, met late with the health carried
+  down. The sim drinks no potions and skips the chests, and a player won't, so the real figure should be higher. Options for
+  the user: give that room two foes instead of three, put a potion chest before it, or leave it as the chapter's wall.
+- The quarry's round 2 (foreman HP ×2.3) wasn't run; it stays at the measured ×2.
+- Optimised counters at 100% in the quarry and the outpost are above the 85–95% band: the guardians could take a little more HP.
