@@ -16,6 +16,7 @@ import Help from "@/components/Help";
 import { HeadPicture } from "@/components/DungeonHead";
 import { gearMarks } from "@/components/CreatureMarks";
 import { BOX_NAMES, type CappedBox } from "@/lib/items/storage";
+import { TRIALS_NAME } from "@/lib/trials/access";
 
 const DUNGEON_ICONS: Record<DungeonId, string> = { 0: "⛺", 1: "🌀", 2: "🕳️", 3: "🌑", 4: "🐂" };
 // The picker's rows (the user, 2026-11-13): the dungeons in the order you meet them.
@@ -76,9 +77,10 @@ function Showcase({ d, n, status, info }: { d: DungeonId; n: number; status: str
 // ── The entrance: choose your party ─────────────────────────────────
 // quest: Klutz's box is still to fetch (the quest's short run, walked: lib/dungeon/tutorialRun.ts).
 // Two tabs: the party (picked freely, or one of your teams: lib/teams.ts) and the bag to pack.
-export default function Entrance({ lab, owned, game, full, quest, onBegin, onSave }: {
+// onTrials: the Trials' button (the Testing account only, while they're built: lib/trials/access.ts); missing, none.
+export default function Entrance({ lab, owned, game, full, quest, onBegin, onSave, onTrials }: {
   lab: DungeonSave; owned: OwnedCreature[]; game: ReturnType<typeof useGameState>; full: CappedBox[]; quest: boolean;
-  onBegin: (party: string[], dungeon: DungeonId, walk?: boolean) => void; onSave: (next: DungeonSave) => void;
+  onBegin: (party: string[], dungeon: DungeonId, walk?: boolean) => void; onSave: (next: DungeonSave) => void; onTrials?: () => void;
 }) {
   const gold = game.gold;
   const healthy = (id: string) => (lab.meta.injuries[id] ?? 1) > 0;
@@ -282,6 +284,7 @@ export default function Entrance({ lab, owned, game, full, quest, onBegin, onSav
     <footer className="screen-dock" style={{ display: "grid", gap: 4 }}>
         {/* Enter, with what's inside behind the "?". */}
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {onTrials && <button className="chip" onClick={onTrials} style={{ minHeight: 44, textTransform: "none", whiteSpace: "nowrap" }}>📜 {TRIALS_NAME}</button>}
           <button onClick={enter} disabled={!canPay || full.length > 0 || notBuilt || scrollShut} className="pixel-btn" style={{ flex: 1, minWidth: 0, fontSize: freeLeft > 0 ? 15 : 19, padding: "10px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{/* (smaller with the free runs left in it, so it stays one line) */}
             {notBuilt ? (SPEED_SCROLL_OPEN ? "Speed Scroll only for now" : "Not open yet") : scrollShut ? "Beat it crawling first" : <>{walking ? "🔥" : DUNGEON_ICONS[dungeon]} Enter {DUNGEONS[dungeon].name.replace("The", "the")} {freeLeft > 0 ? `(free · ${freeLeft} left)` : fee === 0 ? "(free)" : `(${fee} gold)`}</>}
           </button>

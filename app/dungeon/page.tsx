@@ -29,7 +29,7 @@ import { creatureTypeLabel } from "@/lib/creatures/creatureType";
 import { CHEST_ODDS, rollBarcodeOutcome } from "@/lib/barcodeRegistry";
 import { itemToCombatStats } from "@/lib/combat/loadout";
 import { WEAPON_AFFINITY } from "@/lib/items/ceilings";
-import { DAMAGE_TYPE_INFO } from "@/lib/creatures/creatureData";
+import { DAMAGE_TYPE_INFO, movesAvailableTo, resolveMoves } from "@/lib/creatures/creatureData";
 import { damageTypesOn, setCombatRules } from "@/lib/combat/engine";
 import { STAT_MODEL_RULES } from "@/lib/combat/statModel";
 import type { CreatureOrItemDrop } from "@/lib/types";
@@ -95,11 +95,31 @@ import { useDungeonSave } from "@/hooks/useDungeonSave";
 import { forgetDenView } from "@/lib/den3d/view";
 import { beatenTitle, clearedLine, chestName, dropLabel } from "@/lib/dungeon/runText";
 import { useLeftHanded } from "@/lib/handedness";
+import { onTrialsPage } from "@/lib/dungeon/run";
+import { readSave } from "@/lib/save";
+import { useTrialsAccess } from "@/hooks/useTrialsAccess";
+import TrialsHall from "@/components/trials/TrialsHall";
+import TrialDefeat from "@/components/trials/TrialDefeat";
+import { CHAPTERS, chapterById, chapterOf, dungeonById, stageAfter, stageById } from "@/lib/trials/chapters";
+import { loadTrials, saveTrials, updateTrials, noteOpened, noteSeen, rewardDelivered, stillToGive, pendingRewards, type TrialReward, type TrialsSave } from "@/lib/trials/progress";
+import { enterDungeon, descend, retryStage, finishDungeon, abandonDungeon, reconcile, checkLoadout, loadoutOf, type Both } from "@/lib/trials/play";
+import { containerId, trialOf } from "@/lib/trials/stage";
+import { lossOf } from "@/lib/trials/lesson";
+import { TRIALS_NAME } from "@/lib/trials/access";
+import { EQUIP_SLOTS } from "@/hooks/useGameState";
 
 export default function DungeonPage() {
   const game = useGameState();
   const router = useRouter();
   const { lab, setLab, update, updateRun, updateBag, takeOne, itemsById, itemOf, slotOf, carry, here } = useDungeonSave(game);
+  // The Trials (docs/design/trials.md): this same screen on /trials plays a Trials stage (its run in its own save field:
+  // lib/dungeon/run.ts loadDungeon), with the hall (components/trials/TrialsHall.tsx) in place of the entrance.
+  // Everything Trials-only below is behind `trial`; the Labyrinth plays as it always has.
+  const trial = onTrialsPage();
+  const trialsAccess = useTrialsAccess(); // (the Labyrinth's entrance shows the Trials' button to the Testing account)
+  const [trials, setTrials] = useState<TrialsSave | null>(null);
+  const [entered, setEntered] = useState(false); // in the stage (else the hall), on /trials
+  const [ending, setEnding] = useState<string[] | null>(null); // a chapter's closing lines, as its last dungeon's cleared
   const [owned, setOwned] = useState<OwnedCreature[]>([]);
   const [lootOpen, setLootOpen] = useState(false); // an opened chest or sack, in its window with your bag
   // …a bookcase's or a corner crate's finds (SackItem.find), titled as it and showing just them (till the window shuts).
@@ -127,7 +147,9 @@ export default function DungeonPage() {
   // Gear about to go on a creature: compare first (EquipPreview), then equip.
   // From your bag (entry), or still in the open chest (sackId: its drop id).
   const [equipAsk, setEquipAsk] = useState<{ entry?: BagEntry; sackId?: string; creatureId: string } | null>(null);
-  const askEquip = (entry: BagEntry, creatureId: string) => setEquipAsk({ entry, creatureId });
+  // (A Trials team's gear is locked till its dungeon ends: docs/design/trials.md §4.)
+  const TRIAL_GEAR_LOCKED = "🔒 Your team's gear is locked till this dungeon ends.";
+  const askEquip = (entry: BagEntry, creatureId: string) => (trial ? setNotes([TRIAL_GEAR_LOCKED]) : setEquipAsk({ entry, creatureId }));
   // The roster or the bag, open over the screen (see Sheet).
   const [sheet, setSheet] = useState<"roster" | "bag" | null>(null);
   const [bagStart, setBagStart] = useState<number | undefined>(undefined); // the bag opened on this slot (the merchant's Use)
@@ -288,7 +310,17 @@ export default function DungeonPage() {
 
   useEffect(() => {
     // A run from before phase 2a is given its placements and saved; a damaged one is held (lib/world/migrate.ts).
-    const saved = openWalkSave(loadDungeon(), saveDungeon);
+    let saved = openWalkSave(loadDungeon(), saveDungeon);
+    // (The Trials: the stage run and its expedition put right together, lib/trials/play.ts reconcile; mid-fight, straight
+    // back into it, otherwise the hall with Resume.)
+    if (trial) {
+      const t0 = loadTrials(), b = reconcile(t0, saved);
+      if (b.save !== saved) saveDungeon(b.save);
+      if (b.trials !== t0) saveTrials(b.trials);
+      saved = b.save;
+      setTrials(b.trials);
+      setEntered(!!saved.run?.battle);
+    }
     setLab(saved);
     forgetDenView(); // (back in the Den after a run, you're in its middle again)
     setOwned(loadOwnedCreatures());
@@ -301,6 +333,128 @@ export default function DungeonPage() {
   useEffect(() => {
     if (game.hydrated) setOwned(loadOwnedCreatures());
   }, [game.hydrated, game.equipment, game.inventory]);
+
+  // ── The Trials (on /trials only: docs/design/trials.md) ─────────────
+  // Their progress and the stage run, written together (lib/trials/play.ts gives both).
+  function writeBoth(b: Both) {
+    saveTrials(b.trials);
+    update(b.save);
+    setTrials(b.trials);
+  }
+  // A Trials bag's finds come home (into storage, as the Labyrinth's bag does: lib/den3d/bag.ts).
+  function bringHome(bag: BagEntry[], loot: Record<string, Drop> | undefined) {
+    const shelf = game.bookcaseSize - game.inventory.filter((x) => x.dropType === "item" && x.codexMove).length;
+    const { home, potions } = bagHome(bag, loot ?? {}, shelf);
+    for (const x of home) game.addDrop(x);
+    for (const p of potions) game.addDrop(potionDrop("", p));
+  }
+  // A room's line the first time you walk in (then never again: a retry or a replay doesn't repeat it).
+  function trialLine(stageId: string, room: string): string | undefined {
+    const line = stageById(stageId)?.lines?.[room], key = `line:${stageId}:${room}`;
+    if (!line || loadTrials().seen.includes(key)) return undefined;
+    setTrials(updateTrials((t) => noteSeen(t, key)));
+    return line;
+  }
+  const stageStart = (save: { run: DungeonRun | null }) => {
+    const mark = trialOf(save.run), line = mark && trialLine(mark.stage, save.run!.map.start);
+    setNotes(line ? [line] : []);
+  };
+  function enterTrial(dungeon: string, team: string[]) {
+    const t = loadTrials(), cur = loadDungeon();
+    if (t.expedition) return;
+    if ((cur.meta.bag ?? []).length) bringHome(cur.meta.bag, cur.meta.loot); // (a stray stage run's finds: play.ts reconcile)
+    const labMeta = (readSave().labyrinth as { meta?: Parameters<typeof bagSize>[0] } | undefined)?.meta;
+    const b = enterDungeon(t, dungeon, team, lockNow(team), labMeta ? bagSize(labMeta) : BINDLE);
+    if (!b) return;
+    writeBoth(b);
+    battle.clear();
+    setEntered(true);
+    stageStart(b.save);
+  }
+  function resumeTrial() {
+    setEntered(true);
+    const r = loadDungeon().run;
+    if (r?.battle && r.current && !r.current.done) battle.resume(r.battle as Match);
+  }
+  function abandonTrial() {
+    const b = abandonDungeon(loadTrials(), loadDungeon());
+    bringHome(b.home.bag, b.home.loot);
+    battle.clear();
+    writeBoth(b);
+    setEntered(false);
+  }
+  function retryTrial() {
+    const b = retryStage(loadTrials(), loadDungeon());
+    if (!b) return;
+    battle.clear();
+    closeLoot();
+    writeBoth(b);
+    stageStart(b.save);
+  }
+  // The guardian's beaten: down to the next stage, or (the last) the dungeon's cleared and its reward kept to hand over.
+  function trialNext() {
+    const t = loadTrials(), cur = loadDungeon(), e = t.expedition;
+    if (!e || !cur.run) return;
+    closeLoot();
+    setWalkPanel(false);
+    if (stageAfter(e.dungeon, e.stage)) {
+      const b = descend(t, { ...cur, run: leavePending(cur.run) });
+      if (!b) return;
+      writeBoth(b);
+      stageStart(b.save);
+      return;
+    }
+    const b = finishDungeon(t, cur);
+    if (!b) return;
+    bringHome(b.home.bag, b.home.loot);
+    writeBoth(b);
+    setEntered(false);
+    setNotes([]);
+    const ch = chapterOf(e.dungeon);
+    if (ch && !e.replay && ch.dungeons[ch.dungeons.length - 1].id === e.dungeon) setEnding(ch.ending);
+  }
+  // A reward into your storage: only what isn't there already (a double tap, a reload part-way: progress.ts stillToGive).
+  function takeReward(r: TrialReward) {
+    if (fullBoxes(game.inventory, game.storage).length > 0) return;
+    const owned = new Set(game.inventory.map((d) => d.id));
+    for (const d of stillToGive(r, owned)) game.addDrop(d);
+  }
+  // …and once all of it's there, it's handed over (so it's never given again).
+  useEffect(() => {
+    if (!trial || !trials || !game.hydrated) return;
+    const owned = new Set(game.inventory.map((d) => d.id));
+    const done = pendingRewards(trials).filter((r) => r.drops.every((d) => owned.has(d.id)));
+    if (done.length === 0) return;
+    const next = done.reduce((t, r) => rewardDelivered(t, r.dungeon), loadTrials());
+    saveTrials(next);
+    setTrials(next);
+  }, [trial, trials, game.hydrated, game.inventory]);
+  // What each of a team wears, and the moves it fights with (its fighter's: its chosen moves, or its own), to lock as it
+  // goes in and to check against when it comes back (lib/trials/play.ts checkLoadout).
+  const movesNow = (id: string) => byId(id)?.fighter.skills.map((s) => s.name);
+  const lockNow = (team: string[]) => Object.fromEntries(team.map((id) => [id, { ...loadoutOf([id], game.equipment)[id], moves: movesNow(id) }]));
+  // Its moves can be put back only if it still knows every one (a codex move forgotten since stays forgotten: changing
+  // slots forgets a learned move, lib/creatures/instance.ts pruneMoves, and putting it back mustn't teach it again).
+  function movesBack(id: string, moves: string[] | undefined): boolean {
+    const c = byId(id), drop = game.inventory.find((d) => d.id === id) as CreatureOrItemDrop | undefined;
+    if (!moves || !c || !drop) return !moves;
+    // (What it knows: its own moves and what it's learned, and what the game fills its slots with by itself: resolveMoves.)
+    const known = new Set([...movesAvailableTo(c.template, drop.learned, drop.moves), ...resolveMoves(c.template, drop.moves), ...resolveMoves(c.template)].map((m) => m.name));
+    return moves.every((m) => known.has(m));
+  }
+  // The team's gear and moves back as they went in (everything still theirs: the hall offers it only then).
+  function restoreLoadout() {
+    const e = loadTrials().expedition;
+    if (!e) return;
+    for (const id of e.team) {
+      const l = e.loadout[id] ?? {};
+      for (const slot of EQUIP_SLOTS) {
+        const want = l[SLOT_FIELD[slot]] ?? null;
+        if ((game.equipment[id]?.[SLOT_FIELD[slot]] ?? null) !== want) game.equipItem(id, slot, want);
+      }
+      if (l.moves && (movesNow(id) ?? []).join("|") !== l.moves.join("|") && movesBack(id, l.moves)) game.setMoves(id, l.moves);
+    }
+  }
 
   const byId = (id: string) => owned.find((c) => c.id === id);
   const run = lab?.run ?? null;
@@ -668,6 +822,13 @@ export default function DungeonPage() {
 
   // A stash: open the sack… (A golden chest only with a Gold Key from your bag, used up.)
   function openSack() {
+    // (The Trials: the last guardian's chest is the dungeon's reward, claimed; any other container is opened once, ever.)
+    const tr = loadDungeon().run, mark = trialOf(tr);
+    if (tr && mark) {
+      const at = runPosition(tr);
+      if (at === tr.map.boss && !stageAfter(mark.dungeon, mark.stage)) { trialNext(); return; }
+      setTrials(updateTrials((t) => noteOpened(t, containerId(mark.stage, at))));
+    }
     const c = loadDungeon().run?.current;
     if (c?.golden && !c.opened) {
       const key = (loadDungeon().meta.bag ?? []).find((e) => itemOf(e)?.tool === "gold_key");
@@ -777,6 +938,7 @@ export default function DungeonPage() {
   // Gear dragged from the sack straight onto a creature: the usual "equip
   // it?", to compare (cancel and it's still in the chest).
   function equipFromSack(index: number, id: string) {
+    if (trial) { setNotes([TRIAL_GEAR_LOCKED]); return; }
     const item = loadDungeon().run?.current?.sack?.[index];
     if (item && "gear" in item) setEquipAsk({ sackId: item.gear.id, creatureId: id });
   }
@@ -847,6 +1009,7 @@ export default function DungeonPage() {
   // A codex read from your bag (the user, 2026-11-21): the creature learns its move, as at the bookcase, with
   // moves its new slots, and the codex is used up (one found this run, or one of yours packed at home).
   function teachFromBag(e: BagEntry, id: string, moves: string[]) {
+    if (trial) { setNotes(["🔒 Your team's moves are locked till this dungeon ends."]); return; }
     const codex = itemOf(e);
     if (!codex?.codexMove || !loadDungeon().run?.party.includes(id)) return;
     game.learnCodex(id, codex.id, codex as CreatureOrItemDrop);
@@ -1053,6 +1216,9 @@ export default function DungeonPage() {
       setNotes((n) => [...n, nuggetLine(d, after.run!.vend?.nugget)]);
       updateRun((r) => ({ ...r, vend: { ...(r.vend ?? {}), nugget: d ?? undefined } }));
     }
+    // (A Trials room's line, the first time you ever walk in.)
+    const tm = trialOf(loadDungeon().run), line = tm && trialLine(tm.stage, id);
+    if (line) setNotes((n) => [...n, line]);
     setWalkPanel(walkWorthPanel(loadDungeon().run?.current ?? null));
   }
   // Seen by a room's foes (or into the chief's camp): that room's fight. Its loot will lie where you stood.
@@ -1079,8 +1245,10 @@ export default function DungeonPage() {
     else if (c.kind === "chest" && !c.done) openChest();
     // (World version 25) A barred pocket's chest, its gate open: twice a mini boss's loot (pocket.ts pocketLoot).
     else if (c.pocket && c.pocketOpen && !c.opened) {
-      const r = loadDungeon().run!;
-      const sack = pocketLoot(dungeonOf(r), roomDepth(r.map, runPosition(r)), Math.random);
+      const r = loadDungeon().run!, mark = trialOf(r);
+      // (A Trials stage's secret: what was written for it, once ever: lib/trials.)
+      if (mark) setTrials(updateTrials((t) => noteOpened(t, containerId(mark.stage, runPosition(r)))));
+      const sack = mark ? (c.sack ?? []).filter((i) => !i.find) : pocketLoot(dungeonOf(r), roomDepth(r.map, runPosition(r)), Math.random);
       // (On top of anything a corner crate in the room gave up and you left: SackItem.find. They used to be put out by it.)
       updateRun((x) => (x.current ? { ...x, current: { ...x.current, sack: [...(x.current.sack ?? []).filter((i) => i.find), ...sack], opened: true } } : x));
       setNotes(["🗝️ The chest behind the bars creaks open."]);
@@ -1185,6 +1353,9 @@ export default function DungeonPage() {
     if (c.shelfSearched) { if ((c.sack ?? []).some((x) => x.find === "shelf")) { setLootFrom("bookcase"); setLootOpen(true); } return; }
     const codex = shelfHasCodex(r.walk, id);
     const searched = (x: DungeonRun) => (x.current ? { ...x, current: { ...x.current, shelfSearched: true } } : x);
+    // (A Trials stage's bookcase: what's written in it, every time you look.)
+    const mark = trialOf(r);
+    if (mark) { setNotes([stageById(mark.stage)?.shelves?.[id] ?? "📚 Dust and crumbling pages. Nothing worth taking."]); setTrials(updateTrials((t) => noteSeen(t, `shelf:${mark.stage}:${id}`))); return; }
     if (!codex) { updateRun(searched); setNotes(["📚 Dust and crumbling pages. Nothing worth taking."]); return; }
     // Found: it comes out to take, in the loot window like any other find (the user, 2026-11-20; it went straight in the bag).
     const drop = shelfCodex();
@@ -1305,7 +1476,8 @@ export default function DungeonPage() {
       room.level ?? "hard",
       {
         startHp: mine.map((c, i) => Math.round((r.hp[own[i]] ?? 1) * c.fighter.maxHp)),
-        title: room.boss === "hydra" ? "The Hydra · its lair" : room.boss === "minotaur" ? "The Minotaur · its den" : room.boss ? "The Cyclops · its lair" : `${DUNGEONS[dungeonOf(r)].name} · ${ROOM_INFO[room.kind].name}`,
+        title: trialOf(r) ? `${stageById(trialOf(r)!.stage)?.name ?? TRIALS_NAME} · ${room.kind === "boss" ? room.enemies?.[0]?.name ?? "its guardian" : room.kind === "miniboss" ? "a guard" : "a fight"}`
+          : room.boss === "hydra" ? "The Hydra · its lair" : room.boss === "minotaur" ? "The Minotaur · its den" : room.boss ? "The Cyclops · its lair" : `${DUNGEONS[dungeonOf(r)].name} · ${ROOM_INFO[room.kind].name}`,
         boss: room.boss,
         // (Each illness its own, counting down on its own: decision 39.)
         illnesses: illnessesOf(r).flatMap((ill) => (ids.includes(ill.id) ? [{ index: ids.indexOf(ill.id), rounds: ill.left }] : [])),
@@ -1319,6 +1491,7 @@ export default function DungeonPage() {
 
   // The fight is over: HP comes back to the party, and the winner's rewards.
   function finishFight(r: DungeonRun, m: Match) {
+    if (trialOf(r)) { finishTrialFight(r, m); return; }
     // (The Abyss) her spiderlings' bites that landed: each grows the Brood Mother for the boss fight (lib/dungeon/brood.ts).
     if (r.current?.brood) { const bites = broodBitesIn(m.state.log); if (bites) updateRun((x) => ({ ...x, broodBites: (x.broodBites ?? 0) + bites })); }
     const ids = r.current?.fighters ?? [];
@@ -1473,6 +1646,41 @@ export default function DungeonPage() {
     if (pack >= 0) takeFromSack(pack);
   }
 
+  // A Trials fight over (docs/design/trials.md): no XP, no drops, no counts. Lost: the stage's lost (what did the damage,
+  // for its defeat screen). Won: the room's done; a guard's chest (or a guardian's) is there to open, once ever.
+  function finishTrialFight(r: DungeonRun, m: Match) {
+    const ids = r.current?.fighters ?? [];
+    const hp = { ...r.hp };
+    m.state.sides.A.team.forEach((f, i) => { if (ids[i] && ids[i] !== KLUTZ_DROP_ID) hp[ids[i]] = f.hp / f.maxHp; });
+    const lines: string[] = [];
+    if (m.state.winner === "A") {
+      // Second Wind (a full Frontier's Mail set), as anywhere.
+      for (const id of ids) {
+        const c = byId(id);
+        if (c?.fighter.armorSet !== "frontiers_mail" || hp[id] <= 0 || hp[id] >= 1) continue;
+        hp[id] = Math.min(1, hp[id] + SECOND_WIND_HEAL);
+        lines.push(`🛡️ ${SET_BONUS.frontiers_mail.name}: ${c.name} recovers ${Math.round(SECOND_WIND_HEAL * 100)}% HP`);
+      }
+    }
+    const mark = trialOf(r)!, here = runPosition(r);
+    if (m.state.winner !== "A") {
+      updateRun((x) => ({ ...x, hp, status: "dead", battle: undefined, trialLoss: lossOf(m.state.log, here) }));
+      battle.clear();
+      return;
+    }
+    const guardian = here === r.map.boss, last = !stageAfter(mark.dungeon, mark.stage);
+    const had = loadTrials().opened.includes(containerId(mark.stage, here));
+    const sack = had ? [] : r.current?.sack ?? [];
+    // (A guardian always has its chest: the last one's is the dungeon's reward, the others' what they kept.)
+    const chest = guardian || sack.length > 0;
+    updateRun((x) => markDone({ ...x, hp, battle: undefined, current: x.current ? { ...x.current, sack, ...(chest ? { container: "chest" as const, opened: false } : {}) } : x.current }));
+    const stage = stageById(mark.stage);
+    if (guardian && stage?.guardianLine) lines.push(stage.guardianLine);
+    if (guardian) lines.push(last ? "🏆 Open its chest to claim your reward." : sack.length ? "⬇️ Take what it kept, then go on down." : "⬇️ The way down is open.");
+    else if (sack.length) lines.push("📦 What it kept is yours: open the chest.");
+    setNotes(lines);
+  }
+
   // ── Screens ───────────────────────────────────────────────────────
   if (!lab || !game.hydrated) {
     return <DenFrame title="The Labyrinth" icon="🌀"><p style={{ color: MUTED }}>Loading…</p></DenFrame>;
@@ -1518,9 +1726,10 @@ export default function DungeonPage() {
 
   // fill: the content gets the whole screen (a battle); dock: built into the bottom of the screen.
   const frame = (children: React.ReactNode, opts: { fill?: boolean; dock?: React.ReactNode } = {}) => (
-    <DenFrame title={run ? DUNGEONS[dungeonOf(run)].name : "The Labyrinth"} icon="🌀" gold={game.gold} fill={opts.fill} dock={opts.dock}
+    <DenFrame title={trial ? (run && entered ? stageById(trialOf(run)?.stage ?? "")?.name ?? TRIALS_NAME : TRIALS_NAME) : run ? DUNGEONS[dungeonOf(run)].name : "The Labyrinth"} icon="🌀" gold={game.gold} fill={opts.fill} dock={opts.dock}
       backLocked={denLocked ? (battle.match && !battle.match.state.winner ? "Not mid-fight" : "Deal with this room first") : undefined}
-      onBack={!run || leaving ? undefined : run.status === "dead" || run.status === "retreated" ? leaveRun : () => setLeaveAsk(true)}>
+      // (The Trials: leaving is never giving up; the stage waits as it is: docs/design/trials.md §4.)
+      onBack={trial || !run || leaving ? undefined : run.status === "dead" || run.status === "retreated" ? leaveRun : () => setLeaveAsk(true)}>
       <Shaker shake={shake} fill={opts.fill}>{children}</Shaker>
       {leaveAsk && run && (
         <Sheet title="Leave the labyrinth?" onClose={() => setLeaveAsk(false)}>
@@ -1541,8 +1750,33 @@ export default function DungeonPage() {
   if (!run && lighting) {
     return frame(<p className="pixel-font" style={{ color: "#f1d9a0", textAlign: "center", marginTop: "30cqh", fontSize: 18 }}>🔥 Lighting the torches…</p>);
   }
+  // The Trials' hall: the chapter's dungeons, the team, the way in (or back in).
+  if (trial && (!run || !entered)) {
+    const chapter = chapterById(trials?.expedition?.chapter ?? "") ?? CHAPTERS[0];
+    const t = trials ?? loadTrials(), e = t.expedition;
+    const owns = new Set(game.inventory.map((d) => d.id));
+    // (Changed, and a move it went in with forgotten since: only starting again will do.)
+    const check = e ? checkLoadout(e.loadout, e.team, lockNow(e.team), owns) : null;
+    const loadout = check === "changed" && e!.team.some((id) => !movesBack(id, e!.loadout[id]?.moves)) ? "missing" : check;
+    return frame(
+      <>
+        <TrialsHall game={game} owned={owned} trials={t} chapter={chapter} hp={run && e && trialOf(run)?.expedition === e.id ? run.hp : null}
+          loadout={loadout} full={fullBoxes(game.inventory, game.storage).length > 0}
+          onEnter={enterTrial} onResume={resumeTrial} onAbandon={abandonTrial} onRestoreLoadout={restoreLoadout} onTake={takeReward}
+          onSeen={(id) => setTrials(updateTrials((x) => noteSeen(x, id)))} />
+        {ending && (
+          <Sheet title={chapter.name} onClose={() => setEnding(null)}>
+            {ending.map((l) => <p key={l} style={{ fontSize: 14, color: "#d8d4c8", margin: "0 0 8px" }}>{l}</p>)}
+            <div className="dock-tabs"><button className="dock-tab" onClick={() => setEnding(null)}>To be continued…</button></div>
+          </Sheet>
+        )}
+      </>,
+      { fill: true },
+    );
+  }
   if (!run) {
-    return frame(<Entrance lab={lab} owned={owned} game={game} full={fullBoxes(game.inventory, game.storage)} quest={wantsClub(game.quest) || wantsThief(game.quest)} onBegin={begin} onSave={update} />, { fill: true }); // (fill: its creatures' panel takes what's left of the screen)
+    return frame(<Entrance lab={lab} owned={owned} game={game} full={fullBoxes(game.inventory, game.storage)} quest={wantsClub(game.quest) || wantsThief(game.quest)} onBegin={begin} onSave={update}
+      onTrials={trialsAccess === "yes" ? () => router.push("/trials") : undefined} />, { fill: true }); // (fill: its creatures' panel takes what's left of the screen)
   }
 
   // A fight in progress (or just finished).
@@ -1601,6 +1835,13 @@ export default function DungeonPage() {
     );
   }
 
+  // A Trials stage lost: what did it, and the way back in (components/trials/TrialDefeat.tsx).
+  const lostStage = trial && run.status !== "exploring" ? stageById(trialOf(run)?.stage ?? "") : undefined;
+  if (lostStage) {
+    const d = dungeonById(trialOf(run)!.dungeon);
+    return frame(<TrialDefeat stage={lostStage} loss={run.trialLoss} stageNo={(d?.stages.findIndex((s) => s.id === lostStage.id) ?? 0) + 1} stages={d?.stages.length ?? 1}
+      onRetry={retryTrial} onLeave={() => setEntered(false)} />);
+  }
   if (run.status !== "exploring") {
     return frame(<RunOver run={run} lab={lab} onHome={() => {
       // Knocked out (Klutz dragged you back) or retreated: back to the Den.
@@ -1673,6 +1914,8 @@ export default function DungeonPage() {
     />
   );
   const walking = !!run.walk && !!run.inside;
+  // (The Trials) this stage's guardian is beaten.
+  const trialDone = !!trialOf(run) && run.status === "exploring" && !!walkRoom(run, run.map.boss)?.done;
   // A pocket a pulled lever opened, its chest not yet opened: the scroll rings it in gold till you have (WalkScroll goal).
   const goal = run.walk && Object.keys(run.walk.rooms).find((id) => { const p = walkRoom(run, id); return !!p?.pocket && !!p.pocketOpen && !p.opened; });
   // The walk: the place itself, with the room's window, any news, and a full bag's finds over it.
@@ -1686,6 +1929,12 @@ export default function DungeonPage() {
         onEnter={walkEnter} onSpotted={walkSpotted} onObject={walkObject} onCage={walkCage} onDeck={walkDeck} onShelf={walkShelf} onLever={walkLever} onBars={walkBars} onVend={walkVend} dim={torchDim(lab.meta)} sparkle={hasTrinket(lab.meta, "sunglasses")} onPickup={walkPickup} onCrate={walkCrate} onBox={walkBox} onAlcove={walkAlcove} onHeal={walkHeal} onKeep={walkSave} onAlarm={walkAlarm} />
       {wonAtTop(run) && run.status === "exploring" && !walkPanel && (
         <button className="pixel-btn" onClick={walkHome} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3 }}>🏠 Head home</button>
+      )}
+      {/* (The Trials) its guardian beaten: on down, or (the last) the dungeon's reward. */}
+      {trialDone && !walkPanel && !lootOpen && (
+        <button className="pixel-btn" onClick={trialNext} style={{ position: "absolute", bottom: 12, left: "50%", transform: "translateX(-50%)", minHeight: 44, zIndex: 3, whiteSpace: "nowrap" }}>
+          {stageAfter(trialOf(run)!.dungeon, trialOf(run)!.stage) ? "⬇️ Go down" : "🏆 Claim your reward"}
+        </button>
       )}
       {notes.length > 0 && !walkPanel && (
         <div onPointerDown={() => setNotes([])} className="stone-panel" style={{ position: "absolute", top: 8, left: 8, right: 8, zIndex: 3, fontSize: 13, color: "#f1d9a0", padding: "6px 10px" }}>
@@ -1872,8 +2121,13 @@ export default function DungeonPage() {
             disabled={!!clubTutorial || alarmed || !run.inside /* (the map's already open at the entrance) */ || (scrollLooksLeft(run) === 0 && !(walking ? walkScroll : mapOpen === "view"))}>
             📜 Scroll <span className="count">{scrollLooksLeft(run)}/{SCROLL_LOOKS}</span>
           </button>
-          {/* Retreat: tap twice (it ends the run). */}
-          <button className="dock-tab" style={{ color: "#ff8a80", background: retreatArmed ? "#6e1f18" : undefined, ...(leftHanded ? { order: 2 } : {}) }}
+          {/* Retreat: tap twice (it ends the run). (The Trials: Leave, back to the hall; the stage waits as it is.) */}
+          {trial ? (
+            <button className="dock-tab" style={leftHanded ? { order: 2 } : undefined} disabled={battle.match !== null && !battle.match.state.winner}
+              onClick={() => { closeLoot(); setSheet(null); setEntered(false); }}>
+              🚪 Leave
+            </button>
+          ) : <button className="dock-tab" style={{ color: "#ff8a80", background: retreatArmed ? "#6e1f18" : undefined, ...(leftHanded ? { order: 2 } : {}) }}
             disabled={battle.match !== null && !battle.match.state.winner}
             onClick={() => {
               if (!retreatArmed) { setRetreatArmed(true); window.setTimeout(() => setRetreatArmed(false), 3000); return; }
@@ -1882,7 +2136,7 @@ export default function DungeonPage() {
               updateRun((r) => ({ ...leaveSack(r), status: "retreated", battle: undefined }));
             }}>
             {retreatArmed ? "Tap: leave" : "🏃 Retreat"}
-          </button>
+          </button>}
         </div>
       ),
     },
