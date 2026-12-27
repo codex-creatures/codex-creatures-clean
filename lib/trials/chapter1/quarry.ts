@@ -42,16 +42,16 @@ export const QUARRY: TrialStage = {
   kinds: { cut: "easy", breach: "miniboss", gallery: "hard", station: "boss" },
   rooms: {
     cut: fightRoom("easy", [
-      foe("dust_sprite", 8, ["Zap", "Erupt", "Frost Armour", "Blink"]),
-      foe("crystalback", 8, ["Blast", "Frost Armour", "Ice Spike", "Zap"]),
+      foe("dust_sprite", 9, ["Flame Spit", "Erupt", "Frost Armour"]),
+      foe("crystalback", 9, ["Flame Spit", "Ice Spike", "Frost Armour", "Erupt"]),
     ], LEVEL),
-    breach: fightRoom("miniboss", [foe("cinder_husk", 10, ["Strike", "Smash", "Erupt", "Flame Body"])], LEVEL, BREACH_CHEST),
+    breach: fightRoom("miniboss", [foe("cinder_husk", 11, ["Flame Spit", "Erupt", "Impale", "Flame Body"])], LEVEL, BREACH_CHEST),
     gallery: fightRoom("hard", [
-      foe("crystalback", 9, ["Zap", "Frost Armour", "Erupt", "Blast"]),
-      foe("flame_imp", 9, ["Blast", "Flame Body", "Erupt", "Zap"]),
-      foe("dust_sprite", 9, ["Blast", "Frost Armour", "Erupt", "Zap"]),
+      foe("crystalback", 10, ["Flame Spit", "Erupt", "Frost Armour", "Ice Spike"]),
+      foe("flame_imp", 10, ["Flame Spit", "Erupt", "Flame Body", "Obsidian Arrows"]),
+      foe("dust_sprite", 10, ["Flame Spit", "Erupt", "Frost Armour", "Ice Spike"]),
     ], LEVEL),
-    station: fightRoom("boss", [foe("crystal_golem", 11, ["Strike", "Erupt", "Frost Armour", "Impale"], { name: "The Quarry Foreman", hpMult: 1.6 })], LEVEL),
+    station: fightRoom("boss", [foe("crystal_golem", 13, ["Flame Spit", "Erupt", "Impale", "Frost Armour"], { name: "The Quarry Foreman", hpMult: 2 })], LEVEL),
   },
   startAt: { x: 14, y: 63 },
   placements: [

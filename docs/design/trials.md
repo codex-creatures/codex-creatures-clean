@@ -42,11 +42,11 @@ user's. Each stage's plan is written at the top of its data (lib/trials/chapter1
 
 | Dungeon | Stage | Race | What it teaches | Guardian | Optional |
 |---|---|---|---|---|---|
-| 1. The Abandoned Quarry | 1 of 1 | Geo | Break a durable defence: Frost Armour (+50% defences for 2 rounds), Crystalbacks that shrug off magic | The Quarry Foreman (Crystal Golem, Lv 11, HP ×1.6) | The breach: a Cinder Husk (Flame Body) keeps a chest |
-| 2. The Bandit Outpost | 1 of 1 | Humanoid | Which foe first: a Thicket Archer's Hunter's Mark makes every Humanoid hit on its target 25% harder | The Bandit Captain (Aurelius, Lv 12, HP ×1.7) | The stores: a Gravewarden (Caltrops) keeps a chest |
+| 1. The Abandoned Quarry | 1 of 1 | Geo | Break a durable defence: Frost Armour (+50% defences for 2 rounds), Crystalbacks that shrug off magic | The Quarry Foreman (Crystal Golem, Lv 13, HP ×2) | The breach: a Cinder Husk (Flame Body) keeps a chest |
+| 2. The Bandit Outpost | 1 of 1 | Humanoid | Which foe first: a Thicket Archer's Hunter's Mark makes every Humanoid hit on its target 25% harder | The Bandit Captain (Aurelius, Lv 14, HP ×2.2) | The stores: a Gravewarden (Caltrops) keeps a chest |
 | 3. The Crypt of the Fallen | 1 of 3 · The Burial Chambers | Undead | The dead get back up (Corpsify); a forgiving first room | The Crypt Keeper (Mr. Shadows, Lv 11, HP ×1.5) | The niches: a Shambler keeps a chest |
-| | 2 of 3 · The Catacombs | Undead | Endurance and move choice (Soul Snatch, Enfeeble, Haunting Scream); a risky detour | The Undead Knight (the Pale Rider, Lv 12, HP ×1.5): Countdown, so swap | The bone pit: two keep two Healing Potions |
-| | 3 of 3 · The King's Tomb | Undead | Everything at once | The Hollow King (Hexed Puppet, Lv 13, HP ×2): Curse spreads on swaps, Haunting Scream makes you swap, Corpsify | The sepulchre (a Dustwraith); the secret (below) |
+| | 2 of 3 · The Catacombs | Undead | Endurance and move choice (Soul Snatch, Enfeeble, Haunting Scream); a risky detour | The Undead Knight (the Pale Rider, Lv 11, HP ×1.2): Countdown, so swap | The bone pit: two keep two Healing Potions |
+| | 3 of 3 · The King's Tomb | Undead | Everything at once | The Hollow King (Hexed Puppet, Lv 13, HP ×1.8): Curse spreads on swaps, Haunting Scream makes you swap, Corpsify | The sepulchre (a Dustwraith); the secret (below) |
 
 Counters (on each dungeon's "?"): Geo takes double from Humanoid and Underkin moves and lands at half on them (Undead
 trades double both ways); Humanoids take double from Undead and Toxic and land at half on them (Beasts trade double);
@@ -72,6 +72,10 @@ top wall, which faces out". The lever is there; it opens the barred pocket in th
 (`TrialStage`, lib/trials/stage.ts), saved at **world version 27** (`TRIALS_WORLD_V`) as made, with `walk.trial` (its
 ids and its own cobwebs, puddles and rats), so a later world version never moves it. Never rolled from a seed.
 
+- Every foe fights with its race's moves, a steady one included (Flame Spit for Geo; Judo Throw, Fire Bolt or Hunter's Mark
+  for Humanoid; Nibble or Countdown for Undead), so its race is in every hit and a counter team takes half from it: in the
+  sims, 84–100% of the foes' hits are their race's. (The few neutral moves left: Rattlebones' Smash and Rush, the
+  Dustwraiths' Zap, which their species can't replace.)
 - Foes are `fixed` (lib/dungeon/run.ts `Enemy.fixed`): their level and moves exactly as written, under today's stat
   rules too (no level spread, no extra codex move); a guardian carries its title (`Enemy.name`). No gear (today's rules
   fight foes without it).
@@ -148,4 +152,28 @@ multipliers, moves); never shared stats, races, move powers, AI defaults or item
 
 ## 7. Measured
 
-(Filled in by the balance pass.)
+🧪 tests/trialsSim.test.ts (2026-12-27; `SIM_TRIALS=1 SIM_N=30`; seeded, so repeatable): each dungeon's main path, as the game
+plays it (today's rules, the foes as the game builds them, both sides the Hard thinking AI), health carried, the crypt's
+campfires used, no potions, optional fights skipped. The team at **Lv 10 in Rare gear** (the first level Rare gear can be
+worn). 30 teams a kind (each a fresh random draw), so each figure is ±9 points or so. First is clearing it in one go;
+retries allows two retries a stage from its checkpoint, as the game does.
+
+| Dungeon | Disadvantaged | Typical (any Unc./Rare) | Accessible counter (Com./Unc.) | Optimised (Rare/Epic counter) |
+|---|---|---|---|---|
+| The Abandoned Quarry | 0% (0%) | 43% (70%) | 60% (77%) | 100% (100%) |
+| The Bandit Outpost | 0% (3%) | 73% (77%) | 100% (100%) | 100% (100%) |
+| The Crypt of the Fallen, all 3 stages | 0% (0%) | 30% (50%) | 20% (47%) | 100% (100%) |
+
+(First attempt, then within two retries a stage, in brackets.) Crypt, each stage on the first try, health carried: typical
+87% / 47% / 30%, accessible counter 97% / 60% / 20%. Where teams fell: the quarry at the foreman; the outpost in the
+barracks and at the captain; the crypt at the Undead Knight, the King's guard and the throne.
+
+**Against the targets (§6):**
+- ✅ Disadvantaged teams lose (0–3%) everywhere, and optimised counters win.
+- ⚠️ Typical teams clear the **outpost** too often (73%; target 15–35%): three of the seven races beat Humanoid, so a random
+  team often has an answer. The quarry is a little high (43%). The crypt's 30% is in the band.
+- ⚠️ The **accessible counter** (Common and Uncommon) is in the 65–80% band only in the quarry (60%, near); it walks the
+  outpost and finds the crypt hard (20%): at the same level, rarity still counts for a lot over three stages.
+- Round 2, not measured (the sim was stopped when the laptop ran short of memory): the quarry's foreman at HP ×2.3, the
+  outpost's barracks foes Lv 13 and its captain at HP ×2.8. Left as the round before it, which was measured.
+- Optimised counters at 100% are above the 85–95% band: the guardians could take a little more HP once the rest is right.

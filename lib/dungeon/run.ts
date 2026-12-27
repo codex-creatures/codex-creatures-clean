@@ -1788,7 +1788,7 @@ export type DungeonSave = { meta: DungeonMeta; run: DungeonRun | null; held?: "n
 // never touches the Labyrinth's own run, bag or injuries.
 const LAB_FIELD = "labyrinth";
 export const TRIAL_RUN_FIELD = "trialRun";
-export const onTrialsPage = () => typeof window !== "undefined" && (window.location?.pathname ?? "").replace(/\/+$/, "").endsWith("/trials");
+export const onTrialsPage = () => typeof window !== "undefined" && /^\/trials(\.html|\/index\.html)?\/?$/.test(window.location?.pathname ?? "");
 const fieldNow = () => (onTrialsPage() ? TRIAL_RUN_FIELD : LAB_FIELD);
 const EMPTY: DungeonSave = { meta: { runs: 0, clears: 0, injuries: {}, bag: [] }, run: null };
 

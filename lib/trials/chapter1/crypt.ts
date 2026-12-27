@@ -45,15 +45,15 @@ export const CRYPT_1: TrialStage = {
   kinds: { ossuary: "easy", niches: "miniboss", vigil: "hard", keeper: "boss" },
   rooms: {
     ossuary: fightRoom("easy", [
-      foe("rattlebones", 8, ["Strike", "Nibble", "Corpsify"]),
-      foe("rattlebones", 8, ["Strike", "Smash", "Corpsify"]),
+      foe("rattlebones", 8, ["Nibble", "Smash", "Corpsify"]),
+      foe("rattlebones", 8, ["Nibble", "Rush", "Corpsify"]),
     ], LEVEL),
-    niches: fightRoom("miniboss", [foe("shambler", 10, ["Strike", "Enfeeble", "Cursed Claw", "Corpsify"])], LEVEL, [{ potion: "potion" }, { potion: "lesser" }]),
+    niches: fightRoom("miniboss", [foe("shambler", 10, ["Nibble", "Enfeeble", "Cursed Claw", "Corpsify"])], LEVEL, [{ potion: "potion" }, { potion: "lesser" }]),
     vigil: fightRoom("hard", [
-      foe("rattlebones", 9, ["Strike", "Nibble", "Corpsify"]),
-      foe("shambler", 9, ["Strike", "Cursed Claw", "Enfeeble", "Nibble"]),
+      foe("rattlebones", 9, ["Nibble", "Smash", "Corpsify"]),
+      foe("shambler", 9, ["Nibble", "Cursed Claw", "Enfeeble"]),
     ], LEVEL),
-    keeper: fightRoom("boss", [foe("mr_shadows", 11, ["Zap", "Dark Seal", "Soul Snatch", "Corpsify"], { name: "The Crypt Keeper", hpMult: 1.5 })], LEVEL, KEEPER_CHEST),
+    keeper: fightRoom("boss", [foe("mr_shadows", 11, ["Nibble", "Soul Snatch", "Dark Seal", "Corpsify"], { name: "The Crypt Keeper", hpMult: 1.5 })], LEVEL, KEEPER_CHEST),
   },
   startAt: { x: 19, y: 65 },
   placements: [
@@ -158,18 +158,18 @@ export const CRYPT_2: TrialStage = {
   rooms: {
     tombs: fightRoom("easy", [
       foe("dustwraith", 10, ["Zap", "Soul Snatch", "Haunting Scream", "Corpsify"]),
-      foe("shambler", 10, ["Strike", "Enfeeble", "Cursed Claw", "Corpsify"]),
+      foe("shambler", 10, ["Nibble", "Enfeeble", "Cursed Claw", "Corpsify"]),
     ], LEVEL),
     bonepit: fightRoom("miniboss", [
       foe("dustwraith", 11, ["Zap", "Soul Snatch", "Dark Seal", "Curse"]),
-      foe("rattlebones", 11, ["Strike", "Nibble", "Corpsify"]),
+      foe("rattlebones", 11, ["Nibble", "Smash", "Corpsify"]),
     ], LEVEL, [{ potion: "potion" }, { potion: "potion" }]),
     passage: fightRoom("hard", [
-      foe("shambler", 11, ["Strike", "Nibble", "Cursed Claw", "Corpsify"]),
-      foe("rattlebones", 11, ["Strike", "Nibble", "Corpsify"]),
-      foe("dustwraith", 11, ["Shot", "Soul Snatch", "Enfeeble", "Dark Seal"]),
+      foe("shambler", 9, ["Nibble", "Cursed Claw", "Corpsify"]),
+      foe("rattlebones", 9, ["Nibble", "Smash", "Corpsify"]),
+      foe("dustwraith", 9, ["Zap", "Soul Snatch", "Enfeeble"]),
     ], LEVEL),
-    knight: fightRoom("boss", [foe("pale_rider", 12, ["Strike", "Countdown", "Cursed Claw", "Soul Snatch"], { name: "The Undead Knight", hpMult: 1.5 })], LEVEL, KNIGHT_CHEST),
+    knight: fightRoom("boss", [foe("pale_rider", 11, ["Countdown", "Nibble", "Cursed Claw", "Soul Snatch"], { name: "The Undead Knight", hpMult: 1.2 })], LEVEL, KNIGHT_CHEST),
   },
   startAt: { x: 23, y: 71 },
   fire: { x: 19, y: 67 },
@@ -274,17 +274,17 @@ export const CRYPT_3: TrialStage = {
   kinds: { processional: "easy", sepulchre: "miniboss", reliquary: "empty", guard: "hard", throne: "boss" },
   rooms: {
     processional: { ...fightRoom("easy", [
-      foe("dustwraith", 12, ["Zap", "Curse", "Soul Snatch", "Corpsify"]),
-      foe("shambler", 12, ["Strike", "Enfeeble", "Cursed Claw", "Corpsify"]),
+      foe("dustwraith", 10, ["Zap", "Curse", "Soul Snatch", "Corpsify"]),
+      foe("shambler", 10, ["Nibble", "Enfeeble", "Cursed Claw", "Corpsify"]),
     ], LEVEL), lever: "reliquary" },
-    sepulchre: fightRoom("miniboss", [foe("dustwraith", 13, ["Shot", "Dark Seal", "Haunting Scream", "Corpsify"])], LEVEL, [{ potion: "potion" }, { potion: "lesser" }]),
+    sepulchre: fightRoom("miniboss", [foe("dustwraith", 12, ["Zap", "Dark Seal", "Haunting Scream", "Corpsify"])], LEVEL, [{ potion: "potion" }, { potion: "lesser" }]),
     reliquary: RELIQUARY,
     guard: fightRoom("hard", [
-      foe("rattlebones", 12, ["Strike", "Smash", "Corpsify"]),
-      foe("shambler", 12, ["Strike", "Cursed Claw", "Enfeeble", "Nibble"]),
-      foe("rattlebones", 12, ["Strike", "Nibble", "Corpsify"]),
+      foe("rattlebones", 10, ["Nibble", "Smash", "Corpsify"]),
+      foe("shambler", 10, ["Nibble", "Cursed Claw", "Enfeeble"]),
+      foe("rattlebones", 10, ["Nibble", "Rush", "Corpsify"]),
     ], LEVEL),
-    throne: fightRoom("boss", [foe("hexed_puppet", 13, ["Strike", "Curse", "Haunting Scream", "Corpsify"], { name: "The Hollow King", hpMult: 2 })], LEVEL, []),
+    throne: fightRoom("boss", [foe("hexed_puppet", 13, ["Nibble", "Curse", "Haunting Scream", "Corpsify"], { name: "The Hollow King", hpMult: 1.8 })], LEVEL, []),
   },
   startAt: { x: 26, y: 73 },
   fire: { x: 21, y: 70 },

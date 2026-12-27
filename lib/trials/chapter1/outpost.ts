@@ -42,16 +42,16 @@ export const OUTPOST: TrialStage = {
   kinds: { yard: "easy", stores: "miniboss", barracks: "hard", hall: "boss" },
   rooms: {
     yard: fightRoom("easy", [
-      foe("leafblade_scout", 9, ["Strike", "Whiplash", "Bolas Shot", "Smash"]),
-      foe("thicket_archer", 9, ["Shot", "Hunter's Mark", "Razor Arrows", "Power Shot"]),
+      foe("leafblade_scout", 11, ["Judo Throw", "Whiplash", "Bolas Shot", "Razor Arrows"]),
+      foe("thicket_archer", 11, ["Judo Throw", "Hunter's Mark", "Razor Arrows", "Bombard"]),
     ], LEVEL),
-    stores: fightRoom("miniboss", [foe("gravewarden", 12, ["Strike", "Smash", "Caltrops", "Judo Throw"])], LEVEL, STORES_CHEST),
+    stores: fightRoom("miniboss", [foe("gravewarden", 13, ["Judo Throw", "Whiplash", "Caltrops", "Razor Arrows"])], LEVEL, STORES_CHEST),
     barracks: fightRoom("hard", [
-      foe("thicket_archer", 10, ["Shot", "Hunter's Mark", "Bombard", "Pin Down"]),
-      foe("tribal_marksman", 10, ["Shot", "Razor Arrows", "Bolas Shot", "Barrage"]),
-      foe("leafblade_scout", 10, ["Strike", "Judo Throw", "Whiplash", "Smash"]),
+      foe("thicket_archer", 12, ["Judo Throw", "Hunter's Mark", "Bombard", "Pin Down"]),
+      foe("tribal_marksman", 12, ["Fire Bolt", "Razor Arrows", "Bolas Shot", "Barrage"]),
+      foe("leafblade_scout", 12, ["Judo Throw", "Whiplash", "Razor Arrows", "Bombard"]),
     ], LEVEL),
-    hall: fightRoom("boss", [foe("aurelius", 12, ["Shot", "Bombard", "Hunter's Mark", "Pin Down"], { name: "The Bandit Captain", hpMult: 1.7 })], LEVEL),
+    hall: fightRoom("boss", [foe("aurelius", 14, ["Hunter's Mark", "Bombard", "Razor Arrows", "Pin Down"], { name: "The Bandit Captain", hpMult: 2.2 })], LEVEL),
   },
   startAt: { x: 16, y: 67 },
   placements: [
