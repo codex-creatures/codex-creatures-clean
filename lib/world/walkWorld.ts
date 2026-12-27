@@ -57,6 +57,7 @@ export const roomIds = (layout: Layout, map: DungeonMap) => Object.keys(layout.r
 export function placeFloorLifeOf(walk: WalkRun, plan: Floorplan, things: Thing[], candles: Candle[], sconces: Sconce[]): { puddles: Pt[]; holes: RatHole[]; webs: CobWeb[] } {
   // (Bones, pots and nests lying in a corner, world version 16, are walked over: a rat runs past them too.)
   if (walk.tutorial) return TUTORIAL_LIFE; // (its own, by hand: tutorialRun.ts)
+  if (walk.trial) return walk.trial.life;   // (a Trials stage's, by hand too: lib/trials/stage.ts)
   const taken = [...things.filter((t) => !t.npc && !(t.inert && !t.solid)), ...(walk.fires ?? []), ...candles];
   return placeFloorLife(plan, taken, sconces, [walk.layout.start, walk.layout.boss], seeded(walk.seed + 909));
 }

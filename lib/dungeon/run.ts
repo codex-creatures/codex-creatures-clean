@@ -35,6 +35,7 @@ import { combatRules, type Fighter } from "../combat/engine";
 import { foeToStatModel, FOE_V2, OPENER_V2 } from "../combat/statModel";
 import { codexTooLow } from "../creatures/codexLevel";
 import type { AiLevel } from "../combat/thinkingAi";
+import type { TrialLoss } from "../trials/lesson";
 import { rollGear, RARITIES } from "../items/gear";
 import type { BossKind } from "../combat/bossAi";
 import { rollMap, routeLength, waysOn, type DungeonMap, type MapSpec } from "./map";
@@ -981,7 +982,9 @@ export function lightenGear(e: Enemy, depth: number, rng: Rng = Math.random): En
 // soulStone: rolled like anyone's (lib/creatures/soulStones.ts); missing = none (and runs saved before enemies had them).
 // gentle: its hits never knock anyone out (the guided first fight's thief).
 // offRace: a codex move of another race it carries, which it doesn't always think to use (foeCodexes).
-export type Enemy = { creatureId: string; proficiency: CreatureProficiency; moves: string[]; gear: GearPiece[]; level?: number; hpMult?: number; soulStone?: SoulStoneKey; gentle?: boolean; races?: RaceV2[] /* in place of its species' (the first quest's thief) */; offRace?: string };
+// fixed: a Trials foe (lib/trials): its level and moves exactly as written, under the model too (no spread, no extra codex move).
+// name: what the fight calls it, in place of its species' name (a Trials guardian's title).
+export type Enemy = { creatureId: string; proficiency: CreatureProficiency; moves: string[]; gear: GearPiece[]; level?: number; hpMult?: number; soulStone?: SoulStoneKey; gentle?: boolean; races?: RaceV2[] /* in place of its species' (the first quest's thief) */; offRace?: string; fixed?: true; name?: string };
 
 // Enemies start with their core moves, as yours do (light, heavy, first:
 // the user, 2026-11-12). From ENEMY_MOVE_LEVELS.heavy, a hybrid's empty fourth
@@ -1073,9 +1076,9 @@ function foeMoves(t: CreatureTemplate, known: string[], level: number, r: () => 
   return moves;
 }
 function foeUnderModel(e: Enemy, t: CreatureTemplate): Fighter {
-  const r = seeded(`${e.creatureId}|${JSON.stringify(e.proficiency ?? {})}|${e.level ?? REF_LEVEL}`), spread = FOE_V2.levelSpread;
+  const r = seeded(`${e.creatureId}|${JSON.stringify(e.proficiency ?? {})}|${e.level ?? REF_LEVEL}`), spread = e.fixed ? 0 : FOE_V2.levelSpread;
   const level = Math.max(1, (e.level ?? REF_LEVEL) + Math.round(r() * 2 * spread) - spread);
-  const moves = foeMoves(t, e.moves, level, r);
+  const moves = e.fixed ? e.moves : foeMoves(t, e.moves, level, r);
   const f = foeToStatModel(buildFighter(t, undefined, undefined, moves, e.proficiency, undefined, undefined, level), t, level, e.proficiency);
   const s = FOE_V2.stat, hp = Math.max(1, Math.round(f.maxHp * FOE_V2.hp));
   return { ...f, level, hp, maxHp: hp,
@@ -1109,7 +1112,7 @@ export function enemyFighter(e: Enemy): Fighter {
   // (🧪 New stats, lib/statModelSwitch.ts: the foe under the locked-identity model too, with no gear: FOE_V2.)
   const built = combatRules().divideK ? foeUnderModel(e, t) : built0;
   const quick = e.creatureId === "brood_spiderling" ? { armor: { ...built.armor, agil: built.armor.agil + BROOD_PATROL_AGILITY } } : {};
-  const f = { ...built, ...quick, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}) };
+  const f = { ...built, ...quick, ...(e.soulStone ? { soulStone: e.soulStone } : {}), ...(e.gentle ? { gentle: true } : {}), ...(e.races ? { races: e.races } : {}), ...(e.offRace ? { offRace: e.offRace } : {}), ...(e.name ? { name: e.name } : {}) };
   if (!e.hpMult) return f;
   const maxHp = Math.round(f.maxHp * e.hpMult);
   return { ...f, maxHp, hp: maxHp, hpMult: e.hpMult };
@@ -1509,6 +1512,7 @@ export type DungeonRun = {
   spent?: number;              // gold spent in it (merchants, librarians; not the entry fee): for its RunRecord
   sold?: number;               // gold from selling to them
   vend?: VendEffects;          // what this run's vending machine buys did: reanimated creatures (weaker), Frenzy, Prejuice, the nugget's last reading (lib/dungeon/vend.ts)
+  trialLoss?: TrialLoss;       // a Trials stage lost: what did the damage (lib/trials/lesson.ts), for its defeat screen
 };
 
 // The room at the top: the boss's lair, or the Encampment's camp. Finishing it ends the run, cleared.
@@ -1779,14 +1783,19 @@ export const hoursToFull = (meta: DungeonMeta, hp: number) => Math.max(0, (1 - h
 // placements can't be made (lib/world/migrate.ts). Never saved itself.
 export type DungeonSave = { meta: DungeonMeta; run: DungeonRun | null; held?: "newer" | "damaged" };
 
-// Part of the player's one save (lib/save.ts), in its own field.
-const SAVE_FIELD = "labyrinth";
+// Part of the player's one save (lib/save.ts), in its own field. On the Trials' page (/trials), the Trials' stage run
+// instead (lib/trials/progress.ts TRIAL_RUN_FIELD): the same shape, so the Labyrinth's screen plays it unchanged and
+// never touches the Labyrinth's own run, bag or injuries.
+const LAB_FIELD = "labyrinth";
+export const TRIAL_RUN_FIELD = "trialRun";
+export const onTrialsPage = () => typeof window !== "undefined" && (window.location?.pathname ?? "").replace(/\/+$/, "").endsWith("/trials");
+const fieldNow = () => (onTrialsPage() ? TRIAL_RUN_FIELD : LAB_FIELD);
 const EMPTY: DungeonSave = { meta: { runs: 0, clears: 0, injuries: {}, bag: [] }, run: null };
 
 export function loadDungeon(): DungeonSave {
   if (typeof window === "undefined") return EMPTY;
   try {
-    const parsed = readSave()[SAVE_FIELD] as Partial<DungeonSave> | undefined;
+    const parsed = readSave()[fieldNow()] as Partial<DungeonSave> | undefined;
     if (!parsed || typeof parsed !== "object" || !parsed.meta) return EMPTY;
     const loaded: DungeonSave = { meta: { ...EMPTY.meta, ...parsed.meta }, run: parsed.run ?? null };
     const soaked = soak(loaded.meta);
@@ -1831,8 +1840,8 @@ export function retireRunCodexes(run: DungeonRun): DungeonRun {
 export function saveDungeon(save: DungeonSave) {
   const next: DungeonSave = { ...save, run: stampWon(save.run) };
   delete next.held;
-  const stored = (readSave()[SAVE_FIELD] as Partial<DungeonSave> | undefined)?.run;
-  writeSaveField(SAVE_FIELD, unsupportedRun(stored) ? { ...next, run: stored } : next);
+  const field = fieldNow(), stored = (readSave()[field] as Partial<DungeonSave> | undefined)?.run;
+  writeSaveField(field, unsupportedRun(stored) ? { ...next, run: stored } : next);
 }
 
 // Until you first beat the Cyclops, everyone comes home from a run at full
@@ -1906,5 +1915,7 @@ export function endRun(save0: DungeonSave, now = Date.now()): DungeonSave {
 
 // "Reset Player": dungeon progress goes too (runs, clears, injuries, any run in progress).
 export function clearDungeon() {
-  writeSaveField(SAVE_FIELD, undefined);
+  writeSaveField(LAB_FIELD, undefined);
+  writeSaveField(TRIAL_RUN_FIELD, undefined);
+  writeSaveField("trials", undefined); // (the Trials' progress: lib/trials/progress.ts)
 }

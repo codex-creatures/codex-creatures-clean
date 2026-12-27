@@ -33,6 +33,7 @@ import { spawnOf, isSpawn } from "./foes";
 import type { Pt } from "./floorplan";
 import type { Instance } from "../world/objects";
 import type { DungeonMap } from "./map";
+import type { TrialMarker } from "../trials/stage";
 
 type Rng = () => number;
 
@@ -56,6 +57,7 @@ export type WalkRun = {
   people?: Person[];            // who wanders it, and where they are (people.ts; world version 9 on: none in older runs)
   tracking?: LocatorKey[];      // the locators you've used this run: your scroll shows who each finds (people.ts locate)
   tutorial?: true;              // the first quest's run, made by hand (tutorialRun.ts): its cobwebs and rat are its own
+  trial?: TrialMarker;          // a Trials stage, made by hand (lib/trials/stage.ts): which one, its expedition, and its own cobwebs and rats
 };
 
 // A library's broken bookcases (world version 9): rooms of their own, "<library>~b<i>" (as a second den is).

@@ -18,7 +18,7 @@ type Gear = { itemCategory?: ItemCategory; rarity?: Rarity };
 export const SAVE_KEY = "codex_creatures_save_v3";
 
 // Fields written by something other than useGameState.
-export const OWN_FIELDS = ["labyrinth", "tavern", "playTime", "tour", "daily", "campaign", "den3d", "challenge" /* lib/challenge.ts */] as const; // (playTime: lib/playTime.ts; tour: lib/tour.ts; daily: lib/daily.ts; campaign: lib/campaign.ts; den3d: lib/den3d/placement.ts, where you've moved the new Den's things)
+export const OWN_FIELDS = ["labyrinth", "tavern", "playTime", "tour", "daily", "campaign", "den3d", "challenge" /* lib/challenge.ts */, "trials", "trialRun" /* lib/trials/progress.ts */] as const; // (playTime: lib/playTime.ts; tour: lib/tour.ts; daily: lib/daily.ts; campaign: lib/campaign.ts; den3d: lib/den3d/placement.ts, where you've moved the new Den's things)
 
 // The upgrades below walk the whole save, four times over, and the save is read often: the Den's page read it
 // 26 times coming home and 18 times every 5 seconds standing there, each a walk of everything you own
