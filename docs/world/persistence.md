@@ -171,6 +171,11 @@ saved runs in tests/fixtures/pins/), each fixture's `tests/golden/walk/<fixture>
 phase-0/1 goldens. **Before changing placement rules, pin the current version; new rules mean a new
 world version.**
 
+**The Trials' stages** (2026-12-27, lib/trials/; [design/trials.md](../design/trials.md)) are made the same way as the
+first quest's run below: every layout and placement written by hand, saved at world version 27 (`TRIALS_WORLD_V`) as
+made, with `WalkRun.trial` (its ids and its own cobwebs, puddles and rats); tests/trials.test.ts loads each through the
+same checks. A Trials run is kept in its own save field (`trialRun`), never the Labyrinth's.
+
 **The first quest's run** (2026-11-20, lib/dungeon/tutorialRun.ts) isn't placed by these rules: its layout and
 its placements (`TUTORIAL_PLACED`) are written by hand and saved at `PLACED_V` as made, with `WalkRun.tutorial`
 so its cobwebs, puddle and rat are its own (`TUTORIAL_LIFE`) rather than rolled from the seed. It passes the

@@ -62,6 +62,10 @@ interesting situations, real decisions, progression and surprises, not feel they
 
 ### 📌 Decided, not built
 
+- 🚧 **The Trials** (the user, 2026-12-26, decision 92): fixed dungeons beside the Labyrinth, chapter by chapter.
+  Chapter I (three dungeons, five stages) is built for the Testing account only (2026-12-27). Still to come: the
+  user's play-test and tuning, opening it to everyone, later chapters (dungeons 4 and 5 single, 6 a three-stage Toxic
+  expedition), and any art it wants (the wanted-art list in the commit). [design/trials.md](design/trials.md)
 - ✅ **PvP against simulated rivals, with a rating** (the user, 2026-11-24, decision 58; built 2026-11-24: seven
   rivals played through the game by the AI, two ranked queues at the portal, one Elo ladder of players and rivals
   on Supabase, the rivals' daily round and a rival-against-rival side match after every ranked match; it took "VS AI" out of the Pit). Still to come: rewards (the user: skip for

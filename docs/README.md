@@ -37,6 +37,7 @@ Start here to find the one file a task needs. Read that file's relevant section,
 | Creatures, cards, cages, soul stones, levels, XP | [design/creatures.md](design/creatures.md) |
 | Combat rules, moves, codexes, races | [design/combat.md](design/combat.md) |
 | Labyrinth runs: entrance, dungeons, party, fees, room mixes, merchants, the haul, bosses, enemies | [design/labyrinth.md](design/labyrinth.md) |
+| The Trials: fixed dungeons by chapter, expeditions, checkpoints, one-time rewards (Testing only) | [design/trials.md](design/trials.md) |
 | Walkable runs: walking, the scroll, foes, fights, loot, cages, campfires, light, decor, art | [design/walkable-play.md](design/walkable-play.md) |
 | Walkable layouts: rooms, tunnels, choices, guided rolling, the size rule, pillars | [design/walkable-layout.md](design/walkable-layout.md) |
 | Klutz | [design/klutz.md](design/klutz.md) |
