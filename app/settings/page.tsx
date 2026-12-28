@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import DenFrame from "@/components/DenFrame";
 import Help from "@/components/Help";
+import Sheet from "@/components/Sheet";
 import { lockSaves, readSave, unlockSaves } from "@/lib/save";
 import { markPlayed } from "@/lib/online/cloudSave";
 import { onlineClient, onlineConfig } from "@/lib/online/client";
@@ -230,6 +231,12 @@ export default function SettingsPage() {
         <input ref={fileInput} type="file" accept=".json,application/json" onChange={picked} style={{ display: "none" }} />
         <Link href="/start" className="pixel-btn" style={{ display: "block", textAlign: "center", marginTop: 8 }}>{onlineConfig.ok ? "🌐 Title screen" : "🗂️ Switch save / New game"}</Link>
         <button className="pixel-btn" disabled={busy} onClick={() => { setMessage(null); setPending({ kind: "new" }); }} style={{ display: "block", width: "100%", marginTop: 8 }}>🌱 Start new game</button>
+        {/* (Here, by the buttons: at the foot of Settings it was out of sight on a phone, the user 2026-12-28.) */}
+        {message && (
+          <div className="stone-panel" role="status" style={{ marginTop: 8, borderColor: message.kind === "good" ? GOOD : BAD }}>
+            <span style={{ fontSize: 14, color: message.kind === "good" ? GOOD : BAD }}>{message.kind === "good" ? "✅ " : "⚠️ "}{message.text}</span>
+          </div>
+        )}
       </div>
 
       <div className="stone-panel" style={panel}>
@@ -350,17 +357,10 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {message && (
-        <div className="stone-panel" role="status" style={{ ...panel, borderColor: message.kind === "good" ? GOOD : BAD }}>
-          <span style={{ fontSize: 14, color: message.kind === "good" ? GOOD : BAD }}>{message.kind === "good" ? "✅ " : "⚠️ "}{message.text}</span>
-        </div>
-      )}
-
+      {/* (Over the screen: at the foot of Settings a phone never showed it, so Start new game seemed to do nothing,
+          the user 2026-12-28.) */}
       {pending && (
-        <div className="stone-panel" style={{ ...panel, borderColor: "#f5c542" }}>
-          <div className="pixel-font" style={{ fontSize: 16, color: "#f5c542" }}>
-            {pending.kind === "import" ? "Load this save?" : pending.kind === "new" ? "Start a new game?" : "Restore the backup?"}
-          </div>
+        <Sheet title={pending.kind === "import" ? "Load this save?" : pending.kind === "new" ? "Start a new game?" : "Restore the backup?"} onClose={() => setPending(null)}>
           <p style={{ fontSize: 13, color: "#d8d4c8", margin: "6px 0" }}>
             {pending.kind === "new" ? <>A brand-new game, from the start{onlineConfig.ok ? ", here and online" : ""}.</>
               : <>{pending.kind === "import" ? <>{pending.name}, exported {when(pending.summary.exportedAt)}:</> : <>The backup, from {when(pending.summary.exportedAt)}:</>}
@@ -373,7 +373,7 @@ export default function SettingsPage() {
             <button className="dock-tab" onClick={() => setPending(null)}>Cancel</button>
             <button className="dock-tab" data-active onClick={confirm}>{pending.kind === "import" ? "Replace my save" : pending.kind === "new" ? "Start new game" : "Restore it"}</button>
           </div>
-        </div>
+        </Sheet>
       )}
 
       <ScreenCheck />
