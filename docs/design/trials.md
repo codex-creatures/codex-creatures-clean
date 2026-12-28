@@ -93,6 +93,12 @@ end shows the chapter's three closing lines. No cutscenes, long windows, compuls
 
 ## 4. Expeditions, checkpoints and losing
 
+✅ **The hall** (components/trials/TrialsHall.tsx) is laid out as the Labyrinth's entrance (the user, 2026-12-28: "make it
+the same as entering a labyrinth"): the chapter's dungeons as medallions in a row (each its guardian's face; ✓ cleared,
+⏳ under way, 🔒 locked), one two-line panel on the one picked (its name and (i), race, stages and fights, or the stage
+you're on), then who goes in: Free pick or one of your teams (its first 3), with the entrance's own cards
+(components/dungeon/PartyCard.tsx, shared). Enter, Resume or Start again sit in the dock with the rules behind "?".
+
 ✅ (lib/trials/progress.ts) One expedition at a time: the dungeon you're in, its stage, the team you took and what they
 wore and knew, and the **checkpoint**: each creature's health as they came into this stage, before its campfire.
 

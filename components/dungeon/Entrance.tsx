@@ -4,17 +4,15 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { RaceNames } from "@/components/RaceTag";
 import { useGameState } from "@/hooks/useGameState";
 import { TEAM_SLOTS, teamMembers } from "@/lib/teams";
 import BagPacker from "@/components/BagPacker";
-import CreaturePortrait from "@/components/CreaturePortrait";
+import PartyCard, { PARTY_GRID } from "@/components/dungeon/PartyCard";
 import { PARTY_SIZE, squadsOf, entryFee, freeRunsLeft, bagSize, bagName, bagWantsPotions, type DungeonSave, DUNGEONS, DEEP_ROUTE, type DungeonId, labyrinthOpen, CAMP_ROUTE, CRAWLABLE, scrollOpen, SPEED_SCROLL_OPEN, bossLevel, CAMP_CHIEF_LEVEL, DUNGEON_ORDER, minotaurOpen, abyssOpen } from "@/lib/dungeon/run";
 import { MINOTAUR_ART } from "@/lib/sprites/creatures";
-import { SectionTitle, loadOwnedCreatures, rarityColor, MUTED, type OwnedCreature } from "@/components/BattleScreen";
+import { SectionTitle, loadOwnedCreatures, MUTED, type OwnedCreature } from "@/components/BattleScreen";
 import Help from "@/components/Help";
 import { HeadPicture } from "@/components/DungeonHead";
-import { gearMarks } from "@/components/CreatureMarks";
 import { BOX_NAMES, type CappedBox } from "@/lib/items/storage";
 import { TRIALS_NAME } from "@/lib/trials/access";
 
@@ -237,7 +235,7 @@ export default function Entrance({ lab, owned, game, full, quest, onBegin, onSav
           </p>
         )}
         {owned.length > 0 && (
-          <div className="inv-panel party-panel" style={{ flex: "1 1 0", minHeight: 180, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(104px, 1fr))", alignContent: "start", gap: 10, overflowY: "auto", overscrollBehavior: "contain" }}>
+          <div className="inv-panel party-panel" style={PARTY_GRID}>
             {[...owned, ...away].map((c) => {
               const slot = listed.indexOf(c.id);
               const hp = lab.meta.injuries[c.id] ?? 1;
@@ -248,31 +246,9 @@ export default function Entrance({ lab, owned, game, full, quest, onBegin, onSav
               const locked = out && !(pick !== null && picked);
               const what = pick === null ? "party" : "team";
               return (
-                <button key={c.id} onClick={() => toggle(c.id)} disabled={locked} aria-pressed={picked}
-                  title={c.away ? `${c.name} is training in the pit` : out ? `${c.name} is knocked out` : picked ? `Take ${c.name} out of the ${what}` : `Add ${c.name} to the ${what}`}
-                  style={{
-                    position: "relative", minWidth: 0, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 3,
-                    background: picked ? "rgba(241,217,160,0.1)" : "none", border: "none", borderRadius: 8,
-                    boxShadow: picked ? `inset 0 0 0 2px ${out || waits ? "#6b6350" : "#f1d9a0"}` : undefined,
-                    color: "white", cursor: locked ? "default" : "pointer", opacity: out ? 0.35 : 1,
-                  }}>
-                  <span className="pixel-font" style={{ maxWidth: "100%", fontSize: 12, color: rarityColor(c.rarity), textAlign: "center", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", overflowWrap: "anywhere", lineHeight: 1.15 }}>
-                    <span style={{ color: "#f1d9a0" }}>Lv {c.fighter.level ?? 1}</span> {c.name}
-                  </span>
-                  <CreaturePortrait creatureId={c.creatureId} title={c.name} style={{ filter: "drop-shadow(0 3px 0 rgba(0,0,0,0.6))" }} />
-                  <span className="pixel-font" style={{ fontSize: 11 }}>{c.away ? "🏋️ In the pit" : <RaceNames races={c.template.races} />}</span>
-                  {gearMarks(game.equipment[c.id]) && <span title="Wearing gear" style={{ position: "absolute", top: 20, right: 4, fontSize: 11 }}>{gearMarks(game.equipment[c.id])}</span>}
-                  {hp < 1 && (
-                    <span style={{ width: "80%", height: 4, background: "#1a0e0e", border: "1px solid #000" }}>
-                      <span style={{ display: "block", height: "100%", width: `${Math.max(0, hp) * 100}%`, background: hp > 0.5 ? "#5ee08a" : hp > 0.25 ? "#f5c542" : "#ff6b5e" }} />
-                    </span>
-                  )}
-                  {picked && (
-                    <span className="pixel-font" style={{ position: "absolute", top: 20, left: 4, minWidth: 20, height: 20, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, borderRadius: 10, background: out || waits ? "#6b6350" : "#f1d9a0", color: "#1a140c" }}>
-                      {slot + 1}
-                    </span>
-                  )}
-                </button>
+                <PartyCard key={c.id} c={c} equipment={game.equipment[c.id]} slot={slot} hp={hp} out={out} dim={waits} locked={locked}
+                  note={c.away ? "🏋️ In the pit" : undefined} onClick={() => toggle(c.id)}
+                  title={c.away ? `${c.name} is training in the pit` : out ? `${c.name} is knocked out` : picked ? `Take ${c.name} out of the ${what}` : `Add ${c.name} to the ${what}`} />
               );
             })}
           </div>

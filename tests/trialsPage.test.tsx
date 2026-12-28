@@ -78,7 +78,8 @@ async function fight(room: string, win = true) {
   await tap(/Collect your reward|Everything goes dark/);
 }
 // A dungeon's card in the hall ("1 · …", "2 · …").
-const card = (n: number) => buttons().find((b) => (b.textContent ?? "").startsWith(`${n} · `))!;
+// (A dungeon's medallion in the hall, by its place in the chapter.)
+const card = (n: number) => buttons().find((b) => b.getAttribute("aria-label") === CHAPTERS[0].dungeons[n - 1].name)!;
 const pickTeam = async (n = 3) => { for (const b of [...document.querySelectorAll(".party-panel button")].slice(0, n) as HTMLButtonElement[]) await tap(b); };
 
 const [QUARRY, OUTPOST, CRYPT] = CHAPTERS[0].dungeons;

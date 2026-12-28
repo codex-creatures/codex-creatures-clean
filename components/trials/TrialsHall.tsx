@@ -1,20 +1,22 @@
 "use client";
 // components/trials/TrialsHall.tsx
-// The Trials' hall (docs/design/trials.md): the chapter, its dungeons as cards in order (cleared, open, shut, or under
-// way with its checkpoint), the team to take in, and the way in. Few words on the cards; the rest behind "?".
-// Every card is the same frame whatever's in it: the hook clamped to two lines, the checkpoint line's space kept.
+// The Trials' hall (docs/design/trials.md), laid out as the Labyrinth's entrance is (components/dungeon/Entrance.tsx; the
+// user, 2026-12-28: "make it the same as entering a labyrinth"): the chapter's dungeons as medallions in a row (its
+// guardian in each), one short panel on the one picked, then who goes in, picked as at the entrance (free pick or one
+// of your teams, the same cards: components/dungeon/PartyCard.tsx), and the way in in the dock. The rest is behind "?".
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { useGameState } from "@/hooks/useGameState";
-import type { OwnedCreature } from "@/components/BattleScreen";
-import { MUTED, rarityColor } from "@/components/BattleScreen";
-import CreaturePortrait from "@/components/CreaturePortrait";
-import RaceTag, { RaceNames } from "@/components/RaceTag";
+import { MUTED, SectionTitle, loadOwnedCreatures, type OwnedCreature } from "@/components/BattleScreen";
+import { CreatureArt } from "@/components/CreaturePortrait";
+import RaceTag from "@/components/RaceTag";
 import Help from "@/components/Help";
 import Sheet from "@/components/Sheet";
 import LootGrid from "@/components/LootGrid";
-import { gearMarks } from "@/components/CreatureMarks";
-import { dungeonState, fightCounts, stageById, type DungeonState, type TrialChapter } from "@/lib/trials/chapters";
+import PartyCard, { PARTY_GRID } from "@/components/dungeon/PartyCard";
+import { TEAM_SLOTS, teamMembers } from "@/lib/teams";
+import { PARTY_SIZE } from "@/lib/dungeon/run";
+import { dungeonState, fightCounts, stageById, type DungeonState, type TrialChapter, type TrialDungeon } from "@/lib/trials/chapters";
 import { pendingRewards, type TrialReward, type TrialsSave } from "@/lib/trials/progress";
 import type { LoadoutCheck } from "@/lib/trials/play";
 import { TRIALS_NAME } from "@/lib/trials/access";
@@ -27,6 +29,9 @@ const STATE_LOOK: Record<DungeonState, { label: string; color: string }> = {
   locked: { label: "🔒 Locked", color: "#8a8478" },
   "under way": { label: "⏳ Under way", color: "#f5c542" },
 };
+// A dungeon's guardian at its foot (its last stage's): the face on its medallion.
+const guardianOf = (d: TrialDungeon) => { const s = d.stages[d.stages.length - 1]; return s.rooms[s.layout.boss]?.enemies?.[0]?.creatureId; };
+const short = (d: TrialDungeon) => d.name.replace(/^The /, "").replace(/ of the .*$/, "");
 
 export type HallProps = {
   game: ReturnType<typeof useGameState>;
@@ -49,102 +54,107 @@ export default function TrialsHall({ game, owned, trials, chapter, hp, loadout, 
   const states = chapter.dungeons.map((_, i) => dungeonState(trials, chapter, i));
   const firstOpen = Math.max(0, states.findIndex((s) => s === "under way" || s === "open"));
   const [picked, setPicked] = useState(firstOpen);
-  const [team, setTeam] = useState<string[]>([]);
+  // Who goes in, as at the entrance: a free pick (empty each time), or one of your teams (its first TRIAL_TEAM).
+  const [free, setFree] = useState<string[]>([]);
+  const [pick, setPick] = useState<number | null>(null);
+  const [askPick, setAskPick] = useState(false);
   const [ask, setAsk] = useState<"crypt" | "abandon" | null>(null);
   const [rewardOpen, setRewardOpen] = useState<string | null>(null);
-  const d = chapter.dungeons[picked], state = states[picked];
+  // The creature training in the pit can't go in: shown greyed, last (as at the entrance).
+  const away = useMemo(() => loadOwnedCreatures(undefined, true, true).filter((c) => c.away), [game.inventory, game.tavern]); // eslint-disable-line react-hooks/exhaustive-deps
+  const awayIds = new Set(away.map((c) => c.id));
+  const ownedIds = new Set([...owned, ...away].map((c) => c.id));
+  const listed = pick === null ? free : teamMembers(game.teams, pick, ownedIds);
+  const team = listed.filter((id) => !awayIds.has(id)).slice(0, TRIAL_TEAM);
+
+  const d = chapter.dungeons[picked], state = states[picked], look = STATE_LOOK[state];
   const here = e?.dungeon === d.id;
   const counts = fightCounts(d);
   const pending = pendingRewards(trials);
   const reward = pending.find((r) => r.dungeon === rewardOpen);
   const busy = !!e && !here; // (another dungeon's under way: one expedition at a time)
-  const toggle = (id: string) => setTeam((t) => (t.includes(id) ? t.filter((x) => x !== id) : t.length >= TRIAL_TEAM ? t : [...t, id]));
   const stageNo = here ? d.stages.findIndex((s) => s.id === e!.stage) + 1 : 0;
+  const toggle = (id: string) => {
+    if (pick !== null) { game.toggleTeam(pick, id); return; }
+    setFree((t) => (t.includes(id) ? t.filter((x) => x !== id) : t.length >= TRIAL_TEAM ? t : [...t, id]));
+  };
   const go = () => {
     if (here) { onResume(); return; }
+    if (team.length === 0) { setAskPick(true); return; }
     if (d.stages.length > 1) { setAsk("crypt"); return; }
     onEnter(d.id, team);
   };
-  const canGo = here ? loadout === "same" : state !== "locked" && !busy && team.length > 0;
+  const canGo = here ? loadout === "same" : state !== "locked" && !busy;
   const opening = `opening:${chapter.id}`;
+  const hint = busy ? "Finish or give up your expedition first" : state === "locked" ? "Clear the one before it first"
+    : askPick && team.length === 0 ? "Pick who goes in" : pick === null ? `Tap up to ${TRIAL_TEAM}` : "Tap to add or take out";
 
   return (
     <>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1, minHeight: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-          <div className="pixel-font" style={{ color: "#f1d9a0", fontSize: 16 }}>{chapter.name}</div>
-          <Help title={`The ${TRIALS_NAME}`}>
-            <ul>
-              <li>Fixed dungeons: the <b>same rooms and foes</b> for everyone, every time.</li>
-              <li>Every foe in a dungeon is <b>one race</b>, using its race&apos;s moves. Build a team that answers it.</li>
-              <li><b>No XP</b> from fights here, and no drops. A dungeon&apos;s <b>first clear</b> pays a reward; its chests open <b>once, ever</b>.</li>
-              <li>Your team&apos;s gear and moves are <b>locked</b> till the dungeon ends.</li>
-              <li>A dungeon of several stages: <b>health carries</b> down. Lose, and you <b>try again</b> from that stage&apos;s entrance, as you came in.</li>
-              <li>Leaving never gives up: come back and <b>resume</b>.</li>
-            </ul>
-          </Help>
-        </div>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", padding: "10px 12px", overflowY: "auto", overscrollBehavior: "contain" }}>
         {!trials.seen.includes(opening) && (
-          <button className="stone-panel" onClick={() => onSeen(opening)} style={{ textAlign: "left", fontSize: 13, color: "#f1d9a0", padding: "6px 10px", minHeight: 44 }}>
+          <button className="stone-panel" onClick={() => onSeen(opening)} style={{ textAlign: "left", fontSize: 13, color: "#f1d9a0", padding: "6px 10px", minHeight: 44, marginBottom: 8 }}>
             {chapter.opening} <span style={{ color: MUTED }}>✕</span>
           </button>
         )}
         {pending.length > 0 && (
-          <button className="pixel-btn" onClick={() => setRewardOpen(pending[0].dungeon)} style={{ minHeight: 44 }}>
+          <button className="pixel-btn" onClick={() => setRewardOpen(pending[0].dungeon)} style={{ minHeight: 44, marginBottom: 8 }}>
             🎁 A reward waits: {chapter.dungeons.find((x) => x.id === pending[0].dungeon)?.name ?? "a dungeon"}
           </button>
         )}
 
-        {/* The dungeons, in order: each card one frame. */}
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${chapter.dungeons.length}, 1fr)`, gap: 6 }}>
-          {chapter.dungeons.map((x, i) => {
-            const s = STATE_LOOK[states[i]];
-            return (
-              <button key={x.id} onClick={() => setPicked(i)} aria-pressed={i === picked} className="stone-panel"
-                style={{ minHeight: 44, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, opacity: states[i] === "locked" ? 0.55 : 1,
-                  boxShadow: i === picked ? "inset 0 0 0 2px #f1d9a0" : undefined }}>
-                <span className="pixel-font" style={{ fontSize: 10, color: MUTED }}>{i + 1} · {x.stages.length > 1 ? `${x.stages.length} stages` : "1 stage"}</span>
-                <RaceTag race={x.race} font={11} />
-                <span className="pixel-font" style={{ fontSize: 10, color: s.color, whiteSpace: "nowrap" }}>{s.label}</span>
-              </button>
-            );
-          })}
+        {/* The chapter's dungeons as medallions, in order: tap one to show it below. */}
+        <div style={{ display: "grid", gap: 6, marginBottom: 10 }}>
+          <div className="pixel-font" style={{ color: "#f1d9a0", fontSize: 15, textAlign: "center" }}>{chapter.name}</div>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${chapter.dungeons.length}, minmax(0, 1fr))`, gap: 4 }}>
+            {chapter.dungeons.map((x, i) => {
+              const locked = states[i] === "locked", on = i === picked;
+              return (
+                <button key={x.id} onClick={() => setPicked(i)} aria-pressed={on} aria-label={x.name} title={locked ? "Clear the one before it first" : x.name}
+                  style={{ background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, minWidth: 0 }}>
+                  <span className="medallion" data-on={on} data-locked={locked}><span className="medallion-in" style={{ position: "relative" }}>
+                    {locked ? <span style={{ fontSize: 18, opacity: 0.6 }}>🔒</span> : <CreatureArt creatureId={guardianOf(x)} title={x.name} />}
+                  </span></span>
+                  <span className="pixel-font" style={{ fontSize: 10, color: on ? "#ffe7a8" : locked ? "#6f6b62" : "#a9a49a", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
+                    {states[i] === "cleared" ? "✓ " : states[i] === "under way" ? "⏳ " : ""}{short(x)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* The one picked: its name and (i), its race and size, and where you are in it. A fixed two lines. */}
+          <div className="stone-panel" style={{ display: "grid", gap: 4, padding: "8px 10px" }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+              <span className="pixel-font" style={{ fontSize: 15, color: "#f1d9a0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{d.name}</span>
+              <Help title={d.name} label={`About ${d.name}`} icon="i">
+                <p>{d.hook}</p>
+                <p><b>What tends to work:</b> {d.counters}</p>
+                <ul>{d.stages.map((s) => <li key={s.id}><b>{s.name}</b>: {s.required.length} fights and a guardian{s.optional.length ? `, ${s.optional.length} you can skip` : ""}.</li>)}</ul>
+              </Help>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12, color: MUTED, whiteSpace: "nowrap", overflow: "hidden" }}>
+              <RaceTag race={d.race} font={11} />
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+                {here ? `Stage ${stageNo} of ${d.stages.length}: ${stageById(e!.stage)?.name}`
+                  : `${d.stages.length > 1 ? `${d.stages.length} stages` : "1 stage"} · ${counts.required} fights · ${counts.optional} optional`}
+              </span>
+              <span className="pixel-font" style={{ marginLeft: "auto", fontSize: 10, color: look.color }}>{look.label}</span>
+            </div>
+          </div>
         </div>
 
-        {/* The dungeon picked: its name, hook, fights and, under way, where you are. */}
-        <div className="inv-panel" style={{ padding: "8px 10px", display: "grid", gap: 4 }}>
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 6 }}>
-            <span className="pixel-font" style={{ fontSize: 15, color: "#f1d9a0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.name}</span>
-            <Help title={d.name} icon="i">
-              <p>{d.hook}</p>
-              <p><b>What tends to work:</b> {d.counters}</p>
-              <ul>{d.stages.map((s) => <li key={s.id}><b>{s.name}</b>: {s.required.length} fights and a guardian{s.optional.length ? `, ${s.optional.length} you can skip` : ""}.</li>)}</ul>
-            </Help>
-          </div>
-          <p title={d.hook} style={{ margin: 0, fontSize: 13, color: "#d8d4c8", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: "2.6em" }}>{d.hook}</p>
-          <div className="pixel-font" style={{ fontSize: 11, color: MUTED }}>
-            {counts.required} fights · {counts.optional} optional · {d.stages.length > 1 ? `${d.stages.length} stages, one team` : "one stage"}
-          </div>
-          <div className="pixel-font" style={{ fontSize: 11, color: "#f5c542", visibility: here ? "visible" : "hidden" }}>
-            {here ? `Stage ${stageNo} of ${d.stages.length}: ${stageById(e!.stage)?.name}` : "-"}
-          </div>
-        </div>
-
-        {/* Who goes in: picked here, or (under way) the team in there, as they stand. */}
+        {/* Who goes in: picked as at the entrance, or (under way) the team in there, as they stand. */}
         {here ? (
-          <div className="inv-panel party-panel" style={{ flex: "1 1 0", minHeight: 120, overflowY: "auto", padding: 8 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 8 }}>
-              {e!.team.map((id) => {
-                const c = owned.find((o) => o.id === id), share = Math.max(0, hp?.[id] ?? e!.entryHp[id] ?? 1);
-                return (
-                  <div key={id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3, opacity: share <= 0 ? 0.4 : 1 }}>
-                    <span className="pixel-font" style={{ fontSize: 11, color: c ? rarityColor(c.rarity) : MUTED, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c?.name ?? "Gone"}</span>
-                    <CreaturePortrait creatureId={c?.creatureId} title={c?.name} />
-                    <span style={{ width: "80%", height: 5, background: "#1a0e0e", border: "1px solid #000" }}>
-                      <span style={{ display: "block", height: "100%", width: `${share * 100}%`, background: share > 0.5 ? "#5ee08a" : share > 0.25 ? "#f5c542" : "#ff6b5e" }} />
-                    </span>
-                  </div>
-                );
+          <>
+            <SectionTitle>In there ({e!.team.length}/{TRIAL_TEAM})</SectionTitle>
+            <div className="inv-panel party-panel" style={PARTY_GRID}>
+              {e!.team.map((id, i) => {
+                const c = owned.find((o) => o.id === id);
+                if (!c) return <div key={id} style={{ fontSize: 12, color: MUTED, textAlign: "center", alignSelf: "center" }}>Gone</div>;
+                const share = Math.max(0, hp?.[id] ?? e!.entryHp[id] ?? 1);
+                return <PartyCard key={id} c={c} equipment={game.equipment[c.id]} slot={i} hp={share} out={share <= 0} locked title={c.name} />;
               })}
             </div>
             <p style={{ fontSize: 12, color: loadout === "same" ? MUTED : "#ff8a80", margin: "8px 0 0", textAlign: "center" }}>
@@ -157,30 +167,34 @@ export default function TrialsHall({ game, owned, trials, chapter, hp, loadout, 
                 <button className="chip" onClick={onRestoreLoadout} style={{ minHeight: 44 }}>↩ Put it back as it was</button>
               </div>
             )}
-          </div>
+          </>
         ) : (
           <>
-            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-              <span className="pixel-font" style={{ fontSize: 13, color: "#f1d9a0" }}>Your team ({team.length}/{TRIAL_TEAM})</span>
-              <span style={{ fontSize: 12, color: busy ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {busy ? "Finish or give up your expedition first" : state === "locked" ? "Clear the one before it first" : `Tap up to ${TRIAL_TEAM}`}
-              </span>
+            {/* Free pick, or one of the teams. */}
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${TEAM_SLOTS + 1}, 1fr)`, gap: 6 }}>
+              {[null, ...Array.from({ length: TEAM_SLOTS }, (_, i) => i)].map((p) => (
+                <button key={p ?? "free"} className="chip" data-active={pick === p} onClick={() => setPick(p)}
+                  style={{ minHeight: 44, padding: "2px 4px", textTransform: "none", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {p === null ? "Free pick" : `Team ${p + 1}`}
+                  <span style={{ display: "block", fontSize: 11, opacity: 0.7, visibility: p === null ? "hidden" : "visible" }}>
+                    {p === null ? "-" : `${teamMembers(game.teams, p, ownedIds).length}/${PARTY_SIZE}`}
+                  </span>
+                </button>
+              ))}
             </div>
-            <div className="inv-panel party-panel" style={{ flex: "1 1 0", minHeight: 120, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(96px, 1fr))", alignContent: "start", gap: 8, overflowY: "auto", overscrollBehavior: "contain" }}>
-              {owned.map((c) => {
-                const slot = team.indexOf(c.id), on = slot >= 0;
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+              <SectionTitle>{pick === null ? "Your party" : `Team ${pick + 1}`} ({pick === null ? `${listed.length}/${TRIAL_TEAM}` : `${listed.length}/${PARTY_SIZE}`})</SectionTitle>
+              <span style={{ fontSize: 12, color: busy || (askPick && team.length === 0) ? "#ff8a80" : MUTED, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0 }}>{hint}</span>
+            </div>
+            <div className="inv-panel party-panel" style={PARTY_GRID}>
+              {[...owned, ...away].map((c) => {
+                const slot = listed.indexOf(c.id), out = !!c.away;
+                const waits = slot >= 0 && !out && !team.includes(c.id); // (in the team, past the first TRIAL_TEAM)
+                const what = pick === null ? "party" : "team";
                 return (
-                  <button key={c.id} onClick={() => toggle(c.id)} aria-pressed={on} disabled={!!c.away}
-                    style={{ position: "relative", minWidth: 0, minHeight: 44, padding: "6px 4px", display: "flex", flexDirection: "column", alignItems: "center", gap: 3, border: "none", borderRadius: 8, color: "white",
-                      background: on ? "rgba(241,217,160,0.1)" : "none", boxShadow: on ? "inset 0 0 0 2px #f1d9a0" : undefined, opacity: c.away ? 0.35 : 1 }}>
-                    <span className="pixel-font" style={{ maxWidth: "100%", fontSize: 11, color: rarityColor(c.rarity), textAlign: "center", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", lineHeight: 1.15 }}>
-                      <span style={{ color: "#f1d9a0" }}>Lv {c.fighter.level ?? 1}</span> {c.name}
-                    </span>
-                    <CreaturePortrait creatureId={c.creatureId} title={c.name} />
-                    <span className="pixel-font" style={{ fontSize: 10 }}><RaceNames races={c.template.races} /></span>
-                    {gearMarks(game.equipment[c.id]) && <span style={{ position: "absolute", top: 18, right: 4, fontSize: 11 }}>{gearMarks(game.equipment[c.id])}</span>}
-                    <span className="pixel-font" style={{ position: "absolute", top: 18, left: 4, minWidth: 18, height: 18, borderRadius: 9, background: "#f1d9a0", color: "#1a140c", fontSize: 11, display: "flex", alignItems: "center", justifyContent: "center", visibility: on ? "visible" : "hidden" }}>{slot + 1}</span>
-                  </button>
+                  <PartyCard key={c.id} c={c} equipment={game.equipment[c.id]} slot={slot} out={out} dim={waits} locked={out && !(pick !== null && slot >= 0)}
+                    note={c.away ? "🏋️ In the pit" : undefined} onClick={() => toggle(c.id)}
+                    title={c.away ? `${c.name} is training in the pit` : slot >= 0 ? `Take ${c.name} out of the ${what}` : `Add ${c.name} to the ${what}`} />
                 );
               })}
             </div>
@@ -188,17 +202,30 @@ export default function TrialsHall({ game, owned, trials, chapter, hp, loadout, 
         )}
       </div>
 
-      {/* The way in, along the bottom. */}
+      {/* The way in, in a dock along the bottom, with the Trials' rules behind the "?". */}
       <footer className="screen-dock" style={{ display: "grid", gap: 4 }}>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {here && (
-            <button className="chip" onClick={() => setAsk("abandon")} style={{ minHeight: 44, color: "#ff8a80", textTransform: "none" }}>↺ Start again</button>
+            <button className="chip" onClick={() => setAsk("abandon")} style={{ minHeight: 44, color: "#ff8a80", textTransform: "none", whiteSpace: "nowrap" }}>↺ Start again</button>
           )}
           <button className="pixel-btn" onClick={go} disabled={!canGo} style={{ flex: 1, minWidth: 0, fontSize: 17, padding: "10px 0", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {here ? "🔥 Resume" : state === "cleared" ? "🔁 Play again (practice)" : `🔥 Enter ${d.name.replace(/^The /, "the ")}`}
           </button>
+          <Help title={`The ${TRIALS_NAME}`}>
+            <ul>
+              <li>Fixed dungeons: the <b>same rooms and foes</b> for everyone, every time.</li>
+              <li>Every foe in a dungeon is <b>one race</b>, using its race&apos;s moves. Build a team that answers it.</li>
+              <li>Take <b>{TRIAL_TEAM} creatures</b> in: a free pick, or the first {TRIAL_TEAM} of one of your teams.</li>
+              <li><b>No XP</b> from fights here, and no drops. A dungeon&apos;s <b>first clear</b> pays a reward; its chests open <b>once, ever</b>.</li>
+              <li>Your team&apos;s gear and moves are <b>locked</b> till the dungeon ends.</li>
+              <li>A dungeon of several stages: <b>health carries</b> down. Lose, and you <b>try again</b> from that stage&apos;s entrance, as you came in.</li>
+              <li>Leaving never gives up: come back and <b>resume</b>.</li>
+            </ul>
+          </Help>
         </div>
+        {askPick && team.length === 0 && !here && <p style={{ fontSize: 13, color: "#ff8a80", textAlign: "center", margin: 0 }}>Pick at least one creature to take in{pick === null ? "" : ` (Team ${pick + 1} has nobody who can go)`}.</p>}
       </footer>
+      </div>
 
       {ask === "crypt" && (
         <Sheet title={d.name} onClose={() => setAsk(null)}>
