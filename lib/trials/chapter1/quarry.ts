@@ -7,7 +7,7 @@
 // - the yard (the start): where the shifts gathered. Torches lit on its top wall, the tally shelf (its ledger says
 //   what they found), a table with a candle and a chair knocked back, stacked crates and barrels in a corner;
 // - the first cut: a tall cutting. A Dust Sprite and a Crystalback stand at the way up (you can't get past them);
-//   rubble and a fallen pillar where the rock came down; Frost Armour (+50% defences for 2 rounds) is the lesson;
+//   rubble crates where the rock came down; Frost Armour (+50% defences for 2 rounds) is the lesson;
 // - the breach, off the cut to the right (optional): where the dig broke through dressed stone into something older.
 //   A Cinder Husk keeps the chest the workers left (potions and a scroll); one torch, so you see it from the tunnel and
 //   can choose. Its Flame Body burns anything that hits it in melee;
@@ -69,14 +69,14 @@ export const QUARRY: TrialStage = {
     // The first cut: a torch either side of its way up (unlit till you pass), rubble where the rock fell, its two at the top.
     at("cut:sconce:0", "sconce", "cut", 8, 39, { wall: "north" }),
     at("cut:sconce:1", "sconce", "cut", 16, 39, { wall: "north" }),
-    at("decor:cut:0:0", "fallen-pillar", "cut", 8, 46),
+    at("decor:cut:0:0", "crates", "cut", 8, 46),
     at("decor:cut:0:1", "skull", "cut", 7, 48),
     at("decor:cut:1:0", "pots", "cut", 16, 50),
     at("cut:foe:0", "foe", "cut", 13, 40, { foe: { wait: 2 }, facing: Math.PI / 2 }),
     at("cut:foe:1", "foe", "cut", 9, 42, { foe: { wait: 4 }, facing: 0 }),
     // The breach: broken stonework at its top, one torch by the chest; its guard keeps close round it.
     at("breach:sconce:0", "sconce", "breach", 33, 39, { wall: "north", start: "lit" }),
-    at("decor:breach:0:0", "fallen-pillar", "breach", 27, 40),
+    at("decor:breach:0:0", "crates", "breach", 27, 40),
     at("decor:breach:0:1", "skull", "breach", 26, 47),
     at("decor:breach:1:0", "pots", "breach", 36, 47),
     at("breach:foe:0", "foe", "breach", 30, 45, { foe: { walks: true, wait: 1 }, facing: Math.PI }),

@@ -7,6 +7,7 @@ import { migrateWalkRun } from "../lib/world/migrate";
 import { foesToPlace, placeFloorLifeOf } from "../lib/world/walkWorld";
 import { resolveMoves, CREATURE_BY_ID } from "../lib/creatures/creatureData";
 import { enemyFighter } from "../lib/dungeon/run";
+import { DECOR_3D, PROPS_3D } from "../lib/render3d/props3d";
 import { floorOf, solidTiles, foesIn, guardianSpot, chestOf, walkTo, nearFoe, nearGuard, spotOf } from "./trialStages";
 
 const stages: { stage: TrialStage; race: string; dungeon: string }[] = CHAPTERS.flatMap((c) => c.dungeons.flatMap((d) => d.stages.map((stage) => ({ stage, race: d.race, dungeon: d.id }))));
@@ -21,6 +22,12 @@ describe.each(stages)("the Trials' stage $stage.name", ({ stage, race }) => {
     expect(m.problem).toBeUndefined();
     expect(m.outcome).toBe("unchanged");
     expect(run(stage).walk!.v).toBe(TRIALS_WORLD_V);
+  });
+
+  it("its furniture is what the walk view builds in 3D, or what the Labyrinth itself scatters (no stray flat pictures)", () => {
+    // (A fallen pillar stood in for tombs: it has no 3D model, so it showed as a flat cut-out, the user 2026-12-28.)
+    const ok = new Set([...Object.keys(DECOR_3D), ...Object.keys(PROPS_3D), "chair", "skull", "nest", "sconce", "sconce-side", "standing-torch", "floor-candle", "lever", "foe"]);
+    expect(stage.placements.filter((i) => !ok.has(i.def)).map((i) => `${i.id}: ${i.def}`)).toEqual([]);
   });
 
   it("everything stands on floor, nothing solid on a door or the tile inside one", () => {

@@ -22,7 +22,7 @@ const LEVEL = "hard" as const;
 
 // ── 1. The Burial Chambers ─────────────────────────────────────────
 // - the chapel (the start): pews facing the altar, the crowned stone set in the floor beside it (the cracked flags
-//   round it: a fallen pillar's rubble), the gravedigger's shelf, torches lit;
+//   round it: an urn or two), the gravedigger's shelf, torches lit;
 // - the ossuary: a narrow bone store going down; two Rattlebones at the way on (they get back up: Corpsify);
 // - the niches, off to the left (optional): burial niches, a Shambler keeping the mourners' chest;
 // - the vigil hall: a long hall of candles; a Rattlebones and a Shambler at the way on;
@@ -62,7 +62,7 @@ export const CRYPT_1: TrialStage = {
     at("chapel:sconce:0", "sconce", "chapel", 11, 59, { wall: "north", start: "lit" }),
     at("chapel:sconce:1", "sconce", "chapel", 28, 59, { wall: "north", start: "lit" }),
     at("table:chapel", "table", "chapel", 15, 60, { holds: "candle" }),
-    at("decor:chapel:0:0", "fallen-pillar", "chapel", 18, 60),
+    at("decor:chapel:0:0", "pots", "chapel", 18, 60),
     at("shelf:chapel", "bookcase", "chapel", 30, 59),
     ...[0, 1, 2].flatMap((k) => [
       at(`chair:chapel:${k * 2}`, "chair", "chapel", 12 + k * 2, 63, { rot: 2 }),
@@ -178,12 +178,12 @@ export const CRYPT_2: TrialStage = {
     at("stair:sconce:0", "sconce", "stair", 19, 63, { wall: "north", start: "lit" }),
     at("decor:stair:0:0", "skull", "stair", 30, 72),
     at("decor:stair:0:1", "pots", "stair", 29, 64),
-    // The tombs: tombs (fallen pillars) down the bar, bones by them; the two at the top of the arm.
+    // The tombs: urns down the bar, bones by them; the two at the top of the arm.
     at("tombs:sconce:0", "sconce", "tombs", 18, 47, { wall: "north" }),
     at("tombs:sconce:1", "sconce", "tombs", 8, 39, { wall: "north" }),
-    at("decor:tombs:0:0", "fallen-pillar", "tombs", 16, 52),
-    at("decor:tombs:0:1", "fallen-pillar", "tombs", 20, 52),
-    at("decor:tombs:0:2", "fallen-pillar", "tombs", 29, 52),
+    at("decor:tombs:0:0", "pots", "tombs", 16, 52),
+    at("decor:tombs:0:1", "pots", "tombs", 20, 52),
+    at("decor:tombs:0:2", "pots", "tombs", 29, 52),
     at("decor:tombs:1:0", "skull", "tombs", 7, 52),
     at("decor:tombs:1:1", "nest", "tombs", 11, 45),
     at("tombs:foe:0", "foe", "tombs", 10, 40, { foe: { wait: 2 }, facing: Math.PI / 2 }),
@@ -209,8 +209,8 @@ export const CRYPT_2: TrialStage = {
     // The Knight's hall: banners of a dead house (bones), standing torches up to it.
     at("knight:sconce:0", "sconce", "knight", 11, 5, { wall: "north" }),
     at("knight:sconce:1", "sconce", "knight", 26, 5, { wall: "north" }),
-    at("decor:knight:0:0", "fallen-pillar", "knight", 10, 10),
-    at("decor:knight:0:1", "fallen-pillar", "knight", 27, 10),
+    at("decor:knight:0:0", "pots", "knight", 10, 10),
+    at("decor:knight:0:1", "pots", "knight", 27, 10),
     at("decor:knight:1:0", "skull", "knight", 15, 16),
     at("decor:knight:1:1", "skull", "knight", 21, 16),
     ...[0, 1].flatMap((pair) => [
@@ -295,11 +295,11 @@ export const CRYPT_3: TrialStage = {
     at("decor:ante:0:0", "pots", "ante", 34, 68),
     at("decor:ante:0:1", "pots", "ante", 34, 73),
     at("decor:ante:1:0", "skull", "ante", 17, 74),
-    // The processional: tombs (fallen pillars) down both sides, the lever by the top wall beside the last one; two at the way on.
+    // The processional: urns down both sides, the lever by the top wall beside the last one; two at the way on.
     at("processional:sconce:0", "sconce", "processional", 29, 41, { wall: "north", start: "lit" }),
     ...[0, 1, 2].flatMap((k) => [
-      at(`decor:processional:${k}:0`, "fallen-pillar", "processional", 22, 46 + k * 4),
-      at(`decor:processional:${k}:1`, "fallen-pillar", "processional", 30, 46 + k * 4),
+      at(`decor:processional:${k}:0`, "pots", "processional", 22, 46 + k * 4),
+      at(`decor:processional:${k}:1`, "pots", "processional", 30, 46 + k * 4),
     ]),
     at("lever:processional", "lever", "processional", 22, 41),
     at("processional:foe:0", "foe", "processional", 26, 42, { foe: { wait: 2 }, facing: Math.PI / 2 }),
@@ -318,8 +318,8 @@ export const CRYPT_3: TrialStage = {
     // The king's guard: in rows at the top; tombs along the bottom wall.
     at("guard:sconce:0", "sconce", "guard", 12, 25, { wall: "north", start: "lit" }),
     at("guard:sconce:1", "sconce", "guard", 37, 25, { wall: "north", start: "lit" }),
-    at("decor:guard:0:0", "fallen-pillar", "guard", 12, 32),
-    at("decor:guard:0:1", "fallen-pillar", "guard", 37, 32),
+    at("decor:guard:0:0", "pots", "guard", 12, 32),
+    at("decor:guard:0:1", "pots", "guard", 37, 32),
     at("decor:guard:1:0", "skull", "guard", 9, 30),
     at("guard:foe:0", "foe", "guard", 24, 26, { foe: { wait: 2 }, facing: Math.PI / 2 }),
     at("guard:foe:1", "foe", "guard", 20, 27, { foe: { wait: 3 }, facing: Math.PI / 2 }),
