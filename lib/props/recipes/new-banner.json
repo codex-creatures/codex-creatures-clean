@@ -8,11 +8,14 @@
       "id": "bracket-1",
       "kind": "box",
       "at": [-0.26, -0.03, 0],
-      "size": [0.04, 0.04, 0.07],
+      "size": [0.045, 0.045, 0.07],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#2a2723"
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#aca38b"
         }
       }
     },
@@ -20,29 +23,32 @@
       "id": "bracket-2",
       "kind": "box",
       "at": [0.26, -0.03, 0],
-      "size": [0.04, 0.04, 0.07],
+      "size": [0.045, 0.045, 0.07],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#2a2723"
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "rod",
       "kind": "cylinder",
-      "at": [0.33, -0.0225, 0.06],
-      "size": [0.045, 0.66, 0.045],
+      "at": [0.33, -0.025, 0.06],
+      "size": [0.05, 0.66, 0.05],
       "light": "toon",
       "outline": true,
       "sides": 6,
       "turn": [0, 0, 90],
       "faces": {
         "side": {
-          "colour": "#3b352f"
+          "colour": "#4c433b"
         },
         "*": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
@@ -58,9 +64,9 @@
           "colour": "#563e2d"
         },
         "front": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#6d452d"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d65c20"
         }
       }
     },
@@ -76,9 +82,9 @@
           "colour": "#563e2d"
         },
         "front": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#6d452d"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d65c20"
         }
       }
     },
@@ -94,9 +100,9 @@
           "colour": "#563e2d"
         },
         "front": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#6d452d"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d65c20"
         }
       }
     },
@@ -104,11 +110,11 @@
       "id": "band-1",
       "kind": "box",
       "at": [0, -0.14, 0.055],
-      "size": [0.5, 0.04, 0.01],
+      "size": [0.5, 0.045, 0.01],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#c0b79e"
+          "colour": "#d5cbb1"
         }
       }
     },
@@ -116,11 +122,11 @@
       "id": "band-2",
       "kind": "box",
       "at": [0, -0.72, 0.055],
-      "size": [0.5, 0.04, 0.01],
+      "size": [0.5, 0.045, 0.01],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#c0b79e"
+          "colour": "#d5cbb1"
         }
       }
     },
@@ -128,7 +134,7 @@
       "id": "disc",
       "kind": "cylinder",
       "at": [0, -0.43, 0.053],
-      "size": [0.22, 0.012, 0.22],
+      "size": [0.24, 0.012, 0.24],
       "light": "toon",
       "outline": true,
       "sides": 10,
@@ -138,19 +144,19 @@
           "colour": "#c0b79e"
         },
         "top": {
-          "colour": "#d5cbb1"
+          "colour": "#e8dfc2"
         }
       }
     },
     {
       "id": "mark",
       "kind": "box",
-      "at": [0, -0.475, 0.07],
-      "size": [0.05, 0.1, 0.01],
+      "at": [0, -0.48, 0.07],
+      "size": [0.06, 0.12, 0.01],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#563e2d"
+          "colour": "#1c1d15"
         }
       }
     }

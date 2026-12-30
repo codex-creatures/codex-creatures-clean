@@ -3,113 +3,148 @@
   "setting": "dungeon",
   "id": "new-brazier",
   "name": "Iron brazier",
+  "halo": {
+    "colour": "#d65c20",
+    "radius": 1.1,
+    "strength": 0.45
+  },
   "parts": [
     {
       "id": "leg-1",
       "kind": "box",
-      "at": [0.233827, 0, 0.135],
-      "size": [0.055, 0.604401, 0.055],
+      "at": [0.259808, 0.035, 0.15],
+      "size": [0.07, 0.513931, 0.07],
       "light": "toon",
       "outline": true,
-      "turn": [-8.337444, 0, 14.098365],
+      "turn": [-9.940573, 0, 16.646566],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "foot-1",
       "kind": "box",
-      "at": [0.242487, 0, 0.14],
-      "size": [0.08, 0.03, 0.08],
+      "at": [0.268468, 0, 0.155],
+      "size": [0.11, 0.04, 0.11],
       "light": "toon",
       "turn": [0, -30, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "leg-2",
       "kind": "box",
-      "at": [-0.233827, 0, 0.135],
-      "size": [0.055, 0.604401, 0.055],
+      "at": [-0.259808, 0.035, 0.15],
+      "size": [0.07, 0.513931, 0.07],
       "light": "toon",
       "outline": true,
-      "turn": [-8.337444, 0, -14.098365],
+      "turn": [-9.940573, 0, -16.646566],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "foot-2",
       "kind": "box",
-      "at": [-0.242487, 0, 0.14],
-      "size": [0.08, 0.03, 0.08],
+      "at": [-0.268468, 0, 0.155],
+      "size": [0.11, 0.04, 0.11],
       "light": "toon",
       "turn": [0, -150, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "leg-3",
       "kind": "box",
-      "at": [0, 0, -0.27],
-      "size": [0.055, 0.604401, 0.055],
+      "at": [0, 0.035, -0.3],
+      "size": [0.07, 0.513931, 0.07],
       "light": "toon",
       "outline": true,
-      "turn": [16.336043, 0, 0],
+      "turn": [19.316353, 0, 0],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "foot-3",
       "kind": "box",
-      "at": [0, 0, -0.28],
-      "size": [0.08, 0.03, 0.08],
+      "at": [0, 0, -0.31],
+      "size": [0.11, 0.04, 0.11],
       "light": "toon",
       "turn": [0, -270, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "brace",
+      "kind": "cylinder",
+      "at": [0, 0.24, 0],
+      "size": [0.46, 0.035, 0.46],
+      "light": "toon",
+      "sides": 12,
+      "hole": 0.86,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "bowl",
       "kind": "cylinder",
-      "at": [0, 0.54, 0],
-      "size": [0.24, 0.16, 0.24],
+      "at": [0, 0.48, 0],
+      "size": [0.28, 0.22, 0.28],
       "light": "toon",
       "outline": true,
-      "sides": 10,
-      "taper": 1.8,
-      "hole": 0.84,
+      "sides": 12,
+      "taper": 1.9,
+      "hole": 0.86,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         },
         "inner": {
           "colour": "#1c1d15"
@@ -122,16 +157,16 @@
     {
       "id": "band",
       "kind": "cylinder",
-      "at": [0, 0.6, 0],
-      "size": [0.34, 0.035, 0.34],
+      "at": [0, 0.56, 0],
+      "size": [0.42, 0.045, 0.42],
       "light": "toon",
-      "sides": 10,
+      "sides": 12,
       "faces": {
         "side": {
-          "colour": "#3b352f"
+          "colour": "#6d452d"
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#844c2c"
         }
       }
     },
@@ -139,16 +174,16 @@
       "id": "rim",
       "kind": "cylinder",
       "at": [0, 0.7, 0],
-      "size": [0.46, 0.03, 0.46],
+      "size": [0.58, 0.035, 0.58],
       "light": "toon",
-      "sides": 10,
-      "hole": 0.86,
+      "sides": 12,
+      "hole": 0.88,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "colour": "#5e5248"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#99907a"
         }
       }
     },
@@ -156,24 +191,25 @@
       "id": "coals",
       "kind": "cylinder",
       "at": [0, 0.64, 0],
-      "size": [0.38, 0.05, 0.38],
+      "size": [0.5, 0.06, 0.5],
       "light": "toon",
-      "sides": 10,
+      "sides": 12,
       "glow": true,
       "faces": {
         "side": {
-          "colour": "#563e2d"
+          "colour": "#1c1d15"
         },
         "top": {
-          "colour": "#d65c20"
+          "src": "/sprites/dungeon3d/embers.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
     {
       "id": "lump-1",
       "kind": "box",
-      "at": [-0.08, 0.69, -0.04],
-      "size": [0.08, 0.04, 0.07],
+      "at": [-0.12, 0.69, -0.06],
+      "size": [0.1, 0.05, 0.085],
       "light": "toon",
       "turn": [0, 0, 0],
       "faces": {
@@ -188,10 +224,10 @@
     {
       "id": "lump-2",
       "kind": "box",
-      "at": [0.07, 0.69, 0.06],
-      "size": [0.08, 0.04, 0.07],
+      "at": [0.1, 0.69, 0.08],
+      "size": [0.08, 0.05, 0.068],
       "light": "toon",
-      "turn": [0, 35, 0],
+      "turn": [0, 37, 0],
       "faces": {
         "*": {
           "colour": "#1c1d15"
@@ -202,30 +238,36 @@
       }
     },
     {
-      "id": "lump-3",
+      "id": "ember-1",
       "kind": "box",
-      "at": [0.06, 0.69, -0.09],
-      "size": [0.08, 0.04, 0.07],
+      "at": [0.14, 0.69, 0],
+      "size": [0.06, 0.035, 0.05],
       "light": "toon",
-      "turn": [0, 70, 0],
-      "faces": {
-        "*": {
-          "colour": "#1c1d15"
-        },
-        "top": {
-          "colour": "#3b352f"
-        }
-      }
-    },
-    {
-      "id": "wick",
-      "kind": "box",
-      "at": [0, 0.69, 0],
-      "size": [0.03, 0.03, 0.03],
-      "light": "toon",
+      "glow": true,
+      "turn": [0, 0, 0],
       "faces": {
         "*": {
           "colour": "#d65c20"
+        },
+        "top": {
+          "colour": "#fcd678"
+        }
+      }
+    },
+    {
+      "id": "ember-2",
+      "kind": "box",
+      "at": [-0.04, 0.69, 0.14],
+      "size": [0.06, 0.035, 0.05],
+      "light": "toon",
+      "glow": true,
+      "turn": [0, 50, 0],
+      "faces": {
+        "*": {
+          "colour": "#d65c20"
+        },
+        "top": {
+          "colour": "#fcd678"
         }
       }
     }

@@ -8,21 +8,20 @@
       "id": "coil-1",
       "kind": "cylinder",
       "at": [0, 0, 0],
-      "size": [0.38, 0.045, 0.36],
+      "size": [0.38, 0.05, 0.36],
       "light": "toon",
       "outline": true,
       "sides": 10,
       "hole": 0.5,
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "inner": {
           "colour": "#1c1d15"
@@ -32,22 +31,22 @@
     {
       "id": "coil-2",
       "kind": "cylinder",
-      "at": [0.01, 0.045, 0],
-      "size": [0.35, 0.045, 0.33],
+      "at": [0.01, 0.05, 0],
+      "size": [0.35, 0.05, 0.33],
       "light": "toon",
       "outline": true,
       "sides": 10,
       "hole": 0.52,
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#c0b79e"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#e8dfc2"
         },
         "inner": {
           "colour": "#1c1d15"
@@ -57,22 +56,21 @@
     {
       "id": "coil-3",
       "kind": "cylinder",
-      "at": [0, 0.09, 0.005],
-      "size": [0.32, 0.045, 0.3],
+      "at": [0, 0.1, 0.005],
+      "size": [0.32, 0.05, 0.3],
       "light": "toon",
       "outline": true,
       "sides": 10,
       "hole": 0.55,
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "inner": {
           "colour": "#1c1d15"
@@ -82,18 +80,20 @@
     {
       "id": "end",
       "kind": "cylinder",
-      "at": [0.319586, 0.02, 0.243562],
-      "size": [0.04, 0.26, 0.04],
+      "at": [0.319586, 0.0225, 0.243562],
+      "size": [0.045, 0.26, 0.045],
       "light": "toon",
       "outline": false,
       "sides": 5,
       "turn": [0, -40, 90],
       "faces": {
-        "*": {
-          "colour": "#aca38b"
-        },
         "side": {
-          "colour": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
+        },
+        "*": {
+          "colour": "#c0b79e"
         }
       }
     },
@@ -101,7 +101,7 @@
       "id": "hook",
       "kind": "box",
       "at": [0.34, 0, 0.27],
-      "size": [0.06, 0.025, 0.1],
+      "size": [0.07, 0.03, 0.11],
       "light": "toon",
       "outline": true,
       "turn": [0, -40, 0],
@@ -110,7 +110,7 @@
           "colour": "#4c433b"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     }

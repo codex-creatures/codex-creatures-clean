@@ -15,9 +15,9 @@
       "turn": [-8, 0, 6],
       "faces": {
         "top": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#844c2c"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d65c20"
         },
         "side": {
           "colour": "#33271a"
@@ -38,10 +38,10 @@
       "turn": [-8, 0, 6],
       "faces": {
         "side": {
-          "colour": "#3b352f"
+          "colour": "#4c433b"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
@@ -49,12 +49,12 @@
       "id": "stripe",
       "kind": "box",
       "at": [-0.1, 0.083, 0.02],
-      "size": [0.38, 0.012, 0.06],
+      "size": [0.38, 0.012, 0.07],
       "light": "toon",
       "turn": [-8, 30, 6],
       "faces": {
         "*": {
-          "colour": "#c0b79e"
+          "colour": "#d5cbb1"
         }
       }
     },
@@ -62,7 +62,7 @@
       "id": "boss",
       "kind": "cylinder",
       "at": [-0.1, 0.083, 0.02],
-      "size": [0.11, 0.05, 0.11],
+      "size": [0.12, 0.06, 0.12],
       "light": "toon",
       "outline": true,
       "sides": 8,
@@ -70,10 +70,10 @@
       "turn": [-8, 0, 6],
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "colour": "#5e5248"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#c0b79e"
         }
       }
     },
@@ -81,33 +81,34 @@
       "id": "brim",
       "kind": "cylinder",
       "at": [0.24, 0, -0.08],
-      "size": [0.25, 0.025, 0.25],
+      "size": [0.26, 0.03, 0.26],
       "light": "toon",
       "sides": 10,
       "faces": {
         "side": {
-          "colour": "#3b352f"
+          "colour": "#4c433b"
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "helm",
       "kind": "cylinder",
-      "at": [0.24, 0.02, -0.08],
-      "size": [0.22, 0.16, 0.22],
+      "at": [0.24, 0.025, -0.08],
+      "size": [0.22, 0.17, 0.22],
       "light": "toon",
       "outline": true,
       "sides": 10,
       "taper": 0.5,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#99907a"
         },
         "bottom": {
           "colour": "#1c1d15"
@@ -117,30 +118,34 @@
     {
       "id": "nasal",
       "kind": "box",
-      "at": [0.24, 0.02, 0.03],
-      "size": [0.035, 0.12, 0.02],
+      "at": [0.24, 0.025, 0.03],
+      "size": [0.04, 0.13, 0.02],
       "light": "toon",
       "faces": {
         "*": {
           "colour": "#5e5248"
+        },
+        "front": {
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "shaft",
       "kind": "cylinder",
-      "at": [0.310325, 0.02, 0.28875],
-      "size": [0.04, 0.42, 0.04],
+      "at": [0.310325, 0.0225, 0.28875],
+      "size": [0.045, 0.42, 0.045],
       "light": "toon",
       "outline": true,
       "sides": 5,
       "turn": [0, -25, 90],
       "faces": {
-        "*": {
-          "colour": "#5e432a"
-        },
         "side": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
+        },
+        "*": {
+          "colour": "#c0b79e"
         }
       }
     }

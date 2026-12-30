@@ -51,10 +51,14 @@
       "turn": [0, 25, 6],
       "faces": {
         "*": {
-          "colour": "#55544a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#646256"
         },
         "top": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#99907a"
         }
       }
     },
@@ -67,10 +71,14 @@
       "turn": [0, -35, -5],
       "faces": {
         "*": {
-          "colour": "#454239"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#55544a"
         },
         "top": {
-          "colour": "#55544a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#6d695e"
         }
       }
     },

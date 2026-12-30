@@ -11,107 +11,120 @@
     {
       "id": "leg-1",
       "kind": "box",
-      "at": [0.225167, 0, 0.13],
-      "size": [0.05, 0.38833, 0.05],
+      "at": [0.233827, 0.03, 0.135],
+      "size": [0.06, 0.386005, 0.06],
       "light": "toon",
       "outline": true,
-      "turn": [-18.970408, 0, 29.38189],
+      "turn": [-20.353229, 0, 31.065562],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "pad-1",
       "kind": "box",
-      "at": [0.233827, 0, 0.135],
-      "size": [0.08, 0.03, 0.08],
+      "at": [0.242487, 0, 0.14],
+      "size": [0.09, 0.04, 0.09],
       "light": "toon",
       "turn": [0, -30, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "leg-2",
       "kind": "box",
-      "at": [-0.225167, 0, 0.13],
-      "size": [0.05, 0.38833, 0.05],
+      "at": [-0.233827, 0.03, 0.135],
+      "size": [0.06, 0.386005, 0.06],
       "light": "toon",
       "outline": true,
-      "turn": [-18.970408, 0, -29.38189],
+      "turn": [-20.353229, 0, -31.065562],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "pad-2",
       "kind": "box",
-      "at": [-0.233827, 0, 0.135],
-      "size": [0.08, 0.03, 0.08],
+      "at": [-0.242487, 0, 0.14],
+      "size": [0.09, 0.04, 0.09],
       "light": "toon",
       "turn": [0, -150, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "leg-3",
       "kind": "box",
-      "at": [0, 0, -0.26],
-      "size": [0.05, 0.38833, 0.05],
+      "at": [0, 0.03, -0.27],
+      "size": [0.06, 0.386005, 0.06],
       "light": "toon",
       "outline": true,
-      "turn": [34.508523, 0, 0],
+      "turn": [36.573031, 0, 0],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "pad-3",
       "kind": "box",
-      "at": [0, 0, -0.27],
-      "size": [0.08, 0.03, 0.08],
+      "at": [0, 0, -0.28],
+      "size": [0.09, 0.04, 0.09],
       "light": "toon",
       "turn": [0, -270, 0],
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "post",
       "kind": "cylinder",
-      "at": [0, 0.28, 0],
-      "size": [0.07, 0.9, 0.07],
+      "at": [0, 0.3, 0],
+      "size": [0.08, 0.88, 0.08],
       "light": "toon",
       "outline": true,
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#3b352f"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "*": {
-          "colour": "#4c433b"
+          "colour": "#5e5248"
         }
       }
     },
@@ -119,7 +132,7 @@
       "id": "collar-1",
       "kind": "cylinder",
       "at": [0, 0.28, 0],
-      "size": [0.12, 0.05, 0.12],
+      "size": [0.14, 0.06, 0.14],
       "light": "toon",
       "sides": 8,
       "faces": {
@@ -127,7 +140,7 @@
           "colour": "#4c433b"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
@@ -135,15 +148,15 @@
       "id": "collar-2",
       "kind": "cylinder",
       "at": [0, 0.78, 0],
-      "size": [0.11, 0.05, 0.11],
+      "size": [0.12, 0.05, 0.12],
       "light": "toon",
       "sides": 8,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "colour": "#6d452d"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#844c2c"
         }
       }
     },
@@ -151,7 +164,7 @@
       "id": "cup",
       "kind": "cylinder",
       "at": [0, 1.18, 0],
-      "size": [0.12, 0.13, 0.12],
+      "size": [0.13, 0.14, 0.13],
       "light": "toon",
       "outline": true,
       "sides": 10,
@@ -159,10 +172,11 @@
       "hole": 0.8,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         },
         "inner": {
           "colour": "#1c1d15"
@@ -175,55 +189,59 @@
     {
       "id": "lip",
       "kind": "cylinder",
-      "at": [0, 1.31, 0],
-      "size": [0.28, 0.025, 0.28],
+      "at": [0, 1.32, 0],
+      "size": [0.3, 0.03, 0.3],
       "light": "toon",
       "sides": 10,
       "hole": 0.82,
       "faces": {
         "side": {
-          "colour": "#4c433b"
+          "colour": "#5e5248"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "prong",
       "kind": "box",
-      "at": [0.12, 1.31, 0],
-      "size": [0.03, 0.08, 0.03],
+      "at": [0.13, 1.32, 0],
+      "size": [0.035, 0.09, 0.035],
       "light": "toon",
       "four": true,
       "turn": [0, 45, -20],
       "faces": {
         "*": {
           "colour": "#5e5248"
+        },
+        "top": {
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "coals",
       "kind": "cylinder",
-      "at": [0, 1.26, 0],
-      "size": [0.22, 0.05, 0.22],
+      "at": [0, 1.27, 0],
+      "size": [0.24, 0.05, 0.24],
       "light": "toon",
       "sides": 10,
       "glow": true,
       "faces": {
         "side": {
-          "colour": "#563e2d"
+          "colour": "#1c1d15"
         },
         "top": {
-          "colour": "#962814"
+          "src": "/sprites/dungeon3d/embers.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
     {
       "id": "wick",
       "kind": "box",
-      "at": [0, 1.31, 0],
+      "at": [0, 1.32, 0],
       "size": [0.03, 0.03, 0.03],
       "light": "toon",
       "faces": {

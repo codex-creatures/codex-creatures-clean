@@ -7,151 +7,152 @@
     {
       "id": "log-11",
       "kind": "cylinder",
-      "at": [0.264616, 0.07, -0.130346],
-      "size": [0.14, 0.56, 0.14],
+      "at": [-0.18, 0.085, -0.25],
+      "size": [0.17, 0.5, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, -3, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "log-12",
       "kind": "cylinder",
-      "at": [0.295, 0.07, 0],
-      "size": [0.14, 0.56, 0.14],
+      "at": [0, 0.085, -0.23],
+      "size": [0.17, 0.5, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, 0, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "log-13",
       "kind": "cylinder",
-      "at": [0.324616, 0.07, 0.130346],
-      "size": [0.14, 0.56, 0.14],
+      "at": [0.18, 0.085, -0.25],
+      "size": [0.17, 0.5, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, 3, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "log-21",
       "kind": "cylinder",
-      "at": [0.249637, 0.19124, -0.058631],
-      "size": [0.14, 0.53, 0.14],
+      "at": [-0.09, 0.23222, -0.23],
+      "size": [0.17, 0.46, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, -3, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "log-22",
       "kind": "cylinder",
-      "at": [0.28, 0.19124, 0.0725],
-      "size": [0.14, 0.53, 0.14],
+      "at": [0.09, 0.23222, -0.21],
+      "size": [0.17, 0.46, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, 0, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "log-31",
       "kind": "cylinder",
-      "at": [0.234657, 0.31248, 0.013084],
-      "size": [0.14, 0.5, 0.14],
+      "at": [0, 0.37944, -0.21],
+      "size": [0.17, 0.42, 0.17],
       "light": "toon",
       "outline": true,
-      "sides": 7,
-      "turn": [0, -3, 90],
+      "sides": 8,
+      "turn": [0, 90, 90],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/storehouse-front.png",
-          "crop": [2, 3, 30, 17],
-          "tint": "#d9b48a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "colour": "#e8dfc2"
         },
         "bottom": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "stake-1",
       "kind": "box",
-      "at": [-0.32, 0, 0.17],
-      "size": [0.05, 0.38, 0.05],
+      "at": [-0.3, 0, 0],
+      "size": [0.06, 0.42, 0.06],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
@@ -161,13 +162,14 @@
     {
       "id": "stake-2",
       "kind": "box",
-      "at": [0.32, 0, 0.17],
-      "size": [0.05, 0.38, 0.05],
+      "at": [0.3, 0, 0],
+      "size": [0.06, 0.42, 0.06],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
@@ -177,13 +179,13 @@
     {
       "id": "chips",
       "kind": "box",
-      "at": [0.12, 0, 0.27],
+      "at": [0.14, 0, 0.32],
       "size": [0.12, 0.015, 0.06],
       "light": "toon",
       "turn": [0, 20, 0],
       "faces": {
         "*": {
-          "colour": "#aca38b"
+          "colour": "#c0b79e"
         }
       }
     }

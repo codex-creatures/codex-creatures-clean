@@ -29,14 +29,13 @@
       "outline": true,
       "faces": {
         "*": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#6d452d"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#844c2c"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d5cbb1"
         }
       }
     },
@@ -49,14 +48,14 @@
       "outline": true,
       "faces": {
         "*": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#563e2d"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#aca38b"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#6d452d"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#e8dfc2"
         }
       }
     },
@@ -69,9 +68,13 @@
       "outline": true,
       "faces": {
         "*": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#844c2c"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d5cbb1"
+        },
+        "top": {
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -79,11 +82,14 @@
       "id": "buckle-1",
       "kind": "box",
       "at": [-0.11, 0.17, 0.19],
-      "size": [0.045, 0.045, 0.015],
+      "size": [0.05, 0.05, 0.015],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#aca38b"
+          "colour": "#5e5248"
+        },
+        "front": {
+          "colour": "#c0b79e"
         }
       }
     },
@@ -108,9 +114,13 @@
       "outline": true,
       "faces": {
         "*": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#844c2c"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#d5cbb1"
+        },
+        "top": {
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -118,11 +128,14 @@
       "id": "buckle-2",
       "kind": "box",
       "at": [0.11, 0.17, 0.19],
-      "size": [0.045, 0.045, 0.015],
+      "size": [0.05, 0.05, 0.015],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#aca38b"
+          "colour": "#5e5248"
+        },
+        "front": {
+          "colour": "#c0b79e"
         }
       }
     },
@@ -215,7 +228,7 @@
           "colour": "#3b352f"
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
@@ -241,8 +254,11 @@
       "sides": 6,
       "taper": 0.4,
       "faces": {
-        "*": {
+        "side": {
           "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#aca38b"
         }
       }
     }

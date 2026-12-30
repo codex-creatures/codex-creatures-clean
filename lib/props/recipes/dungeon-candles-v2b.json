@@ -1,0 +1,134 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-candles-v2b",
+  "name": "Candles: a pair on a dish",
+  "parts": [
+    {
+      "id": "dish",
+      "kind": "cylinder",
+      "at": [0, 0, 0],
+      "size": [0.34, 0.035, 0.289],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "faces": {
+        "side": {
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
+        },
+        "top": {
+          "colour": "#5e5248"
+        },
+        "bottom": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "dish-rim",
+      "kind": "cylinder",
+      "at": [0, 0.035, 0],
+      "size": [0.34, 0.015, 0.289],
+      "light": "toon",
+      "sides": 10,
+      "hole": 0.86,
+      "faces": {
+        "side": {
+          "colour": "#5e5248"
+        },
+        "top": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "candle-1",
+      "kind": "cylinder",
+      "at": [-0.06, 0.035, -0.02],
+      "size": [0.11, 0.36, 0.11],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "drip-1",
+      "kind": "box",
+      "at": [-0.0138, 0.305, 0.002],
+      "size": [0.035, 0.09, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "wick-1",
+      "kind": "box",
+      "at": [-0.06, 0.395, -0.02],
+      "size": [0.03, 0.04, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "candle-2",
+      "kind": "cylinder",
+      "at": [0.07, 0.035, 0.03],
+      "size": [0.1, 0.26, 0.1],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "drip-2",
+      "kind": "box",
+      "at": [0.112, 0.205, 0.05],
+      "size": [0.035, 0.09, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "wick-2",
+      "kind": "box",
+      "at": [0.07, 0.295, 0.03],
+      "size": [0.03, 0.04, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        }
+      }
+    }
+  ]
+}

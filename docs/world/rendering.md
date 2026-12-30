@@ -319,7 +319,10 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   improved versions beside today's (`dungeon-*-v2.json`: candles, the standing torch, the backpack), two crypt nests
   (`dungeon-nest-bones`, `dungeon-nest-skulls`) and new scenery (`new-*.json`: a brazier, a weapon rack, sacks,
   firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
-  tombstones). None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
+  tombstones), and four more candle groups for variety (`dungeon-candles-v2b`…`e`: a pair on a dish, one in a holder, stubs,
+  one knocked over). The user (2026-12-30) found the first drafts "too mono tone without any depth", so they're painted
+  with six PixelLab materials (public/sprites/dungeon3d: iron, embers, planks, burlap, stone, leather) and given bright
+  worn edges and dark undersides. None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
   floor, inside their footprints and cheap to draw.
   **Wall tiles, lab only** (the user, 2026-12-30: "'wall tiles' … current walls adapted to make something unique", as
   the mouse hole was): twelve more of kit F's north wall, each changed in one place (a cracked block, a crumbled hole, a

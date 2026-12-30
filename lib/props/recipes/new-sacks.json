@@ -16,14 +16,13 @@
       "turn": [0, 10, 0],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "bottom": {
           "colour": "#55544a"
@@ -56,10 +55,13 @@
       "taper": 1.6,
       "faces": {
         "side": {
-          "colour": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -75,14 +77,13 @@
       "turn": [0, -15, 0],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "bottom": {
           "colour": "#55544a"
@@ -115,10 +116,13 @@
       "taper": 1.6,
       "faces": {
         "side": {
-          "colour": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -134,14 +138,13 @@
       "turn": [0, 30, 0],
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "bottom": {
           "colour": "#55544a"
@@ -174,10 +177,13 @@
       "taper": 1.6,
       "faces": {
         "side": {
-          "colour": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -193,15 +199,34 @@
       "taper": 0.8,
       "faces": {
         "side": {
-          "src": "/sprites/den3d/parts/sand.png",
-          "crop": [0, 0, 40, 40],
-          "tint": "#99907a"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#aca38b"
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
         },
         "bottom": {
+          "src": "/sprites/dungeon3d/burlap.png",
+          "crop": [0, 0, 32, 32]
+        }
+      }
+    },
+    {
+      "id": "grain",
+      "kind": "cylinder",
+      "at": [0.17, 0, 0.27],
+      "size": [0.16, 0.025, 0.1],
+      "light": "toon",
+      "sides": 8,
+      "taper": 0.6,
+      "faces": {
+        "side": {
           "colour": "#aca38b"
+        },
+        "top": {
+          "colour": "#e8dfc2"
         }
       }
     }

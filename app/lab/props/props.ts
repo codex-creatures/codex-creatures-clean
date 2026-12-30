@@ -39,12 +39,16 @@ export const PROPS: PropEntry[] = [
   { id: "club", name: "Klutz's Club", where: "The first quest's corridor (glows till taken)" },
   // Improved: drafts beside the ones in the game, for the user to pick (the game still draws the ones above).
   { id: "candles-v2", name: "Candles v2", where: "Would replace: Candles", group: "improved", recipe: "dungeon-candles-v2", flame: [0.05, 0.09] },
+  { id: "candles-v2b", name: "Candles: a pair on a dish", where: "Another candle group, for variety (one picked per spot)", group: "improved", recipe: "dungeon-candles-v2b", flame: [0.05, 0.09] },
+  { id: "candles-v2c", name: "Candles: one in a holder", where: "Another candle group, for variety (one picked per spot)", group: "improved", recipe: "dungeon-candles-v2c", flame: [0.05, 0.09] },
+  { id: "candles-v2d", name: "Candles: stubs", where: "Another candle group, for variety (one picked per spot)", group: "improved", recipe: "dungeon-candles-v2d", flame: [0.05, 0.09] },
+  { id: "candles-v2e", name: "Candles: one knocked over", where: "Another candle group, for variety (one picked per spot)", group: "improved", recipe: "dungeon-candles-v2e", flame: [0.05, 0.09] },
   { id: "torch-v2", name: "Standing torch v2", where: "Would replace: Standing torch", group: "improved", recipe: "dungeon-standing-torch-v2", flame: [0.12, 0.2] },
   { id: "backpack-v2", name: "Backpack v2", where: "Would replace: Backpack", group: "improved", recipe: "dungeon-backpack-v2" },
   { id: "nest-bones", name: "Crypt nest: bones", where: "Would replace the Nest in the Trials' crypt", group: "improved", recipe: "dungeon-nest-bones" },
   { id: "nest-skulls", name: "Crypt nest: skulls", where: "Would replace the Nest in the Trials' crypt", group: "improved", recipe: "dungeon-nest-skulls" },
   // New: scenery for the user to pick from; nothing places them.
-  { id: "brazier", name: "Iron brazier", where: "Any room; guard posts, the outpost, the crypt", group: "new", recipe: "new-brazier", flame: [0.18, 0.26] },
+  { id: "brazier", name: "Iron brazier", where: "Any room; guard posts, the outpost, the crypt", group: "new", recipe: "new-brazier" },
   { id: "weapon-rack", name: "Weapon rack", where: "Guard posts, encampments, the outpost, the Knight's hall", group: "new", recipe: "new-weapon-rack" },
   { id: "sacks", name: "Sacks", where: "Storehouses, stockrooms, encampments, the quarry, the outpost", group: "new", recipe: "new-sacks" },
   { id: "firewood", name: "Firewood stack", where: "Encampments, campfires, dining rooms, the outpost, the quarry", group: "new", recipe: "new-firewood" },
@@ -63,8 +67,8 @@ export const REACH: Record<string, [number, number]> = {
   barrel: [0.4, 0.4], barrels: [0.85, 0.45], pots: [0.5, 0.45], bookcase: [0.8, 0.35], broken: [0.8, 0.35], lectern: [0.35, 0.3],
   table: [0.8, 0.45], deck: [0.8, 0.45], cage: [0.6, 0.6], dynamite: [0.25, 0.25], campfire: [0.5, 0.5], gem: [0.5, 0.5], torch: [0.15, 0.15],
   candles: [0.2, 0.2], sconce: [0.15, 0.3], skull: [0.25, 0.3], nest: [0.35, 0.3], backpack: [0.25, 0.2], club: [0.35, 0.2],
-  "candles-v2": [0.2, 0.2], "torch-v2": [0.3, 0.3], "backpack-v2": [0.3, 0.2], "nest-bones": [0.35, 0.3], "nest-skulls": [0.35, 0.3],
-  brazier: [0.32, 0.32], "weapon-rack": [0.5, 0.25], sacks: [0.42, 0.35], firewood: [0.32, 0.25], "shield-helm": [0.4, 0.3], rope: [0.42, 0.35],
+  "candles-v2": [0.2, 0.2], "candles-v2b": [0.2, 0.2], "candles-v2c": [0.25, 0.2], "candles-v2d": [0.22, 0.2], "candles-v2e": [0.2, 0.2], "torch-v2": [0.3, 0.3], "backpack-v2": [0.3, 0.2], "nest-bones": [0.35, 0.3], "nest-skulls": [0.35, 0.3],
+  brazier: [0.32, 0.32], "weapon-rack": [0.55, 0.3], sacks: [0.42, 0.35], firewood: [0.34, 0.3], "shield-helm": [0.4, 0.3], rope: [0.42, 0.35],
   banner: [0.35, 0.15], chains: [0.3, 0.15], sarcophagus: [0.65, 0.65], tombstones: [0.48, 0.3],
 };
 export const spotOf = (i: number) => ({ x: (i % COLS - (COLS - 1) / 2) * GAP_X, z: Math.floor(i / COLS) * GAP_Z });

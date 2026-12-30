@@ -36,10 +36,13 @@
       "turn": [-12, 8, 0],
       "faces": {
         "*": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#aca38b"
         },
         "front": {
-          "colour": "#6d695e"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -54,13 +57,17 @@
       "turn": [-102, 8, 0],
       "faces": {
         "side": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#aca38b"
         },
         "top": {
-          "colour": "#6d695e"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32]
         },
         "bottom": {
-          "colour": "#6d695e"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
@@ -73,7 +80,7 @@
       "turn": [-12, 8, 0],
       "faces": {
         "*": {
-          "colour": "#3a362e"
+          "colour": "#22221e"
         }
       }
     },
@@ -87,10 +94,13 @@
       "turn": [-6, 0, 0],
       "faces": {
         "*": {
-          "colour": "#5a5d55"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#aca38b"
         },
         "front": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#6d695e"
@@ -107,10 +117,13 @@
       "turn": [-6, 0, 0],
       "faces": {
         "*": {
-          "colour": "#5a5d55"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#aca38b"
         },
         "front": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#6d695e"
@@ -127,10 +140,14 @@
       "turn": [-28, -10, 7],
       "faces": {
         "*": {
-          "colour": "#55544a"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#99907a"
         },
         "front": {
-          "colour": "#646256"
+          "src": "/sprites/dungeon3d/stone.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
           "colour": "#6d695e"

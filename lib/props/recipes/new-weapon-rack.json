@@ -7,13 +7,14 @@
     {
       "id": "upright-1",
       "kind": "box",
-      "at": [-0.44, 0, -0.08],
-      "size": [0.07, 1.08, 0.07],
+      "at": [-0.48, 0, -0.1],
+      "size": [0.1, 1.1, 0.09],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
@@ -23,28 +24,31 @@
     {
       "id": "foot-1",
       "kind": "box",
-      "at": [-0.44, 0, -0.04],
-      "size": [0.1, 0.05, 0.36],
+      "at": [-0.48, 0, -0.06],
+      "size": [0.13, 0.06, 0.4],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#33271a"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#483522"
+          "colour": "#5e432a"
         }
       }
     },
     {
       "id": "upright-2",
       "kind": "box",
-      "at": [0.44, 0, -0.08],
-      "size": [0.07, 1.08, 0.07],
+      "at": [0.48, 0, -0.1],
+      "size": [0.1, 1.1, 0.09],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
@@ -54,28 +58,31 @@
     {
       "id": "foot-2",
       "kind": "box",
-      "at": [0.44, 0, -0.04],
-      "size": [0.1, 0.05, 0.36],
+      "at": [0.48, 0, -0.06],
+      "size": [0.13, 0.06, 0.4],
       "light": "toon",
       "faces": {
         "*": {
-          "colour": "#33271a"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32],
+          "tint": "#c0b79e"
         },
         "top": {
-          "colour": "#483522"
+          "colour": "#5e432a"
         }
       }
     },
     {
       "id": "rail",
       "kind": "box",
-      "at": [0, 0.98, -0.08],
-      "size": [0.96, 0.07, 0.08],
+      "at": [0, 0.98, -0.1],
+      "size": [1.06, 0.09, 0.1],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
@@ -85,166 +92,208 @@
     {
       "id": "bar",
       "kind": "box",
-      "at": [0, 0.16, 0.06],
-      "size": [0.96, 0.06, 0.06],
+      "at": [0, 0.14, 0.06],
+      "size": [1.06, 0.07, 0.07],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
-          "colour": "#483522"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
           "colour": "#5e432a"
-        }
-      }
-    },
-    {
-      "id": "spear",
-      "kind": "cylinder",
-      "at": [-0.26, 0, 0.12],
-      "size": [0.035, 1.233207, 0.035],
-      "light": "toon",
-      "outline": true,
-      "sides": 5,
-      "turn": [-8.392925, 0, 0],
-      "faces": {
-        "*": {
-          "colour": "#5e432a"
-        },
-        "side": {
-          "colour": "#483522"
-        }
-      }
-    },
-    {
-      "id": "spearhead",
-      "kind": "cylinder",
-      "at": [-0.26, 1.22, -0.06],
-      "size": [0.075, 0.181728, 0.075],
-      "light": "toon",
-      "outline": true,
-      "sides": 4,
-      "taper": 0,
-      "turn": [-7.907163, 0, 0],
-      "faces": {
-        "*": {
-          "colour": "#99907a"
-        },
-        "side": {
-          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "blade",
       "kind": "box",
-      "at": [0, 0, 0.12],
-      "size": [0.07, 0.729932, 0.02],
+      "at": [-0.24, 0, 0.16],
+      "size": [0.12, 0.742159, 0.025],
       "light": "toon",
       "outline": true,
-      "turn": [-9.462322, 0, 0],
+      "turn": [-14.036243, 0, 0],
       "faces": {
         "*": {
-          "colour": "#5e5248"
+          "colour": "#99907a"
         },
         "front": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
         },
         "top": {
-          "colour": "#99907a"
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "fuller",
+      "kind": "box",
+      "at": [-0.24, 0.12, 0.155],
+      "size": [0.025, 0.560985, 0.03],
+      "light": "toon",
+      "turn": [-15.720928, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#646256"
         }
       }
     },
     {
       "id": "guard",
       "kind": "box",
-      "at": [-0.1, 0.72, 0],
-      "size": [0.04, 0.2, 0.04],
+      "at": [-0.39, 0.73, -0.02],
+      "size": [0.06, 0.3, 0.06],
       "light": "toon",
       "outline": true,
       "turn": [0, 0, -90],
       "faces": {
         "*": {
-          "colour": "#3b352f"
+          "colour": "#4c433b"
         },
         "top": {
-          "colour": "#4c433b"
+          "colour": "#aca38b"
+        },
+        "front": {
+          "colour": "#5e5248"
         }
       }
     },
     {
-      "id": "hilt",
+      "id": "grip",
       "kind": "box",
-      "at": [0, 0.74, 0],
-      "size": [0.035, 0.182483, 0.035],
+      "at": [-0.24, 0.76, -0.025],
+      "size": [0.05, 0.173566, 0.05],
       "light": "toon",
-      "turn": [-9.462322, 0, 0],
+      "outline": true,
+      "turn": [-11.633634, 0, 0],
       "faces": {
         "*": {
-          "colour": "#33271a"
+          "src": "/sprites/dungeon3d/leather.png",
+          "crop": [0, 0, 32, 32]
         }
       }
     },
     {
       "id": "pommel",
       "kind": "box",
-      "at": [0, 0.92, -0.03],
-      "size": [0.055, 0.05, 0.055],
+      "at": [-0.24, 0.93, -0.06],
+      "size": [0.08, 0.07, 0.07],
       "light": "toon",
       "faces": {
         "*": {
           "colour": "#5e5248"
+        },
+        "top": {
+          "colour": "#c0b79e"
         }
       }
     },
     {
       "id": "haft",
       "kind": "cylinder",
-      "at": [0.27, 0, 0.12],
-      "size": [0.04, 1.063673, 0.04],
+      "at": [0.06, 0, 0.16],
+      "size": [0.055, 1.10218, 0.055],
       "light": "toon",
       "outline": true,
-      "sides": 5,
-      "turn": [-9.196656, 0, 0],
+      "sides": 6,
+      "turn": [-11.513831, 0, 0],
       "faces": {
         "*": {
-          "colour": "#5e432a"
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
         },
-        "side": {
-          "colour": "#483522"
+        "top": {
+          "colour": "#5e432a"
         }
       }
     },
     {
       "id": "axehead",
       "kind": "box",
-      "at": [0.36, 0.82, -0.02],
-      "size": [0.2, 0.19, 0.035],
+      "at": [0.17, 0.8, 0],
+      "size": [0.24, 0.22, 0.04],
       "light": "toon",
       "outline": true,
-      "turn": [9, 0, 0],
+      "turn": [11, 0, 0],
       "faces": {
         "*": {
-          "colour": "#4c433b"
-        },
-        "front": {
-          "colour": "#5e5248"
+          "src": "/sprites/dungeon3d/iron.png",
+          "crop": [0, 0, 32, 32]
         },
         "top": {
-          "colour": "#5e5248"
+          "colour": "#aca38b"
         }
       }
     },
     {
       "id": "edge",
       "kind": "box",
-      "at": [0.455, 0.8, -0.018],
-      "size": [0.04, 0.23, 0.04],
+      "at": [0.29, 0.775, 0.005],
+      "size": [0.05, 0.28, 0.045],
       "light": "toon",
-      "turn": [9, 0, 0],
+      "turn": [11, 0, 0],
       "faces": {
         "*": {
-          "colour": "#99907a"
+          "colour": "#c0b79e"
+        },
+        "front": {
+          "colour": "#e8dfc2"
+        }
+      }
+    },
+    {
+      "id": "spear",
+      "kind": "cylinder",
+      "at": [0.33, 0, 0.16],
+      "size": [0.045, 1.223765, 0.045],
+      "light": "toon",
+      "outline": true,
+      "sides": 6,
+      "turn": [-11.309932, 0, 0],
+      "faces": {
+        "*": {
+          "src": "/sprites/dungeon3d/planks.png",
+          "crop": [0, 0, 32, 32]
+        },
+        "top": {
+          "colour": "#5e432a"
+        }
+      }
+    },
+    {
+      "id": "binding",
+      "kind": "cylinder",
+      "at": [0.33, 1.15, -0.072],
+      "size": [0.07, 0.070576, 0.07],
+      "light": "toon",
+      "sides": 6,
+      "turn": [-7.326407, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#33271a"
+        },
+        "top": {
+          "colour": "#6d452d"
+        }
+      }
+    },
+    {
+      "id": "spearhead",
+      "kind": "cylinder",
+      "at": [0.33, 1.2, -0.08],
+      "size": [0.14, 0.282179, 0.14],
+      "light": "toon",
+      "outline": true,
+      "sides": 4,
+      "taper": 0,
+      "turn": [-7.125016, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        },
+        "side": {
+          "colour": "#e8dfc2"
         }
       }
     }
