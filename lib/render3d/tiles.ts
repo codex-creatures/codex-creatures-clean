@@ -13,7 +13,7 @@
 // - moss: a floor cell (floor(x), the n-th repeat down from the top), 1 for moss.
 // Pure, from the floor life (decor.ts placeFloorLife) and the seed, so nothing is saved.
 
-import type { Floorplan, Pt } from "../dungeon/floorplan";
+import { FLOOR, ROCK, type Floorplan, type Pt } from "../dungeon/floorplan";
 import type { RatHole, CobWeb } from "../dungeon/decor";
 
 type Rng = () => number;
@@ -57,4 +57,36 @@ export function tileVariants(plan: Floorplan, life: { puddles: Pt[]; holes: RatH
     if (rng() < (near ? MOSS_BY_PUDDLE : MOSS_ANY)) moss[r * plan.w + x] = 1;
   }
   return { face, moss, mossRows: rows };
+}
+
+// 🧪 Lab-only wall tiles (the props brief, 2026-12-30, the user: "'wall tiles' … current walls adapted to make something
+// unique", as the mouse hole was): more of kit F's north wall, each a PixelLab inpaint of the plain tile that changes
+// only its middle (public/sprites/PIXELLAB.md), side by side in one picture, a 48-px column each. Drawn only where a lab
+// asks (WalkView3D's `labWalls`: /lab/walls); the game never does, and tileVariants above is untouched by them.
+export const LAB_WALLS = ["crack", "crumble", "arch", "niche", "drain", "scorch", "roots", "stain", "tally", "slit", "chains", "face"] as const;
+export type LabWall = (typeof LAB_WALLS)[number];
+export const LAB_WALL_ART = "/sprites/walk/lab-walls.png";
+export const LAB_FACE0 = 16;            // a lab wall's face code: this + its place in LAB_WALLS
+export const LAB_WALL_SHARE = 0.15;     // the share of plain top-wall cells that show one 🧪
+
+// The lab's walls laid over a face grid (tileVariants' face): on cells of a room's top wall (floor under rock), every
+// other one at most, on their own random stream (so nothing of the game's moves); never on or beside a hole or a web.
+// The draws don't hang on the face grid, so a lab can find where they go from the floorplan alone (labWallSpots).
+export function labWallVariants(plan: Floorplan, face: Uint8Array, rng: Rng, kinds: number[] = LAB_WALLS.map((_, i) => i), share = LAB_WALL_SHARE): Uint8Array {
+  const out = face.slice(), game = (i: number) => face[i] !== 0;
+  for (const { x, y, code } of labWallSpots(plan, rng, kinds, share)) {
+    const i = y * plan.w + x;
+    if (!game(i) && !(x > 0 && game(i - 1)) && !(x + 1 < plan.w && game(i + 1))) out[i] = code;
+  }
+  return out;
+}
+export function labWallSpots(plan: Floorplan, rng: Rng, kinds: number[] = LAB_WALLS.map((_, i) => i), share = LAB_WALL_SHARE): { x: number; y: number; code: number }[] {
+  const at = (x: number, y: number) => (x >= 0 && x < plan.w && y >= 0 && y < plan.h ? plan.tiles[y * plan.w + x] : ROCK), out: { x: number; y: number; code: number }[] = [];
+  for (let y = 1; y < plan.h; y++) for (let x = 0; x < plan.w; x++) {
+    if (at(x, y) !== FLOOR || at(x, y - 1) !== ROCK) continue;
+    const pick = rng() < share, kind = kinds[Math.floor(rng() * kinds.length)];
+    const last = out[out.length - 1];
+    if (pick && !(last && last.y === y && last.x === x - 1)) out.push({ x, y, code: LAB_FACE0 + kind });
+  }
+  return out;
 }

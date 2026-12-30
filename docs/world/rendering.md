@@ -321,6 +321,13 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
   tombstones). None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
   floor, inside their footprints and cheap to draw.
+  **Wall tiles, lab only** (the user, 2026-12-30: "'wall tiles' … current walls adapted to make something unique", as
+  the mouse hole was): twelve more of kit F's north wall, each changed in one place (a cracked block, a crumbled hole, a
+  bricked-up arch, a skull in a niche, a drain grate, soot, roots, a damp streak with moss, tally marks, an arrow slit,
+  rings and chains, a carved face; lib/render3d/tiles.ts `LAB_WALLS`), shown by /lab/walls through WalkView3D's
+  `labWalls` (face codes from 16 up, one picture of them side by side). The game never passes it, and they come from
+  their own stream (tiles.ts `labWallVariants`, seed + 931), so no run's holes or webs move (tests/labWalls.test.ts
+  pins tileVariants). Only a top wall's lower 54 texture rows show from the game's camera, so what they add sits low.
 - **Tunnels up are shown one-way** (the user, 2026-11-10: one stayed open behind them, though they
   couldn't go down it): a tunnel up you've come out of shows fallen in, the whole tunnel plain rock as
   a closed one is (no rubble heap since 2026-11-11: it looked broken; the whole tunnel since 2026-11-12:

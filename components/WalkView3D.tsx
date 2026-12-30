@@ -51,7 +51,7 @@ import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
-import { tileVariants, TILE_ART } from "@/lib/render3d/tiles";
+import { tileVariants, TILE_ART, labWallVariants, LAB_WALLS, LAB_WALL_ART } from "@/lib/render3d/tiles";
 import { seeded } from "@/lib/world/walkWorld";
 import { texelsPerU, pixelScale, lightField, lightAt, shadeAt, seenField, SUB, WINDOW, type LightField, type Light3D, type PixelMode, type TexelMode } from "@/lib/render3d/stone";
 
@@ -108,9 +108,10 @@ export const GAME_VIEW: View3D = { pitch: Math.PI / 3, perspective: false, pixel
   grey: true, lean: 0.03, fov: 20, south: "low", wall: WALL_HEIGHT, unseen: "black",
   stone: true, density: 48, kit: "f", texels: "screen", light: "smooth", fade: true };
 
-export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, goal, onScrollClose, sparkle = false, chairArt, ...play }: WalkPlayProps & {
+export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, lit, seen, goal, onScrollClose, sparkle = false, chairArt, labWalls, ...play }: WalkPlayProps & {
   sparkle?: boolean;
-  chairArt?: ChairFaces;               // the lab: which chair art sample to draw (/lab/chairs; missing: the game's)                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
+  chairArt?: ChairFaces;               // the lab: which chair art sample to draw (/lab/chairs; missing: the game's)
+  labWalls?: LabWalls;                 // the lab: the lab-only wall tiles on its top walls (/lab/walls, tiles.ts labWallVariants; missing: none, as the game)                   // the Enchanted Sunglasses (lib/dungeon/vend.ts): every shut chest sparkles, in the dark too
   been: string[];                      // rooms you've stood in (the scroll's marks)
   cleared: string[];                   // …and the ones finished (crossed out)
   lit?: string[]; seen?: string[];     // rooms a flare or a clairvoyance scroll showed (the run's)
@@ -199,7 +200,7 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
         <Canvas key={view.perspective ? "p" : "o"} resize={{ offsetSize: true }} orthographic={!view.perspective} flat shadows={view.shadows ? "basic" : false}
           gl={{ antialias: false, powerPreference: "high-performance" }} onCreated={({ gl }) => { gl.info.autoReset = false; /* (counted by hand: read, then reset, each frame) */ }}
           style={{ position: "absolute", inset: 0, background: "#000", imageRendering: "pixelated", touchAction: "none" }}>
-          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room} sparkle={sparkle} chairArt={chairArt}
+          <World sim={sim} live={W.live} layout={W.layout} progress={W.progress} sealed={W.sealed} closed={W.closed} view={view} step={step} things={W.things} room={play.room} sparkle={sparkle} chairArt={chairArt} labWalls={labWalls}
             busy={play.busy} frame={frame} cameraRef={camera} onStats={onStats} life={life} />
         </Canvas>
       </div>
@@ -221,8 +222,8 @@ function tracked(kinds: LocatorKey[] | undefined, sim: WalkSim, layout: Layout, 
 }
 
 // ── The world, in the scene ───────────────────────────────────────────────
-function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, sparkle = false, chairArt }: {
-  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void; sparkle?: boolean; chairArt?: ChairFaces;
+function World({ sim, live, layout, progress, sealed, closed, view, step, things, room, busy, frame, cameraRef, onStats, life, sparkle = false, chairArt, labWalls }: {
+  sim: WalkSim; live: WalkSim["live"]; layout: Layout; progress: Progress; sealed: string[]; closed: Uint8Array; view: View3D; step: (now: number) => void; sparkle?: boolean; chairArt?: ChairFaces; labWalls?: LabWalls;
   things: () => Thing[]; room: (id: string) => Room | undefined; busy: boolean; frame: React.RefObject<Frame | null>;
   cameraRef: React.RefObject<THREE.Camera | null>; onStats?: (s: Stats3D) => void; life: FloorLifeSpots;
 }) {
@@ -343,7 +344,7 @@ function World({ sim, live, layout, progress, sealed, closed, view, step, things
   const others = { sim, live, layout, progress, sealed, frame, things: things(), room, stretch, closed, sparkle, chairArt };
   if (view.stone) return (
     <>
-      <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} things={things} />
+      <StoneRock sim={sim} live={live} layout={layout} view={view} closed={closed} frame={frame} centre={centre} fieldRef={field} fadeRef={fade} life={life} things={things} labWalls={labWalls} />
       {/* You: tinted by the light where you stand (the world's useFrame). */}
       <mesh ref={hero} raycast={() => null}><planeGeometry /><meshBasicMaterial alphaTest={0.5} side={THREE.DoubleSide} /></mesh>
       <FloorLife life={life} sim={sim} live={live} closed={closed} stretch={stretch} pitch={view.pitch} shade={(x, y) => stoneShade(field.current, fade.current, live.w, x, y)} tiled={view.kit === "f"} />
@@ -594,6 +595,8 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
 // where you've seen them (the rat only while it's in the light), as dark as the place round them
 // (`shade`, Stone), with your torch's glint on the water and ripples as you walk through it
 // (lib/render3d/puddle.ts). Nothing here is saved or in anyone's way.
+// The lab's own walls (/lab/walls): which of tiles.ts LAB_WALLS (by place; missing: all) and on what share of the top walls.
+export type LabWalls = { kinds?: number[]; share?: number };
 type FloorLifeSpots = { puddles: Pt[]; holes: RatHole[]; webs: CobWeb[]; tiles?: ReturnType<typeof tileVariants> };
 const RAT_LONG = 0.6;                  // u: the rat, nose to tail (the lab's)
 const HOLE_U = 0.5;                    // u: the mouse hole across (its 24 px cut)
@@ -1288,6 +1291,7 @@ uniform sampler2D uFloor; uniform sampler2D uFace; uniform sampler2D uRim;
 uniform vec2 uFloorSize; uniform vec2 uFaceSize; uniform vec2 uRimSize;   // (their pixels)
 uniform sampler2D uMoss; uniform sampler2D uHole; uniform sampler2D uWebA; uniform sampler2D uWebB; uniform sampler2D uWebC; uniform sampler2D uWebD;
 uniform sampler2D uFaceVar; uniform sampler2D uMossVar; uniform float uMossRows; // which cells show a variant (tiles.ts)
+uniform sampler2D uLabWalls; uniform float uLabCount;                    // a lab's own walls, side by side (tiles.ts LAB_WALL_ART)
 uniform float uFaceRows;                                                  // the face's rows under the cap
 uniform vec2 uUp; uniform vec2 uSide;                                     // texels a unit: floors and tops, faces (stone.ts texelsPerU)
 uniform sampler2D uLight; uniform vec3 uWin;                              // r: your torch, g: the flames, b: the cool lights; its corner (x, z) and size (u)
@@ -1308,6 +1312,7 @@ vec3 faceAs(vec2 t, int code) {
   if (code == 3) return texture2D(uWebB, uv).rgb;
   if (code == 4) return texture2D(uWebC, uv).rgb;
   if (code == 5) return texture2D(uWebD, uv).rgb;
+  if (code >= 16) return texture2D(uLabWalls, vec2((float(code - 16) + fract(uv.x)) / uLabCount, uv.y)).rgb;
   return texture2D(uFace, uv).rgb;
 }
 
@@ -1364,18 +1369,20 @@ void main() {
   gl_FragColor = vec4(tex * colour * (I > 0.0 ? Q / I : 0.0), 1.0);
 }`;
 
-function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, fadeRef, life, things }: {
+function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, fadeRef, life, things, labWalls }: {
   sim: WalkSim; live: WalkSim["live"]; layout: Layout; view: View3D; closed: Uint8Array; frame: React.RefObject<Frame | null>; things: () => Thing[];
   centre: React.RefObject<{ x: number; z: number }>; fieldRef: React.RefObject<LightField | null>; fadeRef: React.RefObject<Float32Array | null>;
-  life: FloorLifeSpots;
+  life: FloorLifeSpots; labWalls?: LabWalls;
 }) {
   const geo = useCarved(sim, live, layout, view);
   // Which tiles show a variant of themselves (moss, a mouse hole, a cobweb: lib/render3d/tiles.ts), as two
   // grids of codes; kit F's only (the game's), so a lab kit shows none.
   const variants = useMemo(() => {
     const v = life.tiles ?? tileVariants(sim.plan, life, seeded(910)), on = view.kit === "f";
-    return { face: codeTexture(on ? v.face : new Uint8Array(v.face.length), sim.plan.w, sim.plan.h), moss: codeTexture(on ? v.moss : new Uint8Array(v.moss.length), sim.plan.w, v.mossRows), rows: v.mossRows };
-  }, [sim, life, view.kit]);
+    // (A lab's own walls, on top of the game's, from their own stream: tiles.ts labWallVariants.)
+    const face = labWalls ? labWallVariants(sim.plan, v.face, seeded(931), labWalls.kinds, labWalls.share) : v.face;
+    return { face: codeTexture(on ? face : new Uint8Array(v.face.length), sim.plan.w, sim.plan.h), moss: codeTexture(on ? v.moss : new Uint8Array(v.moss.length), sim.plan.w, v.mossRows), rows: v.mossRows };
+  }, [sim, life, view.kit, labWalls]);
   useEffect(() => () => { variants.face.dispose(); variants.moss.dispose(); }, [variants]);
   const rememberRef = useRef<Uint8Array | null>(null);
   // The light grid and what you've seen, as textures (written into each frame, so kept in a ref).
@@ -1406,6 +1413,7 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     u.uMoss.value = rawTexture(TILE_ART.moss); u.uHole.value = rawTexture(TILE_ART.hole);
     u.uWebA.value = rawTexture(TILE_ART.webA); u.uWebB.value = rawTexture(TILE_ART.webB); u.uWebC.value = rawTexture(TILE_ART.webC); u.uWebD.value = rawTexture(TILE_ART.webD);
     u.uFaceVar.value = variants.face; u.uMossVar.value = variants.moss; u.uMossRows.value = variants.rows;
+    if (labWalls) { u.uLabWalls.value = rawTexture(LAB_WALL_ART); u.uLabCount.value = LAB_WALLS.length; }
     u.uUp.value.set(...texelsPerU("up", view.density, view.pitch, view.texels));
     u.uSide.value.set(...texelsPerU("face", view.density, view.pitch, view.texels));
     u.uMode.value = view.light === "smooth" ? 0 : view.light === "stepped" ? 1 : 2;
@@ -1460,7 +1468,7 @@ export function stoneUniforms() {
   const map = () => ({ value: null as THREE.Texture | null });
   return {
     uLean: { value: 0 }, uCx: { value: 0 }, uFloor: map(), uFace: map(), uRim: map(), uFloorSize: v2(), uFaceSize: v2(), uRimSize: v2(),
-    uMoss: map(), uHole: map(), uWebA: map(), uWebB: map(), uWebC: map(), uWebD: map(), uFaceVar: map(), uMossVar: map(), uMossRows: { value: 1 },
+    uMoss: map(), uHole: map(), uWebA: map(), uWebB: map(), uWebC: map(), uWebD: map(), uFaceVar: map(), uMossVar: map(), uMossRows: { value: 1 }, uLabWalls: map(), uLabCount: { value: 1 },
     uFaceRows: { value: 1 }, uUp: v2(), uSide: v2(), uLight: map(), uWin: v3(), uSeen: map(), uPlan: v2(),
     uWall: { value: WALL_HEIGHT }, uRemember: { value: STONE.remember }, uGain: { value: STONE.gain }, uTop: { value: STONE.top },
     uTopLight: { value: STONE.topLight }, uRimLight: { value: STONE.rimLight }, uFaceFire: { value: STONE.faceFire },
