@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { Stick } from "@/components/WalkParts";
 import dynamic from "next/dynamic";
-import { PROPS, WALK_INPUT, GROUPS, groupOf } from "./props";
+import { PROPS, WALK_INPUT, GROUPS, groupOf, FLAMES } from "./props";
 
 const PropsScene = dynamic(() => import("./PropsScene"), { ssr: false, loading: () => <p style={{ color: "#888", padding: 16 }}>Loading Three.js…</p> });
 
@@ -18,6 +18,7 @@ export default function PropsLab() {
   const [near, setNear] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [close, setClose] = useState(false);
+  const [flame, setFlame] = useState(0);
   const btn = (on: boolean) => ({ minHeight: 44, padding: "0 10px", background: on ? "#6b5420" : "#2a2622", color: "#f1d9a0", border: "1px solid #6b5a40", borderRadius: 6 });
   const shown = walk ? near : all ? null : at, p = shown === null ? undefined : PROPS[shown];
   return (
@@ -27,7 +28,7 @@ export default function PropsLab() {
         Everything you can find in the Labyrinth that&apos;s drawn in 3D, with the game&apos;s own models. Walk round them with the arrow keys or WASD, the stick, or tap the floor; or tap a name to look at it up close. Open swings lids and doors, puts out the campfire and uses the gem.
       </p>
       <div style={{ position: "relative", width: "100%", maxWidth: 560, aspectRatio: "4 / 3", borderRadius: 8, overflow: "hidden", containerType: "size" }}>
-        <PropsScene at={at} all={all} open={open} walk={walk} close={close} onNear={setNear} />
+        <PropsScene at={at} all={all} open={open} walk={walk} close={close} flame={flame} onNear={setNear} />
         {walk && <Stick onPush={(q) => { WALK_INPUT.push = q; }} />}
       </div>
       {/* The one you're looking at: one line each, so nothing moves. */}
@@ -40,6 +41,11 @@ export default function PropsLab() {
         <button style={btn(!walk && all)} onClick={() => { setWalk(false); setAll(true); }}>All of them</button>
         <button style={btn(open)} onClick={() => setOpen((v) => !v)}>{open ? "Open / used" : "Shut / unused"}</button>
         <button style={btn(close)} onClick={() => setClose((v) => !v)}>Closer</button>
+      </div>
+      {/* The flames: the game's, or a sample (on the torches and candles). */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 8, maxWidth: 560, alignItems: "center" }}>
+        <span style={{ fontSize: 13 }}>Flames:</span>
+        {FLAMES.map((f, i) => <button key={f.name} style={btn(flame === i)} onClick={() => setFlame(i)}>{f.name}</button>)}
       </div>
       {/* Grouped: what's in the game, then the drafts (improved and new), which the game doesn't draw. */}
       {GROUPS.map(({ group, title }) => (

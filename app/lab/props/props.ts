@@ -57,6 +57,11 @@ export const PROPS: PropEntry[] = [
 ];
 export const groupOf = (p: PropEntry): PropGroup => p.group ?? "game";
 export const ROWS = Math.ceil(PROPS.length / COLS);
+// The flames: the game's plain ones, or a PixelLab sample in their place (the user, 2026-12-30: "make the flame samples").
+export const FLAMES: { name: string; src: string | null }[] = [
+  { name: "Game's", src: null }, { name: "A", src: "/sprites/dungeon3d/flames/flame-a.png" },
+  { name: "B", src: "/sprites/dungeon3d/flames/flame-b.png" }, { name: "C", src: "/sprites/dungeon3d/flames/flame-c.png" },
+];
 // How far each one reaches from its middle, across and front to back (u), for walking round it.
 export const REACH: Record<string, [number, number]> = {
   chest: [0.7, 0.5], golden: [0.7, 0.5], stash: [0.4, 0.4], money: [0.45, 0.45], "store-crate": [0.7, 0.5], "corner-crates": [0.75, 0.55], "stacked-crates": [0.75, 0.55],

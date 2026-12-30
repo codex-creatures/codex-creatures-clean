@@ -7,7 +7,7 @@
 // the game doesn't use it.
 
 import { useEffect, useMemo, useRef } from "react";
-import { COLS, GAP_X, GAP_Z, PROPS, REACH, ROWS, spotOf, WALK_INPUT, FOLLOW, type PropEntry } from "./props";
+import { COLS, GAP_X, GAP_Z, PROPS, REACH, ROWS, spotOf, WALK_INPUT, FOLLOW, FLAMES, type PropEntry } from "./props";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { uprightStretch, WALL_HEIGHT } from "@/lib/render3d/dungeon3d";
@@ -78,21 +78,32 @@ function Hero({ onNear }: { onNear: (i: number | null) => void }) {
   </>);
 }
 
+// A flame: the game's plain one, or a sample picture standing in its place (FLAMES), SAMPLE_GROW times its size (the
+// picture's flame doesn't fill its frame), its foot still on the wick.
+const SAMPLE_GROW = 1.7;
+function Flame({ at, size, flame }: { at: [number, number, number]; size: [number, number]; flame: number }) {
+  const src = FLAMES[flame]?.src, k = src ? SAMPLE_GROW : 1;
+  return (
+    <mesh position={[at[0], at[1] + (size[1] * (k - 1)) / 2, at[2]]} scale={[size[0] * k, size[1] * k, 1]}><planeGeometry />
+      {/* (Keyed, so a new material is made with its picture: three.js won't add a picture to one made without.) */}
+      {src ? <meshBasicMaterial key={src} map={loaded(src)} alphaTest={0.5} /> : <meshBasicMaterial key="plain" color="#ffd27a" />}
+    </mesh>
+  );
+}
+
 // A light as the game draws it (WalkView3D): built in 3D, a flame on each wick (a wall torch on a bit of wall).
-function Lit({ kind }: { kind: "standing-torch" | "candles" | "sconce" }) {
+function Lit({ kind, flame }: { kind: "standing-torch" | "candles" | "sconce"; flame: number }) {
   const stretch = uprightStretch(PITCH), wall = kind === "sconce", size: [number, number] = kind === "candles" ? [0.05, 0.09] : kind === "sconce" ? [0.14, 0.2] : [0.1, 0.18];
   return (
     <group position={wall ? [0, 1.05, -0.3] : [0, 0, 0]}>
       {wall && <GameWall w={2} y0={1.05} />}
       <Decor3D kind={kind} stretch={stretch} />
-      {flamesOf(kind).map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y + size[1] / 2, z + 0.02]} scale={[size[0], size[1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
-      ))}
+      {flamesOf(kind).map(([x, y, z], i) => <Flame key={i} at={[x, y + size[1] / 2, z + 0.02]} size={size} flame={flame} />)}
       <pointLight position={[0, wall ? 0.4 : kind === "candles" ? 0.6 : 1.3, 0.25]} color="#ffbe5a" intensity={4} distance={0} decay={1.6} />
     </group>
   );
 }
-const StandingTorch = () => <Lit kind="standing-torch" />;
+const StandingTorch = ({ flame }: { flame: number }) => <Lit kind="standing-torch" flame={flame} />;
 
 // A bit of the game's own top wall (kit F's picture, a tile a unit across, its cap along the top), for the things that
 // hang on walls: they're judged against the real stones, not a grey box.
@@ -110,7 +121,7 @@ function GameWall({ w, y0 }: { w: number; y0: number }) {
 
 // A lab draft (the props brief): drawn from its recipe as the game draws its recipe props, a flame on each wick as the
 // lights have, and a wall's on a bit of wall. Opened, its "-open" recipe if it has one (the sarcophagus).
-function Draft({ p, open }: { p: PropEntry; open: boolean }) {
+function Draft({ p, open, flame }: { p: PropEntry; open: boolean; flame: number }) {
   const stretch = uprightStretch(PITCH), r = (open && recipeOf(`${p.recipe}-open`)) || recipeOf(p.recipe!);
   if (!r) return null;
   const flames = p.flame ? r.parts.filter((q) => q.id.startsWith("wick")).map((q) => [q.at[0], q.at[1] + q.size[1], q.at[2]]) : [];
@@ -119,17 +130,15 @@ function Draft({ p, open }: { p: PropEntry; open: boolean }) {
     <group position={wall ? [0, p.mount!, -0.3] : [0, 0, 0]}>
       {wall && <GameWall w={2} y0={p.mount!} />}
       <PropRecipe3D recipe={r} pitch={PITCH} stretch={stretch} lit />
-      {flames.map(([x, y, z], i) => (
-        <mesh key={i} position={[x, y + p.flame![1] / 2, z + 0.02]} scale={[p.flame![0], p.flame![1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
-      ))}
+      {flames.map(([x, y, z], i) => <Flame key={i} at={[x, y + p.flame![1] / 2, z + 0.02]} size={p.flame!} flame={flame} />)}
       {flames.length > 0 && <pointLight position={[0, flames[0][1] + 0.3, 0.25]} color="#ffbe5a" intensity={4} distance={0} decay={1.6} />}
     </group>
   );
 }
 
-function Piece({ id, open }: { id: string; open: boolean }) {
+function Piece({ id, open, flame }: { id: string; open: boolean; flame: number }) {
   const stretch = uprightStretch(PITCH), draft = PROPS.find((p) => p.id === id);
-  if (draft?.recipe) return <Draft p={draft} open={open} />;
+  if (draft?.recipe) return <Draft p={draft} open={open} flame={flame} />;
   switch (id) {
     case "chest": return <Prop3D kind="chest" open={open} />;
     case "golden": return <Prop3D kind="chest" golden open={open} />;
@@ -150,9 +159,9 @@ function Piece({ id, open }: { id: string; open: boolean }) {
     case "dynamite": return (<><Decor3D kind="dynamite" stretch={stretch} /><Glow colour={DYNAMITE_GLOW.colour} radius={DYNAMITE_GLOW.radius} strength={DYNAMITE_GLOW.strength} /></>);
     case "campfire": return (<><Campfire lit={!open} />{!open && <pointLight position={[0, 0.6, 0.2]} color="#ff9632" intensity={5} distance={0} decay={1.6} />}</>);
     case "gem": return <HealingGem used={open} />;
-    case "torch": return <StandingTorch />;
-    case "candles": return <Lit kind="candles" />;
-    case "sconce": return <Lit kind="sconce" />;
+    case "torch": return <StandingTorch flame={flame} />;
+    case "candles": return <Lit kind="candles" flame={flame} />;
+    case "sconce": return <Lit kind="sconce" flame={flame} />;
     case "skull": return <Decor3D kind="skull" stretch={stretch} />;
     case "nest": return <Decor3D kind="nest" stretch={stretch} />;
     case "backpack": return <Decor3D kind="backpack" stretch={stretch} />;
@@ -161,7 +170,7 @@ function Piece({ id, open }: { id: string; open: boolean }) {
   }
 }
 
-function Scene({ at, all, open, walk, close, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close: boolean; onNear: (i: number | null) => void }) {
+function Scene({ at, all, open, walk, close, flame, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close: boolean; flame: number; onNear: (i: number | null) => void }) {
   const { size, setDpr } = useThree();
   const across = walk ? 9 : all ? COLS * GAP_X + 1 : close ? 3 : 6;
   const pix = pixelScale("art", ART_PER_U, across, size.width, window.devicePixelRatio || 1);
@@ -193,16 +202,16 @@ function Scene({ at, all, open, walk, close, onNear }: { at: number; all: boolea
         <boxGeometry args={[COLS * GAP_X + 2, WALL_HEIGHT, 0.6]} />
         <meshLambertMaterial color="#2c2a24" />
       </mesh>
-      {PROPS.map((p, i) => { const s = spotOf(i); return <group key={p.id} position={[s.x, 0, s.z]}><Piece id={p.id} open={open} /></group>; })}
+      {PROPS.map((p, i) => { const s = spotOf(i); return <group key={p.id} position={[s.x, 0, s.z]}><Piece id={p.id} open={open} flame={flame} /></group>; })}
       {walk && <Hero onNear={onNear} />}
     </>
   );
 }
 
-export default function PropsScene({ at, all, open, walk, close = false, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close?: boolean; onNear: (i: number | null) => void }) {
+export default function PropsScene({ at, all, open, walk, close = false, flame = 0, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close?: boolean; flame?: number; onNear: (i: number | null) => void }) {
   return (
     <Canvas orthographic flat gl={{ antialias: false }} style={{ imageRendering: "pixelated", background: "#0e0f0c", touchAction: "none" }}>
-      <Scene at={at} all={all} open={open} walk={walk} close={close} onNear={onNear} />
+      <Scene at={at} all={all} open={open} walk={walk} close={close} flame={flame} onNear={onNear} />
     </Canvas>
   );
 }
