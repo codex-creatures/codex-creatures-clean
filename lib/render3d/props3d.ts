@@ -150,8 +150,10 @@ export const prop3dOf = (def: string): Prop3DKind | undefined => PROPS_3D[def];
 
 // The dungeon's props built in 3D by components/Decor3D.tsx (the user, 2026-11-17): a room's corner barrels,
 // crates and pots, a storehouse's barrels, Klutz's dynamite on a storehouse floor, a library's lectern, a camp's cages.
-export const DECOR_3D: Record<string, "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage"> = {
+// (2026-12-28) And from recipes (Decor3D FROM_RECIPE): skulls, nests, fallen pillars, the backpack and Klutz's Club.
+export const DECOR_3D: Record<string, "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "skull" | "nest" | "pillar" | "backpack" | "club"> = {
   barrels: "barrels", "store-barrels": "barrel", crates: "crates", "stacked-crates": "stack", pots: "pots", dynamite: "dynamite", lectern: "lectern", cage: "cage",
+  skull: "skull", nest: "nest", "fallen-pillar": "pillar", backpack: "backpack", club: "club",
 };
 // A room's corner barrels (the user, 2026-11-17: a single barrel and the pair): alone or two, by the thing's id
 // (the same every time you see it), about half each; a storehouse's are single barrels (each searched).

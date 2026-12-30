@@ -304,6 +304,14 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   **lectern** (a carved post and an open book on its desk, PixelLab's); a **floor torch** (a stand with a
   bowl of fire) in place of the floor candles; the **wall torch**, redone bigger; and a 3D **candle on a
   table** (the flat one hung off a turned table). Nothing in the game draws these until the user approves each.
+- **No flat pictures left on the floor** (the user, 2026-12-28: "create 3D assets of everything that goes into
+  the dungeon"): the skulls and bones, nests, fallen pillars, the storehouse's backpack, Klutz's Club, the
+  candles (on the floor and on tables), the standing torches and the wall torches are prop recipes
+  (lib/props/recipes/dungeon-*.json, built as art-pipeline.md §6.6 says: toon light, outlines, the dungeon
+  palette, the shared stone, wood and grain textures on bigger faces), drawn by Decor3D (`FROM_RECIPE`) and lit
+  pixel by pixel as the vending machine is. The flames are still the game's to draw, one on each `wick` part
+  (Decor3D `flamesOf`). No new art. tests/decor3d.test.ts fails if any thing that stands on the floor has no
+  3D drawing. People and creatures keep their pictures (their art); the Den's wall torches are still flat.
 - **Tunnels up are shown one-way** (the user, 2026-11-10: one stayed open behind them, though they
   couldn't go down it): a tunnel up you've come out of shows fallen in, the whole tunnel plain rock as
   a closed one is (no rubble heap since 2026-11-11: it looked broken; the whole tunnel since 2026-11-12:

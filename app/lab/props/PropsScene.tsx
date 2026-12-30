@@ -1,7 +1,7 @@
 "use client";
 // app/lab/props/PropsScene.tsx — 🧪 every 3D thing you can find in the Labyrinth, on the dungeon's floor under
 // the game's camera (orthographic, 60° down, art pixels at 48 a unit), drawn with the game's own models
-// (components/Props3D.tsx, Decor3D.tsx; the standing torch as WalkView3D stands it up). Lit by a warm torch
+// (components/Props3D.tsx, Decor3D.tsx; the lights with their flames as WalkView3D draws them). Lit by a warm torch
 // over whichever one you're looking at, and a dim ambient. Or walk round them as the game's torchbearer
 // (WALK_HERO8, sized as WalkView3D sizes you), the torch you carry lighting what's near. Nothing is saved, and
 // the game doesn't use it.
@@ -12,12 +12,12 @@ import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { uprightStretch, WALL_HEIGHT } from "@/lib/render3d/dungeon3d";
 import { pixelScale } from "@/lib/render3d/stone";
-import { WALK_KIT, WALK_STANDING_TORCH, STANDING_TORCH_U, STANDING_TORCH_FLAME, WALK_HERO8, KIT_PX } from "@/lib/sprites/walk";
+import { WALK_KIT, WALK_HERO8, KIT_PX } from "@/lib/sprites/walk";
 import { FACINGS8, facing8, type Facing8 } from "@/lib/dungeon/tileArt";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
-import { DYNAMITE_GLOW } from "@/lib/render3d/props3d";
+import { DYNAMITE_GLOW, CLUB_GLOW } from "@/lib/render3d/props3d";
 import { Prop3D, Crate, Barrel, Campfire, HealingGem, Glow, loaded, PROP_LEAN } from "@/components/Props3D";
-import { Decor3D } from "@/components/Decor3D";
+import { Decor3D, flamesOf } from "@/components/Decor3D";
 
 const PITCH = Math.PI / 3;
 const ART_PER_U = 48;
@@ -76,15 +76,21 @@ function Hero({ onNear }: { onNear: (i: number | null) => void }) {
   </>);
 }
 
-function StandingTorch() {
-  const stretch = uprightStretch(PITCH), map = useMemo(() => loaded(WALK_STANDING_TORCH.src), []);
-  const k = STANDING_TORCH_U / WALK_STANDING_TORCH.h, w = WALK_STANDING_TORCH.w * k, h = STANDING_TORCH_U * stretch, [fx, fy] = STANDING_TORCH_FLAME;
-  return (<>
-    <mesh position={[0, h / 2, 0.05]} scale={[w, h, 1]}><planeGeometry /><meshLambertMaterial map={map} alphaTest={0.5} transparent /></mesh>
-    <mesh position={[-w / 2 + fx * k, h - fy * k * stretch + 0.08, 0.11]} scale={[0.1, 0.18, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
-    <pointLight position={[0, h + 0.1, 0.25]} color="#ffbe5a" intensity={4} distance={0} decay={1.6} />
-  </>);
+// A light as the game draws it (WalkView3D): built in 3D, a flame on each wick (a wall torch on a bit of wall).
+function Lit({ kind }: { kind: "standing-torch" | "candles" | "sconce" }) {
+  const stretch = uprightStretch(PITCH), wall = kind === "sconce", size: [number, number] = kind === "candles" ? [0.05, 0.09] : kind === "sconce" ? [0.14, 0.2] : [0.1, 0.18];
+  return (
+    <group position={wall ? [0, 1.05, -0.3] : [0, 0, 0]}>
+      {wall && <mesh position={[0, 0, -0.06]}><boxGeometry args={[1.2, 2.1, 0.1]} /><meshLambertMaterial color="#3a362e" /></mesh>}
+      <Decor3D kind={kind} stretch={stretch} />
+      {flamesOf(kind).map(([x, y, z], i) => (
+        <mesh key={i} position={[x, y + size[1] / 2, z + 0.02]} scale={[size[0], size[1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
+      ))}
+      <pointLight position={[0, wall ? 0.4 : kind === "candles" ? 0.6 : 1.3, 0.25]} color="#ffbe5a" intensity={4} distance={0} decay={1.6} />
+    </group>
+  );
 }
+const StandingTorch = () => <Lit kind="standing-torch" />;
 
 function Piece({ id, open }: { id: string; open: boolean }) {
   const stretch = uprightStretch(PITCH);
@@ -109,6 +115,13 @@ function Piece({ id, open }: { id: string; open: boolean }) {
     case "campfire": return (<><Campfire lit={!open} />{!open && <pointLight position={[0, 0.6, 0.2]} color="#ff9632" intensity={5} distance={0} decay={1.6} />}</>);
     case "gem": return <HealingGem used={open} />;
     case "torch": return <StandingTorch />;
+    case "candles": return <Lit kind="candles" />;
+    case "sconce": return <Lit kind="sconce" />;
+    case "skull": return <Decor3D kind="skull" stretch={stretch} />;
+    case "nest": return <Decor3D kind="nest" stretch={stretch} />;
+    case "pillar": return <Decor3D kind="pillar" stretch={stretch} />;
+    case "backpack": return <Decor3D kind="backpack" stretch={stretch} />;
+    case "club": return (<><Decor3D kind="club" stretch={stretch} /><Glow colour={CLUB_GLOW.colour} radius={CLUB_GLOW.radius} strength={CLUB_GLOW.strength} /></>);
     default: return <Barrel stretch={stretch} />;
   }
 }

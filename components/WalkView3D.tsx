@@ -37,7 +37,7 @@ import { torchThere, type WalkSim, type Frame } from "@/lib/world/walkSim";
 import { paintDissolve } from "./pixelDissolve";
 import { objectDef, artOf, FOE_U, FOE_SIZE5_U, NPC_U, BOSS_SCALE, CHIEF_SCALE } from "@/lib/world/objects";
 import { sizeHeight } from "@/lib/creatures/sizes";
-import { WALK_TILES, WALK_HERO8, WALK_BOB, WALK_WITCH, KIT_LIGHTS, KIT_PX, FLOOR_LIFE, WALK_STANDING_TORCH, STANDING_TORCH_U, STANDING_TORCH_FLAME } from "@/lib/sprites/walk";
+import { WALK_TILES, WALK_HERO8, WALK_BOB, WALK_WITCH, KIT_LIGHTS, KIT_PX, FLOOR_LIFE } from "@/lib/sprites/walk";
 import { useWalkPlay, type WalkPlayProps } from "@/hooks/useWalkPlay";
 import { Stick, Warmth, WalkScroll } from "@/components/WalkParts";
 import { CREATURE_SPRITES } from "@/lib/sprites/creatures";
@@ -46,7 +46,7 @@ import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CHAIR, type ChairFaces, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, ChairAs, CHAIR_FALL, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
-import { Decor3D } from "@/components/Decor3D";
+import { Decor3D, flamesOf } from "@/components/Decor3D";
 import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
@@ -474,6 +474,8 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     if (decor) {
       out.push(<group key={t.key} position={[t.x, 0, t.y]}><Decor3D kind={decor} stretch={stretch} colour={shade && (() => shade(t.x, t.y))} open={(!!t.box || decor === "cage" || decor === "stack") && t.open} /></group>);
       if (decor === "dynamite") out.push(<group key={`glow:${t.key}`} position={[t.x, 0, t.y]}><Glow colour={DYNAMITE_GLOW.colour} radius={DYNAMITE_GLOW.radius} strength={DYNAMITE_GLOW.strength} /></group>);
+      // (The first quest's run) Klutz's Club glows gold on the corridor's floor till it's picked up.
+      if (decor === "club") out.push(<group key={`glow:${t.key}`} position={[t.x, 0, t.y]}><Glow colour={CLUB_GLOW.colour} radius={CLUB_GLOW.radius} strength={CLUB_GLOW.strength} /></group>);
       if (t.flag && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={b.up * stretch + 0.25} />);
       continue;
     }
@@ -494,8 +496,6 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
       continue;
     }
     out.push(<Upright key={t.key} src={a.src} x={t.x} y={t.y} w={w} h={h} below={b.down * stretch} colour={shade && (() => shade(t.x, t.y))} />);
-    // (The first quest's run) Klutz's Club glows gold on the corridor's floor till it's picked up.
-    if (t.def === "club") out.push(<group key={`glow:${t.key}`} position={[t.x, 0, t.y]}><Glow colour={CLUB_GLOW.colour} radius={CLUB_GLOW.radius} strength={CLUB_GLOW.strength} /></group>);
     if (t.flag && lightNow(t.x, t.y)) out.push(<Mark key={`!${t.key}`} at={() => t} up={b.up * stretch + 0.25} />);
   }
   for (const f of sim.foes) {
@@ -532,34 +532,35 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
   for (const c of sim.candles) {
     if (!seen(c.x, c.y)) continue;
     if (c.chain !== undefined) {
-      // A boss's standing torch: its own picture, STANDING_TORCH_U tall, one flame on its bowl when lit.
-      const k = STANDING_TORCH_U / WALK_STANDING_TORCH.h, w = WALK_STANDING_TORCH.w * k, h = STANDING_TORCH_U * stretch, on = glows(c.lit, c.x, c.y);
-      const [fx, fy] = STANDING_TORCH_FLAME;
+      // A boss's standing torch: built in 3D (Decor3D, its recipe), one flame on its bowl when lit.
+      const on = glows(c.lit, c.x, c.y);
       out.push(
-        <group key={c.id}>
-          <Upright src={WALK_STANDING_TORCH.src} x={c.x} y={c.y} w={w} h={h} below={0} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
-          {on && (
-            <mesh raycast={() => null} position={[c.x - w / 2 + fx * k, h - fy * k * stretch + 0.08, c.y + 0.06]} scale={[0.1, 0.18, 1]}>
+        <group key={c.id} position={[c.x, 0, c.y]}>
+          <Decor3D kind="standing-torch" stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
+          {on && flamesOf("standing-torch").map(([fx, fy, fz], i) => (
+            <mesh key={i} raycast={() => null} position={[fx, fy + 0.09, fz + 0.02]} scale={[0.1, 0.18, 1]}>
               <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
             </mesh>
-          )}
+          ))}
         </group>,
       );
       continue;
     }
-    // The kit's candles, the 2D view's size against the walls' art (CANDLE_ART 0.85), a flame on each wick when lit.
+    // Candles, built in 3D (Decor3D, their recipe), a flame on each wick when lit.
     // (One on a table, world version 12, stands on its top: `high` up, to the left of its middle.)
-    const [cw, ch] = KIT_LIGHTS.candleSize, k = 0.85 / ART_PER_U, w = cw * k, h = ch * k * stretch, on = glows(c.lit, c.x, c.y);
+    const on = glows(c.lit, c.x, c.y);
     // (On a table turned end-on, a quarter turn round: its left is to the south.)
     const up = c.high ?? 0, cy = up ? (c.turned ? c.y - CANDLE_AT : c.y + 0.05) : c.y, cx = up ? (c.turned ? c.x + 0.05 : c.x + CANDLE_AT) : c.x;
     out.push(
       <Mounted key={c.id} x={cx} y={0} up={up}>
-        <Upright src={KIT_LIGHTS.candles} x={0} y={cy} w={w} h={h} below={0} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
-        {on && KIT_LIGHTS.wicks.map(([wx, wy], i) => (
-          <mesh key={i} raycast={() => null} position={[-w / 2 + wx * k, h - wy * k * stretch + 0.04, cy + 0.06]} scale={[0.05, 0.09, 1]}>
-            <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
-          </mesh>
-        ))}
+        <group position={[0, 0, cy]}>
+          <Decor3D kind="candles" stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
+          {on && flamesOf("candles").map(([fx, fy, fz], i) => (
+            <mesh key={i} raycast={() => null} position={[fx, fy + 0.045, fz + 0.02]} scale={[0.05, 0.09, 1]}>
+              <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
+            </mesh>
+          ))}
+        </group>
       </Mounted>,
     );
   }
@@ -573,12 +574,14 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
   for (const c of sconces ? sim.sconces : []) {
     if (!seen(c.x, c.y) || !torchThere(sim, c) || gone.has(c.room)) continue;
     const side = c.wall === "left" ? -1 : c.wall === "right" ? 1 : 0;
-    const [tw, th] = KIT_LIGHTS.torchSize, w = tw / ART_PER_U, h = th / ART_PER_U;
+    // Built in 3D (Decor3D, its recipe): its plate on the wall, the torch leaning out into the room.
     const x = c.x + side * 0.49, z = side ? c.y : c.y - 0.49, rot = side ? -side * (Math.PI / 2) : 0;
     out.push(
       <Mounted key={c.id} x={x} y={z} up={1.05} rotation={rot}>
-        <Sconce w={w} h={h} colour={shade && (() => shade(c.x, c.y))} />
-        {glows(c.lit, c.x, c.y) && <mesh raycast={() => null} position={[0, h / 2 - KIT_LIGHTS.head / ART_PER_U, 0.03]} scale={[0.14, 0.2, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>}
+        <Decor3D kind="sconce" stretch={stretch} colour={shade && (() => shade(c.x, c.y))} />
+        {glows(c.lit, c.x, c.y) && flamesOf("sconce").map(([fx, fy, fz], i) => (
+          <mesh key={i} raycast={() => null} position={[fx, fy + 0.1, fz + 0.02]} scale={[0.14, 0.2, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
+        ))}
       </Mounted>,
     );
   }

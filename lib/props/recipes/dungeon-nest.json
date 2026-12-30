@@ -1,0 +1,169 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-nest",
+  "name": "Nest",
+  "ref": {
+    "src": "/sprites/walk/decor/nest.png",
+    "foot": [14, 25]
+  },
+  "parts": [
+    {
+      "id": "bowl",
+      "kind": "cylinder",
+      "at": [0, 0, 0],
+      "size": [0.62, 0.15, 0.52],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "taper": 1.2,
+      "hole": 0.62,
+      "faces": {
+        "side": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#483522"
+        },
+        "top": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#5e432a"
+        },
+        "inner": {
+          "colour": "#33271a"
+        },
+        "bottom": {
+          "colour": "#33271a"
+        }
+      }
+    },
+    {
+      "id": "bed",
+      "kind": "cylinder",
+      "at": [0, 0, 0],
+      "size": [0.4, 0.05, 0.33],
+      "light": "toon",
+      "sides": 10,
+      "faces": {
+        "*": {
+          "colour": "#2c2a11"
+        }
+      }
+    },
+    {
+      "id": "egg-1",
+      "kind": "cylinder",
+      "at": [-0.07, 0.04, 0],
+      "size": [0.1, 0.12, 0.1],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "taper": 0.55,
+      "faces": {
+        "side": {
+          "colour": "#d5cbb1"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "egg-2",
+      "kind": "cylinder",
+      "at": [0.07, 0.04, -0.04],
+      "size": [0.1, 0.12, 0.1],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "taper": 0.55,
+      "faces": {
+        "side": {
+          "colour": "#d5cbb1"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "egg-3",
+      "kind": "cylinder",
+      "at": [0.01, 0.04, 0.07],
+      "size": [0.1, 0.12, 0.1],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "taper": 0.55,
+      "faces": {
+        "side": {
+          "colour": "#d5cbb1"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "twig-1",
+      "kind": "box",
+      "at": [0.25, 0.13, 0],
+      "size": [0.26, 0.025, 0.025],
+      "light": "toon",
+      "turn": [0, -90, 8],
+      "faces": {
+        "*": {
+          "colour": "#5e432a"
+        }
+      }
+    },
+    {
+      "id": "twig-2",
+      "kind": "box",
+      "at": [0.043412, 0.13, 0.20681],
+      "size": [0.26, 0.025, 0.025],
+      "light": "toon",
+      "turn": [0, -170, 8],
+      "faces": {
+        "*": {
+          "colour": "#5e432a"
+        }
+      }
+    },
+    {
+      "id": "twig-3",
+      "kind": "box",
+      "at": [-0.246202, 0.13, 0.036466],
+      "size": [0.26, 0.025, 0.025],
+      "light": "toon",
+      "turn": [0, -260, 8],
+      "faces": {
+        "*": {
+          "colour": "#5e432a"
+        }
+      }
+    },
+    {
+      "id": "twig-4",
+      "kind": "box",
+      "at": [-0.085505, 0.13, -0.197335],
+      "size": [0.26, 0.025, 0.025],
+      "light": "toon",
+      "turn": [0, -340, 8],
+      "faces": {
+        "*": {
+          "colour": "#5e432a"
+        }
+      }
+    }
+  ]
+}

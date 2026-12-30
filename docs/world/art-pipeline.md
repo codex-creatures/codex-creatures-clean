@@ -71,7 +71,9 @@ A 3D prop as a small JSON **recipe** of simple parts painted with crops of Pixel
 against its drawing; no baked meshes. ✅ Built (all five stages, 2026-11-19): the format, the loader, the renderer
 and the altar; editing parts; painting faces; the drawing over the view, torch light, the palette check, new props
 and saving. Lab only at first; the new Den has drawn its places from recipes since 2026-11-19 (components/Den3DPlaces.tsx `Place`),
-and the Labyrinth a camp's cage (components/Decor3D.tsx).
+and the Labyrinth a camp's cage (components/Decor3D.tsx), the vending machine, the lever, the pocket's bars and,
+since 2026-12-28, its last flat things (`dungeon-*.json`: skulls, nests, fallen pillars, the backpack, Klutz's Club,
+candles, standing and wall torches; rendering.md §4.8).
 
 **Using it** (`/lab/propbuilder`; Save needs `npm run dev`):
 1. **Start a prop:** pick a recipe, or "+ New prop" (a file name like `healing-pool`, a name, den or dungeon).

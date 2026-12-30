@@ -25,6 +25,13 @@ export const PROPS: PropEntry[] = [
   { id: "campfire", name: "Campfire", where: "Campfire rooms" },
   { id: "gem", name: "Healing gem", where: "Pool rooms" },
   { id: "torch", name: "Standing torch", where: "The way to the boss" },
+  { id: "candles", name: "Candles", where: "On the floor, on tables (lit as you come near)" },
+  { id: "sconce", name: "Wall torch", where: "Rooms' top walls, tunnels' sides" },
+  { id: "skull", name: "Skull and bones", where: "Rooms' corners, the crypt" },
+  { id: "nest", name: "Nest", where: "Rooms' corners, the crypt" },
+  { id: "pillar", name: "Fallen pillar", where: "Older runs' rooms" },
+  { id: "backpack", name: "Backpack", where: "A storehouse's floor (taken)" },
+  { id: "club", name: "Klutz's Club", where: "The first quest's corridor (glows till taken)" },
 ];
 export const ROWS = Math.ceil(PROPS.length / COLS);
 // How far each one reaches from its middle, across and front to back (u), for walking round it.
@@ -32,6 +39,7 @@ export const REACH: Record<string, [number, number]> = {
   chest: [0.7, 0.5], golden: [0.7, 0.5], stash: [0.4, 0.4], money: [0.45, 0.45], "store-crate": [0.7, 0.5], "corner-crates": [0.75, 0.55], "stacked-crates": [0.75, 0.55],
   barrel: [0.4, 0.4], barrels: [0.85, 0.45], pots: [0.5, 0.45], bookcase: [0.8, 0.35], broken: [0.8, 0.35], lectern: [0.35, 0.3],
   table: [0.8, 0.45], deck: [0.8, 0.45], cage: [0.6, 0.6], dynamite: [0.25, 0.25], campfire: [0.5, 0.5], gem: [0.5, 0.5], torch: [0.15, 0.15],
+  candles: [0.2, 0.2], sconce: [0.15, 0.3], skull: [0.25, 0.3], nest: [0.35, 0.3], pillar: [0.8, 0.35], backpack: [0.25, 0.2], club: [0.35, 0.2],
 };
 export const spotOf = (i: number) => ({ x: (i % COLS - (COLS - 1) / 2) * GAP_X, z: Math.floor(i / COLS) * GAP_Z });
 

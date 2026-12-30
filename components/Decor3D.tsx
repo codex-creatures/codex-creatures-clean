@@ -14,7 +14,19 @@ import { PropRecipe3D } from "./PropRecipe3D";
 import { recipeOf, openCage } from "@/lib/props/recipes/load";
 
 const GAME = "/sprites/props/decor3d";
-export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor";
+export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor"
+  | "skull" | "nest" | "pillar" | "backpack" | "club" | "candles" | "standing-torch" | "sconce";
+// (The user, 2026-12-28: "create 3D assets of everything that goes into the dungeon") The last of the flat pictures,
+// built as recipes in the prop builder's way (lib/props/recipes/dungeon-*.json; world/art-pipeline.md §6.6).
+const FROM_RECIPE: Partial<Record<Decor3DKind, string>> = {
+  skull: "dungeon-skull", nest: "dungeon-nest", pillar: "dungeon-fallen-pillar", backpack: "dungeon-backpack", club: "dungeon-club",
+  candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch", sconce: "dungeon-sconce",
+};
+// Where a recipe's flames burn (the game draws them, as it always has): on top of each of its wicks.
+export function flamesOf(kind: Decor3DKind): [number, number, number][] {
+  const r = FROM_RECIPE[kind] ? recipeOf(FROM_RECIPE[kind]!) : null;
+  return (r?.parts ?? []).filter((p) => p.id.startsWith("wick")).map((p) => [p.at[0], p.at[1] + p.size[1], p.at[2]]);
+}
 // Each one's size against the flat picture it replaces (the first drafts came out small beside them).
 const SIZE: Partial<Record<Decor3DKind, number>> = { pots: 1.45, dynamite: 1.7, stack: 0.85 };
 
@@ -62,6 +74,7 @@ function Piece({ kind, stretch, colour, open }: { kind: Decor3DKind; stretch: nu
   if (kind === "dynamite") return <Dynamite colour={colour} />;
   if (kind === "lectern") return <Lectern colour={colour} />;
   if (kind === "vendor") return <Vendor stretch={stretch} colour={colour} />;
+  if (FROM_RECIPE[kind]) return <FromRecipe id={FROM_RECIPE[kind]} stretch={stretch} colour={colour} />;
   return <CampCage stretch={stretch} colour={colour} open={open} />;
 }
 
@@ -74,6 +87,15 @@ function Vendor({ stretch, colour }: { stretch: number; colour?: Tint }) {
   const r = recipeOf("vendor");
   const tint = typeof colour === "function" ? colour : colour ? () => colour : undefined;
   if (!r) return <mesh position={[0, 1, 0]}><boxGeometry args={[0.8, 2, 0.5]} /><meshBasicMaterial color="#2a2723" /></mesh>;
+  return <PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} field={!!tint} />;
+}
+
+// A prop from its recipe, drawn as the vending machine is (lit pixel by pixel in the game; lit by the scene in the labs).
+// Nothing at all if the recipe won't read (a test reads every one).
+function FromRecipe({ id, stretch, colour }: { id: string; stretch: number; colour?: Tint }) {
+  const r = recipeOf(id);
+  const tint = typeof colour === "function" ? colour : colour ? () => colour : undefined;
+  if (!r) return null;
   return <PropRecipe3D recipe={r} pitch={Math.acos(Math.min(1, 1 / stretch))} stretch={stretch} tint={tint} lit={!tint} field={!!tint} />;
 }
 

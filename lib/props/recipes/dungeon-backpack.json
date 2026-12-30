@@ -1,0 +1,128 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-backpack",
+  "name": "Backpack",
+  "ref": {
+    "src": "/sprites/items/backpack.png",
+    "foot": [32, 60]
+  },
+  "parts": [
+    {
+      "id": "body",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [0.42, 0.42, 0.26],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#6d452d"
+        }
+      }
+    },
+    {
+      "id": "flap",
+      "kind": "box",
+      "at": [0, 0.3, 0.015],
+      "size": [0.44, 0.14, 0.29],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#563e2d"
+        }
+      }
+    },
+    {
+      "id": "pocket",
+      "kind": "box",
+      "at": [0, 0.05, 0.15],
+      "size": [0.28, 0.17, 0.07],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#844c2c"
+        }
+      }
+    },
+    {
+      "id": "bedroll",
+      "kind": "cylinder",
+      "at": [0.25, 0.5, 0],
+      "size": [0.16, 0.5, 0.16],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "turn": [0, 0, 90],
+      "faces": {
+        "side": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#3e412e"
+        },
+        "top": {
+          "colour": "#30322c"
+        },
+        "bottom": {
+          "colour": "#30322c"
+        }
+      }
+    },
+    {
+      "id": "strap-l",
+      "kind": "box",
+      "at": [-0.14, 0.41, 0],
+      "size": [0.035, 0.19, 0.18],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#33271a"
+        }
+      }
+    },
+    {
+      "id": "strap-r",
+      "kind": "box",
+      "at": [0.14, 0.41, 0],
+      "size": [0.035, 0.19, 0.18],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#33271a"
+        }
+      }
+    },
+    {
+      "id": "buckle-l",
+      "kind": "box",
+      "at": [-0.1, 0.31, 0.16],
+      "size": [0.05, 0.05, 0.01],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "buckle-r",
+      "kind": "box",
+      "at": [0.1, 0.31, 0.16],
+      "size": [0.05, 0.05, 0.01],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#aca38b"
+        }
+      }
+    }
+  ]
+}

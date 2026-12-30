@@ -1,0 +1,166 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-skull",
+  "name": "Skull and bones",
+  "ref": {
+    "src": "/sprites/walk/decor/bones.png",
+    "foot": [11, 30]
+  },
+  "parts": [
+    {
+      "id": "bone-1",
+      "kind": "cylinder",
+      "at": [0.22, 0.025, -0.2],
+      "size": [0.05, 0.36, 0.05],
+      "light": "toon",
+      "turn": [0, 30, 90],
+      "sides": 6,
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "bone-1-knob-a",
+      "kind": "box",
+      "at": [0.22, 0, -0.2],
+      "size": [0.08, 0.06, 0.08],
+      "light": "toon",
+      "turn": [0, 30, 0],
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "bone-1-knob-b",
+      "kind": "box",
+      "at": [-0.091769, 0, -0.02],
+      "size": [0.08, 0.06, 0.08],
+      "light": "toon",
+      "turn": [0, 30, 0],
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "bone-2",
+      "kind": "cylinder",
+      "at": [-0.22, 0.025, -0.2],
+      "size": [0.05, 0.36, 0.05],
+      "light": "toon",
+      "turn": [0, 150, 90],
+      "sides": 6,
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "bone-2-knob-a",
+      "kind": "box",
+      "at": [-0.22, 0, -0.2],
+      "size": [0.08, 0.06, 0.08],
+      "light": "toon",
+      "turn": [0, 150, 0],
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "bone-2-knob-b",
+      "kind": "box",
+      "at": [0.091769, 0, -0.02],
+      "size": [0.08, 0.06, 0.08],
+      "light": "toon",
+      "turn": [0, 150, 0],
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "cranium",
+      "kind": "cylinder",
+      "at": [0, 0.04, 0],
+      "size": [0.26, 0.2, 0.24],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "taper": 0.72,
+      "faces": {
+        "side": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#d5cbb1"
+        },
+        "top": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#99907a"
+        }
+      }
+    },
+    {
+      "id": "jaw",
+      "kind": "box",
+      "at": [0, 0, 0.05],
+      "size": [0.16, 0.06, 0.13],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "eye-l",
+      "kind": "box",
+      "at": [-0.05, 0.1, 0.1],
+      "size": [0.05, 0.045, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        }
+      }
+    },
+    {
+      "id": "eye-r",
+      "kind": "box",
+      "at": [0.05, 0.1, 0.1],
+      "size": [0.05, 0.045, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        }
+      }
+    },
+    {
+      "id": "nose",
+      "kind": "box",
+      "at": [0, 0.065, 0.11],
+      "size": [0.03, 0.03, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        }
+      }
+    }
+  ]
+}

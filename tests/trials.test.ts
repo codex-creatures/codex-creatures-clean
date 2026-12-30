@@ -26,7 +26,7 @@ describe.each(stages)("the Trials' stage $stage.name", ({ stage, race }) => {
 
   it("its furniture is what the walk view builds in 3D, or what the Labyrinth itself scatters (no stray flat pictures)", () => {
     // (A fallen pillar stood in for tombs: it has no 3D model, so it showed as a flat cut-out, the user 2026-12-28.)
-    const ok = new Set([...Object.keys(DECOR_3D), ...Object.keys(PROPS_3D), "chair", "skull", "nest", "sconce", "sconce-side", "standing-torch", "floor-candle", "lever", "foe"]);
+    const ok = new Set([...Object.keys(DECOR_3D), ...Object.keys(PROPS_3D), "chair", "sconce", "sconce-side", "standing-torch", "floor-candle", "lever", "foe"]);
     expect(stage.placements.filter((i) => !ok.has(i.def)).map((i) => `${i.id}: ${i.def}`)).toEqual([]);
   });
 
