@@ -27,7 +27,7 @@ const V = 27;
 const ABOUT: Record<(typeof LAB_WALLS)[number], string> = {
   crack: "A cracked block", crumble: "A crumbled hole", arch: "A bricked-up arch", niche: "A niche with a skull", drain: "A drain grate",
   scorch: "Soot from an old torch", roots: "Roots breaking through", stain: "A damp streak and moss", tally: "Tally marks",
-  slit: "An arrow slit", chains: "Rings and chains", face: "A carved face",
+  slit: "An arrow slit (not in the game)", chains: "Rings and chains", face: "A carved face",
 };
 // One shown alone is put on this share of the top walls, so it's easy to find.
 const ALONE_SHARE = 0.5;
@@ -68,10 +68,10 @@ export default function InGame() {
   return (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
       <div style={{ flex: "1 1 220px", maxWidth: 360, display: "flex", flexDirection: "column", gap: 8 }}>
-        <p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>Kit F&apos;s top wall, edited in one place each. A made-up run (seed {seed}) with no foes. Tap to walk, or WASD. The game draws none of these. Nothing is saved.</p>
+        <p style={{ fontSize: 13, color: "#aaa", margin: 0 }}>Kit F&apos;s top wall, edited in one place each. A made-up run (seed {seed}) with no foes. Tap to walk, or WASD. The game has all but the arrow slit, a few to a run (The game&apos;s shows them as it puts them). Nothing is saved.</p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button style={btn(show)} onClick={() => pick(true, only)}>Show them</button>
-          <button style={btn(!show)} onClick={() => { setShow(false); setN((q) => q + 1); }}>Hide (the game&apos;s)</button>
+          <button style={btn(!show)} onClick={() => { setShow(false); setN((q) => q + 1); }}>The game&apos;s</button>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button style={btn(only === null)} onClick={() => pick(true, null)}>All, mixed</button>

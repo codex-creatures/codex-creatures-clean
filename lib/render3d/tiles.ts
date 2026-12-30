@@ -90,3 +90,41 @@ export function labWallSpots(plan: Floorplan, rng: Rng, kinds: number[] = LAB_WA
   }
   return out;
 }
+
+// In the game since 2026-12-30 (the user: "approve all walls except arrow slits as they dont fit … ensure that the walls
+// and their changes are random enough to not feel too repetitive"): the same pictures (LAB_WALLS' codes and picture; the
+// arrow slit left out) on rooms' top walls, room by room. A room has none (WALL_BARE of them), one, or two in a wide one;
+// never two the same in a room; the kinds dealt from a shuffled deck, so every kind comes round before any comes again;
+// never on or beside a hole or a web, nor where a wall torch hangs, and never next to each other. From the seed (+ 931,
+// their own stream, after the rest), so nothing's saved and nothing of the game's moves.
+export const WALL_TILES = LAB_WALLS.filter((w) => w !== "slit");
+export const WALL_BARE = 0.3;           // the share of rooms whose top wall is left plain 🧪
+export const WALL_PER = 5;              // a second one in a room once its top wall has this many open cells 🧪
+export function wallTiles(plan: Floorplan, face: Uint8Array, rng: Rng, torches: Pt[] = []): Uint8Array {
+  const out = face.slice(), at = (x: number, y: number) => (x >= 0 && x < plan.w && y >= 0 && y < plan.h ? plan.tiles[y * plan.w + x] : ROCK);
+  let deck: number[] = [];
+  const deal = (not: number[]) => {
+    if (deck.length === 0) { deck = WALL_TILES.map((w) => LAB_WALLS.indexOf(w)); for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } }
+    const k = deck.findIndex((d) => !not.includes(d));
+    return deck.splice(k < 0 ? 0 : k, 1)[0];
+  };
+  for (const id of Object.keys(plan.rooms).sort()) {
+    const top = plan.rooms[id].reduce((a, b) => (b.y < a.y ? b : a)), y = top.y;
+    const open: number[] = [];
+    for (let x = top.x; x < top.x + top.w; x++) {
+      const i = y * plan.w + x;
+      if (at(x, y) !== FLOOR || at(x, y - 1) !== ROCK || face[i] !== 0 || face[i - 1] !== 0 || face[i + 1] !== 0) continue;
+      if (torches.some((t) => Math.abs(t.x - x) < 1.5 && Math.abs(t.y - y) < 1.5)) continue;
+      open.push(x);
+    }
+    if (open.length === 0 || rng() < WALL_BARE) continue;
+    const want = open.length >= WALL_PER && rng() < 0.5 ? 2 : 1, used: number[] = [], put: number[] = [];
+    for (let n = 0; n < want; n++) {
+      const free = open.filter((x) => put.every((p) => Math.abs(p - x) > 2));
+      if (free.length === 0) break;
+      const x = free[Math.floor(rng() * free.length)], kind = deal(used);
+      used.push(kind); put.push(x); out[y * plan.w + x] = LAB_FACE0 + kind;
+    }
+  }
+  return out;
+}

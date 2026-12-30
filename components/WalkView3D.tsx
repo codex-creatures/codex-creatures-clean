@@ -51,7 +51,7 @@ import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
 import { GLINT_VERT, GLINT_FRAG, RIPPLE, glintNumbers, ratAt, ratBolt, ratHidesFrom, RAT_FLEE } from "@/lib/render3d/puddle";
-import { tileVariants, TILE_ART, labWallVariants, LAB_WALLS, LAB_WALL_ART } from "@/lib/render3d/tiles";
+import { tileVariants, TILE_ART, labWallVariants, wallTiles, LAB_WALLS, LAB_WALL_ART } from "@/lib/render3d/tiles";
 import { seeded } from "@/lib/world/walkWorld";
 import { texelsPerU, pixelScale, lightField, lightAt, shadeAt, seenField, SUB, WINDOW, type LightField, type Light3D, type PixelMode, type TexelMode } from "@/lib/render3d/stone";
 
@@ -127,10 +127,12 @@ export default function WalkView3D({ view = GAME_VIEW, onStats, been, cleared, l
   const dark = useRef<HTMLCanvasElement>(null);
   const frame = useRef<Frame | null>(null);
   // The puddles and mouse holes, from the run's seed (decor.ts placeFloorLife): worked out once, as the walk is (useWalkPlay).
-  // …and which tiles show a variant of themselves (lib/render3d/tiles.ts), from the seed + 910, the same every time.
+  // …and which tiles show a variant of themselves (lib/render3d/tiles.ts), from the seed + 910, the same every time;
+  // and the top walls' own tiles (a carved face, roots…: tiles.ts wallTiles), from the seed + 931, after them.
   const [life] = useState((): FloorLifeSpots => {
-    const l = placeFloorLifeOf(play.walk, plan, W.things(), sim.candles, sim.sconces);
-    return { ...l, tiles: tileVariants(plan, l, seeded(play.walk.seed + 910)) };
+    const l = placeFloorLifeOf(play.walk, plan, W.things(), sim.candles, sim.sconces), tiles = tileVariants(plan, l, seeded(play.walk.seed + 910));
+    const torches = sim.sconces.filter((c) => !c.wall || c.wall === "top");
+    return { ...l, tiles, walls: wallTiles(plan, tiles.face, seeded(play.walk.seed + 931), torches) };
   });
 
   // A finger held down: once it's dragged past HOLD_DRAG px, you walk toward the floor under it, worked out
@@ -597,7 +599,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
 // (lib/render3d/puddle.ts). Nothing here is saved or in anyone's way.
 // The lab's own walls (/lab/walls): which of tiles.ts LAB_WALLS (by place; missing: all) and on what share of the top walls.
 export type LabWalls = { kinds?: number[]; share?: number };
-type FloorLifeSpots = { puddles: Pt[]; holes: RatHole[]; webs: CobWeb[]; tiles?: ReturnType<typeof tileVariants> };
+type FloorLifeSpots = { puddles: Pt[]; holes: RatHole[]; webs: CobWeb[]; tiles?: ReturnType<typeof tileVariants>; walls?: Uint8Array };
 const RAT_LONG = 0.6;                  // u: the rat, nose to tail (the lab's)
 const HOLE_U = 0.5;                    // u: the mouse hole across (its 24 px cut)
 // tiled: the holes are in the walls' own tiles (Stone, kit F: lib/render3d/tiles.ts), not pictures on them, and half a tile along.
@@ -1291,7 +1293,7 @@ uniform sampler2D uFloor; uniform sampler2D uFace; uniform sampler2D uRim;
 uniform vec2 uFloorSize; uniform vec2 uFaceSize; uniform vec2 uRimSize;   // (their pixels)
 uniform sampler2D uMoss; uniform sampler2D uHole; uniform sampler2D uWebA; uniform sampler2D uWebB; uniform sampler2D uWebC; uniform sampler2D uWebD;
 uniform sampler2D uFaceVar; uniform sampler2D uMossVar; uniform float uMossRows; // which cells show a variant (tiles.ts)
-uniform sampler2D uLabWalls; uniform float uLabCount;                    // a lab's own walls, side by side (tiles.ts LAB_WALL_ART)
+uniform sampler2D uLabWalls; uniform float uLabCount;                    // the top walls' own tiles, side by side (tiles.ts LAB_WALL_ART)
 uniform float uFaceRows;                                                  // the face's rows under the cap
 uniform vec2 uUp; uniform vec2 uSide;                                     // texels a unit: floors and tops, faces (stone.ts texelsPerU)
 uniform sampler2D uLight; uniform vec3 uWin;                              // r: your torch, g: the flames, b: the cool lights; its corner (x, z) and size (u)
@@ -1379,8 +1381,8 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
   // grids of codes; kit F's only (the game's), so a lab kit shows none.
   const variants = useMemo(() => {
     const v = life.tiles ?? tileVariants(sim.plan, life, seeded(910)), on = view.kit === "f";
-    // (A lab's own walls, on top of the game's, from their own stream: tiles.ts labWallVariants.)
-    const face = labWalls ? labWallVariants(sim.plan, v.face, seeded(931), labWalls.kinds, labWalls.share) : v.face;
+    // (The top walls' own tiles, tiles.ts wallTiles; or a lab's instead, from their own stream: labWallVariants.)
+    const face = labWalls ? labWallVariants(sim.plan, v.face, seeded(931), labWalls.kinds, labWalls.share) : life.walls ?? v.face;
     return { face: codeTexture(on ? face : new Uint8Array(v.face.length), sim.plan.w, sim.plan.h), moss: codeTexture(on ? v.moss : new Uint8Array(v.moss.length), sim.plan.w, v.mossRows), rows: v.mossRows };
   }, [sim, life, view.kit, labWalls]);
   useEffect(() => () => { variants.face.dispose(); variants.moss.dispose(); }, [variants]);
@@ -1413,7 +1415,7 @@ function StoneRock({ sim, live, layout, view, closed, frame, centre, fieldRef, f
     u.uMoss.value = rawTexture(TILE_ART.moss); u.uHole.value = rawTexture(TILE_ART.hole);
     u.uWebA.value = rawTexture(TILE_ART.webA); u.uWebB.value = rawTexture(TILE_ART.webB); u.uWebC.value = rawTexture(TILE_ART.webC); u.uWebD.value = rawTexture(TILE_ART.webD);
     u.uFaceVar.value = variants.face; u.uMossVar.value = variants.moss; u.uMossRows.value = variants.rows;
-    if (labWalls) { u.uLabWalls.value = rawTexture(LAB_WALL_ART); u.uLabCount.value = LAB_WALLS.length; }
+    u.uLabWalls.value = rawTexture(LAB_WALL_ART); u.uLabCount.value = LAB_WALLS.length;
     u.uUp.value.set(...texelsPerU("up", view.density, view.pitch, view.texels));
     u.uSide.value.set(...texelsPerU("face", view.density, view.pitch, view.texels));
     u.uMode.value = view.light === "smooth" ? 0 : view.light === "stepped" ? 1 : 2;

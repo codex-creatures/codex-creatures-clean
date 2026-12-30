@@ -1,7 +1,7 @@
 "use client";
 // app/lab/walls/page.tsx — 🧪 wall tiles (the props brief, 2026-12-30; the user: "'wall tiles' … current walls adapted to make
 // something unique", as the mouse hole was): kit F's north wall edited in one place each (lib/render3d/tiles.ts LAB_WALLS), in
-// the game's own 3D view on a made-up run with no foes, shown or hidden. The game draws none of them. Nothing is saved.
+// the game's own 3D view on a made-up run with no foes, or as the game puts them (all but the arrow slit, since 2026-12-30). Nothing is saved.
 // Three.js is loaded on this page only.
 
 import dynamic from "next/dynamic";
