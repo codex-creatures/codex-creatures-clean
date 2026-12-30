@@ -20,11 +20,20 @@ export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "
 // built as recipes in the prop builder's way (lib/props/recipes/dungeon-*.json; world/art-pipeline.md §6.6).
 export const FROM_RECIPE: Partial<Record<Decor3DKind, string>> = {
   skull: "dungeon-skull", nest: "dungeon-nest", backpack: "dungeon-backpack", club: "dungeon-club",
-  candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch", sconce: "dungeon-sconce",
+  candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch-v2", sconce: "dungeon-sconce",
 };
-// Where a recipe's flames burn (the game draws them, as it always has): on top of each of its wicks.
-export function flamesOf(kind: Decor3DKind): [number, number, number][] {
-  const r = FROM_RECIPE[kind] ? recipeOf(FROM_RECIPE[kind]!) : null;
+// (The user, 2026-12-30: the standing torch's v2, three splayed legs and a crowned cup of embers, approved for the game;
+// and "the candle variety's approved".) Candles are one of these groups, picked by the spot (candleGroup), so no two
+// spots look alike; nothing's saved or rolled for it.
+export const CANDLE_GROUPS = ["dungeon-candles", "dungeon-candles-v2", "dungeon-candles-v2b", "dungeon-candles-v2c", "dungeon-candles-v2d", "dungeon-candles-v2e"];
+export function candleGroup(id: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return CANDLE_GROUPS[(h >>> 0) % CANDLE_GROUPS.length];
+}
+// Where a recipe's flames burn (the game draws them, as it always has): on top of each of its wicks. (`recipe`: a candle group's.)
+export function flamesOf(kind: Decor3DKind, recipe?: string): [number, number, number][] {
+  const id = recipe ?? FROM_RECIPE[kind], r = id ? recipeOf(id) : null;
   return (r?.parts ?? []).filter((p) => p.id.startsWith("wick")).map((p) => [p.at[0], p.at[1] + p.size[1], p.at[2]]);
 }
 // Each one's size against the flat picture it replaces (the first drafts came out small beside them).
@@ -48,10 +57,12 @@ function useMats<T extends Record<string, THREE.Material | THREE.Material[]>>(bu
 const see = (m: THREE.Material) => { m.transparent = true; m.alphaTest = 0.5; return m; };
 
 // `open`: a searched corner crate (world version 17) stands open and bare.
-export function Decor3D({ kind, stretch, colour, open = false }: { kind: Decor3DKind; stretch: number; colour?: Tint; open?: boolean }) {
-  return <group scale={SIZE[kind] ?? 1}><Piece kind={kind} stretch={stretch} colour={colour} open={open} /></group>;
+export function Decor3D({ kind, stretch, colour, open = false, recipe }: { kind: Decor3DKind; stretch: number; colour?: Tint; open?: boolean; recipe?: string }) {
+  return <group scale={SIZE[kind] ?? 1}><Piece kind={kind} stretch={stretch} colour={colour} open={open} recipe={recipe} /></group>;
 }
-function Piece({ kind, stretch, colour, open }: { kind: Decor3DKind; stretch: number; colour?: Tint; open: boolean }) {
+// (`recipe`: in place of the kind's own, for a candle group.)
+function Piece({ kind, stretch, colour, open, recipe }: { kind: Decor3DKind; stretch: number; colour?: Tint; open: boolean; recipe?: string }) {
+  if (recipe) return <FromRecipe id={recipe} stretch={stretch} colour={colour} />;
   if (kind === "barrel") return <Barrel stretch={stretch} lid={`${GAME}/barrel-lid.png`} colour={colour} />;
   if (kind === "barrels") return (<>
     <group position={[-0.38, 0, 0]}><Barrel stretch={stretch} lid={`${GAME}/barrel-lid.png`} colour={colour} /></group>

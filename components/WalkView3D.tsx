@@ -46,7 +46,7 @@ import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CHAIR, type ChairFaces, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, ChairAs, CHAIR_FALL, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
-import { Decor3D, flamesOf } from "@/components/Decor3D";
+import { Decor3D, flamesOf, candleGroup } from "@/components/Decor3D";
 import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
@@ -547,16 +547,16 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
       );
       continue;
     }
-    // Candles, built in 3D (Decor3D, their recipe), a flame on each wick when lit.
+    // Candles, built in 3D (Decor3D: one of the candle groups, by the spot), a flame on each wick when lit.
     // (One on a table, world version 12, stands on its top: `high` up, to the left of its middle.)
     const on = glows(c.lit, c.x, c.y);
     // (On a table turned end-on, a quarter turn round: its left is to the south.)
-    const up = c.high ?? 0, cy = up ? (c.turned ? c.y - CANDLE_AT : c.y + 0.05) : c.y, cx = up ? (c.turned ? c.x + 0.05 : c.x + CANDLE_AT) : c.x;
+    const up = c.high ?? 0, cy = up ? (c.turned ? c.y - CANDLE_AT : c.y + 0.05) : c.y, cx = up ? (c.turned ? c.x + 0.05 : c.x + CANDLE_AT) : c.x, group = candleGroup(c.id);
     out.push(
       <Mounted key={c.id} x={cx} y={0} up={up}>
         <group position={[0, 0, cy]}>
-          <Decor3D kind="candles" stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
-          {on && flamesOf("candles").map(([fx, fy, fz], i) => (
+          <Decor3D kind="candles" recipe={group} stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
+          {on && flamesOf("candles", group).map(([fx, fy, fz], i) => (
             <mesh key={i} raycast={() => null} position={[fx, fy + 0.045, fz + 0.02]} scale={[0.05, 0.09, 1]}>
               <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
             </mesh>

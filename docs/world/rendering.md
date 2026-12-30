@@ -314,13 +314,15 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   3D drawing. People and creatures keep their pictures (their art); the Den's wall torches are still flat.
   Fallen pillars were scrapped (the user, 2026-12-30): an old run that still has one shows a corner's crates.
   Klutz's Club (its head on the floor, the handle dipping to it) and the wall torch (riveted plate, strut, basket
-  cup, a bound torch; its flame turned to face you on a side wall) were redone the same day.
+  cup, a bound torch; its flame turned to face you on a side wall) were redone the same day. From the props lab's drafts
+  (the user, 2026-12-30): the standing torch is its v2 (`dungeon-standing-torch-v2`: three splayed legs, a crowned cup of
+  embers), and candles are one of six groups (Decor3D `CANDLE_GROUPS`: the first three, v2, a pair on a dish, one in a
+  holder, stubs, one knocked over), picked by the candle's id (`candleGroup`), on the floor and on tables alike. Drawing
+  only: nothing's saved or rolled, so no world version.
   **Drafts in /lab/props only** (the props brief, 2026-12-30; the game draws none of them till the user picks):
-  improved versions beside today's (`dungeon-*-v2.json`: candles, the standing torch, the backpack), two crypt nests
-  (`dungeon-nest-bones`, `dungeon-nest-skulls`) and new scenery (`new-*.json`: a brazier, a weapon rack, sacks,
-  firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
-  tombstones), and four more candle groups for variety (`dungeon-candles-v2b`…`e`: a pair on a dish, one in a holder, stubs,
-  one knocked over). The user (2026-12-30) found the first drafts "too mono tone without any depth", so they're painted
+an improved backpack (`dungeon-backpack-v2`) and new scenery (`new-*.json`: a brazier (approved, not placed yet), a
+  weapon rack, firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
+  tombstones). The crypt nests and the sacks were drafted and rejected. The user (2026-12-30) found the first drafts "too mono tone without any depth", so they're painted
   with six PixelLab materials (public/sprites/dungeon3d: iron, embers, planks, burlap, stone, leather) and given bright
   worn edges and dark undersides. None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
   floor, inside their footprints and cheap to draw.

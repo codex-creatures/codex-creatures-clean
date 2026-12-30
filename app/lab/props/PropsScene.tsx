@@ -83,7 +83,7 @@ function Lit({ kind }: { kind: "standing-torch" | "candles" | "sconce" }) {
   const stretch = uprightStretch(PITCH), wall = kind === "sconce", size: [number, number] = kind === "candles" ? [0.05, 0.09] : kind === "sconce" ? [0.14, 0.2] : [0.1, 0.18];
   return (
     <group position={wall ? [0, 1.05, -0.3] : [0, 0, 0]}>
-      {wall && <mesh position={[0, 0, -0.06]}><boxGeometry args={[1.2, 2.1, 0.1]} /><meshLambertMaterial color="#3a362e" /></mesh>}
+      {wall && <GameWall w={2} y0={1.05} />}
       <Decor3D kind={kind} stretch={stretch} />
       {flamesOf(kind).map(([x, y, z], i) => (
         <mesh key={i} position={[x, y + size[1] / 2, z + 0.02]} scale={[size[0], size[1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
@@ -94,6 +94,20 @@ function Lit({ kind }: { kind: "standing-torch" | "candles" | "sconce" }) {
 }
 const StandingTorch = () => <Lit kind="standing-torch" />;
 
+// A bit of the game's own top wall (kit F's picture, a tile a unit across, its cap along the top), for the things that
+// hang on walls: they're judged against the real stones, not a grey box.
+function GameWall({ w, y0 }: { w: number; y0: number }) {
+  const face = useMemo(() => { const t = loaded("/sprites/walk/kit-f-north.png", true).clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(w, 1); t.needsUpdate = true; return t; }, [w]);
+  return (
+    <mesh position={[0, WALL_HEIGHT / 2 - y0, -0.06]}>
+      <boxGeometry args={[w, WALL_HEIGHT, 0.1]} />
+      <meshLambertMaterial attach="material-4" map={face} />
+      <meshLambertMaterial attach="material-0" color="#22221e" /><meshLambertMaterial attach="material-1" color="#22221e" />
+      <meshLambertMaterial attach="material-2" color="#3a362e" /><meshLambertMaterial attach="material-3" color="#22221e" /><meshLambertMaterial attach="material-5" color="#22221e" />
+    </mesh>
+  );
+}
+
 // A lab draft (the props brief): drawn from its recipe as the game draws its recipe props, a flame on each wick as the
 // lights have, and a wall's on a bit of wall. Opened, its "-open" recipe if it has one (the sarcophagus).
 function Draft({ p, open }: { p: PropEntry; open: boolean }) {
@@ -103,7 +117,7 @@ function Draft({ p, open }: { p: PropEntry; open: boolean }) {
   const wall = p.mount !== undefined;
   return (
     <group position={wall ? [0, p.mount!, -0.3] : [0, 0, 0]}>
-      {wall && <mesh position={[0, 1.125 - p.mount!, -0.06]}><boxGeometry args={[1.4, 2.25, 0.1]} /><meshLambertMaterial color="#3a362e" /></mesh>}
+      {wall && <GameWall w={2} y0={p.mount!} />}
       <PropRecipe3D recipe={r} pitch={PITCH} stretch={stretch} lit />
       {flames.map(([x, y, z], i) => (
         <mesh key={i} position={[x, y + p.flame![1] / 2, z + 0.02]} scale={[p.flame![0], p.flame![1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
