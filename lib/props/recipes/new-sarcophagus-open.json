@@ -1,0 +1,170 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "new-sarcophagus-open",
+  "name": "Sarcophagus (opened)",
+  "parts": [
+    {
+      "id": "plinth",
+      "kind": "box",
+      "at": [0, 0, 0],
+      "size": [0.7, 0.07, 1.26],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#3a362e"
+        },
+        "top": {
+          "colour": "#454239"
+        }
+      }
+    },
+    {
+      "id": "chest",
+      "kind": "box",
+      "at": [0, 0.07, 0],
+      "size": [0.62, 0.42, 1.18],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#c0b79e"
+        },
+        "top": {
+          "colour": "#0e0f0c"
+        }
+      }
+    },
+    {
+      "id": "band-1",
+      "kind": "box",
+      "at": [0, 0.07, 0.3],
+      "size": [0.64, 0.42, 0.05],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#55544a"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "band-2",
+      "kind": "box",
+      "at": [0, 0.07, -0.3],
+      "size": [0.64, 0.42, 0.05],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#55544a"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "bones",
+      "kind": "box",
+      "at": [-0.12, 0.47, 0.25],
+      "size": [0.18, 0.03, 0.06],
+      "light": "toon",
+      "turn": [0, 30, 0],
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "skull",
+      "kind": "cylinder",
+      "at": [-0.12, 0.47, -0.32],
+      "size": [0.14, 0.05, 0.13],
+      "light": "toon",
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "lid",
+      "kind": "box",
+      "at": [0.3, 0.49, 0],
+      "size": [0.68, 0.08, 1.24],
+      "light": "toon",
+      "outline": true,
+      "turn": [0, -10, -6],
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#c0b79e"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#e8dfc2"
+        }
+      }
+    },
+    {
+      "id": "ridge",
+      "kind": "box",
+      "at": [0.3, 0.57, 0],
+      "size": [0.3, 0.06, 1.1],
+      "light": "toon",
+      "outline": true,
+      "turn": [0, -10, -6],
+      "faces": {
+        "*": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#aca38b"
+        },
+        "top": {
+          "src": "/sprites/den3d/pit-top.png",
+          "crop": [5, 24, 17, 62],
+          "tint": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "cross-a",
+      "kind": "box",
+      "at": [0.3, 0.63, -0.2],
+      "size": [0.06, 0.015, 0.4],
+      "light": "toon",
+      "turn": [0, -10, -6],
+      "faces": {
+        "*": {
+          "colour": "#22221e"
+        }
+      }
+    },
+    {
+      "id": "cross-b",
+      "kind": "box",
+      "at": [0.3, 0.63, -0.28],
+      "size": [0.22, 0.015, 0.06],
+      "light": "toon",
+      "turn": [0, -10, -6],
+      "faces": {
+        "*": {
+          "colour": "#22221e"
+        }
+      }
+    }
+  ]
+}

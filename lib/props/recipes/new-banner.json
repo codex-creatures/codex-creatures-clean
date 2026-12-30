@@ -1,0 +1,158 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "new-banner",
+  "name": "Banner",
+  "parts": [
+    {
+      "id": "bracket-1",
+      "kind": "box",
+      "at": [-0.26, -0.03, 0],
+      "size": [0.04, 0.04, 0.07],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "bracket-2",
+      "kind": "box",
+      "at": [0.26, -0.03, 0],
+      "size": [0.04, 0.04, 0.07],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "rod",
+      "kind": "cylinder",
+      "at": [0.33, -0.0225, 0.06],
+      "size": [0.045, 0.66, 0.045],
+      "light": "toon",
+      "outline": true,
+      "sides": 6,
+      "turn": [0, 0, 90],
+      "faces": {
+        "side": {
+          "colour": "#3b352f"
+        },
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "cloth",
+      "kind": "box",
+      "at": [0, -0.78, 0.04],
+      "size": [0.5, 0.76, 0.025],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#563e2d"
+        },
+        "front": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#6d452d"
+        }
+      }
+    },
+    {
+      "id": "tail-1",
+      "kind": "box",
+      "at": [-0.14, -0.98, 0.04],
+      "size": [0.22, 0.2, 0.025],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#563e2d"
+        },
+        "front": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#6d452d"
+        }
+      }
+    },
+    {
+      "id": "tail-2",
+      "kind": "box",
+      "at": [0.14, -0.98, 0.04],
+      "size": [0.22, 0.2, 0.025],
+      "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#563e2d"
+        },
+        "front": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#6d452d"
+        }
+      }
+    },
+    {
+      "id": "band-1",
+      "kind": "box",
+      "at": [0, -0.14, 0.055],
+      "size": [0.5, 0.04, 0.01],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "band-2",
+      "kind": "box",
+      "at": [0, -0.72, 0.055],
+      "size": [0.5, 0.04, 0.01],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "disc",
+      "kind": "cylinder",
+      "at": [0, -0.43, 0.053],
+      "size": [0.22, 0.012, 0.22],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "turn": [90, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "mark",
+      "kind": "box",
+      "at": [0, -0.475, 0.07],
+      "size": [0.05, 0.1, 0.01],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#563e2d"
+        }
+      }
+    }
+  ]
+}

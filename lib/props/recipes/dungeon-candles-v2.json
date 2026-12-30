@@ -1,0 +1,180 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-candles-v2",
+  "name": "Candles (v2)",
+  "ref": {
+    "src": "/sprites/walk/candles.png",
+    "foot": [16, 37]
+  },
+  "parts": [
+    {
+      "id": "pool",
+      "kind": "cylinder",
+      "at": [0, 0, 0],
+      "size": [0.38, 0.03, 0.3],
+      "light": "toon",
+      "outline": true,
+      "sides": 9,
+      "faces": {
+        "side": {
+          "colour": "#aca38b"
+        },
+        "top": {
+          "colour": "#d5cbb1"
+        },
+        "bottom": {
+          "colour": "#99907a"
+        }
+      }
+    },
+    {
+      "id": "spill",
+      "kind": "cylinder",
+      "at": [0.13, 0, 0.09],
+      "size": [0.14, 0.02, 0.1],
+      "light": "toon",
+      "sides": 7,
+      "faces": {
+        "side": {
+          "colour": "#aca38b"
+        },
+        "top": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "candle-1",
+      "kind": "cylinder",
+      "at": [-0.07, 0.03, -0.04],
+      "size": [0.12, 0.31, 0.12],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "drip-1",
+      "kind": "box",
+      "at": [-0.0196, 0.25, -0.016],
+      "size": [0.035, 0.09, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "wick-1",
+      "kind": "box",
+      "at": [-0.07, 0.34, -0.04],
+      "size": [0.03, 0.04, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "candle-2",
+      "kind": "cylinder",
+      "at": [0.08, 0.03, -0.03],
+      "size": [0.11, 0.21, 0.11],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "drip-2",
+      "kind": "box",
+      "at": [0.1262, 0.15, -0.008],
+      "size": [0.035, 0.09, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "wick-2",
+      "kind": "box",
+      "at": [0.08, 0.24, -0.03],
+      "size": [0.03, 0.04, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "candle-3",
+      "kind": "cylinder",
+      "at": [0, 0.03, 0.08],
+      "size": [0.1, 0.12, 0.1],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#c0b79e"
+        },
+        "top": {
+          "colour": "#e8dfc2"
+        },
+        "bottom": {
+          "colour": "#aca38b"
+        }
+      }
+    },
+    {
+      "id": "drip-3",
+      "kind": "box",
+      "at": [0.042, 0.06, 0.1],
+      "size": [0.035, 0.09, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d5cbb1"
+        }
+      }
+    },
+    {
+      "id": "wick-3",
+      "kind": "box",
+      "at": [0, 0.15, 0.08],
+      "size": [0.03, 0.04, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        }
+      }
+    }
+  ]
+}

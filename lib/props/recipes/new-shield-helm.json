@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "new-shield-helm",
+  "name": "Fallen shield and helmet",
+  "parts": [
+    {
+      "id": "shield",
+      "kind": "cylinder",
+      "at": [-0.1, 0.038, 0.02],
+      "size": [0.44, 0.04, 0.44],
+      "light": "toon",
+      "outline": true,
+      "sides": 12,
+      "turn": [-8, 0, 6],
+      "faces": {
+        "top": {
+          "src": "/sprites/den3d/storehouse-front.png",
+          "crop": [2, 3, 30, 17],
+          "tint": "#844c2c"
+        },
+        "side": {
+          "colour": "#33271a"
+        },
+        "bottom": {
+          "colour": "#33271a"
+        }
+      }
+    },
+    {
+      "id": "rim",
+      "kind": "cylinder",
+      "at": [-0.1, 0.068, 0.02],
+      "size": [0.46, 0.03, 0.46],
+      "light": "toon",
+      "sides": 12,
+      "hole": 0.86,
+      "turn": [-8, 0, 6],
+      "faces": {
+        "side": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "stripe",
+      "kind": "box",
+      "at": [-0.1, 0.083, 0.02],
+      "size": [0.38, 0.012, 0.06],
+      "light": "toon",
+      "turn": [-8, 30, 6],
+      "faces": {
+        "*": {
+          "colour": "#c0b79e"
+        }
+      }
+    },
+    {
+      "id": "boss",
+      "kind": "cylinder",
+      "at": [-0.1, 0.083, 0.02],
+      "size": [0.11, 0.05, 0.11],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "taper": 0.5,
+      "turn": [-8, 0, 6],
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "brim",
+      "kind": "cylinder",
+      "at": [0.24, 0, -0.08],
+      "size": [0.25, 0.025, 0.25],
+      "light": "toon",
+      "sides": 10,
+      "faces": {
+        "side": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "helm",
+      "kind": "cylinder",
+      "at": [0.24, 0.02, -0.08],
+      "size": [0.22, 0.16, 0.22],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "taper": 0.5,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
+        }
+      }
+    },
+    {
+      "id": "nasal",
+      "kind": "box",
+      "at": [0.24, 0.02, 0.03],
+      "size": [0.035, 0.12, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "shaft",
+      "kind": "cylinder",
+      "at": [0.310325, 0.02, 0.28875],
+      "size": [0.04, 0.42, 0.04],
+      "light": "toon",
+      "outline": true,
+      "sides": 5,
+      "turn": [0, -25, 90],
+      "faces": {
+        "*": {
+          "colour": "#5e432a"
+        },
+        "side": {
+          "colour": "#483522"
+        }
+      }
+    }
+  ]
+}

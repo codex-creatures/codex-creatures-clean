@@ -1,0 +1,233 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "new-brazier",
+  "name": "Iron brazier",
+  "parts": [
+    {
+      "id": "leg-1",
+      "kind": "box",
+      "at": [0.233827, 0, 0.135],
+      "size": [0.055, 0.604401, 0.055],
+      "light": "toon",
+      "outline": true,
+      "turn": [-8.337444, 0, 14.098365],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "foot-1",
+      "kind": "box",
+      "at": [0.242487, 0, 0.14],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -30, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "leg-2",
+      "kind": "box",
+      "at": [-0.233827, 0, 0.135],
+      "size": [0.055, 0.604401, 0.055],
+      "light": "toon",
+      "outline": true,
+      "turn": [-8.337444, 0, -14.098365],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "foot-2",
+      "kind": "box",
+      "at": [-0.242487, 0, 0.14],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -150, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "leg-3",
+      "kind": "box",
+      "at": [0, 0, -0.27],
+      "size": [0.055, 0.604401, 0.055],
+      "light": "toon",
+      "outline": true,
+      "turn": [16.336043, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "foot-3",
+      "kind": "box",
+      "at": [0, 0, -0.28],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -270, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "bowl",
+      "kind": "cylinder",
+      "at": [0, 0.54, 0],
+      "size": [0.24, 0.16, 0.24],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "taper": 1.8,
+      "hole": 0.84,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        },
+        "inner": {
+          "colour": "#1c1d15"
+        },
+        "bottom": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "band",
+      "kind": "cylinder",
+      "at": [0, 0.6, 0],
+      "size": [0.34, 0.035, 0.34],
+      "light": "toon",
+      "sides": 10,
+      "faces": {
+        "side": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "rim",
+      "kind": "cylinder",
+      "at": [0, 0.7, 0],
+      "size": [0.46, 0.03, 0.46],
+      "light": "toon",
+      "sides": 10,
+      "hole": 0.86,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "coals",
+      "kind": "cylinder",
+      "at": [0, 0.64, 0],
+      "size": [0.38, 0.05, 0.38],
+      "light": "toon",
+      "sides": 10,
+      "glow": true,
+      "faces": {
+        "side": {
+          "colour": "#563e2d"
+        },
+        "top": {
+          "colour": "#d65c20"
+        }
+      }
+    },
+    {
+      "id": "lump-1",
+      "kind": "box",
+      "at": [-0.08, 0.69, -0.04],
+      "size": [0.08, 0.04, 0.07],
+      "light": "toon",
+      "turn": [0, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        },
+        "top": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "lump-2",
+      "kind": "box",
+      "at": [0.07, 0.69, 0.06],
+      "size": [0.08, 0.04, 0.07],
+      "light": "toon",
+      "turn": [0, 35, 0],
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        },
+        "top": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "lump-3",
+      "kind": "box",
+      "at": [0.06, 0.69, -0.09],
+      "size": [0.08, 0.04, 0.07],
+      "light": "toon",
+      "turn": [0, 70, 0],
+      "faces": {
+        "*": {
+          "colour": "#1c1d15"
+        },
+        "top": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "wick",
+      "kind": "box",
+      "at": [0, 0.69, 0],
+      "size": [0.03, 0.03, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d65c20"
+        }
+      }
+    }
+  ]
+}

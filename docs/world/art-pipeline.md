@@ -73,7 +73,8 @@ and the altar; editing parts; painting faces; the drawing over the view, torch l
 and saving. Lab only at first; the new Den has drawn its places from recipes since 2026-11-19 (components/Den3DPlaces.tsx `Place`),
 and the Labyrinth a camp's cage (components/Decor3D.tsx), the vending machine, the lever, the pocket's bars and,
 since 2026-12-28, its last flat things (`dungeon-*.json`: skulls, nests, the backpack, Klutz's Club,
-candles, standing and wall torches; rendering.md §4.8).
+candles, standing and wall torches; rendering.md §4.8). Drafts for the Labyrinth that the game doesn't draw yet
+(`dungeon-*-v2`, the crypt nests, `new-*`) are shown in /lab/props (rendering.md §4.8).
 
 **Using it** (`/lab/propbuilder`; Save needs `npm run dev`):
 1. **Start a prop:** pick a recipe, or "+ New prop" (a file name like `healing-pool`, a name, den or dungeon).

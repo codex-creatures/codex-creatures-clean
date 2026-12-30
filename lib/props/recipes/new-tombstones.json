@@ -1,0 +1,154 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "new-tombstones",
+  "name": "Tombstones",
+  "parts": [
+    {
+      "id": "mound",
+      "kind": "cylinder",
+      "at": [0, 0, 0.04],
+      "size": [0.9, 0.05, 0.5],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "taper": 0.85,
+      "faces": {
+        "side": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#2c2a11"
+        },
+        "top": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#333115"
+        }
+      }
+    },
+    {
+      "id": "stone",
+      "kind": "box",
+      "at": [-0.28, 0.013, -0.08],
+      "size": [0.3, 0.4, 0.12],
+      "light": "toon",
+      "outline": true,
+      "turn": [-12, 8, 0],
+      "faces": {
+        "*": {
+          "colour": "#646256"
+        },
+        "front": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "stone-top",
+      "kind": "cylinder",
+      "at": [-0.28, 0.4165, -0.104],
+      "size": [0.3, 0.12, 0.3],
+      "light": "toon",
+      "outline": true,
+      "sides": 12,
+      "turn": [-102, 8, 0],
+      "faces": {
+        "side": {
+          "colour": "#646256"
+        },
+        "top": {
+          "colour": "#6d695e"
+        },
+        "bottom": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "words",
+      "kind": "box",
+      "at": [-0.28, 0.153, -0.005],
+      "size": [0.18, 0.1, 0.01],
+      "light": "toon",
+      "turn": [-12, 8, 0],
+      "faces": {
+        "*": {
+          "colour": "#3a362e"
+        }
+      }
+    },
+    {
+      "id": "cross-post",
+      "kind": "box",
+      "at": [0.04, 0, -0.14],
+      "size": [0.09, 0.62, 0.09],
+      "light": "toon",
+      "outline": true,
+      "turn": [-6, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#5a5d55"
+        },
+        "front": {
+          "colour": "#646256"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "cross-arm",
+      "kind": "box",
+      "at": [0.04, 0.4, -0.18],
+      "size": [0.32, 0.09, 0.09],
+      "light": "toon",
+      "outline": true,
+      "turn": [-6, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#5a5d55"
+        },
+        "front": {
+          "colour": "#646256"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "slab",
+      "kind": "box",
+      "at": [0.32, 0.046, -0.04],
+      "size": [0.26, 0.34, 0.1],
+      "light": "toon",
+      "outline": true,
+      "turn": [-28, -10, 7],
+      "faces": {
+        "*": {
+          "colour": "#55544a"
+        },
+        "front": {
+          "colour": "#646256"
+        },
+        "top": {
+          "colour": "#6d695e"
+        }
+      }
+    },
+    {
+      "id": "crack",
+      "kind": "box",
+      "at": [0.315, 0.146, 0.02],
+      "size": [0.03, 0.16, 0.01],
+      "light": "toon",
+      "turn": [-28, -10, 25],
+      "faces": {
+        "*": {
+          "colour": "#0e0f0c"
+        }
+      }
+    }
+  ]
+}

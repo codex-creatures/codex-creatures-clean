@@ -315,6 +315,12 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   Fallen pillars were scrapped (the user, 2026-12-30): an old run that still has one shows a corner's crates.
   Klutz's Club (its head on the floor, the handle dipping to it) and the wall torch (riveted plate, strut, basket
   cup, a bound torch; its flame turned to face you on a side wall) were redone the same day.
+  **Drafts in /lab/props only** (the props brief, 2026-12-30; the game draws none of them till the user picks):
+  improved versions beside today's (`dungeon-*-v2.json`: candles, the standing torch, the backpack), two crypt nests
+  (`dungeon-nest-bones`, `dungeon-nest-skulls`) and new scenery (`new-*.json`: a brazier, a weapon rack, sacks,
+  firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
+  tombstones). None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
+  floor, inside their footprints and cheap to draw.
 - **Tunnels up are shown one-way** (the user, 2026-11-10: one stayed open behind them, though they
   couldn't go down it): a tunnel up you've come out of shows fallen in, the whole tunnel plain rock as
   a closed one is (no rubble heap since 2026-11-11: it looked broken; the whole tunnel since 2026-11-12:

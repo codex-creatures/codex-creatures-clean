@@ -7,7 +7,7 @@
 // the game doesn't use it.
 
 import { useEffect, useMemo, useRef } from "react";
-import { COLS, GAP_X, GAP_Z, PROPS, REACH, ROWS, spotOf, WALK_INPUT, FOLLOW } from "./props";
+import { COLS, GAP_X, GAP_Z, PROPS, REACH, ROWS, spotOf, WALK_INPUT, FOLLOW, type PropEntry } from "./props";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { uprightStretch, WALL_HEIGHT } from "@/lib/render3d/dungeon3d";
@@ -18,6 +18,8 @@ import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { DYNAMITE_GLOW, CLUB_GLOW } from "@/lib/render3d/props3d";
 import { Prop3D, Crate, Barrel, Campfire, HealingGem, Glow, loaded, PROP_LEAN } from "@/components/Props3D";
 import { Decor3D, flamesOf } from "@/components/Decor3D";
+import { PropRecipe3D } from "@/components/PropRecipe3D";
+import { recipeOf } from "@/lib/props/recipes/load";
 
 const PITCH = Math.PI / 3;
 const ART_PER_U = 48;
@@ -92,8 +94,28 @@ function Lit({ kind }: { kind: "standing-torch" | "candles" | "sconce" }) {
 }
 const StandingTorch = () => <Lit kind="standing-torch" />;
 
+// A lab draft (the props brief): drawn from its recipe as the game draws its recipe props, a flame on each wick as the
+// lights have, and a wall's on a bit of wall. Opened, its "-open" recipe if it has one (the sarcophagus).
+function Draft({ p, open }: { p: PropEntry; open: boolean }) {
+  const stretch = uprightStretch(PITCH), r = (open && recipeOf(`${p.recipe}-open`)) || recipeOf(p.recipe!);
+  if (!r) return null;
+  const flames = p.flame ? r.parts.filter((q) => q.id.startsWith("wick")).map((q) => [q.at[0], q.at[1] + q.size[1], q.at[2]]) : [];
+  const wall = p.mount !== undefined;
+  return (
+    <group position={wall ? [0, p.mount!, -0.3] : [0, 0, 0]}>
+      {wall && <mesh position={[0, 1.125 - p.mount!, -0.06]}><boxGeometry args={[1.4, 2.25, 0.1]} /><meshLambertMaterial color="#3a362e" /></mesh>}
+      <PropRecipe3D recipe={r} pitch={PITCH} stretch={stretch} lit />
+      {flames.map(([x, y, z], i) => (
+        <mesh key={i} position={[x, y + p.flame![1] / 2, z + 0.02]} scale={[p.flame![0], p.flame![1], 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
+      ))}
+      {flames.length > 0 && <pointLight position={[0, flames[0][1] + 0.3, 0.25]} color="#ffbe5a" intensity={4} distance={0} decay={1.6} />}
+    </group>
+  );
+}
+
 function Piece({ id, open }: { id: string; open: boolean }) {
-  const stretch = uprightStretch(PITCH);
+  const stretch = uprightStretch(PITCH), draft = PROPS.find((p) => p.id === id);
+  if (draft?.recipe) return <Draft p={draft} open={open} />;
   switch (id) {
     case "chest": return <Prop3D kind="chest" open={open} />;
     case "golden": return <Prop3D kind="chest" golden open={open} />;
@@ -125,9 +147,9 @@ function Piece({ id, open }: { id: string; open: boolean }) {
   }
 }
 
-function Scene({ at, all, open, walk, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; onNear: (i: number | null) => void }) {
+function Scene({ at, all, open, walk, close, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close: boolean; onNear: (i: number | null) => void }) {
   const { size, setDpr } = useThree();
-  const across = walk ? 9 : all ? COLS * GAP_X + 1 : 6;
+  const across = walk ? 9 : all ? COLS * GAP_X + 1 : close ? 3 : 6;
   const pix = pixelScale("art", ART_PER_U, across, size.width, window.devicePixelRatio || 1);
   useEffect(() => { setDpr(pix.dpr); }, [pix.dpr, setDpr]);
   const floor = useMemo(() => { const t = loaded(WALK_KIT.floor, true); t.repeat.set(COLS * 3, ROWS * 3 + 2); return t; }, []);
@@ -163,10 +185,10 @@ function Scene({ at, all, open, walk, onNear }: { at: number; all: boolean; open
   );
 }
 
-export default function PropsScene({ at, all, open, walk, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; onNear: (i: number | null) => void }) {
+export default function PropsScene({ at, all, open, walk, close = false, onNear }: { at: number; all: boolean; open: boolean; walk: boolean; close?: boolean; onNear: (i: number | null) => void }) {
   return (
     <Canvas orthographic flat gl={{ antialias: false }} style={{ imageRendering: "pixelated", background: "#0e0f0c", touchAction: "none" }}>
-      <Scene at={at} all={all} open={open} walk={walk} onNear={onNear} />
+      <Scene at={at} all={all} open={open} walk={walk} close={close} onNear={onNear} />
     </Canvas>
   );
 }

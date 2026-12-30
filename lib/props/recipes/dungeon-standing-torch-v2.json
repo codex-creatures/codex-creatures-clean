@@ -1,0 +1,236 @@
+{
+  "format": 1,
+  "setting": "dungeon",
+  "id": "dungeon-standing-torch-v2",
+  "name": "Standing torch (v2)",
+  "ref": {
+    "src": "/sprites/walk/standing-torch.png",
+    "foot": [8, 51]
+  },
+  "parts": [
+    {
+      "id": "leg-1",
+      "kind": "box",
+      "at": [0.225167, 0, 0.13],
+      "size": [0.05, 0.38833, 0.05],
+      "light": "toon",
+      "outline": true,
+      "turn": [-18.970408, 0, 29.38189],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "pad-1",
+      "kind": "box",
+      "at": [0.233827, 0, 0.135],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -30, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "leg-2",
+      "kind": "box",
+      "at": [-0.225167, 0, 0.13],
+      "size": [0.05, 0.38833, 0.05],
+      "light": "toon",
+      "outline": true,
+      "turn": [-18.970408, 0, -29.38189],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "pad-2",
+      "kind": "box",
+      "at": [-0.233827, 0, 0.135],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -150, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "leg-3",
+      "kind": "box",
+      "at": [0, 0, -0.26],
+      "size": [0.05, 0.38833, 0.05],
+      "light": "toon",
+      "outline": true,
+      "turn": [34.508523, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        },
+        "top": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "pad-3",
+      "kind": "box",
+      "at": [0, 0, -0.27],
+      "size": [0.08, 0.03, 0.08],
+      "light": "toon",
+      "turn": [0, -270, 0],
+      "faces": {
+        "*": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "post",
+      "kind": "cylinder",
+      "at": [0, 0.28, 0],
+      "size": [0.07, 0.9, 0.07],
+      "light": "toon",
+      "outline": true,
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#3b352f"
+        },
+        "*": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "collar-1",
+      "kind": "cylinder",
+      "at": [0, 0.28, 0],
+      "size": [0.12, 0.05, 0.12],
+      "light": "toon",
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "collar-2",
+      "kind": "cylinder",
+      "at": [0, 0.78, 0],
+      "size": [0.11, 0.05, 0.11],
+      "light": "toon",
+      "sides": 8,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "cup",
+      "kind": "cylinder",
+      "at": [0, 1.18, 0],
+      "size": [0.12, 0.13, 0.12],
+      "light": "toon",
+      "outline": true,
+      "sides": 10,
+      "taper": 2.1,
+      "hole": 0.8,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        },
+        "inner": {
+          "colour": "#1c1d15"
+        },
+        "bottom": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "lip",
+      "kind": "cylinder",
+      "at": [0, 1.31, 0],
+      "size": [0.28, 0.025, 0.28],
+      "light": "toon",
+      "sides": 10,
+      "hole": 0.82,
+      "faces": {
+        "side": {
+          "colour": "#4c433b"
+        },
+        "top": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "prong",
+      "kind": "box",
+      "at": [0.12, 1.31, 0],
+      "size": [0.03, 0.08, 0.03],
+      "light": "toon",
+      "four": true,
+      "turn": [0, 45, -20],
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "coals",
+      "kind": "cylinder",
+      "at": [0, 1.26, 0],
+      "size": [0.22, 0.05, 0.22],
+      "light": "toon",
+      "sides": 10,
+      "glow": true,
+      "faces": {
+        "side": {
+          "colour": "#563e2d"
+        },
+        "top": {
+          "colour": "#962814"
+        }
+      }
+    },
+    {
+      "id": "wick",
+      "kind": "box",
+      "at": [0, 1.31, 0],
+      "size": [0.03, 0.03, 0.03],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#d65c20"
+        }
+      }
+    }
+  ]
+}
