@@ -17,7 +17,7 @@ describe("the dungeon's things in 3D", () => {
     expect(flat.map((d) => d.id)).toEqual([]);
   });
   it("reads every recipe the last flat things became, with a wick for each flame the lights burn", () => {
-    for (const id of ["dungeon-skull", "dungeon-nest", "dungeon-fallen-pillar", "dungeon-backpack", "dungeon-club"]) expect(recipeOf(id), id).not.toBeNull();
+    for (const id of ["dungeon-skull", "dungeon-nest", "dungeon-backpack", "dungeon-club"]) expect(recipeOf(id), id).not.toBeNull();
     const wicks = (id: string) => recipeOf(id)?.parts.filter((p) => p.id.startsWith("wick")).length;
     expect([wicks("dungeon-candles"), wicks("dungeon-standing-torch"), wicks("dungeon-sconce")]).toEqual([3, 1, 1]);
   });

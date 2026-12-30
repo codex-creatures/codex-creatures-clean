@@ -17,7 +17,6 @@ import cageReinforced from "./cage-reinforced.json";
 import dungeonBackpack from "./dungeon-backpack.json";
 import dungeonCandles from "./dungeon-candles.json";
 import dungeonClub from "./dungeon-club.json";
-import dungeonFallenPillar from "./dungeon-fallen-pillar.json";
 import dungeonNest from "./dungeon-nest.json";
 import dungeonSconce from "./dungeon-sconce.json";
 import dungeonSkull from "./dungeon-skull.json";
@@ -46,4 +45,4 @@ import training2 from "./training-2.json";
 import training3 from "./training-3.json";
 import vendor from "./vendor.json";
 
-export const RECIPE_FILES: Record<string, unknown> = { altar, "altar-broken": altarBroken, arch, board, "bookcase-carved": bookcaseCarved, "bookcase-crooked": bookcaseCrooked, "bookcase-shelf": bookcaseShelf, "bookcase-sturdy": bookcaseSturdy, cage, "cage-cell": cageCell, "cage-reinforced": cageReinforced, "dungeon-backpack": dungeonBackpack, "dungeon-candles": dungeonCandles, "dungeon-club": dungeonClub, "dungeon-fallen-pillar": dungeonFallenPillar, "dungeon-nest": dungeonNest, "dungeon-sconce": dungeonSconce, "dungeon-skull": dungeonSkull, "dungeon-standing-torch": dungeonStandingTorch, lever, "lever-arm": leverArm, pit, "pocket-bars": pocketBars, "pocket-gate": pocketGate, "pocket-gate-leaf": pocketGateLeaf, pool, portal, shack, "shack-broken": shackBroken, socket, sparring, storehouse, "storehouse-100": storehouse100, "storehouse-60": storehouse60, "storehouse-75": storehouse75, "storehouse-85": storehouse85, tavern, "tavern-broken": tavernBroken, training, "training-2": training2, "training-3": training3, vendor };
+export const RECIPE_FILES: Record<string, unknown> = { altar, "altar-broken": altarBroken, arch, board, "bookcase-carved": bookcaseCarved, "bookcase-crooked": bookcaseCrooked, "bookcase-shelf": bookcaseShelf, "bookcase-sturdy": bookcaseSturdy, cage, "cage-cell": cageCell, "cage-reinforced": cageReinforced, "dungeon-backpack": dungeonBackpack, "dungeon-candles": dungeonCandles, "dungeon-club": dungeonClub, "dungeon-nest": dungeonNest, "dungeon-sconce": dungeonSconce, "dungeon-skull": dungeonSkull, "dungeon-standing-torch": dungeonStandingTorch, lever, "lever-arm": leverArm, pit, "pocket-bars": pocketBars, "pocket-gate": pocketGate, "pocket-gate-leaf": pocketGateLeaf, pool, portal, shack, "shack-broken": shackBroken, socket, sparring, storehouse, "storehouse-100": storehouse100, "storehouse-60": storehouse60, "storehouse-75": storehouse75, "storehouse-85": storehouse85, tavern, "tavern-broken": tavernBroken, training, "training-2": training2, "training-3": training3, vendor };

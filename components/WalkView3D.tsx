@@ -579,8 +579,9 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
     out.push(
       <Mounted key={c.id} x={x} y={z} up={1.05} rotation={rot}>
         <Decor3D kind="sconce" stretch={stretch} colour={shade && (() => shade(c.x, c.y))} />
+        {/* (Turned back to face you: on a side wall it stood edge-on, a sliver.) */}
         {glows(c.lit, c.x, c.y) && flamesOf("sconce").map(([fx, fy, fz], i) => (
-          <mesh key={i} raycast={() => null} position={[fx, fy + 0.1, fz + 0.02]} scale={[0.14, 0.2, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
+          <mesh key={i} raycast={() => null} position={[fx, fy + 0.1, fz]} rotation={[0, -rot, 0]} scale={[0.14, 0.2, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
         ))}
       </Mounted>,
     );

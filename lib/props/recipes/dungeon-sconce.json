@@ -11,22 +11,91 @@
     {
       "id": "plate",
       "kind": "box",
-      "at": [0, -0.24, 0.015],
-      "size": [0.14, 0.3, 0.03],
+      "at": [0, -0.5, 0.02],
+      "size": [0.2, 0.42, 0.04],
       "light": "toon",
       "outline": true,
       "faces": {
         "*": {
           "colour": "#3b352f"
+        },
+        "front": {
+          "colour": "#4c433b"
+        }
+      }
+    },
+    {
+      "id": "rivet-1",
+      "kind": "box",
+      "at": [-0.06, -0.12, 0.045],
+      "size": [0.03, 0.03, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "rivet-2",
+      "kind": "box",
+      "at": [0.06, -0.12, 0.045],
+      "size": [0.03, 0.03, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "rivet-3",
+      "kind": "box",
+      "at": [-0.06, -0.44, 0.045],
+      "size": [0.03, 0.03, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
+      "id": "rivet-4",
+      "kind": "box",
+      "at": [0.06, -0.44, 0.045],
+      "size": [0.03, 0.03, 0.02],
+      "light": "toon",
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
         }
       }
     },
     {
       "id": "arm",
       "kind": "box",
-      "at": [0, -0.15, 0.1],
-      "size": [0.04, 0.04, 0.16],
+      "at": [0, -0.33, 0.12],
+      "size": [0.05, 0.05, 0.2],
       "light": "toon",
+      "outline": true,
+      "faces": {
+        "*": {
+          "colour": "#2a2723"
+        },
+        "top": {
+          "colour": "#3b352f"
+        }
+      }
+    },
+    {
+      "id": "strut",
+      "kind": "box",
+      "at": [0, -0.46, 0.06],
+      "size": [0.04, 0.2, 0.04],
+      "light": "toon",
+      "outline": true,
+      "turn": [40, 0, 0],
       "faces": {
         "*": {
           "colour": "#2a2723"
@@ -36,13 +105,13 @@
     {
       "id": "cup",
       "kind": "cylinder",
-      "at": [0, -0.13, 0.17],
-      "size": [0.07, 0.08, 0.07],
+      "at": [0, -0.34, 0.22],
+      "size": [0.1, 0.11, 0.1],
       "light": "toon",
       "outline": true,
       "sides": 8,
-      "taper": 1.6,
-      "hole": 0.6,
+      "taper": 1.7,
+      "hole": 0.7,
       "faces": {
         "side": {
           "colour": "#4c433b"
@@ -59,39 +128,95 @@
       }
     },
     {
+      "id": "cup-rim",
+      "kind": "cylinder",
+      "at": [0, -0.24, 0.22],
+      "size": [0.18, 0.02, 0.18],
+      "light": "toon",
+      "sides": 8,
+      "hole": 0.8,
+      "faces": {
+        "*": {
+          "colour": "#5e5248"
+        }
+      }
+    },
+    {
       "id": "stick",
       "kind": "cylinder",
-      "at": [0, -0.12, 0.17],
-      "size": [0.05, 0.36, 0.05],
+      "at": [0, -0.3, 0.22],
+      "size": [0.07, 0.44, 0.07],
       "light": "toon",
       "outline": true,
       "sides": 6,
-      "turn": [10, 0, 0],
+      "turn": [12, 0, 0],
       "faces": {
+        "side": {
+          "src": "/sprites/den3d/storehouse-front.png",
+          "crop": [2, 3, 30, 17],
+          "tint": "#d9b48a"
+        },
         "*": {
           "colour": "#5e432a"
         }
       }
     },
     {
-      "id": "rag",
+      "id": "band-1",
       "kind": "cylinder",
-      "at": [0, 0.16, 0.219],
-      "size": [0.075, 0.08, 0.075],
+      "at": [0, -0.202185, 0.240791],
+      "size": [0.085, 0.03, 0.085],
       "light": "toon",
-      "outline": true,
       "sides": 6,
-      "turn": [10, 0, 0],
+      "turn": [12, 0, 0],
       "faces": {
         "*": {
-          "colour": "#33271a"
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "band-2",
+      "kind": "cylinder",
+      "at": [0, -0.006556, 0.282374],
+      "size": [0.085, 0.03, 0.085],
+      "light": "toon",
+      "sides": 6,
+      "turn": [12, 0, 0],
+      "faces": {
+        "*": {
+          "colour": "#2a2723"
+        }
+      }
+    },
+    {
+      "id": "rag",
+      "kind": "cylinder",
+      "at": [0, 0.091259, 0.303165],
+      "size": [0.11, 0.14, 0.11],
+      "light": "toon",
+      "outline": true,
+      "sides": 7,
+      "taper": 0.8,
+      "turn": [12, 0, 0],
+      "faces": {
+        "side": {
+          "src": "/sprites/den3d/parts/sand.png",
+          "crop": [0, 0, 40, 40],
+          "tint": "#33271a"
+        },
+        "top": {
+          "colour": "#1c1d15"
+        },
+        "bottom": {
+          "colour": "#1c1d15"
         }
       }
     },
     {
       "id": "wick",
       "kind": "box",
-      "at": [0, 0.24, 0.233],
+      "at": [0, 0.2282, 0.332272],
       "size": [0.02, 0.02, 0.02],
       "light": "toon",
       "faces": {

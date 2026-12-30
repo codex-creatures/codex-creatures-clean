@@ -15,11 +15,11 @@ import { recipeOf, openCage } from "@/lib/props/recipes/load";
 
 const GAME = "/sprites/props/decor3d";
 export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor"
-  | "skull" | "nest" | "pillar" | "backpack" | "club" | "candles" | "standing-torch" | "sconce";
+  | "skull" | "nest" | "backpack" | "club" | "candles" | "standing-torch" | "sconce";
 // (The user, 2026-12-28: "create 3D assets of everything that goes into the dungeon") The last of the flat pictures,
 // built as recipes in the prop builder's way (lib/props/recipes/dungeon-*.json; world/art-pipeline.md §6.6).
 const FROM_RECIPE: Partial<Record<Decor3DKind, string>> = {
-  skull: "dungeon-skull", nest: "dungeon-nest", pillar: "dungeon-fallen-pillar", backpack: "dungeon-backpack", club: "dungeon-club",
+  skull: "dungeon-skull", nest: "dungeon-nest", backpack: "dungeon-backpack", club: "dungeon-club",
   candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch", sconce: "dungeon-sconce",
 };
 // Where a recipe's flames burn (the game draws them, as it always has): on top of each of its wicks.

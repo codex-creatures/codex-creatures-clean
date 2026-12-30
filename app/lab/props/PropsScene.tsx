@@ -119,7 +119,6 @@ function Piece({ id, open }: { id: string; open: boolean }) {
     case "sconce": return <Lit kind="sconce" />;
     case "skull": return <Decor3D kind="skull" stretch={stretch} />;
     case "nest": return <Decor3D kind="nest" stretch={stretch} />;
-    case "pillar": return <Decor3D kind="pillar" stretch={stretch} />;
     case "backpack": return <Decor3D kind="backpack" stretch={stretch} />;
     case "club": return (<><Decor3D kind="club" stretch={stretch} /><Glow colour={CLUB_GLOW.colour} radius={CLUB_GLOW.radius} strength={CLUB_GLOW.strength} /></>);
     default: return <Barrel stretch={stretch} />;
