@@ -1,7 +1,7 @@
 "use client";
-// app/lab/props/page.dev.tsx — 🧪 every 3D thing you can find in the Labyrinth (the user, 2026-11-17: "a lab of all
+// app/lab/props/page.tsx — 🧪 every 3D thing you can find in the Labyrinth (the user, 2026-11-17: "a lab of all
 // 3D assets that can be found in the labyrinth"), drawn with the game's own models: all of them laid out on
-// the floor, or one at a time up close under a torch, opened or shut. Nothing is saved; the game doesn't use it.
+// the floor, or one at a time up close under a torch, opened or shut. Nothing is saved; the game doesn't use it. On the live site since 2026-12-30 (the user: to look at the 3D things that were pictures).
 // Three.js is loaded on this page only.
 
 import { useState } from "react";
