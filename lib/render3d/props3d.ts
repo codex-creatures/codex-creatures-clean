@@ -152,9 +152,9 @@ export const prop3dOf = (def: string): Prop3DKind | undefined => PROPS_3D[def];
 // crates and pots, a storehouse's barrels, Klutz's dynamite on a storehouse floor, a library's lectern, a camp's cages.
 // (2026-12-28) And from recipes (Decor3D FROM_RECIPE): skulls, nests, the backpack and Klutz's Club. (Fallen pillars were
 // scrapped, the user, 2026-12-30: an old run that still has one shows a corner's crates there.)
-export const DECOR_3D: Record<string, "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "skull" | "nest" | "backpack" | "club"> = {
+export const DECOR_3D: Record<string, "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "skull" | "nest" | "backpack" | "club" | "brazier"> = {
   barrels: "barrels", "store-barrels": "barrel", crates: "crates", "stacked-crates": "stack", pots: "pots", dynamite: "dynamite", lectern: "lectern", cage: "cage",
-  skull: "skull", nest: "nest", "fallen-pillar": "crates", backpack: "backpack", club: "club",
+  skull: "skull", nest: "nest", "fallen-pillar": "crates", backpack: "backpack", club: "club", "iron-brazier": "brazier",
 };
 // A room's corner barrels (the user, 2026-11-17: a single barrel and the pair): alone or two, by the thing's id
 // (the same every time you see it), about half each; a storehouse's are single barrels (each searched).

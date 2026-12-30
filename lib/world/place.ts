@@ -145,6 +145,8 @@ const SHELF_PASS = 62, FINDS_PASS = 63; // (v14) their own random numbers
 const CRATES_PASS = 64, CORNER_PASS = 65; // (v16)
 const LEVER_PASS = 66;               // (v20) the lever's own random numbers
 const VENDOR_PASS = 67;              // (v24) the vending machine's
+const BRAZIER_PASS = 69;             // (v28) the braziers' own random numbers, so nothing else can move
+export const BRAZIER_V = 28;         // (the user, 2026-12-30) an iron brazier by each guard post's table, and one in each encampment room
 export const BOOKCASE_DOOR_GAP = 2;  // (v10) panels: no broken bookcase this close to the panel inside a door (either way)
 // Spawn clearance by size class (§3): subcells round a big creature's footprint kept free of solid things.
 export const SPAWN_CLEARANCE: Partial<Record<string, number>> = { large: 1, huge: 1 };
@@ -809,10 +811,25 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
           placed.push({ id: did, def: kind, room: id, ...at, size: { ...d.footprint }, ...(kind === "crates" ? { search: true as const } : {}) });
           break;
         }
+        // (v28) And its brazier, on another panel beside the table (from its own numbers: the post's are as before).
+        if (v >= BRAZIER_V) brazierBy(id, p);
       }
       return;
     }
     report.omitted.push({ id: `table:${id}`, room: id, what: "no valid spot for a table" });
+  };
+  // (v28) An iron brazier on a panel round p (the panels round it in a random order of its own), if one fits.
+  const brazier = objectDef("iron-brazier");
+  const brazierBy = (id: string, p: Pt, key = "post") => {
+    const rng = passRng(walk.seed, `${id}:${key}`, BRAZIER_PASS), bid = `brazier-${key}:${id}`;
+    for (const s of AROUND.map((q) => ({ q, k: rng() })).sort((a, b) => a.k - b.k).map((x) => x.q)) {
+      const q = { x: p.x + s.x, y: p.y + s.y }, at = rock(q) ? null : spotsIn(fp, brazier, q).find((a) => tryAt(brazier, a, bid, id));
+      if (!at) continue;
+      put(brazier, at, bid);
+      placed.push({ id: bid, def: "iron-brazier", room: id, ...at, size: { ...brazier.footprint } });
+      return true;
+    }
+    return false;
   };
   const shelf = objectDef("bookcase");
   for (const id of v >= 12 ? parents : []) {
@@ -943,6 +960,17 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
       });
       if (put1) groups++;
     }
+  }
+
+  // 6i. (v28) An encampment room's brazier: on a panel off its doorways (as a table's are), the panels in a random order
+  // of its own, as near the room's middle as fits.
+  for (const id of v >= BRAZIER_V ? parents : []) {
+    const r = room(id);
+    if (!r || r.kind !== "encampment" || id === layout.start || id === layout.boss) continue;
+    const doors = fp.doors.filter((d) => d.room === id), rng = passRng(walk.seed, id, BRAZIER_PASS), mid = standOf(fp.rooms[id]);
+    const panels = roomPanels(fp.rooms[id]).filter((p) => !doors.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < CANDLE_CLEAR))
+      .map((p) => ({ p, k: Math.hypot(p.x - mid.x, p.y - mid.y) + rng() * 3 })).sort((a, b) => a.k - b.k);
+    for (const { p } of panels) if (brazierBy(id, p, "camp")) break;
   }
 
   // 6g. (v16) The way to the boss: pairs of standing torches either side of the line from the boss room's

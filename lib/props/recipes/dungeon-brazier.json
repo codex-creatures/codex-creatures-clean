@@ -1,7 +1,7 @@
 {
   "format": 1,
   "setting": "dungeon",
-  "id": "new-brazier",
+  "id": "dungeon-brazier",
   "name": "Iron brazier",
   "halo": {
     "colour": "#d65c20",

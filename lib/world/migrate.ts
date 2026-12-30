@@ -65,6 +65,7 @@ const CORNERS_V = 16;        // (a storehouse's crates, groups of decor in corne
 const STOCK_V = 18;          // (a stockroom's stacked crates)
 const LEVER_V = 20;          // (the lever that opens a sealed room: lib/dungeon/vault.ts)
 const CHAIRS_V = 26;         // (chairs at tables, in themed spots: any quarter turn, sometimes knocked over)
+const BRAZIERS_V = 28;       // (an iron brazier by a guard post's table, and in encampments)
 const CORNER_DEFS = new Set(["store-crates", "store-barrels", "standing-torch", "barrels", "crates", "fallen-pillar", "skull", "nest", "pots"]);
 const FINDS = new Set(["dynamite", "backpack"]);
 
@@ -103,6 +104,7 @@ export function placedProblem(placed: unknown, v = LEGACY_WALK_V): string | null
     if (!whole(p.sx) || !whole(p.sy)) return `${p.id}: subcells aren't whole numbers`;
     if (p.rot !== undefined && ![0, 1, 2, 3].includes(p.rot as number)) return `${p.id}: unknown turn`;
     if (p.def === "chair" && v < CHAIRS_V) return `${p.id}: a chair in a world version ${v} run`;
+    if (p.def === "iron-brazier" && v < BRAZIERS_V) return `${p.id}: a brazier in a world version ${v} run`;
     if (p.tipped !== undefined && (p.def !== "chair" || p.tipped !== true)) return `${p.id}: knocked over, which it can't be`;
     if (p.rot !== undefined && p.rot !== 0 && p.def !== "chair" && (p.def !== "table" || p.rot !== 1 || v < TURNED_V)) return `${p.id}: a turn it can't have`;
     if (p.wall !== undefined && !(v >= FIRST_PLACED_V ? WALLS_V3 : WALLS).has(p.wall as string)) return `${p.id}: unknown wall`;

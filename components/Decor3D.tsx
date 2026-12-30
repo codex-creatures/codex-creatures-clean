@@ -15,12 +15,12 @@ import { recipeOf, openCage } from "@/lib/props/recipes/load";
 
 const GAME = "/sprites/props/decor3d";
 export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor"
-  | "skull" | "nest" | "backpack" | "club" | "candles" | "standing-torch" | "sconce";
+  | "skull" | "nest" | "backpack" | "club" | "candles" | "standing-torch" | "sconce" | "brazier";
 // (The user, 2026-12-28: "create 3D assets of everything that goes into the dungeon") The last of the flat pictures,
 // built as recipes in the prop builder's way (lib/props/recipes/dungeon-*.json; world/art-pipeline.md §6.6).
 export const FROM_RECIPE: Partial<Record<Decor3DKind, string>> = {
   skull: "dungeon-skull", nest: "dungeon-nest", backpack: "dungeon-backpack", club: "dungeon-club",
-  candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch-v2", sconce: "dungeon-sconce",
+  candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch-v2", sconce: "dungeon-sconce", brazier: "dungeon-brazier",
 };
 // (The user, 2026-12-30: the standing torch's v2, three splayed legs and a crowned cup of embers, approved for the game;
 // and "the candle variety's approved".) Candles are one of these groups, picked by the spot (candleGroup), so no two

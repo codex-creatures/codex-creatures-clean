@@ -45,7 +45,7 @@ export const PROPS: PropEntry[] = [
   { id: "candles-v2e", name: "Candles: one knocked over", where: "One of the candle groups the game picks from", group: "game", recipe: "dungeon-candles-v2e", flame: [0.05, 0.09] },
   { id: "backpack-v2", name: "Backpack v2", where: "Would replace: Backpack", group: "improved", recipe: "dungeon-backpack-v2" },
   // New: scenery for the user to pick from; nothing places them.
-  { id: "brazier", name: "Iron brazier", where: "Any room; guard posts, the outpost, the crypt", group: "new", recipe: "new-brazier" },
+  { id: "brazier", name: "Iron brazier", where: "By guard posts' tables, in encampments (world version 28)", group: "game", recipe: "dungeon-brazier" },
   { id: "weapon-rack", name: "Weapon rack", where: "Guard posts, encampments, the outpost, the Knight's hall", group: "new", recipe: "new-weapon-rack" },
   { id: "firewood", name: "Firewood stack", where: "Encampments, campfires, dining rooms, the outpost, the quarry", group: "new", recipe: "new-firewood" },
   { id: "shield-helm", name: "Shield and helmet", where: "Any room's corner; guard posts, the crypt, the outpost", group: "new", recipe: "new-shield-helm" },

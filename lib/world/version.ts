@@ -66,10 +66,12 @@
 // 27: dug alcoves (lib/dungeon/alcove.ts addDugAlcoves; the user, 2026-12-25): the alcoves dug back into the rock behind
 //    a room's top wall (LayoutRoom.dug, its floor in the layout) instead of taken out of its floor, so small rooms hold one
 //    too: about 8 a run (was about 1.4). Placed as 26 (Room.alcove as before): new runs only.
-export const WALK_V = 27;
+// 28: iron braziers (the user, 2026-12-30): one beside a guard post's table (place.ts pass 6b, `brazier-post:<room>`) and
+//    one in each encampment room (pass 6i, `brazier-camp:<room>`), scenery: new runs only.
+export const WALK_V = 28;
 // The world version new runs are made at (≤ WALK_V). Below WALK_V while a version is held back: 26 was, for part of
 // 2026-12-08, till the user signed it off ("go with A, release v26"); runs made meanwhile at 25 keep their rules.
-export const NEW_RUNS_V = 27;
+export const NEW_RUNS_V = 28;
 
 type Versioned = { walk?: { v?: unknown } } | null | undefined;
 

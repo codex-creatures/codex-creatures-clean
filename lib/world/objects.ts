@@ -227,6 +227,9 @@ const DEFS: ObjectDef[] = [
   def("store-barrels", floorThing({ footprint: { w: 3, d: 2 }, kind: "interactable", height: 0.9, interact: usable("search") }), legacyVisual({ base: ref(WALK_DECOR.barrels) }, { width: legacyU(WALK_DECOR.barrels.size) })),
   def("standing-torch", floorThing({ footprint: { w: 1, d: 1 }, kind: "light", height: 1.2, collision: "walk-over", light: { radius: CANDLE_RADIUS, colour: "#ffbe5a", flicker: true } }),
     legacyVisual({ out: ref(WALK_STANDING_TORCH), lit: ref(WALK_STANDING_TORCH) }, { width: legacyU(WALK_STANDING_TORCH.size) })),
+  // (World version 28) An iron brazier, scenery, by a guard post's table and in encampments (the user, 2026-12-30): its coals glow
+  // (its recipe's halo), and it lights nothing; drawn in 3D from its recipe (Decor3D, dungeon-brazier).
+  def("iron-brazier", floorThing({ footprint: { w: 2, d: 2 }, height: 0.75 }), { art: {}, bounds: { left: 0.4, right: 0.4, up: 0.75, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   // People: the merchant and the librarian stand by their carts; the card witch walks about (not solid).
   def("merchant", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, clearFront: true, kind: "npc", height: 1.4, light: NPC_LIGHT, interact: usable("talk", true) }), legacyVisual({ base: propRef(MERCHANT) }, { height: NPC_U })),
   def("librarian", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, clearFront: true, kind: "npc", height: 1.4, light: NPC_LIGHT, interact: usable("talk", true) }), legacyVisual({ base: propRef(LIBRARIAN) }, { height: NPC_U })),
