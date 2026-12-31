@@ -206,9 +206,11 @@ export const CRYPT_2: TrialStage = {
     at("passage:foe:0", "foe", "passage", 18, 24, { foe: { wait: 2 }, facing: Math.PI / 2 }),
     at("passage:foe:1", "foe", "passage", 14, 26, { foe: { wait: 4 }, facing: 0 }),
     at("passage:foe:2", "foe", "passage", 23, 26, { foe: { wait: 3 }, facing: Math.PI }),
-    // The Knight's hall: banners of a dead house (bones), standing torches up to it.
+    // The Knight's hall: banners of a dead house (bones), weapon racks either side, standing torches up to it.
     at("knight:sconce:0", "sconce", "knight", 11, 5, { wall: "north" }),
     at("knight:sconce:1", "sconce", "knight", 26, 5, { wall: "north" }),
+    at("rack:knight:0", "weapon-rack", "knight", 14, 5),
+    at("rack:knight:1", "weapon-rack", "knight", 22, 5),
     at("decor:knight:0:0", "pots", "knight", 10, 10),
     at("decor:knight:0:1", "pots", "knight", 27, 10),
     at("decor:knight:1:0", "skull", "knight", 15, 16),

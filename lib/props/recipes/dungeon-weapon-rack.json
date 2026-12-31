@@ -1,7 +1,7 @@
 {
   "format": 1,
   "setting": "dungeon",
-  "id": "new-weapon-rack",
+  "id": "dungeon-weapon-rack",
   "name": "Weapon rack",
   "parts": [
     {

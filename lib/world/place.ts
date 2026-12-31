@@ -147,6 +147,8 @@ const LEVER_PASS = 66;               // (v20) the lever's own random numbers
 const VENDOR_PASS = 67;              // (v24) the vending machine's
 const BRAZIER_PASS = 69;             // (v28) the braziers' own random numbers, so nothing else can move
 export const BRAZIER_V = 28;         // (the user, 2026-12-30) an iron brazier by each guard post's table, and one in each encampment room
+const RACK_PASS = 70;                // (v29) the weapon racks' own random numbers
+export const RACK_V = 29;            // (the user, 2026-12-31) a weapon rack by each guard post's table, and one against each encampment room's top wall
 export const BOOKCASE_DOOR_GAP = 2;  // (v10) panels: no broken bookcase this close to the panel inside a door (either way)
 // Spawn clearance by size class (§3): subcells round a big creature's footprint kept free of solid things.
 export const SPAWN_CLEARANCE: Partial<Record<string, number>> = { large: 1, huge: 1 };
@@ -811,26 +813,32 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
           placed.push({ id: did, def: kind, room: id, ...at, size: { ...d.footprint }, ...(kind === "crates" ? { search: true as const } : {}) });
           break;
         }
-        // (v28) And its brazier, on another panel beside the table (from its own numbers: the post's are as before).
+        // (v28) And its brazier, on another panel beside the table (from its own numbers: the post's are as before);
+        // (v29) and its weapon rack, after it, from its own.
         if (v >= BRAZIER_V) brazierBy(id, p);
+        if (v >= RACK_V) rackBy(id, p);
       }
       return;
     }
     report.omitted.push({ id: `table:${id}`, room: id, what: "no valid spot for a table" });
   };
-  // (v28) An iron brazier on a panel round p (the panels round it in a random order of its own), if one fits.
-  const brazier = objectDef("iron-brazier");
-  const brazierBy = (id: string, p: Pt, key = "post") => {
-    const rng = passRng(walk.seed, `${id}:${key}`, BRAZIER_PASS), bid = `brazier-${key}:${id}`;
-    for (const s of AROUND.map((q) => ({ q, k: rng() })).sort((a, b) => a.k - b.k).map((x) => x.q)) {
-      const q = { x: p.x + s.x, y: p.y + s.y }, at = rock(q) ? null : spotsIn(fp, brazier, q).find((a) => tryAt(brazier, a, bid, id));
-      if (!at) continue;
-      put(brazier, at, bid);
-      placed.push({ id: bid, def: "iron-brazier", room: id, ...at, size: { ...brazier.footprint } });
-      return true;
-    }
-    return false;
+  // (v28) An iron brazier on a panel round p (the panels round it in a random order of its own), if one fits;
+  // (v29) a weapon rack the same way, from numbers of its own.
+  const besideBy = (name: string, prefix: string, pass: number) => {
+    const d = objectDef(name);
+    return (id: string, p: Pt, key = "post") => {
+      const rng = passRng(walk.seed, `${id}:${key}`, pass), bid = `${prefix}-${key}:${id}`;
+      for (const s of AROUND.map((q) => ({ q, k: rng() })).sort((a, b) => a.k - b.k).map((x) => x.q)) {
+        const q = { x: p.x + s.x, y: p.y + s.y }, at = rock(q) ? null : spotsIn(fp, d, q).find((a) => tryAt(d, a, bid, id));
+        if (!at) continue;
+        put(d, at, bid);
+        placed.push({ id: bid, def: name, room: id, ...at, size: { ...d.footprint } });
+        return true;
+      }
+      return false;
+    };
   };
+  const brazierBy = besideBy("iron-brazier", "brazier", BRAZIER_PASS), rackBy = besideBy("weapon-rack", "rack", RACK_PASS);
   const shelf = objectDef("bookcase");
   for (const id of v >= 12 ? parents : []) {
     const r = room(id), rng = passRng(walk.seed, id, TABLE_PASS);
@@ -1051,6 +1059,31 @@ export function placeWalk(walk: WalkRun, map: DungeonMap, dungeon: DungeonId, ro
     if (!at) continue;
     put(vendor, at, vid);
     placed.push({ id: vid, def: "vendor", room: id, ...at, size: { ...vendor.footprint } });
+  }
+
+  // 6j. (v29) An encampment room's weapon rack: against its top wall as the vending machine is, off the doors (beside one if it must) and
+  // the wall torches, the panels in a random order of its own (last of the room's things, so nothing before it moves).
+  const rack = objectDef("weapon-rack");
+  for (const id of v >= RACK_V ? parents : []) {
+    const r = room(id);
+    if (!r || r.kind !== "encampment" || id === layout.start || id === layout.boss) continue;
+    const rng = passRng(walk.seed, id, RACK_PASS), doors = doorsInside(o, fp.rooms[id], id), rid = `rack-camp:${id}`;
+    const torches = placed.filter((i) => i.room === id && (i.def === "sconce" || i.def === "sconce-side")).map((i) => ({ x: panelOfSubcell(i.sx), y: panelOfSubcell(i.sy) }));
+    const wall = (gap: number) => roomPanels(fp.rooms[id]).filter((q) => rock({ x: q.x, y: q.y - 1 })
+      && !doors.some((d) => Math.max(Math.abs(d.x - q.x), Math.abs(d.y - q.y)) <= gap)
+      && !torches.some((t) => t.x === q.x && Math.abs(t.y - q.y) <= 1));
+    let at: Sub | null = null;
+    for (const gap of [BOOKCASE_DOOR_GAP, 0]) {
+      const list = wall(gap);
+      while (list.length && !at) {
+        const q = list.splice(Math.floor(rng() * list.length), 1)[0];
+        at = spotsIn(fp, rack, q).find((a) => tryAt(rack, a, rid, id)) ?? null;
+      }
+      if (at) break;
+    }
+    if (!at) continue;
+    put(rack, at, rid);
+    placed.push({ id: rid, def: "weapon-rack", room: id, ...at, size: { ...rack.footprint } });
   }
 
   // 7. Spawns: every fight room's foes, and the card witch.

@@ -21,7 +21,7 @@ describe("the props lab's drafts", () => {
   it("reads every recipe the game draws, and every draft's", () => {
     for (const id of Object.values(FROM_RECIPE)) expect(recipeOf(id!), id).not.toBeNull();
     for (const [id, r] of recipes) expect(r, id).not.toBeNull();
-    expect(drafts.length).toBeGreaterThanOrEqual(15);
+    expect(drafts.length).toBeGreaterThanOrEqual(13);
   });
   it("paints every draft in the dungeon's palette", () => {
     const off: string[] = [];

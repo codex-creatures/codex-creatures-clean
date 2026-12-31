@@ -15,12 +15,13 @@ import { recipeOf, openCage } from "@/lib/props/recipes/load";
 
 const GAME = "/sprites/props/decor3d";
 export type Decor3DKind = "barrel" | "barrels" | "crates" | "stack" | "pots" | "dynamite" | "lectern" | "cage" | "vendor"
-  | "skull" | "nest" | "backpack" | "club" | "candles" | "standing-torch" | "sconce" | "brazier";
+  | "skull" | "nest" | "backpack" | "club" | "candles" | "standing-torch" | "sconce" | "brazier" | "weapon-rack";
 // (The user, 2026-12-28: "create 3D assets of everything that goes into the dungeon") The last of the flat pictures,
 // built as recipes in the prop builder's way (lib/props/recipes/dungeon-*.json; world/art-pipeline.md §6.6).
 export const FROM_RECIPE: Partial<Record<Decor3DKind, string>> = {
   skull: "dungeon-skull", nest: "dungeon-nest", backpack: "dungeon-backpack", club: "dungeon-club",
   candles: "dungeon-candles", "standing-torch": "dungeon-standing-torch-v2", sconce: "dungeon-sconce", brazier: "dungeon-brazier",
+  "weapon-rack": "dungeon-weapon-rack",
 };
 // (The user, 2026-12-30: the standing torch's v2, three splayed legs and a crowned cup of embers, approved for the game;
 // and "the candle variety's approved".) Candles are one of these groups, picked by the spot (candleGroup), so no two
@@ -35,6 +36,18 @@ export function candleGroup(id: string): string {
 export function flamesOf(kind: Decor3DKind, recipe?: string): [number, number, number][] {
   const id = recipe ?? FROM_RECIPE[kind], r = id ? recipeOf(id) : null;
   return (r?.parts ?? []).filter((p) => p.id.startsWith("wick")).map((p) => [p.at[0], p.at[1] + p.size[1], p.at[2]]);
+}
+// A flame on a wick (the user, 2026-12-31: "flames approved", sample B, two tongues twisting together, PixelLab; it was
+// a plain yellow square): `at` and `size` the square's, the picture FLAME_GROW times it (its flame doesn't fill its
+// frame), its foot kept on the wick.
+export const FLAME_ART = "/sprites/dungeon3d/flames/flame-b.png";
+export const FLAME_GROW = 1.7;
+export function Flame({ at, size, rotation }: { at: [number, number, number]; size: [number, number]; rotation?: [number, number, number] }) {
+  return (
+    <mesh raycast={() => null} position={[at[0], at[1] + (size[1] * (FLAME_GROW - 1)) / 2, at[2]]} rotation={rotation} scale={[size[0] * FLAME_GROW, size[1] * FLAME_GROW, 1]}>
+      <planeGeometry /><meshBasicMaterial map={loaded(FLAME_ART)} alphaTest={0.5} />
+    </mesh>
+  );
 }
 // Each one's size against the flat picture it replaces (the first drafts came out small beside them).
 const SIZE: Partial<Record<Decor3DKind, number>> = { pots: 1.45, dynamite: 1.7, stack: 0.85 };

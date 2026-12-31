@@ -16,7 +16,7 @@ const placedAt = (r: ReturnType<typeof run>, v: number) => placeWalk({ ...r.walk
 
 describe("iron braziers", () => {
   it("are new runs' rules, drawn in 3D, solid scenery", () => {
-    expect([WALK_V, NEW_RUNS_V]).toEqual([BRAZIER_V, BRAZIER_V]);
+    expect(Math.min(WALK_V, NEW_RUNS_V)).toBeGreaterThanOrEqual(BRAZIER_V);
     expect(DECOR_3D["iron-brazier"]).toBe("brazier");
     expect(objectDef("iron-brazier").collision).toBe("solid");
   });

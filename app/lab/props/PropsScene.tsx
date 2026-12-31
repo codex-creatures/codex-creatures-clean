@@ -17,7 +17,7 @@ import { FACINGS8, facing8, type Facing8 } from "@/lib/dungeon/tileArt";
 import { RARITY_COLORS } from "@/lib/items/gameHelpers";
 import { DYNAMITE_GLOW, CLUB_GLOW } from "@/lib/render3d/props3d";
 import { Prop3D, Crate, Barrel, Campfire, HealingGem, Glow, loaded, PROP_LEAN } from "@/components/Props3D";
-import { Decor3D, flamesOf } from "@/components/Decor3D";
+import { Decor3D, flamesOf, Flame as GameFlame, FLAME_GROW } from "@/components/Decor3D";
 import { PropRecipe3D } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 
@@ -78,15 +78,14 @@ function Hero({ onNear }: { onNear: (i: number | null) => void }) {
   </>);
 }
 
-// A flame: the game's plain one, or a sample picture standing in its place (FLAMES), SAMPLE_GROW times its size (the
-// picture's flame doesn't fill its frame), its foot still on the wick.
-const SAMPLE_GROW = 1.7;
+// A flame: the game's (Decor3D Flame), or another sample picture standing in its place (FLAMES), drawn as the game's is.
 function Flame({ at, size, flame }: { at: [number, number, number]; size: [number, number]; flame: number }) {
-  const src = FLAMES[flame]?.src, k = src ? SAMPLE_GROW : 1;
+  const src = FLAMES[flame]?.src;
+  if (!src) return <GameFlame at={at} size={size} />;
   return (
-    <mesh position={[at[0], at[1] + (size[1] * (k - 1)) / 2, at[2]]} scale={[size[0] * k, size[1] * k, 1]}><planeGeometry />
-      {/* (Keyed, so a new material is made with its picture: three.js won't add a picture to one made without.) */}
-      {src ? <meshBasicMaterial key={src} map={loaded(src)} alphaTest={0.5} /> : <meshBasicMaterial key="plain" color="#ffd27a" />}
+    <mesh position={[at[0], at[1] + (size[1] * (FLAME_GROW - 1)) / 2, at[2]]} scale={[size[0] * FLAME_GROW, size[1] * FLAME_GROW, 1]}><planeGeometry />
+      {/* (Keyed, so a new material is made with its picture.) */}
+      <meshBasicMaterial key={src} map={loaded(src)} alphaTest={0.5} />
     </mesh>
   );
 }

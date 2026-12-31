@@ -310,7 +310,8 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   (lib/props/recipes/dungeon-*.json, built as art-pipeline.md §6.6 says: toon light, outlines, the dungeon
   palette, the shared stone, wood and grain textures on bigger faces), drawn by Decor3D (`FROM_RECIPE`) and lit
   pixel by pixel as the vending machine is. The flames are still the game's to draw, one on each `wick` part
-  (Decor3D `flamesOf`). No new art. tests/decor3d.test.ts fails if any thing that stands on the floor has no
+  (Decor3D `flamesOf`), as a picture since 2026-12-31 (Decor3D `Flame`, `FLAME_ART`: PixelLab's two twisting tongues, the
+  user's pick of three, "flames approved"; it was a plain yellow square), FLAME_GROW times the square, its foot on the wick. tests/decor3d.test.ts fails if any thing that stands on the floor has no
   3D drawing. People and creatures keep their pictures (their art); the Den's wall torches are still flat.
   Fallen pillars were scrapped (the user, 2026-12-30): an old run that still has one shows a corner's crates.
   Klutz's Club (its head on the floor, the handle dipping to it) and the wall torch (riveted plate, strut, basket
@@ -320,9 +321,9 @@ world versions and saves are unchanged, and the classic dungeons untouched.
   holder, stubs, one knocked over), picked by the candle's id (`candleGroup`), on the floor and on tables alike. Drawing
   only: nothing's saved or rolled, so no world version.
   **Drafts in /lab/props only** (the props brief, 2026-12-30; the game draws none of them till the user picks):
-an improved backpack (`dungeon-backpack-v2`) and new scenery (`new-*.json`: a brazier (approved, not placed yet), a
-  weapon rack, firewood, a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
-  tombstones). The crypt nests and the sacks were drafted and rejected. The user (2026-12-30) found the first drafts "too mono tone without any depth", so they're painted
+new scenery (`new-*.json`: a fallen shield and helmet, a rope coil, the banner, chains and shackles, a sarcophagus shut or opened,
+  tombstones). The brazier (v28) and the weapon rack (v29) went into the game; the crypt nests, the sacks, an improved backpack and
+  firewood were drafted and dropped. The user (2026-12-30) found the first drafts "too mono tone without any depth", so they're painted
   with six PixelLab materials (public/sprites/dungeon3d: iron, embers, planks, burlap, stone, leather) and given bright
   worn edges and dark undersides. None has an object definition or a place yet. tests/labProps.test.ts keeps them in the palette, on the
   floor, inside their footprints and cheap to draw.

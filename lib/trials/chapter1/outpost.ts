@@ -82,10 +82,11 @@ export const OUTPOST: TrialStage = {
     at("decor:stores:1:1", "store-crates", "stores", 43, 49),
     at("decor:stores:2:0", "barrels", "stores", 33, 50),
     at("stores:foe:0", "foe", "stores", 39, 48, { foe: { walks: true, wait: 1 }, facing: Math.PI }),
-    // The barracks: the bunk table and the shelf with the note on it in the bottom bar; three at the top of the arm.
+    // The barracks: the bunk table, the shelf with the note on it and a weapon rack in the bottom bar; three at the top of the arm.
     at("barracks:sconce:0", "sconce", "barracks", 8, 27, { wall: "north", start: "lit" }),
     at("barracks:sconce:1", "sconce-side", "barracks", 19, 23, { wall: "west" }),
     at("shelf:barracks", "bookcase", "barracks", 13, 27),
+    at("rack:barracks", "weapon-rack", "barracks", 16, 27),
     at("table:barracks", "table", "barracks", 10, 30, { holds: "candle" }),
     at("chair:barracks:0", "chair", "barracks", 8, 30, { rot: 3 }),
     at("chair:barracks:1", "chair", "barracks", 12, 31, { rot: 1 }),
@@ -95,10 +96,11 @@ export const OUTPOST: TrialStage = {
     at("barracks:foe:0", "foe", "barracks", 23, 20, { foe: { wait: 2 }, facing: Math.PI / 2 }),
     at("barracks:foe:1", "foe", "barracks", 20, 24, { foe: { wait: 4 }, facing: Math.PI / 2 }),
     at("barracks:foe:2", "foe", "barracks", 17, 29, { foe: { wait: 3 }, facing: Math.PI }),
-    // The hall: the captain's table and his papers, barrels and crates in the corners, standing torches up to him.
+    // The hall: the captain's table and his papers, his weapon rack, barrels and crates in the corners, standing torches up to him.
     at("hall:sconce:0", "sconce", "hall", 16, 5, { wall: "north" }),
     at("hall:sconce:1", "sconce", "hall", 30, 5, { wall: "north" }),
     at("shelf:hall", "bookcase", "hall", 33, 5),
+    at("rack:hall", "weapon-rack", "hall", 27, 5),
     at("table:hall", "table", "hall", 16, 9, { holds: "candle" }),
     at("chair:hall:0", "chair", "hall", 16, 11, { rot: 2 }),
     at("decor:hall:0:0", "barrels", "hall", 13, 14),

@@ -46,7 +46,7 @@ import { MERCHANT, LIBRARIAN } from "@/lib/sprites/props";
 import { dungeonCells, shadeOf, WALL_HEIGHT, DEFAULT_PITCH, uprightStretch, rockHeights, carvedMesh, oneWayDoors, ROCK_MARGIN, type CarvedMesh } from "@/lib/render3d/dungeon3d";
 import { prop3dOf, bookcaseBroken, CHAIR, type ChairFaces, CANDLE_AT, DECOR_3D, DYNAMITE_GLOW, CLUB_GLOW, barrelsOf } from "@/lib/render3d/props3d";
 import { Prop3D, ChairAs, CHAIR_FALL, Campfire, HealingGem, Glow, GLOW_TEX, PROP_LEAN, type Tint } from "@/components/Props3D";
-import { Decor3D, flamesOf, candleGroup } from "@/components/Decor3D";
+import { Decor3D, Flame, flamesOf, candleGroup } from "@/components/Decor3D";
 import { PropRecipe3D, FIELD } from "@/components/PropRecipe3D";
 import { recipeOf } from "@/lib/props/recipes/load";
 import { flame, torchFlame, breath, moteAt, moteGlow, dripAt, DUST, DRIP } from "@/lib/render3d/ambience";
@@ -541,9 +541,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
         <group key={c.id} position={[c.x, 0, c.y]}>
           <Decor3D kind="standing-torch" stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
           {on && flamesOf("standing-torch").map(([fx, fy, fz], i) => (
-            <mesh key={i} raycast={() => null} position={[fx, fy + 0.09, fz + 0.02]} scale={[0.1, 0.18, 1]}>
-              <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
-            </mesh>
+            <Flame key={i} at={[fx, fy + 0.09, fz + 0.02]} size={[0.1, 0.18]} />
           ))}
         </group>,
       );
@@ -559,9 +557,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
         <group position={[0, 0, cy]}>
           <Decor3D kind="candles" recipe={group} stretch={stretch} colour={on ? (shade ? new THREE.Color(1, 1, 1) : undefined) : shade && (() => shade(c.x, c.y))} />
           {on && flamesOf("candles", group).map(([fx, fy, fz], i) => (
-            <mesh key={i} raycast={() => null} position={[fx, fy + 0.045, fz + 0.02]} scale={[0.05, 0.09, 1]}>
-              <planeGeometry /><meshBasicMaterial color={FLAME_COLOUR} />
-            </mesh>
+            <Flame key={i} at={[fx, fy + 0.045, fz + 0.02]} size={[0.05, 0.09]} />
           ))}
         </group>
       </Mounted>,
@@ -584,7 +580,7 @@ function Sprites({ sim, live, layout, progress, sealed = [], frame, things, room
         <Decor3D kind="sconce" stretch={stretch} colour={shade && (() => shade(c.x, c.y))} />
         {/* (Turned back to face you: on a side wall it stood edge-on, a sliver.) */}
         {glows(c.lit, c.x, c.y) && flamesOf("sconce").map(([fx, fy, fz], i) => (
-          <mesh key={i} raycast={() => null} position={[fx, fy + 0.1, fz]} rotation={[0, -rot, 0]} scale={[0.14, 0.2, 1]}><planeGeometry /><meshBasicMaterial color="#ffd27a" /></mesh>
+          <Flame key={i} at={[fx, fy + 0.1, fz]} rotation={[0, -rot, 0]} size={[0.14, 0.2]} />
         ))}
       </Mounted>,
     );

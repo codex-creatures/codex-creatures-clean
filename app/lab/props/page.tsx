@@ -48,7 +48,7 @@ export default function PropsLab() {
         {FLAMES.map((f, i) => <button key={f.name} style={btn(flame === i)} onClick={() => setFlame(i)}>{f.name}</button>)}
       </div>
       {/* Grouped: what's in the game, then the drafts (improved and new), which the game doesn't draw. */}
-      {GROUPS.map(({ group, title }) => (
+      {GROUPS.filter(({ group }) => PROPS.some((q) => groupOf(q) === group)).map(({ group, title }) => (
         <div key={group} style={{ maxWidth: 560, marginTop: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 700, color: group === "game" ? "#f1d9a0" : "#9fd3a0", marginBottom: 4 }}>{title}</div>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

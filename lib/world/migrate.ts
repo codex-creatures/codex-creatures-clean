@@ -66,6 +66,7 @@ const STOCK_V = 18;          // (a stockroom's stacked crates)
 const LEVER_V = 20;          // (the lever that opens a sealed room: lib/dungeon/vault.ts)
 const CHAIRS_V = 26;         // (chairs at tables, in themed spots: any quarter turn, sometimes knocked over)
 const BRAZIERS_V = 28;       // (an iron brazier by a guard post's table, and in encampments)
+const RACKS_V = 29;          // (a weapon rack by a guard post's table, and in encampments)
 const CORNER_DEFS = new Set(["store-crates", "store-barrels", "standing-torch", "barrels", "crates", "fallen-pillar", "skull", "nest", "pots"]);
 const FINDS = new Set(["dynamite", "backpack"]);
 
@@ -73,8 +74,9 @@ const FINDS = new Set(["dynamite", "backpack"]);
 // of instances, each with a string id (no two the same), a known definition, a
 // room, whole-number subcells, and only known values in its optional fields
 // (a south wall and a placed size only from world version 3; stage B's
-// candles only from 5, a mounted one on a wall, a floor one never lit to start).
-export function placedProblem(placed: unknown, v = LEGACY_WALK_V): string | null {
+// candles only from 5, a mounted one on a wall, a floor one never lit to start). `byHand`: a Trials stage's, written by hand
+// at its own version (TRIALS_WORLD_V) and never placed by these rules, so it may have the things the game draws since.
+export function placedProblem(placed: unknown, v = LEGACY_WALK_V, byHand = false): string | null {
   if (placed === undefined) return "no placements";
   if (!Array.isArray(placed)) return "placements aren't a list";
   if (placed.length === 0) return "the placement list is empty";
@@ -105,6 +107,7 @@ export function placedProblem(placed: unknown, v = LEGACY_WALK_V): string | null
     if (p.rot !== undefined && ![0, 1, 2, 3].includes(p.rot as number)) return `${p.id}: unknown turn`;
     if (p.def === "chair" && v < CHAIRS_V) return `${p.id}: a chair in a world version ${v} run`;
     if (p.def === "iron-brazier" && v < BRAZIERS_V) return `${p.id}: a brazier in a world version ${v} run`;
+    if (p.def === "weapon-rack" && v < RACKS_V && !byHand) return `${p.id}: a weapon rack in a world version ${v} run`;
     if (p.tipped !== undefined && (p.def !== "chair" || p.tipped !== true)) return `${p.id}: knocked over, which it can't be`;
     if (p.rot !== undefined && p.rot !== 0 && p.def !== "chair" && (p.def !== "table" || p.rot !== 1 || v < TURNED_V)) return `${p.id}: a turn it can't have`;
     if (p.wall !== undefined && !(v >= FIRST_PLACED_V ? WALLS_V3 : WALLS).has(p.wall as string)) return `${p.id}: unknown wall`;
@@ -165,7 +168,7 @@ function mountedProblem(walk: WalkRun): string | null {
 }
 // What's wrong with a v2 or later run's placements, or null.
 const v2Problem = (walk: WalkRun, map: DungeonMap, dungeon: DungeonId, room: (id: string) => Room | undefined) =>
-  placedProblem(walk.placed, walk.v ?? 0) ?? mountedProblem(walk) ?? missingFoes(walk, map, dungeon, room);
+  placedProblem(walk.placed, walk.v ?? 0, !!walk.trial) ?? mountedProblem(walk) ?? missingFoes(walk, map, dungeon, room);
 
 // Placements for a walk, by the rules of its version: phase 2b's for a v3
 // run, else the old rules as the game showed them.

@@ -43,11 +43,9 @@ export const PROPS: PropEntry[] = [
   { id: "candles-v2c", name: "Candles: one in a holder", where: "One of the candle groups the game picks from", group: "game", recipe: "dungeon-candles-v2c", flame: [0.05, 0.09] },
   { id: "candles-v2d", name: "Candles: stubs", where: "One of the candle groups the game picks from", group: "game", recipe: "dungeon-candles-v2d", flame: [0.05, 0.09] },
   { id: "candles-v2e", name: "Candles: one knocked over", where: "One of the candle groups the game picks from", group: "game", recipe: "dungeon-candles-v2e", flame: [0.05, 0.09] },
-  { id: "backpack-v2", name: "Backpack v2", where: "Would replace: Backpack", group: "improved", recipe: "dungeon-backpack-v2" },
   // New: scenery for the user to pick from; nothing places them.
   { id: "brazier", name: "Iron brazier", where: "By guard posts' tables, in encampments (world version 28)", group: "game", recipe: "dungeon-brazier" },
-  { id: "weapon-rack", name: "Weapon rack", where: "Guard posts, encampments, the outpost, the Knight's hall", group: "new", recipe: "new-weapon-rack" },
-  { id: "firewood", name: "Firewood stack", where: "Encampments, campfires, dining rooms, the outpost, the quarry", group: "new", recipe: "new-firewood" },
+  { id: "weapon-rack", name: "Weapon rack", where: "By guard posts' tables, against encampments' top walls (world version 29), the Trials' outpost and Knight's hall", group: "game", recipe: "dungeon-weapon-rack" },
   { id: "shield-helm", name: "Shield and helmet", where: "Any room's corner; guard posts, the crypt, the outpost", group: "new", recipe: "new-shield-helm" },
   { id: "rope", name: "Rope coil", where: "Storehouses, stockrooms, the quarry, the outpost", group: "new", recipe: "new-rope" },
   { id: "banner", name: "Banner", where: "Any room's top wall; the boss's room, guard posts, the Knight's hall", group: "new", recipe: "new-banner", mount: 1.75 },
@@ -57,10 +55,10 @@ export const PROPS: PropEntry[] = [
 ];
 export const groupOf = (p: PropEntry): PropGroup => p.group ?? "game";
 export const ROWS = Math.ceil(PROPS.length / COLS);
-// The flames: the game's plain ones, or a PixelLab sample in their place (the user, 2026-12-30: "make the flame samples").
+// The flames: the game's (sample B since the user, 2026-12-31: "flames approved"; Decor3D Flame), or the other PixelLab
+// samples in their place (the user, 2026-12-30: "make the flame samples").
 export const FLAMES: { name: string; src: string | null }[] = [
-  { name: "Game's", src: null }, { name: "A", src: "/sprites/dungeon3d/flames/flame-a.png" },
-  { name: "B", src: "/sprites/dungeon3d/flames/flame-b.png" }, { name: "C", src: "/sprites/dungeon3d/flames/flame-c.png" },
+  { name: "Game's", src: null }, { name: "A", src: "/sprites/dungeon3d/flames/flame-a.png" }, { name: "C", src: "/sprites/dungeon3d/flames/flame-c.png" },
 ];
 // How far each one reaches from its middle, across and front to back (u), for walking round it.
 export const REACH: Record<string, [number, number]> = {
@@ -68,8 +66,8 @@ export const REACH: Record<string, [number, number]> = {
   barrel: [0.4, 0.4], barrels: [0.85, 0.45], pots: [0.5, 0.45], bookcase: [0.8, 0.35], broken: [0.8, 0.35], lectern: [0.35, 0.3],
   table: [0.8, 0.45], deck: [0.8, 0.45], cage: [0.6, 0.6], dynamite: [0.25, 0.25], campfire: [0.5, 0.5], gem: [0.5, 0.5], torch: [0.15, 0.15],
   candles: [0.2, 0.2], sconce: [0.15, 0.3], skull: [0.25, 0.3], nest: [0.35, 0.3], backpack: [0.25, 0.2], club: [0.35, 0.2],
-  "candles-v2": [0.2, 0.2], "candles-v2b": [0.2, 0.2], "candles-v2c": [0.25, 0.2], "candles-v2d": [0.22, 0.2], "candles-v2e": [0.2, 0.2], "backpack-v2": [0.3, 0.2],
-  brazier: [0.32, 0.32], "weapon-rack": [0.55, 0.3], firewood: [0.34, 0.3], "shield-helm": [0.4, 0.3], rope: [0.42, 0.35],
+  "candles-v2": [0.2, 0.2], "candles-v2b": [0.2, 0.2], "candles-v2c": [0.25, 0.2], "candles-v2d": [0.22, 0.2], "candles-v2e": [0.2, 0.2],
+  brazier: [0.32, 0.32], "weapon-rack": [0.55, 0.3], "shield-helm": [0.4, 0.3], rope: [0.42, 0.35],
   banner: [0.35, 0.15], chains: [0.3, 0.15], sarcophagus: [0.65, 0.65], tombstones: [0.48, 0.3],
 };
 export const spotOf = (i: number) => ({ x: (i % COLS - (COLS - 1) / 2) * GAP_X, z: Math.floor(i / COLS) * GAP_Z });

@@ -230,6 +230,9 @@ const DEFS: ObjectDef[] = [
   // (World version 28) An iron brazier, scenery, by a guard post's table and in encampments (the user, 2026-12-30): its coals glow
   // (its recipe's halo), and it lights nothing; drawn in 3D from its recipe (Decor3D, dungeon-brazier).
   def("iron-brazier", floorThing({ footprint: { w: 2, d: 2 }, height: 0.75 }), { art: {}, bounds: { left: 0.4, right: 0.4, up: 0.75, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
+  // (World version 29) A weapon rack, scenery: a sword, a spear and an axe on pegs (the user, 2026-12-31: "weapons rack approved"),
+  // by a guard post's table and against an encampment's top wall; the Trials' outpost and Knight's hall have theirs by hand.
+  def("weapon-rack", floorThing({ footprint: { w: 3, d: 1 }, height: 1.1 }), { art: {}, bounds: { left: 0.55, right: 0.55, up: 1.1, down: 0 }, anchorPx: { x: 0, y: 0 }, artPerU: 1, legacy: {} }),
   // People: the merchant and the librarian stand by their carts; the card witch walks about (not solid).
   def("merchant", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, clearFront: true, kind: "npc", height: 1.4, light: NPC_LIGHT, interact: usable("talk", true) }), legacyVisual({ base: propRef(MERCHANT) }, { height: NPC_U })),
   def("librarian", floorThing({ footprint: { w: 3, d: 2 }, clearance: 1, clearFront: true, kind: "npc", height: 1.4, light: NPC_LIGHT, interact: usable("talk", true) }), legacyVisual({ base: propRef(LIBRARIAN) }, { height: NPC_U })),
